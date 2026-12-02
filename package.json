@@ -1,0 +1,16 @@
+{
+  "name": "openwdt-x",
+  "version": "0.0.1",
+  "private": true,
+  "type": "module",
+  "description": "A lightweight, data-driven shared campaign engine.",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "start": "node apps/server/server.mjs",
+    "dev": "node --watch apps/server/server.mjs",
+    "test": "node --test",
+    "check": "node scripts/check-content.mjs"
+  }
+}

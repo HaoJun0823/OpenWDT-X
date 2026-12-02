@@ -1,0 +1,1124 @@
+{
+  "schemaVersion": 1,
+  "id": "operation-zero",
+  "version": "0.1.0",
+  "name": "Operation Zero",
+  "nameZh": "零号行动",
+  "mapId": "earth-grid",
+  "themeId": "command-default",
+  "description": "Fictional training campaign; no real-world sovereignty.",
+  "descriptionZh": "虚构演练战役；不表示现实主权。",
+  "clock": {
+    "tickSeconds": 60
+  },
+  "adapterId": "mock",
+  "leaseSeconds": 7200,
+  "factions": [
+    {
+      "id": "aegis",
+      "name": "Aegis",
+      "nameZh": "守望者",
+      "color": "#385f61",
+      "playerJoinable": true
+    },
+    {
+      "id": "vanguard",
+      "name": "Vanguard",
+      "nameZh": "先锋者",
+      "color": "#704a45",
+      "playerJoinable": true
+    }
+  ],
+  "players": [
+    {
+      "id": "black-crab",
+      "name": "Black Crab",
+      "nameZh": "黑色螃蟹",
+      "factionId": "aegis"
+    },
+    {
+      "id": "white-fox",
+      "name": "White Fox",
+      "nameZh": "白狐",
+      "factionId": "aegis"
+    },
+    {
+      "id": "red-raven",
+      "name": "Red Raven",
+      "nameZh": "红渡鸦",
+      "factionId": "vanguard"
+    }
+  ],
+  "initialOwners": {
+    "R01-01": "aegis",
+    "R01-02": "aegis",
+    "R01-03": "aegis",
+    "R01-04": "aegis",
+    "R01-05": "aegis",
+    "R01-06": "aegis",
+    "R01-07": "aegis",
+    "R01-08": "aegis",
+    "R01-09": "aegis",
+    "R01-10": "aegis",
+    "R01-11": "aegis",
+    "R01-12": "aegis",
+    "R01-13": "aegis",
+    "R01-14": "aegis",
+    "R01-15": "aegis",
+    "R01-16": "aegis",
+    "R01-17": "aegis",
+    "R01-18": "aegis",
+    "R02-03": "aegis",
+    "R02-04": "aegis",
+    "R02-05": "aegis",
+    "R02-06": "aegis",
+    "R02-07": "aegis",
+    "R02-09": "aegis",
+    "R02-10": "aegis",
+    "R02-11": "aegis",
+    "R02-12": "aegis",
+    "R02-13": "aegis",
+    "R02-14": "aegis",
+    "R02-15": "aegis",
+    "R02-16": "aegis",
+    "R02-17": "aegis",
+    "R02-18": "aegis",
+    "R03-06": "aegis",
+    "R03-07": "aegis",
+    "R03-13": "aegis",
+    "R03-18": "aegis",
+    "R04-06": "aegis",
+    "R04-07": "aegis",
+    "R04-10": "aegis",
+    "R04-11": "aegis",
+    "R04-15": "aegis",
+    "R04-16": "aegis",
+    "R04-17": "aegis",
+    "R04-18": "aegis",
+    "R05-01": "aegis",
+    "R05-06": "aegis",
+    "R05-07": "aegis",
+    "R05-08": "aegis",
+    "R05-10": "aegis",
+    "R05-11": "aegis",
+    "R05-12": "aegis",
+    "R05-15": "aegis",
+    "R05-16": "aegis",
+    "R05-17": "aegis",
+    "R05-18": "aegis",
+    "R06-05": "aegis",
+    "R06-06": "aegis",
+    "R06-07": "aegis",
+    "R06-08": "aegis",
+    "R06-10": "vanguard",
+    "R06-11": "vanguard",
+    "R06-12": "vanguard",
+    "R06-14": "aegis",
+    "R06-15": "aegis",
+    "R06-16": "aegis",
+    "R06-17": "aegis",
+    "R06-18": "aegis",
+    "R07-05": "aegis",
+    "R07-06": "aegis",
+    "R07-07": "aegis",
+    "R07-09": "vanguard",
+    "R07-10": "vanguard",
+    "R07-11": "vanguard",
+    "R07-12": "vanguard",
+    "R07-13": "vanguard",
+    "R07-14": "aegis",
+    "R07-15": "aegis",
+    "R07-16": "aegis",
+    "R08-02": "aegis",
+    "R08-04": "aegis",
+    "R08-05": "aegis",
+    "R08-06": "aegis",
+    "R08-09": "vanguard",
+    "R08-10": "vanguard",
+    "R08-11": "vanguard",
+    "R08-12": "vanguard",
+    "R08-13": "vanguard",
+    "R08-14": "aegis",
+    "R08-15": "aegis",
+    "R08-16": "aegis",
+    "R09-03": "aegis",
+    "R09-04": "aegis",
+    "R09-05": "aegis",
+    "R09-06": "aegis",
+    "R09-09": "vanguard",
+    "R09-10": "vanguard",
+    "R09-11": "vanguard",
+    "R09-12": "vanguard",
+    "R09-13": "vanguard",
+    "R09-14": "vanguard",
+    "R09-15": "vanguard",
+    "R09-16": "vanguard",
+    "R09-17": "vanguard",
+    "R10-01": "aegis",
+    "R10-02": "aegis",
+    "R10-03": "aegis",
+    "R10-04": "aegis",
+    "R10-05": "aegis",
+    "R10-06": "aegis",
+    "R10-07": "aegis",
+    "R10-09": "vanguard",
+    "R10-10": "vanguard",
+    "R10-11": "vanguard",
+    "R10-12": "vanguard",
+    "R10-13": "vanguard",
+    "R10-14": "vanguard",
+    "R10-15": "vanguard",
+    "R10-16": "vanguard",
+    "R10-17": "vanguard",
+    "R10-18": "vanguard",
+    "R11-01": "aegis",
+    "R11-02": "aegis",
+    "R11-03": "aegis",
+    "R11-04": "aegis",
+    "R11-05": "aegis",
+    "R11-06": "aegis",
+    "R11-07": "aegis",
+    "R11-08": "aegis",
+    "R11-09": "vanguard",
+    "R11-10": "vanguard",
+    "R11-11": "vanguard",
+    "R11-12": "vanguard",
+    "R11-13": "vanguard",
+    "R11-14": "vanguard",
+    "R11-15": "vanguard",
+    "R11-16": "vanguard",
+    "R11-17": "vanguard",
+    "R11-18": "vanguard",
+    "R12-03": "aegis",
+    "R12-04": "aegis",
+    "R12-05": "aegis",
+    "R12-06": "aegis",
+    "R12-07": "aegis",
+    "R12-08": "aegis",
+    "R12-09": "vanguard",
+    "R12-10": "vanguard",
+    "R12-11": "vanguard",
+    "R12-12": "vanguard",
+    "R12-13": "vanguard",
+    "R12-14": "vanguard",
+    "R12-15": "vanguard",
+    "R12-16": "vanguard",
+    "R12-17": "vanguard"
+  },
+  "initialFlags": {
+    "phase": 1,
+    "resolved-primary": false,
+    "resolved-east": false,
+    "resolved-south": false,
+    "resolved-reserve": false
+  },
+  "regionAliases": {
+    "R09-04": {
+      "name": "Western Shield",
+      "nameZh": "西部屏障"
+    },
+    "R09-15": {
+      "name": "Eastern Spear",
+      "nameZh": "东部锋线"
+    },
+    "R05-11": {
+      "name": "Southern Watch",
+      "nameZh": "南部警戒"
+    },
+    "R05-17": {
+      "name": "Pacific Relay",
+      "nameZh": "太平洋中继"
+    }
+  },
+  "templates": [
+    {
+      "id": "frontline",
+      "adapterId": "mock",
+      "difficulty": "standard",
+      "reward": {
+        "win": 120,
+        "loss": 20,
+        "draw": 40
+      },
+      "contribution": {
+        "win": 180,
+        "loss": 0,
+        "draw": 0
+      },
+      "objectives": [
+        "victory"
+      ]
+    }
+  ],
+  "rules": [
+    {
+      "id": "initial-fronts",
+      "trigger": {
+        "event": "campaign.started"
+      },
+      "when": {
+        "all": []
+      },
+      "policy": "once",
+      "priority": 0,
+      "commands": [
+        {
+          "type": "contest.open",
+          "args": {
+            "regionId": "R09-04",
+            "contestId": "front-primary",
+            "attackerFactionId": "vanguard",
+            "target": 1000,
+            "initialProgress": 420
+          }
+        },
+        {
+          "type": "mission.publish",
+          "args": {
+            "offerId": "primary-aegis",
+            "templateId": "frontline",
+            "regionId": "R09-04",
+            "contestId": "front-primary",
+            "factionId": "aegis",
+            "expiresAtTick": 120,
+            "name": "Defend Western Shield",
+            "nameZh": "保卫西部屏障"
+          }
+        },
+        {
+          "type": "mission.publish",
+          "args": {
+            "offerId": "primary-vanguard",
+            "templateId": "frontline",
+            "regionId": "R09-04",
+            "contestId": "front-primary",
+            "factionId": "vanguard",
+            "expiresAtTick": 120,
+            "name": "Assault Western Shield",
+            "nameZh": "进攻西部屏障"
+          }
+        },
+        {
+          "type": "order.publish",
+          "args": {
+            "orderId": "hold-primary",
+            "scope": {
+              "factionId": "aegis"
+            },
+            "contestId": "front-primary",
+            "criteria": {
+              "metric": "wins",
+              "regionIds": [
+                "R09-04"
+              ],
+              "templateIds": [
+                "frontline"
+              ]
+            },
+            "target": 3,
+            "expiresAtTick": 120,
+            "priority": 30,
+            "name": "Hold Western Shield",
+            "nameZh": "守住西部屏障"
+          }
+        },
+        {
+          "type": "news.publish",
+          "args": {
+            "text": "HQ // Western Shield: operations authorized.",
+            "textZh": "总部通报 // 西部屏障：作战行动已获授权。",
+            "priority": "high",
+            "regionId": "R09-04"
+          }
+        },
+        {
+          "type": "contest.open",
+          "args": {
+            "regionId": "R09-15",
+            "contestId": "front-east",
+            "attackerFactionId": "aegis",
+            "target": 1000,
+            "initialProgress": 420
+          }
+        },
+        {
+          "type": "mission.publish",
+          "args": {
+            "offerId": "east-vanguard",
+            "templateId": "frontline",
+            "regionId": "R09-15",
+            "contestId": "front-east",
+            "factionId": "vanguard",
+            "expiresAtTick": 120,
+            "name": "Defend Eastern Spear",
+            "nameZh": "保卫东部锋线"
+          }
+        },
+        {
+          "type": "mission.publish",
+          "args": {
+            "offerId": "east-aegis",
+            "templateId": "frontline",
+            "regionId": "R09-15",
+            "contestId": "front-east",
+            "factionId": "aegis",
+            "expiresAtTick": 120,
+            "name": "Assault Eastern Spear",
+            "nameZh": "进攻东部锋线"
+          }
+        },
+        {
+          "type": "order.publish",
+          "args": {
+            "orderId": "hold-east",
+            "scope": {
+              "factionId": "vanguard"
+            },
+            "contestId": "front-east",
+            "criteria": {
+              "metric": "wins",
+              "regionIds": [
+                "R09-15"
+              ],
+              "templateIds": [
+                "frontline"
+              ]
+            },
+            "target": 3,
+            "expiresAtTick": 120,
+            "priority": 10,
+            "name": "Hold Eastern Spear",
+            "nameZh": "守住东部锋线"
+          }
+        },
+        {
+          "type": "news.publish",
+          "args": {
+            "text": "HQ // Eastern Spear: operations authorized.",
+            "textZh": "总部通报 // 东部锋线：作战行动已获授权。",
+            "priority": "high",
+            "regionId": "R09-15"
+          }
+        },
+        {
+          "type": "contest.open",
+          "args": {
+            "regionId": "R05-11",
+            "contestId": "front-south",
+            "attackerFactionId": "vanguard",
+            "target": 1000,
+            "initialProgress": 420
+          }
+        },
+        {
+          "type": "mission.publish",
+          "args": {
+            "offerId": "south-aegis",
+            "templateId": "frontline",
+            "regionId": "R05-11",
+            "contestId": "front-south",
+            "factionId": "aegis",
+            "expiresAtTick": 120,
+            "name": "Defend Southern Watch",
+            "nameZh": "保卫南部警戒"
+          }
+        },
+        {
+          "type": "mission.publish",
+          "args": {
+            "offerId": "south-vanguard",
+            "templateId": "frontline",
+            "regionId": "R05-11",
+            "contestId": "front-south",
+            "factionId": "vanguard",
+            "expiresAtTick": 120,
+            "name": "Assault Southern Watch",
+            "nameZh": "进攻南部警戒"
+          }
+        },
+        {
+          "type": "order.publish",
+          "args": {
+            "orderId": "hold-south",
+            "scope": {
+              "factionId": "aegis"
+            },
+            "contestId": "front-south",
+            "criteria": {
+              "metric": "wins",
+              "regionIds": [
+                "R05-11"
+              ],
+              "templateIds": [
+                "frontline"
+              ]
+            },
+            "target": 3,
+            "expiresAtTick": 120,
+            "priority": 20,
+            "name": "Hold Southern Watch",
+            "nameZh": "守住南部警戒"
+          }
+        },
+        {
+          "type": "news.publish",
+          "args": {
+            "text": "HQ // Southern Watch: operations authorized.",
+            "textZh": "总部通报 // 南部警戒：作战行动已获授权。",
+            "priority": "high",
+            "regionId": "R05-11"
+          }
+        },
+        {
+          "type": "news.publish",
+          "args": {
+            "text": "OPERATION ZERO // Commanders, report to the global operations network.",
+            "textZh": "零号行动 // 全体指挥官向全球行动网络报到。",
+            "priority": "high"
+          }
+        }
+      ]
+    },
+    {
+      "id": "pressure-primary",
+      "trigger": {
+        "event": "world.ticked",
+        "everyTicks": 2
+      },
+      "when": {
+        "all": [
+          {
+            "path": "state.regions.R09-04.contest.id",
+            "op": "eq",
+            "value": "front-primary"
+          }
+        ]
+      },
+      "policy": "per_event",
+      "priority": 0,
+      "commands": [
+        {
+          "type": "contest.adjust",
+          "args": {
+            "regionId": "R09-04",
+            "contestId": "front-primary",
+            "delta": 40
+          }
+        }
+      ]
+    },
+    {
+      "id": "hold-primary",
+      "trigger": {
+        "event": "order.completed"
+      },
+      "when": {
+        "all": [
+          {
+            "path": "event.orderId",
+            "op": "eq",
+            "value": "hold-primary"
+          },
+          {
+            "path": "state.regions.R09-04.contest.id",
+            "op": "eq",
+            "value": "front-primary"
+          }
+        ]
+      },
+      "policy": "once",
+      "priority": 0,
+      "commands": [
+        {
+          "type": "contest.close",
+          "args": {
+            "regionId": "R09-04",
+            "contestId": "front-primary",
+            "reason": "defense-success"
+          }
+        },
+        {
+          "type": "news.publish",
+          "args": {
+            "text": "VICTORY // Western Shield has held against the assault.",
+            "textZh": "胜利通报 // 西部屏障成功抵御进攻。",
+            "priority": "high",
+            "regionId": "R09-04"
+          }
+        }
+      ]
+    },
+    {
+      "id": "capture-primary",
+      "trigger": {
+        "event": "region.captured"
+      },
+      "when": {
+        "all": [
+          {
+            "path": "event.contestId",
+            "op": "eq",
+            "value": "front-primary"
+          }
+        ]
+      },
+      "policy": "once",
+      "priority": 0,
+      "commands": [
+        {
+          "type": "news.publish",
+          "args": {
+            "text": "FRONT UPDATE // Control of Western Shield has changed.",
+            "textZh": "战线通报 // 西部屏障控制权已发生变化。",
+            "priority": "high",
+            "regionId": "R09-04"
+          }
+        }
+      ]
+    },
+    {
+      "id": "resolved-primary",
+      "trigger": {
+        "event": "contest.closed"
+      },
+      "when": {
+        "all": [
+          {
+            "path": "event.contestId",
+            "op": "eq",
+            "value": "front-primary"
+          }
+        ]
+      },
+      "policy": "once",
+      "priority": 0,
+      "commands": [
+        {
+          "type": "flag.set",
+          "args": {
+            "key": "resolved-primary",
+            "value": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "pressure-east",
+      "trigger": {
+        "event": "world.ticked",
+        "everyTicks": 2
+      },
+      "when": {
+        "all": [
+          {
+            "path": "state.regions.R09-15.contest.id",
+            "op": "eq",
+            "value": "front-east"
+          }
+        ]
+      },
+      "policy": "per_event",
+      "priority": 0,
+      "commands": [
+        {
+          "type": "contest.adjust",
+          "args": {
+            "regionId": "R09-15",
+            "contestId": "front-east",
+            "delta": 40
+          }
+        }
+      ]
+    },
+    {
+      "id": "hold-east",
+      "trigger": {
+        "event": "order.completed"
+      },
+      "when": {
+        "all": [
+          {
+            "path": "event.orderId",
+            "op": "eq",
+            "value": "hold-east"
+          },
+          {
+            "path": "state.regions.R09-15.contest.id",
+            "op": "eq",
+            "value": "front-east"
+          }
+        ]
+      },
+      "policy": "once",
+      "priority": 0,
+      "commands": [
+        {
+          "type": "contest.close",
+          "args": {
+            "regionId": "R09-15",
+            "contestId": "front-east",
+            "reason": "defense-success"
+          }
+        },
+        {
+          "type": "news.publish",
+          "args": {
+            "text": "VICTORY // Eastern Spear has held against the assault.",
+            "textZh": "胜利通报 // 东部锋线成功抵御进攻。",
+            "priority": "high",
+            "regionId": "R09-15"
+          }
+        }
+      ]
+    },
+    {
+      "id": "capture-east",
+      "trigger": {
+        "event": "region.captured"
+      },
+      "when": {
+        "all": [
+          {
+            "path": "event.contestId",
+            "op": "eq",
+            "value": "front-east"
+          }
+        ]
+      },
+      "policy": "once",
+      "priority": 0,
+      "commands": [
+        {
+          "type": "news.publish",
+          "args": {
+            "text": "FRONT UPDATE // Control of Eastern Spear has changed.",
+            "textZh": "战线通报 // 东部锋线控制权已发生变化。",
+            "priority": "high",
+            "regionId": "R09-15"
+          }
+        }
+      ]
+    },
+    {
+      "id": "resolved-east",
+      "trigger": {
+        "event": "contest.closed"
+      },
+      "when": {
+        "all": [
+          {
+            "path": "event.contestId",
+            "op": "eq",
+            "value": "front-east"
+          }
+        ]
+      },
+      "policy": "once",
+      "priority": 0,
+      "commands": [
+        {
+          "type": "flag.set",
+          "args": {
+            "key": "resolved-east",
+            "value": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "pressure-south",
+      "trigger": {
+        "event": "world.ticked",
+        "everyTicks": 2
+      },
+      "when": {
+        "all": [
+          {
+            "path": "state.regions.R05-11.contest.id",
+            "op": "eq",
+            "value": "front-south"
+          }
+        ]
+      },
+      "policy": "per_event",
+      "priority": 0,
+      "commands": [
+        {
+          "type": "contest.adjust",
+          "args": {
+            "regionId": "R05-11",
+            "contestId": "front-south",
+            "delta": 40
+          }
+        }
+      ]
+    },
+    {
+      "id": "hold-south",
+      "trigger": {
+        "event": "order.completed"
+      },
+      "when": {
+        "all": [
+          {
+            "path": "event.orderId",
+            "op": "eq",
+            "value": "hold-south"
+          },
+          {
+            "path": "state.regions.R05-11.contest.id",
+            "op": "eq",
+            "value": "front-south"
+          }
+        ]
+      },
+      "policy": "once",
+      "priority": 0,
+      "commands": [
+        {
+          "type": "contest.close",
+          "args": {
+            "regionId": "R05-11",
+            "contestId": "front-south",
+            "reason": "defense-success"
+          }
+        },
+        {
+          "type": "news.publish",
+          "args": {
+            "text": "VICTORY // Southern Watch has held against the assault.",
+            "textZh": "胜利通报 // 南部警戒成功抵御进攻。",
+            "priority": "high",
+            "regionId": "R05-11"
+          }
+        }
+      ]
+    },
+    {
+      "id": "capture-south",
+      "trigger": {
+        "event": "region.captured"
+      },
+      "when": {
+        "all": [
+          {
+            "path": "event.contestId",
+            "op": "eq",
+            "value": "front-south"
+          }
+        ]
+      },
+      "policy": "once",
+      "priority": 0,
+      "commands": [
+        {
+          "type": "news.publish",
+          "args": {
+            "text": "FRONT UPDATE // Control of Southern Watch has changed.",
+            "textZh": "战线通报 // 南部警戒控制权已发生变化。",
+            "priority": "high",
+            "regionId": "R05-11"
+          }
+        }
+      ]
+    },
+    {
+      "id": "resolved-south",
+      "trigger": {
+        "event": "contest.closed"
+      },
+      "when": {
+        "all": [
+          {
+            "path": "event.contestId",
+            "op": "eq",
+            "value": "front-south"
+          }
+        ]
+      },
+      "policy": "once",
+      "priority": 0,
+      "commands": [
+        {
+          "type": "flag.set",
+          "args": {
+            "key": "resolved-south",
+            "value": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "pressure-reserve",
+      "trigger": {
+        "event": "world.ticked",
+        "everyTicks": 2
+      },
+      "when": {
+        "all": [
+          {
+            "path": "state.regions.R05-17.contest.id",
+            "op": "eq",
+            "value": "front-reserve"
+          }
+        ]
+      },
+      "policy": "per_event",
+      "priority": 0,
+      "commands": [
+        {
+          "type": "contest.adjust",
+          "args": {
+            "regionId": "R05-17",
+            "contestId": "front-reserve",
+            "delta": 40
+          }
+        }
+      ]
+    },
+    {
+      "id": "hold-reserve",
+      "trigger": {
+        "event": "order.completed"
+      },
+      "when": {
+        "all": [
+          {
+            "path": "event.orderId",
+            "op": "eq",
+            "value": "hold-reserve"
+          },
+          {
+            "path": "state.regions.R05-17.contest.id",
+            "op": "eq",
+            "value": "front-reserve"
+          }
+        ]
+      },
+      "policy": "once",
+      "priority": 0,
+      "commands": [
+        {
+          "type": "contest.close",
+          "args": {
+            "regionId": "R05-17",
+            "contestId": "front-reserve",
+            "reason": "defense-success"
+          }
+        },
+        {
+          "type": "news.publish",
+          "args": {
+            "text": "VICTORY // Pacific Relay has held against the assault.",
+            "textZh": "胜利通报 // 太平洋中继成功抵御进攻。",
+            "priority": "high",
+            "regionId": "R05-17"
+          }
+        }
+      ]
+    },
+    {
+      "id": "capture-reserve",
+      "trigger": {
+        "event": "region.captured"
+      },
+      "when": {
+        "all": [
+          {
+            "path": "event.contestId",
+            "op": "eq",
+            "value": "front-reserve"
+          }
+        ]
+      },
+      "policy": "once",
+      "priority": 0,
+      "commands": [
+        {
+          "type": "news.publish",
+          "args": {
+            "text": "FRONT UPDATE // Control of Pacific Relay has changed.",
+            "textZh": "战线通报 // 太平洋中继控制权已发生变化。",
+            "priority": "high",
+            "regionId": "R05-17"
+          }
+        }
+      ]
+    },
+    {
+      "id": "resolved-reserve",
+      "trigger": {
+        "event": "contest.closed"
+      },
+      "when": {
+        "all": [
+          {
+            "path": "event.contestId",
+            "op": "eq",
+            "value": "front-reserve"
+          }
+        ]
+      },
+      "policy": "once",
+      "priority": 0,
+      "commands": [
+        {
+          "type": "flag.set",
+          "args": {
+            "key": "resolved-reserve",
+            "value": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "activate-reserve",
+      "trigger": {
+        "event": "flag.changed"
+      },
+      "when": {
+        "all": [
+          {
+            "path": "event.key",
+            "op": "eq",
+            "value": "resolved-primary"
+          },
+          {
+            "path": "event.value",
+            "op": "eq",
+            "value": true
+          }
+        ]
+      },
+      "policy": "once",
+      "priority": 10,
+      "commands": [
+        {
+          "type": "flag.set",
+          "args": {
+            "key": "phase",
+            "value": 2
+          }
+        },
+        {
+          "type": "contest.open",
+          "args": {
+            "regionId": "R05-17",
+            "contestId": "front-reserve",
+            "attackerFactionId": "vanguard",
+            "target": 1000,
+            "initialProgress": 420
+          }
+        },
+        {
+          "type": "mission.publish",
+          "args": {
+            "offerId": "reserve-aegis",
+            "templateId": "frontline",
+            "regionId": "R05-17",
+            "contestId": "front-reserve",
+            "factionId": "aegis",
+            "expiresAtTick": 240,
+            "name": "Defend Pacific Relay",
+            "nameZh": "保卫太平洋中继"
+          }
+        },
+        {
+          "type": "mission.publish",
+          "args": {
+            "offerId": "reserve-vanguard",
+            "templateId": "frontline",
+            "regionId": "R05-17",
+            "contestId": "front-reserve",
+            "factionId": "vanguard",
+            "expiresAtTick": 240,
+            "name": "Assault Pacific Relay",
+            "nameZh": "进攻太平洋中继"
+          }
+        },
+        {
+          "type": "order.publish",
+          "args": {
+            "orderId": "hold-reserve",
+            "scope": {
+              "factionId": "aegis"
+            },
+            "contestId": "front-reserve",
+            "criteria": {
+              "metric": "wins",
+              "regionIds": [
+                "R05-17"
+              ],
+              "templateIds": [
+                "frontline"
+              ]
+            },
+            "target": 3,
+            "expiresAtTick": 240,
+            "priority": 40,
+            "name": "Hold Pacific Relay",
+            "nameZh": "守住太平洋中继"
+          }
+        },
+        {
+          "type": "news.publish",
+          "args": {
+            "text": "HQ // Pacific Relay: operations authorized.",
+            "textZh": "总部通报 // 太平洋中继：作战行动已获授权。",
+            "priority": "high",
+            "regionId": "R05-17"
+          }
+        }
+      ]
+    },
+    {
+      "id": "campaign-end",
+      "trigger": {
+        "event": "flag.changed"
+      },
+      "when": {
+        "all": [
+          {
+            "path": "state.flags.resolved-primary",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "state.flags.resolved-east",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "state.flags.resolved-south",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "state.flags.resolved-reserve",
+            "op": "eq",
+            "value": true
+          }
+        ]
+      },
+      "policy": "once",
+      "priority": -10,
+      "commands": [
+        {
+          "type": "news.publish",
+          "args": {
+            "text": "OPERATION ZERO // All fronts resolved. Campaign archive available.",
+            "textZh": "零号行动 // 所有战线已结算，战役档案已开放。",
+            "priority": "high"
+          }
+        },
+        {
+          "type": "campaign.finish",
+          "args": {
+            "outcome": "completed",
+            "reason": "all-fronts-resolved"
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,64 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {spawn} from 'node:child_process';
+import {once} from 'node:events';
+import {createServer} from 'node:net';
+import {mkdtemp,rm,readFile} from 'node:fs/promises';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+import {fileURLToPath} from 'node:url';
+const root=fileURLToPath(new URL('../',import.meta.url));
+const delay=ms=>new Promise(r=>setTimeout(r,ms));
+async function port(){
+ const s=createServer();s.listen(0,'127.0.0.1');await once(s,'listening');const p=s.address().port;await new Promise((r,j)=>s.close(e=>e?j(e):r()));return p;
+}
+test('HTTP local runtime: shared missions, subprocess results, phase progression, archive, restart and access checks',{timeout:25000},async()=>{
+ const dir=await mkdtemp(join(tmpdir(),'owdt-http-')),p=await port(),base=`http://127.0.0.1:${p}`;
+ let child,logs='';
+ async function launch(){
+  child=spawn(process.execPath,['apps/server/server.mjs'],{cwd:root,env:{...process.env,OWDT_PORT:String(p),OWDT_DATA_DIR:dir},stdio:['ignore','pipe','pipe']});
+  child.stdout.on('data',d=>logs+=d);child.stderr.on('data',d=>logs+=d);
+  for(let i=0;i<60;i++){
+   if(child.exitCode!==null)throw Error(logs);
+   try{const r=await fetch(base+'/api/session');if(r.ok)return await r.json()}catch{}
+   await delay(50);
+  }
+  throw Error('Server startup failed: '+logs);
+ }
+ async function stop(){
+  if(child&&child.exitCode===null&&child.signalCode===null){const exited=once(child,'exit');child.kill();await exited}
+ }
+ try{
+  let session=await launch();
+  const post=(path,body,headers={})=>fetch(base+path,{method:'POST',headers:{'Content-Type':'application/json','X-OWDT-Token':session.token,...headers},body:JSON.stringify(body)});
+  const json=async(path,body)=>{const r=await post(path,body);assert.ok(r.ok,`${path}: ${r.status} ${r.ok?'':await r.text()}`);return r.json()};
+  const dashboard=async player=>(await fetch(base+'/api/dashboard?player='+player)).json();
+  for(const path of ['/','/style.css','/app.mjs'])assert.equal((await fetch(base+path)).status,200);
+  const m=await fetch(base+'/api/map');assert.equal((await m.json()).regions.length,154);
+  assert.equal((await fetch(base+'/api/map',{headers:{'If-None-Match':m.headers.get('etag')}})).status,304);
+  assert.equal((await post('/api/commands',{},{'X-OWDT-Token':'wrong'})).status,403);
+  assert.equal((await post('/api/commands',{},{Origin:'https://untrusted.invalid'})).status,403);
+  assert.equal((await dashboard('black-crab')).missions.length,3);
+  const a=await json('/api/battles',{playerId:'black-crab',offerId:'primary-aegis',requestId:'http-a'});
+  const b=await json('/api/battles',{playerId:'white-fox',offerId:'primary-aegis',requestId:'http-b'});
+  assert.notEqual(a.id,b.id);
+  const [ra,rb]=await Promise.all([
+   json(`/api/battles/${a.id}/mock-run`,{playerId:'black-crab',outcome:'win'}),
+   json(`/api/battles/${b.id}/mock-run`,{playerId:'white-fox',outcome:'win'})
+  ]);
+  assert.equal(ra.reward,120);assert.equal(rb.reward,120);
+  assert.deepEqual(await json(`/api/battles/${a.id}/mock-run`,{playerId:'black-crab',outcome:'win'}),ra);
+  const c=await json('/api/battles',{playerId:'black-crab',offerId:'primary-aegis',requestId:'http-c'});
+  await json(`/api/battles/${c.id}/mock-run`,{playerId:'black-crab',outcome:'win'});
+  const d=await dashboard('black-crab');assert.equal(d.phase,2);assert.equal(d.player.supply,240);
+  assert.ok(d.missions.some(x=>x.id==='reserve-aegis'));
+  const archive=await (await fetch(base+'/api/activity?type=battle.settled')).json();
+  assert.equal(archive.items.length,3);
+  await json('/api/commands',{commandId:'http-pause',type:'world.pause',args:{}});
+  await json('/api/commands',{commandId:'http-step',type:'world.advance',args:{ticks:1}});
+  const persisted=JSON.parse(await readFile(join(dir,'campaign.json'),'utf8'));
+  await stop();session=await launch();
+  const restored=await dashboard('black-crab');
+  assert.equal(restored.campaignId,persisted.campaignId);assert.equal(restored.tick,1);assert.equal(restored.player.supply,240);assert.equal(restored.paused,true);
+ }finally{await stop();await rm(dir,{recursive:true,force:true})}
+});

@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OpenWDT-X — Strategic Command</title>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<div id="shell">
+  <div class="ambient" aria-hidden="true"></div>
+  <section class="panel player" aria-label="Player">
+    <div class="panel-top"><span class="brand"><span class="signal"></span> OPENWDT-X</span><span class="micro">V 0.0.1</span></div>
+    <div class="profile">
+      <svg viewBox="0 0 48 48" class="emblem" aria-hidden="true"><path d="M24 3 43 14v20L24 45 5 34V14Z M13 16l11 17 11-17 M24 10v23 M10 24h28" fill="none" stroke="currentColor" stroke-width="1.35"/></svg>
+      <div><strong id="callsign">CONNECTING</strong><small id="faction">—</small></div>
+    </div>
+    <select id="playerSelect" aria-label="Local test commander"></select>
+    <div class="tiny dim" data-t="localMode">LOCAL DEMO · MOCK ADAPTER</div>
+  </section>
+
+  <section class="panel campaign" aria-label="Campaign">
+    <div class="panel-top"><button id="menuButton" class="plain"><span class="hamburger">☰</span> <span data-t="menu">MENU</span></button><span id="campaignName" class="eyebrow">OPERATION ZERO</span><span id="clock" class="micro">TICK 000</span></div>
+    <div class="order-label"><span class="diamond"></span><span data-t="major">MAJOR ORDER</span><span id="phase" class="dim">PHASE 01</span></div>
+    <div class="order-heading"><strong id="orderTitle">Awaiting briefing</strong><span id="orderCount" class="mono accent">—</span></div>
+    <div class="meter"><span id="orderProgress"></span></div>
+    <div class="order-foot"><span id="orderDeadline" class="tiny dim">—</span><span id="campaignStatus" class="tiny accent">CONNECTING</span></div>
+  </section>
+
+  <main id="mapPanel" aria-label="World map">
+    <div class="map-top">
+      <div><span class="eyebrow" data-t="mapTitle">GLOBAL THEATER</span><span class="map-caption" id="mapMeta">EARTH / GEOGRAPHIC SECTORS</span></div>
+      <div class="map-badges"><span><i class="legend-dot allied"></i> AEGIS</span><span><i class="legend-dot hostile"></i> VANGUARD</span><span><i class="legend-dot contested"></i> <span data-t="contested">CONTESTED</span></span></div>
+    </div>
+    <div class="map-viewport" id="mapViewport">
+      <svg id="worldMap" viewBox="0 0 1600 780" role="img" aria-label="Interactive geographic world sectors">
+        <defs>
+          <pattern id="hatch" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 0V10" stroke="var(--accent)" stroke-opacity=".38" stroke-width="2"/></pattern>
+          <radialGradient id="ocean"><stop stop-color="var(--ocean)"/><stop offset="1" stop-color="var(--background)"/></radialGradient>
+          <filter id="signalGlow" x="-80%" y="-80%" width="260%" height="260%"><feGaussianBlur stdDeviation="4"/></filter>
+        </defs>
+        <g id="mapOcean"></g><g id="mapGrid"></g><g id="mapRegions"></g><g id="mapContests" pointer-events="none"></g><g id="mapMarkers"></g>
+      </svg>
+      <div class="map-loading" id="mapLoading">ESTABLISHING LINK...</div>
+      <div class="map-crosshair" aria-hidden="true"></div>
+    </div>
+    <div class="map-bottom">
+      <div id="regionReadout" class="readout"><div class="micro dim" data-t="region">REGION INTELLIGENCE</div><strong data-t="selectSector">Select a sector</strong><small data-t="geographic">Geographic grid · no real-world borders</small></div>
+      <div class="map-controls"><button id="zoomOut" title="Zoom out">−</button><span id="zoomLabel" class="mono">100%</span><button id="zoomIn" title="Zoom in">+</button><button id="fitMap" class="micro" data-t="fit">FIT</button></div>
+    </div>
+  </main>
+
+  <section class="panel missions" aria-label="Operations">
+    <div class="panel-top"><span class="eyebrow"><span class="diamond"></span> <span data-t="operations">OPERATIONS</span></span><button id="clearFilter" class="plain micro" data-t="all">ALL</button><span id="missionCount" class="accent mono">00</span></div>
+    <div id="missionFilter" class="tiny dim" data-t="available">AVAILABLE FOR DEPLOYMENT</div>
+    <div id="missionList" class="mission-list"></div>
+    <div id="battleBox" hidden></div>
+  </section>
+
+  <section class="panel command" aria-label="Command center">
+    <div class="panel-top"><span class="eyebrow" data-t="command">COMMAND CENTER</span><span class="micro dim">01</span></div>
+    <button class="nav-item" id="historyButton"><span><span class="nav-icon">▤</span> <span data-t="history">PERSONAL HISTORY</span></span><span>›</span></button>
+    <div class="nav-item future"><span><span class="nav-icon">◇</span> <span data-t="squad">SQUAD</span></span><span data-t="planned">PLANNED</span></div>
+    <div class="nav-item future"><span><span class="nav-icon">⌘</span> <span data-t="alliance">ALLIANCE</span></span><span data-t="planned">PLANNED</span></div>
+    <div class="supply"><div><span class="micro dim" data-t="supply">STRATEGIC SUPPLY</span><strong id="supply" class="mono">0</strong></div><span class="supply-symbol">▰</span></div>
+    <div class="record"><span class="dim" data-t="record">RECORD</span><span id="record" class="mono">0 W / 0 L</span></div>
+  </section>
+
+  <section class="panel activity" aria-label="Theater activity">
+    <div class="panel-top"><span class="eyebrow" data-t="activity">THEATER ACTIVITY</span><span class="signal"></span></div>
+    <div id="activityList" class="activity-list"></div>
+    <button id="archiveButton" class="archive plain"><span data-t="archive">VIEW ARCHIVE</span><span>↗</span></button>
+  </section>
+
+  <footer class="ticker" aria-label="Headquarters news">
+    <div class="ticker-label"><span class="signal"></span><span data-t="broadcast">HQ BROADCAST</span></div>
+    <div class="ticker-window"><div id="tickerText">/// Establishing communications ...</div></div>
+    <button class="plain ticker-pause" id="tickerPause" title="Pause news">Ⅱ</button>
+  </footer>
+  <div id="toast" role="status" hidden></div>
+</div>
+
+<dialog id="menuDialog" class="modal">
+  <div class="modal-head"><span class="eyebrow" data-t="menu">MENU</span><button class="plain close" data-close="menuDialog" aria-label="Close">×</button></div>
+  <div class="modal-body">
+    <label class="form-label" for="themeSelect" data-t="theme">INTERFACE THEME</label><select id="themeSelect"></select>
+    <label class="form-label" for="languageSelect" data-t="language">LANGUAGE</label><select id="languageSelect"><option value="en">English</option><option value="zh">简体中文</option></select>
+    <div class="form-label" data-t="clockControl">WORLD CLOCK · LOCAL OWNER</div>
+    <div class="button-row"><button id="pauseButton" data-t="pause">PAUSE</button><button id="resumeButton" data-t="resume">RESUME</button><button id="advanceButton" data-t="advance">+ 1 TICK</button></div>
+    <button id="refreshButton" data-t="refresh">REFRESH WORLD</button>
+    <button id="consoleButton" data-t="console">WORLD COMMAND CONSOLE</button>
+    <button id="resetButton" class="danger" data-t="reset">START NEW CAMPAIGN</button>
+    <p class="tiny dim" data-t="demoNote">Local prototype. Simulated battles only. No LLM, no public authentication, no real-game integration yet.</p>
+  </div>
+</dialog>
+<dialog id="missionDialog" class="modal">
+  <div class="modal-head"><span class="eyebrow" data-t="briefing">OPERATION BRIEFING</span><button class="plain close" data-close="missionDialog" aria-label="Close">×</button></div>
+  <div class="modal-body" id="missionDetail"></div>
+</dialog>
+<dialog id="historyDialog" class="modal wide">
+  <div class="modal-head"><span class="eyebrow" data-t="history">PERSONAL HISTORY</span><button class="plain close" data-close="historyDialog" aria-label="Close">×</button></div>
+  <div class="modal-body" id="historyList"></div>
+</dialog>
+<dialog id="archiveDialog" class="modal wide">
+  <div class="modal-head"><span class="eyebrow" data-t="archive">THEATER ARCHIVE</span><button class="plain close" data-close="archiveDialog" aria-label="Close">×</button></div>
+  <div class="modal-body">
+    <div class="archive-filters">
+      <select id="archiveRegion" aria-label="Filter by region"></select>
+      <select id="archiveType" aria-label="Filter by event"></select>
+      <select id="archivePlayer" aria-label="Filter by player"></select>
+      <button id="archiveSearch" data-t="search">SEARCH</button>
+    </div>
+    <div id="archiveList"></div><button id="archiveMore" data-t="older" hidden>OLDER EVENTS</button>
+  </div>
+</dialog>
+<dialog id="consoleDialog" class="modal wide">
+  <div class="modal-head"><span class="eyebrow" data-t="console">WORLD COMMAND CONSOLE</span><button class="plain close" data-close="consoleDialog" aria-label="Close">×</button></div>
+  <div class="modal-body">
+    <p class="dim tiny" data-t="consoleNote">Local-owner test console. Validated JSON commands only; no arbitrary code execution.</p>
+    <textarea id="commandInput" rows="10" spellcheck="false" aria-label="World command">{
+  "type": "news.publish",
+  "args": {
+    "text": "HQ // All sectors stand by.",
+    "textZh": "总部 // 所有地区保持待命。",
+    "priority": "high"
+  }
+}</textarea>
+    <button id="executeCommand" data-t="execute">EXECUTE COMMAND</button><pre id="commandOutput"></pre>
+  </div>
+</dialog>
+<script type="module" src="/app.mjs"></script>
+</body>
+</html>

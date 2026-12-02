@@ -1,0 +1,62 @@
+[
+  {
+    "id": "command-default",
+    "name": "Command / Default",
+    "nameZh": "默认终端",
+    "tokens": {
+      "background": "#0d171c",
+      "panel": "#16262a",
+      "line": "#47675e",
+      "text": "#d1e5dc",
+      "text-muted": "#8cafaa",
+      "accent": "#e2bc79",
+      "glow": "#8cbfb3",
+      "ocean": "#112329"
+    }
+  },
+  {
+    "id": "allied-blue",
+    "name": "Allied / Blue",
+    "nameZh": "盟军冷蓝",
+    "tokens": {
+      "background": "#101b2b",
+      "panel": "#182b40",
+      "line": "#486783",
+      "text": "#e0eaf4",
+      "text-muted": "#89adc9",
+      "accent": "#e2ce85",
+      "glow": "#79bad8",
+      "ocean": "#152638"
+    }
+  },
+  {
+    "id": "soviet-red",
+    "name": "Soviet / Copper",
+    "nameZh": "苏军暖铜",
+    "tokens": {
+      "background": "#211416",
+      "panel": "#301c1e",
+      "line": "#78504c",
+      "text": "#f1dfd2",
+      "text-muted": "#c08e79",
+      "accent": "#e4b76d",
+      "glow": "#e2a084",
+      "ocean": "#251d20"
+    }
+  },
+  {
+    "id": "yuri-violet",
+    "name": "Yuri / Violet",
+    "nameZh": "尤里深紫",
+    "tokens": {
+      "background": "#1b1428",
+      "panel": "#2a2039",
+      "line": "#6b507f",
+      "text": "#e9dff4",
+      "text-muted": "#b098c9",
+      "accent": "#c8e18a",
+      "glow": "#bfa4dc",
+      "ocean": "#211a30"
+    }
+  }
+]
