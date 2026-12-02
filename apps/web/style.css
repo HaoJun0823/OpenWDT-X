@@ -65,3 +65,23 @@ button.plain{background:none;border:0;padding:2px;color:var(--text-muted)}button
 @media(max-width:800px){#shell{height:auto;min-height:100dvh;overflow:visible;display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:12px 12px 48px}.panel{position:relative;inset:auto!important;width:auto;max-height:none;min-width:0}.player{grid-column:1}.campaign{grid-column:2}.campaign .eyebrow{font-size:9px;letter-spacing:.04em}.campaign .panel-top{flex-wrap:wrap;gap:4px}#mapPanel{position:relative;inset:auto!important;grid-column:1/-1;height:clamp(300px,55vw,460px)}.map-top{flex-wrap:wrap}.missions{grid-column:1/-1}.mission-list{max-height:260px}.command,.activity{grid-column:1/-1}.activity-list{max-height:220px}.ticker{position:fixed}.order-heading strong{white-space:normal;font-size:15px}.order-foot{flex-wrap:wrap}}
 @media(max-width:460px){#shell{display:flex;flex-direction:column}.player,.campaign{width:100%}#mapPanel{height:360px}.map-top .map-badges{font-size:8px}.map-controls{gap:0}.map-controls button{padding:3px 6px}.map-bottom{padding:6px 0}.readout strong{font-size:12px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* Planetary Command — the global map is a real spherical coordinate system. */
+#mapPanel{inset:151px 232px 66px 184px}
+.map-top{flex-wrap:wrap;gap:5px 10px}
+.map-tools{display:flex;gap:5px;align-items:center;min-width:0}
+.map-tools select{font-size:10px;max-width:190px;padding:5px 8px;min-width:0}
+.map-badges{flex-basis:100%;justify-content:center}
+.globe-host{position:absolute;inset:0;overflow:hidden;touch-action:none;isolation:isolate}
+.globe-surface,.globe-overlay{display:block;position:absolute;inset:0;width:100%;height:100%}
+.globe-overlay{cursor:grab;touch-action:none;outline-offset:-3px}.globe-overlay:active{cursor:grabbing}
+.map-viewport{background:radial-gradient(ellipse at center,color-mix(in srgb,var(--ocean) 42%,transparent),transparent 70%)}
+.map-loading{pointer-events:none}
+@media(min-width:1600px){#mapPanel{inset:155px 260px 66px 220px}}
+@media(max-width:1100px){#mapPanel{inset:151px 205px 65px 159px}}
+@media(max-width:800px){#mapPanel{position:relative;inset:auto!important;height:clamp(400px,73vw,570px)}.map-tools select{max-width:160px}}
+@media(max-width:460px){#mapPanel{height:405px}.map-tools select{max-width:143px}}
+
+@media(min-width:801px){
+ #mapPanel{left:calc(var(--left) + 2 * var(--edge));right:calc(var(--right) + 2 * var(--edge));bottom:60px}
+}

@@ -3,22 +3,23 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {CampaignEngine,validateContent} from '../packages/core/engine.mjs';
 import {mockAdapter} from '../packages/adapters/mock/index.mjs';
-const map=JSON.parse(readFileSync(new URL('../content/maps/earth.json',import.meta.url)));
+const map=JSON.parse(readFileSync(new URL('../content/maps/earth/planet.json',import.meta.url)));
 const scenario=JSON.parse(readFileSync(new URL('../content/scenarios/operation-zero.json',import.meta.url)));
 const make=(options={})=>new CampaignEngine({map,scenario,...options});
 const result=(id,outcome='win')=>({battleId:id,outcome,trustClass:'mock-local'});
 const claim=(engine,player,offer,key)=>engine.claim(player,offer,key);
 const win=(engine,player,offer,key)=>{const b=claim(engine,player,offer,key);return engine.settle(player,b.id,result(b.id))};
 const command=(engine,id,type,args={},role='local-owner')=>engine.command({commandId:id,type,args},role);
-test('global map: pure geographic sectors and valid symmetric grid links',()=>{
+test('global spherical map: area coverage, geography-only names and symmetric links',()=>{
  assert.equal(validateContent(map,scenario),true);
- assert.equal(map.regions.length,154);
- assert.equal(map.regions.filter(r=>r.bounds[1]===-90).length,18);
+ assert.equal(map.regions.length,653);
+ const a=map.regions.reduce((n,r)=>n+r.areaSteradians,0);
+ assert.ok(Math.abs(a-4*Math.PI)<.0001);
+ assert.ok(map.regions.some(r=>r.lat<-80));assert.ok(map.regions.some(r=>r.lat>80));
+ assert.ok(map.regions.some(r=>r.id==='taiwan'));assert.ok(map.regions.some(r=>r.id==='zhejiang'));
  for(const r of map.regions){
-  assert.match(r.id,/^R\d\d-\d\d$/);
-  assert.equal(r.country,undefined);
-  assert.equal(r.countryCode,undefined);
-  assert.equal(r.bounds[2]-r.bounds[0],20);
+  assert.equal(r.country,undefined);assert.equal(r.countryCode,undefined);
+  assert.ok(Math.abs(Math.hypot(...r.center)-1)<.0001);
   for(const n of r.neighbors)assert.ok(map.regions.find(x=>x.id===n).neighbors.includes(r.id));
  }
 });
@@ -40,7 +41,7 @@ test('same mission can be claimed independently, duplicate claims and results id
  const s=e.settle('black-crab',a.id,result(a.id));
  assert.deepEqual(e.settle('black-crab',a.id,result(a.id)),s);
  assert.equal(e.state.players['black-crab'].supply,120);
- assert.equal(e.state.regions['R09-04'].contest.progress,240);
+ assert.equal(e.state.regions['great-basin'].contest.progress,240);
  assert.throws(()=>e.settle('black-crab',a.id,result(a.id,'loss')),/Conflicting result/);
  assert.throws(()=>e.settle('red-raven',b.id,result(b.id)),/owner mismatch/);
  e.settle('white-fox',b.id,result(b.id));
@@ -50,21 +51,21 @@ test('major order closes front, opens new stage; late battle cannot modify close
  const e=make(),late=claim(e,'red-raven','primary-vanguard','late-attempt');
  win(e,'black-crab','primary-aegis','a1');win(e,'white-fox','primary-aegis','a2');win(e,'black-crab','primary-aegis','a3');
  assert.equal(e.state.orders['hold-primary'].status,'completed');
- assert.equal(e.state.regions['R09-04'].contest,null);
+ assert.equal(e.state.regions['great-basin'].contest,null);
  assert.equal(e.state.flags.phase,2);
- assert.equal(e.state.regions['R05-17'].contest.id,'front-reserve');
+ assert.equal(e.state.regions['eastern-australia'].contest.id,'front-reserve');
  assert.equal(e.state.offers['reserve-aegis'].status,'open');
  const settlement=e.settle('red-raven',late.id,result(late.id));
  assert.equal(settlement.appliedContestDelta,0);
  assert.equal(e.state.players['red-raven'].supply,120);
- assert.equal(e.state.regions['R09-04'].ownerFactionId,'aegis');
+ assert.equal(e.state.regions['great-basin'].ownerFactionId,'aegis');
 });
 test('attacker capture happens once and only changes fictional sector control',()=>{
  const e=make();
  for(let i=0;i<4;i++)win(e,'red-raven','primary-vanguard',`attack-${i}`);
- assert.equal(e.state.regions['R09-04'].ownerFactionId,'vanguard');
- assert.equal(e.state.regions['R09-04'].contest,null);
- assert.equal(e.state.events.filter(x=>x.type==='region.captured'&&x.payload.regionId==='R09-04').length,1);
+ assert.equal(e.state.regions['great-basin'].ownerFactionId,'vanguard');
+ assert.equal(e.state.regions['great-basin'].contest,null);
+ assert.equal(e.state.events.filter(x=>x.type==='region.captured'&&x.payload.regionId==='great-basin').length,1);
  assert.throws(()=>claim(e,'red-raven','primary-vanguard','attack-later'),/Offer unavailable/);
 });
 test('world clock pause and manual tick; local-only commands are restricted',()=>{
@@ -74,7 +75,7 @@ test('world clock pause and manual tick; local-only commands are restricted',()=
  command(e,'pause','world.pause');
  assert.equal(e.tick(),false);assert.equal(e.state.tick,0);
  command(e,'step','world.advance',{ticks:2});
- assert.equal(e.state.tick,2);assert.equal(e.state.regions['R09-04'].contest.progress,460);
+ assert.equal(e.state.tick,2);assert.equal(e.state.regions['great-basin'].contest.progress,460);
  const revision=e.state.revision;
  command(e,'step','world.advance',{ticks:2});
  assert.equal(e.state.revision,revision);
@@ -113,7 +114,7 @@ test('expired or aborted attempts cannot settle; crash is not a loss',()=>{
 test('archive filtering and pagination use stable sequence',()=>{
  const e=make();
  win(e,'black-crab','primary-aegis','archive-a');
- const p=e.activity({type:'battle.settled',playerId:'black-crab',regionId:'R09-04'});
+ const p=e.activity({type:'battle.settled',playerId:'black-crab',regionId:'great-basin'});
  assert.equal(p.items.length,1);
  const first=e.activity({limit:2}),second=e.activity({limit:2,before:first.next});
  assert.ok(first.items.at(-1).sequence>second.items[0].sequence);

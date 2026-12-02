@@ -1,0 +1,1335 @@
+{
+  "schemaVersion": 1,
+  "id": "lunar-watch",
+  "version": "0.2.0",
+  "name": "Lunar Watch",
+  "nameZh": "月面守望",
+  "mapId": "moon-sphere",
+  "themeId": "command-default",
+  "description": "Fictional exercise; geographic names are locator labels, not administrative boundaries or sovereignty.",
+  "descriptionZh": "虚构演练战役；地区名称仅用于定位，游戏地块不代表现实行政边界或主权。",
+  "clock": {
+    "tickSeconds": 60
+  },
+  "adapterId": "mock",
+  "leaseSeconds": 7200,
+  "factions": [
+    {
+      "id": "aegis",
+      "name": "Aegis",
+      "nameZh": "守望者",
+      "color": "#385f61",
+      "playerJoinable": true
+    },
+    {
+      "id": "vanguard",
+      "name": "Vanguard",
+      "nameZh": "先锋者",
+      "color": "#704a45",
+      "playerJoinable": true
+    }
+  ],
+  "players": [
+    {
+      "id": "black-crab",
+      "name": "Black Crab",
+      "nameZh": "黑色螃蟹",
+      "factionId": "aegis"
+    },
+    {
+      "id": "white-fox",
+      "name": "White Fox",
+      "nameZh": "白狐",
+      "factionId": "aegis"
+    },
+    {
+      "id": "red-raven",
+      "name": "Red Raven",
+      "nameZh": "红渡鸦",
+      "factionId": "vanguard"
+    }
+  ],
+  "initialOwners": {
+    "mare-imbrium": "aegis",
+    "oceanus-procellarum": "aegis",
+    "mare-tranquillitatis": "vanguard",
+    "mare-serenitatis": "vanguard",
+    "mare-crisium": "vanguard",
+    "mare-fecunditatis": "vanguard",
+    "mare-nectaris": "vanguard",
+    "mare-nubium": "aegis",
+    "mare-humorum": "aegis",
+    "mare-orientale": "aegis",
+    "tycho": "aegis",
+    "copernicus": "aegis",
+    "south-pole": "aegis",
+    "north-pole": "aegis",
+    "aitken-basin": "vanguard",
+    "mare-moscoviense": "aegis",
+    "m-0001": "aegis",
+    "m-0002": "vanguard",
+    "m-0003": "aegis",
+    "m-0004": "aegis",
+    "m-0005": "vanguard",
+    "m-0006": "vanguard",
+    "m-0007": "aegis",
+    "m-0008": "aegis",
+    "m-0009": "vanguard",
+    "m-0010": "vanguard",
+    "m-0011": "aegis",
+    "m-0012": "vanguard",
+    "m-0013": "aegis",
+    "m-0014": "vanguard",
+    "m-0015": "aegis",
+    "m-0016": "aegis",
+    "m-0017": "vanguard",
+    "m-0018": "vanguard",
+    "m-0019": "aegis",
+    "m-0020": "aegis",
+    "m-0021": "vanguard",
+    "m-0022": "vanguard",
+    "m-0023": "aegis",
+    "m-0024": "aegis",
+    "m-0025": "vanguard",
+    "m-0026": "vanguard",
+    "m-0027": "aegis",
+    "m-0028": "vanguard",
+    "m-0029": "aegis",
+    "m-0030": "aegis",
+    "m-0031": "vanguard",
+    "m-0032": "aegis",
+    "m-0033": "aegis",
+    "m-0034": "vanguard",
+    "m-0035": "vanguard",
+    "m-0036": "aegis",
+    "m-0037": "aegis",
+    "m-0038": "vanguard",
+    "m-0039": "vanguard",
+    "m-0040": "aegis",
+    "m-0041": "aegis",
+    "m-0042": "vanguard",
+    "m-0043": "vanguard",
+    "m-0044": "aegis",
+    "m-0045": "vanguard",
+    "m-0046": "aegis",
+    "m-0047": "aegis",
+    "m-0048": "vanguard",
+    "m-0049": "vanguard",
+    "m-0050": "aegis",
+    "m-0051": "aegis",
+    "m-0052": "vanguard",
+    "m-0053": "vanguard",
+    "m-0054": "aegis",
+    "m-0055": "aegis",
+    "m-0056": "vanguard",
+    "m-0057": "vanguard",
+    "m-0058": "aegis",
+    "m-0059": "vanguard",
+    "m-0060": "aegis",
+    "m-0061": "aegis",
+    "m-0062": "vanguard",
+    "m-0063": "vanguard",
+    "m-0064": "aegis",
+    "m-0065": "aegis",
+    "m-0066": "vanguard",
+    "m-0067": "vanguard",
+    "m-0068": "aegis",
+    "m-0069": "aegis",
+    "m-0070": "vanguard",
+    "m-0071": "aegis",
+    "m-0072": "aegis",
+    "m-0073": "vanguard",
+    "m-0074": "vanguard",
+    "m-0075": "aegis",
+    "m-0076": "aegis",
+    "m-0077": "vanguard",
+    "m-0078": "vanguard",
+    "m-0079": "aegis",
+    "m-0080": "vanguard",
+    "m-0081": "aegis",
+    "m-0082": "aegis",
+    "m-0083": "vanguard",
+    "m-0084": "vanguard",
+    "m-0085": "aegis",
+    "m-0086": "aegis",
+    "m-0087": "vanguard",
+    "m-0088": "vanguard",
+    "m-0089": "aegis",
+    "m-0090": "aegis",
+    "m-0091": "vanguard",
+    "m-0092": "vanguard",
+    "m-0093": "aegis",
+    "m-0094": "aegis",
+    "m-0095": "vanguard",
+    "m-0096": "vanguard",
+    "m-0097": "aegis",
+    "m-0098": "aegis",
+    "m-0099": "vanguard",
+    "m-0100": "vanguard",
+    "m-0101": "aegis",
+    "m-0102": "aegis",
+    "m-0103": "vanguard",
+    "m-0104": "vanguard",
+    "m-0105": "aegis",
+    "m-0106": "vanguard",
+    "m-0107": "vanguard",
+    "m-0108": "aegis",
+    "m-0109": "vanguard",
+    "m-0110": "vanguard",
+    "m-0111": "aegis",
+    "m-0112": "aegis",
+    "m-0113": "vanguard",
+    "m-0114": "vanguard",
+    "m-0115": "aegis",
+    "m-0116": "aegis",
+    "m-0117": "vanguard",
+    "m-0118": "vanguard",
+    "m-0119": "aegis",
+    "m-0120": "aegis",
+    "m-0121": "aegis",
+    "m-0122": "aegis",
+    "m-0123": "vanguard",
+    "m-0124": "vanguard",
+    "m-0125": "vanguard",
+    "m-0126": "aegis",
+    "m-0127": "aegis",
+    "m-0128": "vanguard",
+    "m-0129": "vanguard",
+    "m-0130": "aegis",
+    "m-0131": "aegis",
+    "m-0132": "vanguard",
+    "m-0133": "vanguard",
+    "m-0134": "aegis",
+    "m-0135": "aegis",
+    "m-0136": "aegis",
+    "m-0137": "vanguard",
+    "m-0138": "vanguard",
+    "m-0139": "vanguard",
+    "m-0140": "aegis",
+    "m-0141": "aegis",
+    "m-0142": "vanguard",
+    "m-0143": "vanguard",
+    "m-0144": "aegis",
+    "m-0145": "aegis",
+    "m-0146": "vanguard",
+    "m-0147": "vanguard",
+    "m-0148": "aegis",
+    "m-0149": "aegis",
+    "m-0150": "vanguard",
+    "m-0151": "vanguard",
+    "m-0152": "aegis",
+    "m-0153": "aegis",
+    "m-0154": "aegis",
+    "m-0155": "aegis",
+    "m-0156": "vanguard",
+    "m-0157": "vanguard",
+    "m-0158": "vanguard",
+    "m-0159": "vanguard",
+    "m-0160": "aegis",
+    "m-0161": "aegis",
+    "m-0162": "vanguard",
+    "m-0163": "aegis",
+    "m-0164": "aegis",
+    "m-0165": "aegis",
+    "m-0166": "aegis",
+    "m-0167": "aegis",
+    "m-0168": "aegis",
+    "m-0169": "aegis",
+    "m-0170": "aegis",
+    "m-0171": "aegis",
+    "m-0172": "aegis",
+    "m-0173": "aegis",
+    "m-0174": "aegis",
+    "m-0175": "vanguard",
+    "m-0176": "vanguard",
+    "m-0177": "vanguard",
+    "m-0178": "vanguard",
+    "m-0179": "vanguard",
+    "m-0180": "vanguard",
+    "m-0181": "vanguard",
+    "m-0182": "vanguard",
+    "m-0183": "vanguard",
+    "m-0184": "vanguard",
+    "m-0185": "vanguard",
+    "m-0186": "vanguard",
+    "m-0187": "aegis",
+    "m-0188": "aegis",
+    "m-0189": "vanguard",
+    "m-0190": "vanguard",
+    "m-0191": "aegis",
+    "m-0192": "aegis",
+    "m-0193": "aegis",
+    "m-0194": "aegis",
+    "m-0195": "vanguard",
+    "m-0196": "vanguard",
+    "m-0197": "vanguard",
+    "m-0198": "aegis",
+    "m-0199": "aegis",
+    "m-0200": "vanguard",
+    "m-0201": "vanguard",
+    "m-0202": "aegis",
+    "m-0203": "aegis",
+    "m-0204": "vanguard",
+    "m-0205": "vanguard",
+    "m-0206": "aegis",
+    "m-0207": "aegis",
+    "m-0208": "vanguard",
+    "m-0209": "vanguard",
+    "m-0210": "aegis",
+    "m-0211": "aegis",
+    "m-0212": "aegis",
+    "m-0213": "vanguard",
+    "m-0214": "vanguard",
+    "m-0215": "vanguard",
+    "m-0216": "aegis",
+    "m-0217": "vanguard",
+    "m-0218": "vanguard",
+    "m-0219": "aegis",
+    "m-0220": "aegis",
+    "m-0221": "vanguard",
+    "m-0222": "vanguard",
+    "m-0223": "aegis",
+    "m-0224": "aegis",
+    "m-0225": "aegis",
+    "m-0226": "aegis",
+    "m-0227": "vanguard",
+    "m-0228": "vanguard",
+    "m-0229": "vanguard",
+    "m-0230": "vanguard",
+    "m-0231": "aegis",
+    "m-0232": "aegis",
+    "m-0233": "vanguard",
+    "m-0234": "vanguard",
+    "m-0235": "aegis",
+    "m-0236": "aegis",
+    "m-0237": "vanguard",
+    "m-0238": "vanguard",
+    "m-0239": "aegis",
+    "m-0240": "vanguard",
+    "m-0241": "aegis",
+    "m-0242": "vanguard",
+    "m-0243": "aegis",
+    "m-0244": "aegis",
+    "m-0245": "vanguard",
+    "m-0246": "vanguard",
+    "m-0247": "aegis",
+    "m-0248": "aegis",
+    "m-0249": "vanguard",
+    "m-0250": "aegis",
+    "m-0251": "aegis",
+    "m-0252": "vanguard",
+    "m-0253": "vanguard",
+    "m-0254": "aegis",
+    "m-0255": "aegis",
+    "m-0256": "vanguard",
+    "m-0257": "vanguard",
+    "m-0258": "aegis",
+    "m-0259": "aegis",
+    "m-0260": "vanguard",
+    "m-0261": "aegis",
+    "m-0262": "aegis",
+    "m-0263": "vanguard",
+    "m-0264": "vanguard",
+    "m-0265": "aegis",
+    "m-0266": "aegis",
+    "m-0267": "vanguard",
+    "m-0268": "vanguard",
+    "m-0269": "aegis",
+    "m-0270": "vanguard",
+    "m-0271": "aegis",
+    "m-0272": "aegis",
+    "m-0273": "vanguard",
+    "m-0274": "vanguard",
+    "m-0275": "aegis",
+    "m-0276": "vanguard",
+    "m-0277": "vanguard",
+    "m-0278": "aegis",
+    "m-0279": "aegis",
+    "m-0280": "aegis",
+    "m-0281": "vanguard",
+    "m-0282": "aegis",
+    "m-0283": "aegis",
+    "m-0284": "vanguard",
+    "m-0285": "vanguard",
+    "m-0286": "aegis",
+    "m-0287": "aegis",
+    "m-0288": "vanguard",
+    "m-0289": "vanguard",
+    "m-0290": "aegis",
+    "m-0291": "vanguard",
+    "m-0292": "aegis",
+    "m-0293": "aegis",
+    "m-0294": "vanguard",
+    "m-0295": "vanguard",
+    "m-0296": "aegis",
+    "m-0297": "aegis",
+    "m-0298": "vanguard",
+    "m-0299": "vanguard",
+    "m-0300": "aegis",
+    "m-0301": "aegis",
+    "m-0302": "vanguard",
+    "m-0303": "vanguard",
+    "m-0304": "aegis",
+    "m-0305": "vanguard",
+    "m-0306": "aegis",
+    "m-0307": "aegis",
+    "m-0308": "vanguard",
+    "m-0309": "vanguard",
+    "m-0310": "aegis",
+    "m-0311": "aegis",
+    "m-0312": "vanguard",
+    "m-0313": "vanguard",
+    "m-0314": "aegis",
+    "m-0315": "aegis",
+    "m-0316": "vanguard",
+    "m-0317": "vanguard",
+    "m-0318": "aegis",
+    "m-0319": "aegis",
+    "m-0320": "vanguard",
+    "m-0321": "vanguard",
+    "m-0322": "aegis",
+    "m-0323": "vanguard",
+    "m-0324": "aegis",
+    "m-0325": "aegis",
+    "m-0326": "vanguard",
+    "m-0327": "vanguard",
+    "m-0328": "aegis",
+    "m-0329": "aegis",
+    "m-0330": "vanguard",
+    "m-0331": "vanguard",
+    "m-0332": "aegis",
+    "m-0333": "aegis",
+    "m-0334": "vanguard",
+    "m-0335": "vanguard",
+    "m-0336": "aegis",
+    "m-0337": "vanguard",
+    "m-0338": "aegis",
+    "m-0339": "vanguard",
+    "m-0340": "aegis",
+    "m-0341": "aegis",
+    "m-0342": "vanguard",
+    "m-0343": "vanguard",
+    "m-0344": "aegis",
+    "m-0345": "aegis",
+    "m-0346": "vanguard",
+    "m-0347": "vanguard",
+    "m-0348": "aegis",
+    "m-0349": "vanguard"
+  },
+  "initialFlags": {
+    "phase": 1,
+    "resolved-primary": false,
+    "resolved-east": false,
+    "resolved-south": false,
+    "resolved-reserve": false
+  },
+  "regionAliases": {
+    "mare-imbrium": {
+      "name": "Imbrium Shield",
+      "nameZh": "雨海屏障"
+    },
+    "mare-tranquillitatis": {
+      "name": "Tranquility Front",
+      "nameZh": "静海锋线"
+    },
+    "tycho": {
+      "name": "Tycho Watch",
+      "nameZh": "第谷警戒"
+    },
+    "mare-moscoviense": {
+      "name": "Far-side Relay",
+      "nameZh": "背面中继"
+    }
+  },
+  "templates": [
+    {
+      "id": "frontline",
+      "adapterId": "mock",
+      "difficulty": "standard",
+      "reward": {
+        "win": 120,
+        "loss": 20,
+        "draw": 40
+      },
+      "contribution": {
+        "win": 180,
+        "loss": 0,
+        "draw": 0
+      },
+      "objectives": [
+        "victory"
+      ]
+    }
+  ],
+  "rules": [
+    {
+      "id": "initial-fronts",
+      "trigger": {
+        "event": "campaign.started"
+      },
+      "when": {
+        "all": []
+      },
+      "policy": "once",
+      "priority": 0,
+      "commands": [
+        {
+          "type": "contest.open",
+          "args": {
+            "regionId": "mare-imbrium",
+            "contestId": "front-primary",
+            "attackerFactionId": "vanguard",
+            "target": 1000,
+            "initialProgress": 420
+          }
+        },
+        {
+          "type": "mission.publish",
+          "args": {
+            "offerId": "primary-aegis",
+            "templateId": "frontline",
+            "regionId": "mare-imbrium",
+            "contestId": "front-primary",
+            "factionId": "aegis",
+            "expiresAtTick": 120,
+            "name": "Defend Imbrium Shield",
+            "nameZh": "保卫雨海屏障"
+          }
+        },
+        {
+          "type": "mission.publish",
+          "args": {
+            "offerId": "primary-vanguard",
+            "templateId": "frontline",
+            "regionId": "mare-imbrium",
+            "contestId": "front-primary",
+            "factionId": "vanguard",
+            "expiresAtTick": 120,
+            "name": "Assault Imbrium Shield",
+            "nameZh": "进攻雨海屏障"
+          }
+        },
+        {
+          "type": "order.publish",
+          "args": {
+            "orderId": "hold-primary",
+            "scope": {
+              "factionId": "aegis"
+            },
+            "contestId": "front-primary",
+            "criteria": {
+              "metric": "wins",
+              "regionIds": [
+                "mare-imbrium"
+              ],
+              "templateIds": [
+                "frontline"
+              ]
+            },
+            "target": 3,
+            "expiresAtTick": 120,
+            "priority": 30,
+            "name": "Hold Imbrium Shield",
+            "nameZh": "守住雨海屏障"
+          }
+        },
+        {
+          "type": "news.publish",
+          "args": {
+            "text": "HQ // Imbrium Shield: operations authorized.",
+            "textZh": "总部通报 // 雨海屏障：作战行动已获授权。",
+            "priority": "high",
+            "regionId": "mare-imbrium"
+          }
+        },
+        {
+          "type": "contest.open",
+          "args": {
+            "regionId": "mare-tranquillitatis",
+            "contestId": "front-east",
+            "attackerFactionId": "aegis",
+            "target": 1000,
+            "initialProgress": 420
+          }
+        },
+        {
+          "type": "mission.publish",
+          "args": {
+            "offerId": "east-vanguard",
+            "templateId": "frontline",
+            "regionId": "mare-tranquillitatis",
+            "contestId": "front-east",
+            "factionId": "vanguard",
+            "expiresAtTick": 120,
+            "name": "Defend Tranquility Front",
+            "nameZh": "保卫静海锋线"
+          }
+        },
+        {
+          "type": "mission.publish",
+          "args": {
+            "offerId": "east-aegis",
+            "templateId": "frontline",
+            "regionId": "mare-tranquillitatis",
+            "contestId": "front-east",
+            "factionId": "aegis",
+            "expiresAtTick": 120,
+            "name": "Assault Tranquility Front",
+            "nameZh": "进攻静海锋线"
+          }
+        },
+        {
+          "type": "order.publish",
+          "args": {
+            "orderId": "hold-east",
+            "scope": {
+              "factionId": "vanguard"
+            },
+            "contestId": "front-east",
+            "criteria": {
+              "metric": "wins",
+              "regionIds": [
+                "mare-tranquillitatis"
+              ],
+              "templateIds": [
+                "frontline"
+              ]
+            },
+            "target": 3,
+            "expiresAtTick": 120,
+            "priority": 10,
+            "name": "Hold Tranquility Front",
+            "nameZh": "守住静海锋线"
+          }
+        },
+        {
+          "type": "news.publish",
+          "args": {
+            "text": "HQ // Tranquility Front: operations authorized.",
+            "textZh": "总部通报 // 静海锋线：作战行动已获授权。",
+            "priority": "high",
+            "regionId": "mare-tranquillitatis"
+          }
+        },
+        {
+          "type": "contest.open",
+          "args": {
+            "regionId": "tycho",
+            "contestId": "front-south",
+            "attackerFactionId": "vanguard",
+            "target": 1000,
+            "initialProgress": 420
+          }
+        },
+        {
+          "type": "mission.publish",
+          "args": {
+            "offerId": "south-aegis",
+            "templateId": "frontline",
+            "regionId": "tycho",
+            "contestId": "front-south",
+            "factionId": "aegis",
+            "expiresAtTick": 120,
+            "name": "Defend Tycho Watch",
+            "nameZh": "保卫第谷警戒"
+          }
+        },
+        {
+          "type": "mission.publish",
+          "args": {
+            "offerId": "south-vanguard",
+            "templateId": "frontline",
+            "regionId": "tycho",
+            "contestId": "front-south",
+            "factionId": "vanguard",
+            "expiresAtTick": 120,
+            "name": "Assault Tycho Watch",
+            "nameZh": "进攻第谷警戒"
+          }
+        },
+        {
+          "type": "order.publish",
+          "args": {
+            "orderId": "hold-south",
+            "scope": {
+              "factionId": "aegis"
+            },
+            "contestId": "front-south",
+            "criteria": {
+              "metric": "wins",
+              "regionIds": [
+                "tycho"
+              ],
+              "templateIds": [
+                "frontline"
+              ]
+            },
+            "target": 3,
+            "expiresAtTick": 120,
+            "priority": 20,
+            "name": "Hold Tycho Watch",
+            "nameZh": "守住第谷警戒"
+          }
+        },
+        {
+          "type": "news.publish",
+          "args": {
+            "text": "HQ // Tycho Watch: operations authorized.",
+            "textZh": "总部通报 // 第谷警戒：作战行动已获授权。",
+            "priority": "high",
+            "regionId": "tycho"
+          }
+        },
+        {
+          "type": "news.publish",
+          "args": {
+            "text": "LUNAR WATCH // Commanders, report to the global operations network.",
+            "textZh": "月面守望 // 全体指挥官向全球行动网络报到。",
+            "priority": "high"
+          }
+        }
+      ]
+    },
+    {
+      "id": "pressure-primary",
+      "trigger": {
+        "event": "world.ticked",
+        "everyTicks": 2
+      },
+      "when": {
+        "all": [
+          {
+            "path": "state.regions.mare-imbrium.contest.id",
+            "op": "eq",
+            "value": "front-primary"
+          }
+        ]
+      },
+      "policy": "per_event",
+      "priority": 0,
+      "commands": [
+        {
+          "type": "contest.adjust",
+          "args": {
+            "regionId": "mare-imbrium",
+            "contestId": "front-primary",
+            "delta": 40
+          }
+        }
+      ]
+    },
+    {
+      "id": "hold-primary",
+      "trigger": {
+        "event": "order.completed"
+      },
+      "when": {
+        "all": [
+          {
+            "path": "event.orderId",
+            "op": "eq",
+            "value": "hold-primary"
+          },
+          {
+            "path": "state.regions.mare-imbrium.contest.id",
+            "op": "eq",
+            "value": "front-primary"
+          }
+        ]
+      },
+      "policy": "once",
+      "priority": 0,
+      "commands": [
+        {
+          "type": "contest.close",
+          "args": {
+            "regionId": "mare-imbrium",
+            "contestId": "front-primary",
+            "reason": "defense-success"
+          }
+        },
+        {
+          "type": "news.publish",
+          "args": {
+            "text": "VICTORY // Imbrium Shield has held against the assault.",
+            "textZh": "胜利通报 // 雨海屏障成功抵御进攻。",
+            "priority": "high",
+            "regionId": "mare-imbrium"
+          }
+        }
+      ]
+    },
+    {
+      "id": "capture-primary",
+      "trigger": {
+        "event": "region.captured"
+      },
+      "when": {
+        "all": [
+          {
+            "path": "event.contestId",
+            "op": "eq",
+            "value": "front-primary"
+          }
+        ]
+      },
+      "policy": "once",
+      "priority": 0,
+      "commands": [
+        {
+          "type": "news.publish",
+          "args": {
+            "text": "FRONT UPDATE // Control of Imbrium Shield has changed.",
+            "textZh": "战线通报 // 雨海屏障控制权已发生变化。",
+            "priority": "high",
+            "regionId": "mare-imbrium"
+          }
+        }
+      ]
+    },
+    {
+      "id": "resolved-primary",
+      "trigger": {
+        "event": "contest.closed"
+      },
+      "when": {
+        "all": [
+          {
+            "path": "event.contestId",
+            "op": "eq",
+            "value": "front-primary"
+          }
+        ]
+      },
+      "policy": "once",
+      "priority": 0,
+      "commands": [
+        {
+          "type": "flag.set",
+          "args": {
+            "key": "resolved-primary",
+            "value": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "pressure-east",
+      "trigger": {
+        "event": "world.ticked",
+        "everyTicks": 2
+      },
+      "when": {
+        "all": [
+          {
+            "path": "state.regions.mare-tranquillitatis.contest.id",
+            "op": "eq",
+            "value": "front-east"
+          }
+        ]
+      },
+      "policy": "per_event",
+      "priority": 0,
+      "commands": [
+        {
+          "type": "contest.adjust",
+          "args": {
+            "regionId": "mare-tranquillitatis",
+            "contestId": "front-east",
+            "delta": 40
+          }
+        }
+      ]
+    },
+    {
+      "id": "hold-east",
+      "trigger": {
+        "event": "order.completed"
+      },
+      "when": {
+        "all": [
+          {
+            "path": "event.orderId",
+            "op": "eq",
+            "value": "hold-east"
+          },
+          {
+            "path": "state.regions.mare-tranquillitatis.contest.id",
+            "op": "eq",
+            "value": "front-east"
+          }
+        ]
+      },
+      "policy": "once",
+      "priority": 0,
+      "commands": [
+        {
+          "type": "contest.close",
+          "args": {
+            "regionId": "mare-tranquillitatis",
+            "contestId": "front-east",
+            "reason": "defense-success"
+          }
+        },
+        {
+          "type": "news.publish",
+          "args": {
+            "text": "VICTORY // Tranquility Front has held against the assault.",
+            "textZh": "胜利通报 // 静海锋线成功抵御进攻。",
+            "priority": "high",
+            "regionId": "mare-tranquillitatis"
+          }
+        }
+      ]
+    },
+    {
+      "id": "capture-east",
+      "trigger": {
+        "event": "region.captured"
+      },
+      "when": {
+        "all": [
+          {
+            "path": "event.contestId",
+            "op": "eq",
+            "value": "front-east"
+          }
+        ]
+      },
+      "policy": "once",
+      "priority": 0,
+      "commands": [
+        {
+          "type": "news.publish",
+          "args": {
+            "text": "FRONT UPDATE // Control of Tranquility Front has changed.",
+            "textZh": "战线通报 // 静海锋线控制权已发生变化。",
+            "priority": "high",
+            "regionId": "mare-tranquillitatis"
+          }
+        }
+      ]
+    },
+    {
+      "id": "resolved-east",
+      "trigger": {
+        "event": "contest.closed"
+      },
+      "when": {
+        "all": [
+          {
+            "path": "event.contestId",
+            "op": "eq",
+            "value": "front-east"
+          }
+        ]
+      },
+      "policy": "once",
+      "priority": 0,
+      "commands": [
+        {
+          "type": "flag.set",
+          "args": {
+            "key": "resolved-east",
+            "value": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "pressure-south",
+      "trigger": {
+        "event": "world.ticked",
+        "everyTicks": 2
+      },
+      "when": {
+        "all": [
+          {
+            "path": "state.regions.tycho.contest.id",
+            "op": "eq",
+            "value": "front-south"
+          }
+        ]
+      },
+      "policy": "per_event",
+      "priority": 0,
+      "commands": [
+        {
+          "type": "contest.adjust",
+          "args": {
+            "regionId": "tycho",
+            "contestId": "front-south",
+            "delta": 40
+          }
+        }
+      ]
+    },
+    {
+      "id": "hold-south",
+      "trigger": {
+        "event": "order.completed"
+      },
+      "when": {
+        "all": [
+          {
+            "path": "event.orderId",
+            "op": "eq",
+            "value": "hold-south"
+          },
+          {
+            "path": "state.regions.tycho.contest.id",
+            "op": "eq",
+            "value": "front-south"
+          }
+        ]
+      },
+      "policy": "once",
+      "priority": 0,
+      "commands": [
+        {
+          "type": "contest.close",
+          "args": {
+            "regionId": "tycho",
+            "contestId": "front-south",
+            "reason": "defense-success"
+          }
+        },
+        {
+          "type": "news.publish",
+          "args": {
+            "text": "VICTORY // Tycho Watch has held against the assault.",
+            "textZh": "胜利通报 // 第谷警戒成功抵御进攻。",
+            "priority": "high",
+            "regionId": "tycho"
+          }
+        }
+      ]
+    },
+    {
+      "id": "capture-south",
+      "trigger": {
+        "event": "region.captured"
+      },
+      "when": {
+        "all": [
+          {
+            "path": "event.contestId",
+            "op": "eq",
+            "value": "front-south"
+          }
+        ]
+      },
+      "policy": "once",
+      "priority": 0,
+      "commands": [
+        {
+          "type": "news.publish",
+          "args": {
+            "text": "FRONT UPDATE // Control of Tycho Watch has changed.",
+            "textZh": "战线通报 // 第谷警戒控制权已发生变化。",
+            "priority": "high",
+            "regionId": "tycho"
+          }
+        }
+      ]
+    },
+    {
+      "id": "resolved-south",
+      "trigger": {
+        "event": "contest.closed"
+      },
+      "when": {
+        "all": [
+          {
+            "path": "event.contestId",
+            "op": "eq",
+            "value": "front-south"
+          }
+        ]
+      },
+      "policy": "once",
+      "priority": 0,
+      "commands": [
+        {
+          "type": "flag.set",
+          "args": {
+            "key": "resolved-south",
+            "value": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "pressure-reserve",
+      "trigger": {
+        "event": "world.ticked",
+        "everyTicks": 2
+      },
+      "when": {
+        "all": [
+          {
+            "path": "state.regions.mare-moscoviense.contest.id",
+            "op": "eq",
+            "value": "front-reserve"
+          }
+        ]
+      },
+      "policy": "per_event",
+      "priority": 0,
+      "commands": [
+        {
+          "type": "contest.adjust",
+          "args": {
+            "regionId": "mare-moscoviense",
+            "contestId": "front-reserve",
+            "delta": 40
+          }
+        }
+      ]
+    },
+    {
+      "id": "hold-reserve",
+      "trigger": {
+        "event": "order.completed"
+      },
+      "when": {
+        "all": [
+          {
+            "path": "event.orderId",
+            "op": "eq",
+            "value": "hold-reserve"
+          },
+          {
+            "path": "state.regions.mare-moscoviense.contest.id",
+            "op": "eq",
+            "value": "front-reserve"
+          }
+        ]
+      },
+      "policy": "once",
+      "priority": 0,
+      "commands": [
+        {
+          "type": "contest.close",
+          "args": {
+            "regionId": "mare-moscoviense",
+            "contestId": "front-reserve",
+            "reason": "defense-success"
+          }
+        },
+        {
+          "type": "news.publish",
+          "args": {
+            "text": "VICTORY // Far-side Relay has held against the assault.",
+            "textZh": "胜利通报 // 背面中继成功抵御进攻。",
+            "priority": "high",
+            "regionId": "mare-moscoviense"
+          }
+        }
+      ]
+    },
+    {
+      "id": "capture-reserve",
+      "trigger": {
+        "event": "region.captured"
+      },
+      "when": {
+        "all": [
+          {
+            "path": "event.contestId",
+            "op": "eq",
+            "value": "front-reserve"
+          }
+        ]
+      },
+      "policy": "once",
+      "priority": 0,
+      "commands": [
+        {
+          "type": "news.publish",
+          "args": {
+            "text": "FRONT UPDATE // Control of Far-side Relay has changed.",
+            "textZh": "战线通报 // 背面中继控制权已发生变化。",
+            "priority": "high",
+            "regionId": "mare-moscoviense"
+          }
+        }
+      ]
+    },
+    {
+      "id": "resolved-reserve",
+      "trigger": {
+        "event": "contest.closed"
+      },
+      "when": {
+        "all": [
+          {
+            "path": "event.contestId",
+            "op": "eq",
+            "value": "front-reserve"
+          }
+        ]
+      },
+      "policy": "once",
+      "priority": 0,
+      "commands": [
+        {
+          "type": "flag.set",
+          "args": {
+            "key": "resolved-reserve",
+            "value": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "activate-reserve",
+      "trigger": {
+        "event": "flag.changed"
+      },
+      "when": {
+        "all": [
+          {
+            "path": "event.key",
+            "op": "eq",
+            "value": "resolved-primary"
+          },
+          {
+            "path": "event.value",
+            "op": "eq",
+            "value": true
+          }
+        ]
+      },
+      "policy": "once",
+      "priority": 10,
+      "commands": [
+        {
+          "type": "flag.set",
+          "args": {
+            "key": "phase",
+            "value": 2
+          }
+        },
+        {
+          "type": "contest.open",
+          "args": {
+            "regionId": "mare-moscoviense",
+            "contestId": "front-reserve",
+            "attackerFactionId": "vanguard",
+            "target": 1000,
+            "initialProgress": 420
+          }
+        },
+        {
+          "type": "mission.publish",
+          "args": {
+            "offerId": "reserve-aegis",
+            "templateId": "frontline",
+            "regionId": "mare-moscoviense",
+            "contestId": "front-reserve",
+            "factionId": "aegis",
+            "expiresAtTick": 240,
+            "name": "Defend Far-side Relay",
+            "nameZh": "保卫背面中继"
+          }
+        },
+        {
+          "type": "mission.publish",
+          "args": {
+            "offerId": "reserve-vanguard",
+            "templateId": "frontline",
+            "regionId": "mare-moscoviense",
+            "contestId": "front-reserve",
+            "factionId": "vanguard",
+            "expiresAtTick": 240,
+            "name": "Assault Far-side Relay",
+            "nameZh": "进攻背面中继"
+          }
+        },
+        {
+          "type": "order.publish",
+          "args": {
+            "orderId": "hold-reserve",
+            "scope": {
+              "factionId": "aegis"
+            },
+            "contestId": "front-reserve",
+            "criteria": {
+              "metric": "wins",
+              "regionIds": [
+                "mare-moscoviense"
+              ],
+              "templateIds": [
+                "frontline"
+              ]
+            },
+            "target": 3,
+            "expiresAtTick": 240,
+            "priority": 40,
+            "name": "Hold Far-side Relay",
+            "nameZh": "守住背面中继"
+          }
+        },
+        {
+          "type": "news.publish",
+          "args": {
+            "text": "HQ // Far-side Relay: operations authorized.",
+            "textZh": "总部通报 // 背面中继：作战行动已获授权。",
+            "priority": "high",
+            "regionId": "mare-moscoviense"
+          }
+        }
+      ]
+    },
+    {
+      "id": "campaign-end",
+      "trigger": {
+        "event": "flag.changed"
+      },
+      "when": {
+        "all": [
+          {
+            "path": "state.flags.resolved-primary",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "state.flags.resolved-east",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "state.flags.resolved-south",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "state.flags.resolved-reserve",
+            "op": "eq",
+            "value": true
+          }
+        ]
+      },
+      "policy": "once",
+      "priority": -10,
+      "commands": [
+        {
+          "type": "news.publish",
+          "args": {
+            "text": "LUNAR WATCH // All fronts resolved. Campaign archive available.",
+            "textZh": "月面守望 // 所有战线已结算，战役档案已开放。",
+            "priority": "high"
+          }
+        },
+        {
+          "type": "campaign.finish",
+          "args": {
+            "outcome": "completed",
+            "reason": "all-fronts-resolved"
+          }
+        }
+      ]
+    }
+  ]
+}

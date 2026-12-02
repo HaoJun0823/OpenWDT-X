@@ -1,3 +1,4 @@
+import {Globe} from './globe.mjs';
 const $=id=>document.getElementById(id);
 const NS='http://www.w3.org/2000/svg';
 const dict={
@@ -8,20 +9,23 @@ const dict={
 };
 let lang=localStorage.getItem('owdt-language')==='zh'?'zh':'en',themeId=localStorage.getItem('owdt-theme')||'command-default';
 let playerId=localStorage.getItem('owdt-player')||'black-crab',token='',map,themes=[],state,selected=null,filterRegion=null,busy=false,archiveNext=null,toastTimer,newsPaused=false;
-let view=[0,0,1600,780],baseView=[...view],drag=null,moved=false;
-const regionNodes=new Map(),defs=new Map();
+let globe=null,planets=[],activePlanet='earth';
+const defs=new Map();
+Object.assign(dict.en,{geographic:'Geographic game sectors · no political boundaries',landSectors:'spherical sectors',world:'PLANETARY THEATER',locateRegion:'Locate a region',planet:'Planet',sectorArea:'Cell area',approx:'Approx.',switchPlanet:'Switch local campaign?',planetChanged:'Planetary campaign loaded.',terrain:'Terrain'});
+Object.assign(dict.zh,{geographic:'游戏地理区 · 不代表行政边界或主权',landSectors:'球面地理区',world:'行星战区',locateRegion:'定位地区',planet:'星球',sectorArea:'地块面积',approx:'约',switchPlanet:'切换本地战役？',planetChanged:'星球战役已加载。',terrain:'地表'});
 const t=k=>dict[lang][k]??k;
 const loc=o=>lang==='zh'?(o?.nameZh??o?.name??''):(o?.name??'');
 const fac=id=>loc(state?.factions?.find(f=>f.id===id))||id||'—';
-const regionName=id=>loc(state?.scenario?.regionAliases?.[id]??defs.get(id))||id||'—';
+const regionName=id=>loc(defs.get(id))||id||'—';
 const el=(tag,cls='',value='')=>{const e=document.createElement(tag);if(cls)e.className=cls;if(value!==undefined)e.textContent=value;return e};
 const svg=(tag,attrs={})=>{const e=document.createElementNS(NS,tag);for(const [k,v] of Object.entries(attrs))e.setAttribute(k,String(v));return e};
 const fmt=v=>Number(v).toLocaleString(lang==='zh'?'zh-CN':'en-US');
 const pad=v=>String(v).padStart(2,'0');
+const requestId=()=>Array.from(crypto.getRandomValues(new Uint8Array(16)),v=>v.toString(16).padStart(2,'0')).join('');
 const outLabel=o=>o==='win'?t('victory'):o==='loss'?t('defeat'):t('drawn');
 const shortTime=stamp=>{const d=new Date(stamp);return `${pad(d.getHours())}:${pad(d.getMinutes())}`};
 async function api(path,{method='GET',body}={}){
- const res=await fetch(path,{method,headers:method==='POST'?{'Content-Type':'application/json','X-OWDT-Token':token}:{},body:body===undefined?undefined:JSON.stringify(body)});
+ const res=await fetch(path,{method,headers:method==='POST'?{'Content-Type':'application/json','X-OWDT-Token':token}:{},body:body===undefined?undefined:JSON.stringify({...body,...(state?.campaignId?{campaignId:state.campaignId}:{})})});
  const value=await res.json();if(!res.ok)throw Error(value.message??`HTTP ${res.status}`);return value;
 }
 function toast(msg,error=false){
@@ -46,75 +50,38 @@ function applyTheme(){
  const theme=themes.find(x=>x.id===themeId)??themes[0];if(!theme)return;
  themeId=theme.id;
  for(const [k,v] of Object.entries(theme.tokens))if(/^#[0-9a-f]{6}$/i.test(v))document.documentElement.style.setProperty(`--${k}`,v);
- localStorage.setItem('owdt-theme',themeId);
+ localStorage.setItem('owdt-theme',themeId);globe?.schedule();
 }
 function buildMap(){
- baseView=[...map.viewBox];view=[...baseView];setView();
- $('mapOcean').replaceChildren(svg('path',{d:map.outline,fill:'url(#ocean)',stroke:'var(--line)','stroke-width':'.9'}));
- $('mapGrid').replaceChildren(...map.graticule.map(d=>svg('path',{d,fill:'none',stroke:'var(--line)','stroke-opacity':'.32','stroke-width':'.65'})));
- const frag=document.createDocumentFragment();
- for(const r of map.regions){
-   defs.set(r.id,r);
-   const p=svg('path',{d:r.path,'fill-rule':'evenodd',class:'region','data-region':r.id,tabindex:'0',role:'button','aria-label':r.name});
-   const title=svg('title');title.textContent=`${r.name} · ${r.coordinates}`;p.append(title);
-   p.addEventListener('click',()=>{if(!moved)selectRegion(r.id,true)});
-   p.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();selectRegion(r.id,true)}});
-   regionNodes.set(r.id,p);frag.append(p);
- }
- $('mapRegions').replaceChildren(frag);$('mapLoading').hidden=true;
+ defs.clear();for(const r of map.regions)defs.set(r.id,r);
+ if(!globe)globe=new Globe($('globeHost'),{onSelect:id=>selectRegion(id,true),onZoom:z=>setText('zoomLabel',`${Math.round(z*100)}%`),getLabel:r=>loc(r)});
+ globe.setMap(map);
+ $('mapLoading').hidden=true;
+}
+function refreshMapSelectors(){
+ fillSelect('planetSelect',planets.map(p=>({value:p.id,label:loc(p)})),activePlanet);
+ const named=map.regions.filter(r=>r.named).sort((a,b)=>loc(a).localeCompare(loc(b),lang));
+ fillSelect('regionSelect',[{value:'',label:t('locateRegion')},...named.map(r=>({value:r.id,label:loc(r)})),...map.regions.filter(r=>!r.named).map(r=>({value:r.id,label:loc(r)}))],selected??'');
 }
 function renderMap(){
- if(!map||!state)return;
- const fcolors=Object.fromEntries(state.factions.map(f=>[f.id,f.color]));
- const contests=[],markers=[];
- for(const r of map.regions){
-   const sr=state.regions[r.id],p=regionNodes.get(r.id);if(!sr||!p)continue;
-   p.setAttribute('fill',fcolors[sr.ownerFactionId]??'#34494a');p.classList.toggle('selected',selected===r.id);
-   p.setAttribute('aria-label',`${regionName(r.id)} · ${fac(sr.ownerFactionId)}`);
-   p.firstChild.textContent=`${regionName(r.id)} · ${r.coordinates} · ${fac(sr.ownerFactionId)}`;
-   if(sr.contest){
-     contests.push(svg('path',{d:r.path,'fill-rule':'evenodd',fill:'url(#hatch)',class:'contest-outline'}));
-     const [x,y]=r.labelPoint;
-     const g=svg('g',{class:'map-marker',transform:`translate(${x} ${y})`,role:'button',tabindex:'0','aria-label':regionName(r.id)});
-     const ring=svg('circle',{r:22,fill:'none',stroke:'var(--accent)','stroke-width':'1.8',class:'marker-ring'});
-     const glow=svg('circle',{r:13,fill:'var(--accent)',opacity:'.14',filter:'url(#signalGlow)'});
-     const outer=svg('circle',{r:15,fill:'var(--background)','fill-opacity':'.65',stroke:'var(--accent)','stroke-width':'1.2'});
-     const diamond=svg('rect',{x:-7,y:-7,width:14,height:14,transform:'rotate(45)',fill:'var(--accent)','fill-opacity':'.3',stroke:'var(--accent)','stroke-width':'1.3'});
-     const dot=svg('circle',{r:3,fill:'var(--accent)'});
-     const label=svg('text',{x:0,y:-25,'text-anchor':'middle',fill:'var(--accent)',class:'marker-label'});label.textContent=regionName(r.id).toUpperCase();
-     g.append(ring,glow,outer,diamond,dot,label);
-     g.addEventListener('click',()=>{if(!moved)selectRegion(r.id,true)});
-     g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();selectRegion(r.id,true)}});
-     markers.push(g);
-   }
- }
- $('mapContests').replaceChildren(...contests);$('mapMarkers').replaceChildren(...markers);
- setText('mapMeta',`${t('world')} / ${map.regions.length} ${t('landSectors')}`);
+ if(!map||!state||!globe)return;
+ globe.setState(state,selected);
+ setText('mapMeta',`${loc(map).toUpperCase()} / ${map.regions.length} ${t('landSectors')}`);
  const read=$('regionReadout');read.replaceChildren(el('div','micro dim',t('region')));
  if(selected&&state.regions[selected]){
-   const r=state.regions[selected],d=defs.get(selected);
-   read.append(el('strong','',`${regionName(selected)} · ${selected}`),el('small','',`${d?.coordinates??''} · ${t('owner')}: ${fac(r.ownerFactionId)}`));
-   if(r.contest)read.append(el('small','accent',`${t('attacker')}: ${fac(r.contest.attackerFactionId)} · ${fmt(r.contest.progress)}/${fmt(r.contest.target)}`));
-   else read.append(el('small','',t('stable')));
+  const r=state.regions[selected],d=defs.get(selected);
+  const lat=`${Math.abs(d.lat).toFixed(1)}°${d.lat>=0?'N':'S'}`,lon=`${Math.abs(d.lon).toFixed(1)}°${d.lon>=0?'E':'W'}`;
+  const area=Math.round(d.areaSteradians*map.radiusKm**2);
+  read.append(el('strong','',`${regionName(selected)} · ${selected}`),el('small','',`${lat} / ${lon} · ${t('owner')}: ${fac(r.ownerFactionId)}`));
+  read.append(el('small','',`${t('sectorArea')}: ${t('approx')} ${fmt(area)} km²`));
+  if(r.contest)read.append(el('small','accent',`${t('attacker')}: ${fac(r.contest.attackerFactionId)} · ${fmt(r.contest.progress)}/${fmt(r.contest.target)}`));
+  else read.append(el('small','',t('stable')));
  }else read.append(el('strong','',t('selectSector')),el('small','',t('geographic')));
-}
-function setView(){
- $('worldMap').setAttribute('viewBox',view.join(' '));setText('zoomLabel',`${Math.round(baseView[2]/view[2]*100)}%`);
-}
-function clampView(){
- view[0]=Math.max(baseView[0]-view[2]*.12,Math.min(baseView[0]+baseView[2]-view[2]*.88,view[0]));
- view[1]=Math.max(baseView[1]-view[3]*.12,Math.min(baseView[1]+baseView[3]-view[3]*.88,view[1]));
-}
-function zoom(factor,point=null){
- const z=Math.max(1,Math.min(6,baseView[2]/view[2]*factor));
- const w=baseView[2]/z,h=baseView[3]/z;
- const cx=point?.x??view[0]+view[2]/2,cy=point?.y??view[1]+view[3]/2;
- const rx=(cx-view[0])/view[2],ry=(cy-view[1])/view[3];
- view=[cx-rx*w,cy-ry*h,w,h];if(z===1)view=[...baseView];else clampView();setView();
+ refreshMapSelectors();
 }
 function selectRegion(id,filter=false,locate=false){
  if(!defs.has(id))return;selected=id;if(filter)filterRegion=id;
- if(locate){const r=defs.get(id),w=baseView[2]/2.2,h=baseView[3]/2.2;view=[r.labelPoint[0]-w/2,r.labelPoint[1]-h/2,w,h];clampView();setView()}
+ if(locate)globe?.focus(id);
  renderMap();renderMissions();
 }
 function formatEvent(e){
@@ -152,7 +119,7 @@ function renderMissions(){
    const first=el('div','mission-meta');first.append(el('span','',m.regionId),el('span','accent',`${t('standard')} · ${t('mock')}`));
    const last=el('div','mission-meta');last.append(el('span','',regionName(m.regionId)),el('span','accent',`+${fmt(m.reward)}`));
    item.append(first,el('strong','',loc(m)),last);
-   item.addEventListener('click',()=>{selected=m.regionId;renderMap();openMission(m.id)});
+   item.addEventListener('click',()=>{selected=m.regionId;globe?.focus(m.regionId);renderMap();openMission(m.id)});
    list.append(item);
  }
  if(!missions.length)list.append(el('div','empty',t('noMissions')));
@@ -187,8 +154,12 @@ function render(){
  renderMap();renderMissions();
 }
 async function refresh(){
- state=await api(`/api/dashboard?player=${encodeURIComponent(playerId)}`);
- render();
+ const next=await api(`/api/dashboard?player=${encodeURIComponent(playerId)}`);
+ if(next.mapId!==map?.id){
+  const list=await api('/api/planets');planets=list.items;activePlanet=list.items.find(x=>x.mapId===next.mapId)?.id??list.active;
+  map=await api('/api/map?planet='+encodeURIComponent(activePlanet));selected=filterRegion=null;buildMap();
+ }
+ state=next;render();
 }
 async function openMission(id){
  const m=state.missions.find(x=>x.id===id);if(!m)return toast(t('notAvailable'),true);
@@ -204,7 +175,7 @@ async function openMission(id){
 }
 async function claim(offerId){
  if(busy)return;busy=true;
- try{await api('/api/battles',{method:'POST',body:{playerId,offerId,requestId:crypto.randomUUID()}});close('missionDialog');await refresh();toast(t('claimed'))}
+ try{await api('/api/battles',{method:'POST',body:{playerId,offerId,requestId:requestId()}});close('missionDialog');await refresh();toast(t('claimed'))}
  catch(e){reportError(e)}finally{busy=false;renderBattle()}
 }
 async function runBattle(id,outcome){
@@ -218,7 +189,7 @@ async function abortBattle(id){
  catch(e){reportError(e)}finally{busy=false;renderBattle()}
 }
 async function command(type,args={}){
- const result=await api('/api/commands',{method:'POST',body:{commandId:crypto.randomUUID(),type,args}});await refresh();return result;
+ const result=await api('/api/commands',{method:'POST',body:{commandId:requestId(),type,args}});await refresh();return result;
 }
 function history(){
  const d=$('historyList');d.replaceChildren();
@@ -263,26 +234,24 @@ for(const [id,type,args] of [['pauseButton','world.pause',{}],['resumeButton','w
 $('refreshButton').addEventListener('click',async()=>{try{await refresh();toast(t('updated'))}catch(e){reportError(e)}});
 $('consoleButton').addEventListener('click',()=>{close('menuDialog');show('consoleDialog')});
 $('executeCommand').addEventListener('click',async()=>{try{const value=JSON.parse($('commandInput').value),r=await command(value.type,value.args??{});setText('commandOutput',JSON.stringify(r,null,2));toast(t('updated'))}catch(e){setText('commandOutput',e.message);reportError(e)}});
-$('resetButton').addEventListener('click',async()=>{if(!confirm(t('resetConfirm')))return;try{await api('/api/reset',{method:'POST',body:{}});selected=filterRegion=null;view=[...baseView];setView();await refresh();close('menuDialog');toast(t('newCampaign'))}catch(e){reportError(e)}});
+$('resetButton').addEventListener('click',async()=>{if(!confirm(t('resetConfirm')))return;try{await api('/api/reset',{method:'POST',body:{}});selected=filterRegion=null;globe?.fit();await refresh();close('menuDialog');toast(t('newCampaign'))}catch(e){reportError(e)}});
 $('tickerPause').addEventListener('click',()=>{newsPaused=!newsPaused;document.querySelector('.ticker').classList.toggle('paused',newsPaused);setText('tickerPause',newsPaused?'▶':'Ⅱ');$('tickerPause').title=t(newsPaused?'newsResume':'newsPause')});
-$('zoomIn').addEventListener('click',()=>zoom(1.35));$('zoomOut').addEventListener('click',()=>zoom(1/1.35));$('fitMap').addEventListener('click',()=>{view=[...baseView];setView()});
-const mapSvg=$('worldMap');
-function mapPoint(clientX,clientY){
- const p=mapSvg.createSVGPoint();p.x=clientX;p.y=clientY;return p.matrixTransform(mapSvg.getScreenCTM().inverse());
-}
-mapSvg.addEventListener('wheel',e=>{e.preventDefault();zoom(e.deltaY<0?1.15:1/1.15,mapPoint(e.clientX,e.clientY))},{passive:false});
-mapSvg.addEventListener('pointerdown',e=>{if(e.button!==0)return;moved=false;drag={x:e.clientX,y:e.clientY,view:[...view]};});
-mapSvg.addEventListener('pointermove',e=>{
- if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
- if(Math.abs(dx)+Math.abs(dy)>5){moved=true;mapSvg.classList.add('dragging');try{mapSvg.setPointerCapture(e.pointerId)}catch{}
- const scale=mapSvg.getScreenCTM().a;view=[drag.view[0]-dx/scale,drag.view[1]-dy/scale,drag.view[2],drag.view[3]];clampView();setView()}
+$('zoomIn').addEventListener('click',()=>globe?.setZoom(globe.zoom*1.3));
+$('zoomOut').addEventListener('click',()=>globe?.setZoom(globe.zoom/1.3));
+$('fitMap').addEventListener('click',()=>globe?.fit());
+$('regionSelect').addEventListener('change',()=>{const id=$('regionSelect').value;if(id)selectRegion(id,true,true)});
+$('planetSelect').addEventListener('change',async()=>{
+ const key=$('planetSelect').value;if(key===activePlanet)return;
+ if(busy){$('planetSelect').value=activePlanet;return}
+ busy=true;
+ try{await api('/api/planet',{method:'POST',body:{planet:key}});await refresh();toast(t('planetChanged'))}
+ catch(e){$('planetSelect').value=activePlanet;reportError(e)}finally{busy=false;renderBattle()}
 });
-function endDrag(){drag=null;mapSvg.classList.remove('dragging');setTimeout(()=>moved=false,0)}
-mapSvg.addEventListener('pointerup',endDrag);mapSvg.addEventListener('pointercancel',endDrag);mapSvg.addEventListener('pointerleave',()=>{if(!moved)drag=null});
 async function init(){
  try{
    const session=await api('/api/session');token=session.token;
-   [map,themes]=await Promise.all([api('/api/map'),api('/api/themes')]);
+   const list=await api('/api/planets');planets=list.items;activePlanet=list.active;
+   [map,themes]=await Promise.all([api('/api/map?planet='+encodeURIComponent(activePlanet)),api('/api/themes')]);
    buildMap();applyTheme();
    try{await refresh()}catch{playerId='black-crab';await refresh()}
    applyLang();setInterval(()=>{if(!busy)refresh().catch(e=>reportError(e))},30000);

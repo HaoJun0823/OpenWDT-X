@@ -8,16 +8,28 @@ import {mockAdapter} from '../../packages/adapters/mock/index.mjs';
 
 const root=fileURLToPath(new URL('../../',import.meta.url));
 const readJson=p=>JSON.parse(readFileSync(resolve(root,p),'utf8'));
-const map=readJson('content/maps/earth.json'),scenario=readJson('content/scenarios/operation-zero.json'),themes=readJson('content/themes/themes.json');
+const themes=readJson('content/themes/themes.json');
+const worlds={
+  earth:{map:readJson('content/maps/earth/planet.json'),scenario:readJson('content/scenarios/operation-zero.json')},
+  moon:{map:readJson('content/maps/moon/planet.json'),scenario:readJson('content/scenarios/lunar-watch.json')}
+};
+let activeKey='earth',map=worlds.earth.map,scenario=worlds.earth.scenario;
 const PORT=Number(process.env.OWDT_PORT??4788),HOST='127.0.0.1';
 if(!Number.isInteger(PORT)||PORT<1024||PORT>65535)throw new Error('Invalid OWDT_PORT');
-const dataDir=resolve(process.env.OWDT_DATA_DIR??resolve(root,'data')),savePath=resolve(dataDir,'campaign.json');
+const dataDir=resolve(process.env.OWDT_DATA_DIR??resolve(root,'data'));
 mkdirSync(dataDir,{recursive:true});
-const persist=s=>{const temp=savePath+'.tmp';writeFileSync(temp,JSON.stringify(s),'utf8');renameSync(temp,savePath)};
-let engine=new CampaignEngine({map,scenario,persist,saved:existsSync(savePath)?JSON.parse(readFileSync(savePath,'utf8')):null});
+let savePath,persist,engine;
+function loadWorld(key){
+  const item=worlds[key];if(!Object.hasOwn(worlds,key)||!item)throw new DomainError('NOT_FOUND','Planet not found');
+  const file=resolve(dataDir,`${key}-v002-campaign.json`);
+  const save=s=>{const temp=file+'.tmp';writeFileSync(temp,JSON.stringify(s),'utf8');renameSync(temp,file)};
+  const next=new CampaignEngine({map:item.map,scenario:item.scenario,persist:save,saved:existsSync(file)?JSON.parse(readFileSync(file,'utf8')):null});
+  activeKey=key;map=item.map;scenario=item.scenario;savePath=file;persist=save;engine=next;
+}
+loadWorld('earth');
 const sessionToken=randomBytes(32).toString('hex'),inFlight=new Map();
 const assets=new Map([
-  ['/','apps/web/index.html'],['/index.html','apps/web/index.html'],['/app.mjs','apps/web/app.mjs'],['/style.css','apps/web/style.css'],
+  ['/','apps/web/index.html'],['/index.html','apps/web/index.html'],['/app.mjs','apps/web/app.mjs'],['/globe.mjs','apps/web/globe.mjs'],['/style.css','apps/web/style.css'],
 ]);
 const mime={'.html':'text/html; charset=utf-8','.mjs':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8'};
 const defaultHeaders={'X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer','X-Frame-Options':'DENY','Content-Security-Policy':"default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'"};
@@ -33,7 +45,7 @@ async function readBody(req){
   try{const value=JSON.parse(Buffer.concat(chunks).toString('utf8'));if(!value||typeof value!=='object'||Array.isArray(value))throw new Error();return value}
   catch{error('INVALID_ARGUMENT','Invalid JSON object')}
 }
-const mapBytes=JSON.stringify(map),mapEtag='"'+createHash('sha256').update(mapBytes).digest('hex').slice(0,24)+'"';
+for(const w of Object.values(worlds)){w.bytes=JSON.stringify(w.map);w.etag='"'+createHash('sha256').update(w.bytes).digest('hex').slice(0,24)+'"'}
 const statusFor={INVALID_ARGUMENT:400,FORBIDDEN:403,NOT_FOUND:404,CONFLICT:409,INVALID_STATE:409,RULE_LIMIT:422};
 const server=http.createServer(async(req,res)=>{
   try{
@@ -47,9 +59,13 @@ const server=http.createServer(async(req,res)=>{
       return res.end(readFileSync(file));
     }
     if(req.method==='GET'&&path==='/api/session')return send(res,200,{token:sessionToken,mode:'local-demo',warning:'Local trusted development only; no public authentication.'});
+    if(req.method==='GET'&&path==='/api/planets')return send(res,200,{active:activeKey,items:Object.entries(worlds).map(([id,w])=>({id,mapId:w.map.id,name:w.map.name,nameZh:w.map.nameZh,regions:w.map.regions.length}))});
     if(req.method==='GET'&&path==='/api/map'){
-      if(req.headers['if-none-match']===mapEtag){res.writeHead(304,{...defaultHeaders,ETag:mapEtag});return res.end()}
-      res.writeHead(200,{...defaultHeaders,'Content-Type':'application/json; charset=utf-8','Cache-Control':'public, max-age=3600',ETag:mapEtag});return res.end(mapBytes);
+      const key=url.searchParams.get('planet')??activeKey;
+      if(!Object.hasOwn(worlds,key))error('NOT_FOUND','Planet not found');
+      const w=worlds[key];
+      if(req.headers['if-none-match']===w.etag){res.writeHead(304,{...defaultHeaders,ETag:w.etag});return res.end()}
+      res.writeHead(200,{...defaultHeaders,'Content-Type':'application/json; charset=utf-8','Cache-Control':url.searchParams.has('planet')?'public, max-age=3600':'no-cache',ETag:w.etag});return res.end(w.bytes);
     }
     if(req.method==='GET'&&path==='/api/themes')return send(res,200,themes);
     if(req.method==='GET'&&path==='/api/dashboard')return send(res,200,engine.dashboard(url.searchParams.get('player')??scenario.players[0].id));
@@ -62,6 +78,12 @@ const server=http.createServer(async(req,res)=>{
     if(req.headers.origin&&req.headers.origin!==`http://${host}`)error('FORBIDDEN','Origin rejected');
     if(req.headers['x-owdt-token']!==sessionToken)error('FORBIDDEN','Missing local session token');
     const body=await readBody(req);
+    if(body.campaignId!==undefined&&body.campaignId!==engine.state.campaignId)error('CONFLICT','Active campaign changed; refresh before retrying');
+    if(path==='/api/planet'){
+      if(inFlight.size)error('CONFLICT','Wait for mock processes to finish');
+      if(body.planet!==activeKey)loadWorld(body.planet);
+      return send(res,200,{ok:true,active:activeKey,mapId:map.id,campaignId:engine.state.campaignId});
+    }
     if(path==='/api/commands')return send(res,200,engine.command(body,'local-owner'));
     if(path==='/api/battles')return send(res,201,engine.claim(body.playerId,body.offerId,body.requestId));
     const match=path.match(/^\/api\/battles\/([A-Za-z0-9-]+)\/(mock-run|abort)$/);

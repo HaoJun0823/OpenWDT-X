@@ -18,16 +18,29 @@ const operators=new Set(['world.pause','world.resume','world.advance','contest.o
 export function validateContent(map,scenario){
   ensure(map?.schemaVersion===1&&scenario?.schemaVersion===1,'Unsupported schema');
   ensure(validId(map.id)&&validId(scenario.id)&&map.id===scenario.mapId,'Map reference mismatch');
-  ensure(Array.isArray(map.viewBox)&&map.viewBox.length===4&&map.viewBox.every(Number.isFinite)&&map.viewBox[2]>0&&map.viewBox[3]>0,'Invalid viewBox');
+  const sphere=map.type==='sphere';
+  const unit=v=>Array.isArray(v)&&v.length===3&&v.every(Number.isFinite)&&Math.abs(Math.hypot(...v)-1)<0.001;
+  if(sphere){
+    ensure(Array.isArray(map.vertices)&&map.vertices.length<=20000&&map.vertices.every(unit),'Invalid spherical vertices');
+    ensure(map.initialView&&Number.isFinite(map.initialView.lat)&&Math.abs(map.initialView.lat)<=90&&Number.isFinite(map.initialView.lon),'Invalid initial view');
+    ensure(integer(map.surface?.width,1,2048)&&integer(map.surface?.height,1,1024)&&map.surface?.encoding==='base64-u8'&&typeof map.surface.data==='string'&&Buffer.from(map.surface.data,'base64').length===map.surface.width*map.surface.height,'Invalid surface');
+  }else ensure(Array.isArray(map.viewBox)&&map.viewBox.length===4&&map.viewBox.every(Number.isFinite)&&map.viewBox[2]>0&&map.viewBox[3]>0,'Invalid viewBox');
   const ids=new Set(), factions=new Set(), templates=new Set(), players=new Set(), ruleIds=new Set();
   ensure(Array.isArray(map.regions)&&map.regions.length>0&&map.regions.length<=5000,'Invalid regions');
   for(const r of map.regions){
     ensure(validId(r.id)&&!ids.has(r.id),'Duplicate/invalid region ID');ids.add(r.id);
-    ensure(text(r.name,100)&&typeof r.path==='string'&&r.path.length<=1e6&&/^[MLZ0-9.,\s-]+$/.test(r.path),'Invalid region geometry');
-    ensure(Array.isArray(r.labelPoint)&&r.labelPoint.length===2&&r.labelPoint.every(Number.isFinite),'Invalid label point');
+    ensure(text(r.name,100),'Invalid region name');
+    if(sphere){
+      ensure(unit(r.center)&&Array.isArray(r.boundary)&&r.boundary.length>=3&&r.boundary.length<=24&&new Set(r.boundary).size===r.boundary.length&&r.boundary.every(i=>integer(i,0,map.vertices.length-1)),'Invalid sphere region');
+      ensure(Number.isFinite(r.areaSteradians)&&r.areaSteradians>0&&Number.isFinite(r.lat)&&Math.abs(r.lat)<=90&&Number.isFinite(r.lon),'Invalid area/coordinates');
+    }else{
+      ensure(typeof r.path==='string'&&r.path.length<=1e6&&/^[MLZ0-9.,\s-]+$/.test(r.path),'Invalid region geometry');
+      ensure(Array.isArray(r.labelPoint)&&r.labelPoint.length===2&&r.labelPoint.every(Number.isFinite),'Invalid label point');
+    }
     ensure(Array.isArray(r.neighbors),'Missing neighbors');
   }
-  for(const r of map.regions) for(const n of r.neighbors) ensure(n!==r.id&&ids.has(n),'Invalid neighbor');
+  const regionById=new Map(map.regions.map(r=>[r.id,r]));
+  for(const r of map.regions) for(const n of r.neighbors) ensure(n!==r.id&&ids.has(n)&&regionById.get(n).neighbors.includes(r.id),'Invalid neighbor');
   for(const f of scenario.factions??[]){ensure(validId(f.id)&&!factions.has(f.id)&&/^#[0-9a-fA-F]{6}$/.test(f.color),'Invalid faction');factions.add(f.id)}
   ensure(factions.size>=2,'Need at least two factions');
   ensure(Object.keys(scenario.initialOwners??{}).length===ids.size,'Initial owners incomplete');
@@ -323,7 +336,7 @@ export class CampaignEngine{
   dashboard(playerId){
     const s=this.state,p=lookup(s.players,playerId,'Player');
     const visible=o=>!o.scope?.factionId||o.scope.factionId===p.factionId;
-    return clone({campaignId:s.campaignId,revision:s.revision,status:s.status,paused:s.paused,tick:s.tick,phase:s.flags.phase??1,outcome:s.outcome,
+    return clone({campaignId:s.campaignId,mapId:this.map.id,revision:s.revision,status:s.status,paused:s.paused,tick:s.tick,phase:s.flags.phase??1,outcome:s.outcome,
       scenario:{id:this.scenario.id,name:this.scenario.name,nameZh:this.scenario.nameZh,tickSeconds:this.scenario.clock.tickSeconds,regionAliases:this.scenario.regionAliases??{}},
       factions:this.scenario.factions,regions:s.regions,player:p,players:Object.values(s.players).map(({id,name,nameZh,factionId})=>({id,name,nameZh,factionId})),
       missions:Object.values(s.offers).filter(m=>m.factionId===p.factionId&&m.status==='open').map(m=>({...m,reward:this.templates[m.templateId].reward.win,contribution:this.templates[m.templateId].contribution.win,difficulty:this.templates[m.templateId].difficulty})),

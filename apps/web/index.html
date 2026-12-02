@@ -9,7 +9,7 @@
 <div id="shell">
   <div class="ambient" aria-hidden="true"></div>
   <section class="panel player" aria-label="Player">
-    <div class="panel-top"><span class="brand"><span class="signal"></span> OPENWDT-X</span><span class="micro">V 0.0.1</span></div>
+    <div class="panel-top"><span class="brand"><span class="signal"></span> OPENWDT-X</span><span class="micro">V 0.0.2</span></div>
     <div class="profile">
       <svg viewBox="0 0 48 48" class="emblem" aria-hidden="true"><path d="M24 3 43 14v20L24 45 5 34V14Z M13 16l11 17 11-17 M24 10v23 M10 24h28" fill="none" stroke="currentColor" stroke-width="1.35"/></svg>
       <div><strong id="callsign">CONNECTING</strong><small id="faction">—</small></div>
@@ -29,22 +29,15 @@
   <main id="mapPanel" aria-label="World map">
     <div class="map-top">
       <div><span class="eyebrow" data-t="mapTitle">GLOBAL THEATER</span><span class="map-caption" id="mapMeta">EARTH / GEOGRAPHIC SECTORS</span></div>
-      <div class="map-badges"><span><i class="legend-dot allied"></i> AEGIS</span><span><i class="legend-dot hostile"></i> VANGUARD</span><span><i class="legend-dot contested"></i> <span data-t="contested">CONTESTED</span></span></div>
+      <div class="map-tools"><select id="planetSelect" aria-label="Planet"></select><select id="regionSelect" aria-label="Locate region"></select></div><div class="map-badges"><span><i class="legend-dot allied"></i> AEGIS</span><span><i class="legend-dot hostile"></i> VANGUARD</span><span><i class="legend-dot contested"></i> <span data-t="contested">CONTESTED</span></span></div>
     </div>
     <div class="map-viewport" id="mapViewport">
-      <svg id="worldMap" viewBox="0 0 1600 780" role="img" aria-label="Interactive geographic world sectors">
-        <defs>
-          <pattern id="hatch" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 0V10" stroke="var(--accent)" stroke-opacity=".38" stroke-width="2"/></pattern>
-          <radialGradient id="ocean"><stop stop-color="var(--ocean)"/><stop offset="1" stop-color="var(--background)"/></radialGradient>
-          <filter id="signalGlow" x="-80%" y="-80%" width="260%" height="260%"><feGaussianBlur stdDeviation="4"/></filter>
-        </defs>
-        <g id="mapOcean"></g><g id="mapGrid"></g><g id="mapRegions"></g><g id="mapContests" pointer-events="none"></g><g id="mapMarkers"></g>
-      </svg>
+      <div id="globeHost" class="globe-host"></div>
       <div class="map-loading" id="mapLoading">ESTABLISHING LINK...</div>
       <div class="map-crosshair" aria-hidden="true"></div>
     </div>
     <div class="map-bottom">
-      <div id="regionReadout" class="readout"><div class="micro dim" data-t="region">REGION INTELLIGENCE</div><strong data-t="selectSector">Select a sector</strong><small data-t="geographic">Geographic grid · no real-world borders</small></div>
+      <div id="regionReadout" class="readout"><div class="micro dim" data-t="region">REGION INTELLIGENCE</div><strong data-t="selectSector">Select a sector</strong><small data-t="geographic">Geographic game sectors · no political boundaries</small></div>
       <div class="map-controls"><button id="zoomOut" title="Zoom out">−</button><span id="zoomLabel" class="mono">100%</span><button id="zoomIn" title="Zoom in">+</button><button id="fitMap" class="micro" data-t="fit">FIT</button></div>
     </div>
   </main>

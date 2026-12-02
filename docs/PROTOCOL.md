@@ -1,4 +1,4 @@
-# Local runtime HTTP protocol · 0.0.1
+# Local runtime HTTP protocol · 0.0.2
 
 This is the implemented development API, not the future public protocol.
 
@@ -37,3 +37,11 @@ Example command for the UI console:
 The UI adds a random commandId. Raw callers must supply one. Command IDs and claim request IDs are idempotent, with conflicting reuse rejected. An already settled battle cannot be overwritten with another outcome. Domain errors have `{error,message}` and HTTP 400, 403, 404, 409, 422 or 500. See the engine source for the exact initial command arguments and invariants.
 
 Public protocol later requires genuine identity and role enforcement, authenticated battle tickets, trustworthy result evidence, separate cached public snapshots, individual private data, idempotency retention policy, and operational security review.
+
+## Planetary Command additions
+
+- `GET /api/planets`: active local planet key and available map descriptors.
+- `GET /api/map?planet=earth|moon`: immutable versioned planet geometry and surface data; ETag. Unqualified `/api/map` follows active planet and uses no-cache.
+- `POST /api/planet`: `{ "planet": "earth" }` or `{ "planet": "moon" }`; local-owner only by the existing trusted development context. Does not delete saved state, cannot switch during an in-flight mock process.
+- Dashboard includes `mapId` and `campaignId`. UI includes `campaignId` in mutation bodies; if supplied and stale, server rejects with 409. Other trusted development callers should also include it.
+- Earth and Moon each have separate local saves. Only active campaign advances. The service starts on Earth. This is not public multi-planet hosting.

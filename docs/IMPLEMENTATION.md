@@ -1,29 +1,25 @@
-# Implementation baseline — v0.0.1
+# Implementation baseline — v0.0.2
 
-The original design drafts under `docs/design/` are retained as historical architecture proposals. This file and PROTOCOL.md describe actual behavior; when they conflict, the running prototype is authoritative for this version.
+Original design proposals in `docs/design/` remain historical. Actual behavior is defined by this file and the running code.
 
 ## Implemented
-- Global geography-only map with 154 land-bearing sectors; no countries.
-- Three initial fictional fronts, six faction-specific mission offers; a fourth front opens automatically after the primary contest resolves. Aegis and Vanguard are fictional.
-- Per-player battle IDs, fixed mission templates, battle snapshot, personal reward, war contribution and order progress.
-- One core engine for a local campaign; several demo identities can share it via HTTP. No public remote deployment.
-- Limited command processor, event-triggered JSON rule groups, integer ticks, pause/resume/manual advance, no LLM.
-- Event and settlement processing uses a cloned state transaction. Event rules are processed synchronously from a bounded queue inside that transaction; no separate worker. A rule error rejects the transaction. This simplifies consistency for the prototype; production may use durable asynchronous queues with explicit terminal-state guarantees.
-- Atomic JSON file replacement, save restoration, append-only-in-state events, command deduplication, and ledger. Not a production database.
-- Web commander interface, four theme palettes, two languages, map pan/zoom/filter, mission briefing and explicit mock battle outcomes, personal history, factual activity archive, news ticker and operator console.
 
-## Deferred
-- Real VERA20K/RA2/YR adapter. Verify actual installed version, supported game parameters, map and result interfaces. Do not assume a process exit code proves victory.
-- Public identities, authentication, permissions, result trust, anti-abuse, aggregation, rate limiting, load tests, multi-process operation, database migration, production deployment.
-- Real sea sectors, more natural geographic regions, other map packs, theme assets, squad, alliance and chat.
+- True 3D unit-sphere coordinates, shared spherical cells, WebGL triangle rendering, texture sampling, hemisphere visibility, camera basis and ray-to-sphere region picking. All rendering is client-side; the core receives region IDs only.
+- CPU Canvas fallback projects the same spherical polygons, clips hidden hemisphere and draws approximate terrain colors plus dissolved coastline. GPU path uses the raster surface for more detailed land/sea fill; fallback is not pixel-identical.
+- Earth and Moon map packs and separate data-driven local campaign saves. No cross-planet travel or simultaneous multi-planet world simulation.
+- 87 Earth and 16 Moon named geographic anchors; no country model, political boundaries or national flags.
+- Existing local task/settlement/command/rule/history/news functionality retained. Both campaigns have two fictional factions, three initial fronts and a later front. They do not require LLM.
+- Local HTTP API, no third-party runtime dependencies, four themes, EN/ZH.
+- Map switch is shared by the local development server. UI mutations include campaignId; stale mutations are rejected rather than applied to a different active planet.
 
-## Provisional decisions
-- Native ES modules rather than Vue/TypeScript for the dependency-free bootstrap.
-- Low-resolution geographic grid rather than political or terrain-derived regions; ocean not selectable.
-- Synchronous bounded rule cascade and JSON saves for initial scale.
-- Fixed demonstration player identities and selected mock outcomes, never treated as publicly trusted battles.
-- Four original color palettes. Default visuals are a vector military terminal inspired by earlier approved concepts, not reproductions of existing games.
-- Owner must select the software license and remote repository before public release.
+## Validation
 
-## Verification
-Run `npm test` and `npm run check`. Tests cover map validation, declarative start, independent shared-task claims, idempotency, stage transitions, stale battles, capture, permissions, clock, unattended completion, save restoration, invalid battles, archive filtering, actual mock subprocess, and HTTP local runtime/restart. The browser UI is a runnable prototype; direct Chromium loopback navigation was restricted in the development sandbox, so browser click-through verification must be repeated on the user's machine. No real game or public load testing has been performed.
+`npm run check` initializes both content packs. `npm test` runs 16 tests: world rule/settlement, real test subprocess, HTTP shared-task claims and restart, separate planet saves, sphere coverage, adjacency, geographic anchors, polar/antimeridian camera math, ray picking and fallback clipping.
+
+Chromium browser harness inlined the actual app modules and routed fetch calls via a test bridge to a real local HTTP process because direct local navigation is restricted in the sandbox. The CPU fallback was rendered; Earth/Moon selection, Taiwan/Zhejiang lookup, mock mission settlement, independent balances and no page-level errors were checked. The GPU WebGL path could not be executed in this environment. Actual desktop/browser compatibility, performance and direct local navigation should be tested on the user's machine.
+
+## Deferred / limits
+
+Real game adapter, public identities, trusted result source, public anti-abuse, production database and concurrency/load tests, public deployment, true terrain/lunar survey assets, fine-grained provincial boundary packs, cross-planet campaigns, flat-map UI, squads, alliances and chat. No LLM.
+
+JSON saves use single-process cloned-state transactions and atomic file replacement, not a production database. Do not expose public ports. New planet packs have new region IDs, so legacy saves are left untouched rather than migrated.
