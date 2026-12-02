@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "id": "lunar-watch",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "name": "Lunar Watch",
   "nameZh": "月面守望",
   "mapId": "moon-sphere",

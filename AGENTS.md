@@ -48,3 +48,16 @@
   transfers effects; no independent city-control state. Do not invent new
   balance mechanics without discussion.
 - See docs/ATLAS.md; retain physical source data attribution/licenses.
+
+
+## v0.0.6 superseding decisions
+
+- Startup belongs to the outer main menu; no preset or commander selector
+  in the in-game player panel. Preserve read-only identity and existing HUD.
+- Local path settings are not proof of real-game integration. Online entry
+  stays explicitly unavailable until production networking/auth exists.
+- Earth uses vector paths at current screen resolution; Moon remains an
+  illustrative surface. Preserve source licenses and geography-only labels.
+- Use Taiwan Island / 台湾岛; peninsula cells are natural geography gameplay
+  seeds, not national subdivisions. Preserve the main-island coverage test.
+- See docs/LAUNCHER.md.

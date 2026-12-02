@@ -104,6 +104,25 @@ function edgePaths(map){
   else edges.set(key,{owners:[r.id],path:lineForEdge(map.vertices[a],map.vertices[b],map.projection)});
  }return [...edges.values()];
 }
+export function projectLandRing(ring,projection='patterson'){
+ const points=[];
+ for(let i=0;i<ring.length;i+=2){
+  const j=(i+2)%ring.length,lon=ring[i],lat=ring[i+1],dlon=ring[j]-lon,dlat=ring[j+1]-lat;
+  // Long geographic segments are sampled so nonlinear latitude projection
+  // doesn't introduce visible corner shortcuts at high zoom.
+  const steps=Math.max(1,Math.ceil(Math.max(Math.abs(dlon),Math.abs(dlat))/2));
+  for(let k=0;k<steps;k++)points.push(project(lat+dlat*k/steps,lon+dlon*k/steps,projection));
+ }
+ return points;
+}
+function landPath(rings,projection){
+ const p=new Path2D();
+ for(const ring of rings){
+  const points=projectLandRing(ring,projection);
+  if(points.length<3)continue;p.moveTo(...points[0]);for(const point of points.slice(1))p.lineTo(...point);p.closePath();
+ }
+ return p;
+}
 function surfaceCanvas(map,view){
  const s=map.surface,bytes=Uint8Array.from(atob(s.data),c=>c.charCodeAt(0)),p=map.projection;
  const cv=document.createElement('canvas');cv.width=map.planet==='moon'?1600:2880;cv.height=Math.round(cv.width*view[3]/view[2]);
@@ -146,11 +165,12 @@ export class Geoscape{
   });
  }
  setMap(map){
-  this.map=map;this.projection=map.projection??'patterson';this.view=viewFor(this.projection);this.state=null;this.selected=null;this.zoom=1;this.center=[800,this.view[3]/2];this.atlas=null;
-  this.cells=projectedCells(map).map(r=>({...r,path:pathFor(r.parts)}));this.edges=edgePaths(map);this.outline=pathFor([outlinePoints(this.projection)]);this.surface=surfaceCanvas(map,this.view);
+  this.map=map;this.projection=map.projection??'patterson';this.view=viewFor(this.projection);this.state=null;this.selected=null;this.zoom=1;this.center=[800,this.view[3]/2];this.atlas=null;this.ownerPaths=null;
+  this.cells=projectedCells(map).map(r=>({...r,path:pathFor(r.parts)}));this.edges=edgePaths(map);this.outline=pathFor([outlinePoints(this.projection)]);this.vectorLand=map.vectorLand?Object.fromEntries(Object.entries(map.vectorLand).map(([key,rings])=>[key,landPath(rings,this.projection)])):null;
+  this.surface=this.vectorLand?null:surfaceCanvas(map,this.view);
   this.onZoom(1);this.resize();
  }
- setState(state,selected){if(this.state?.revision!==state?.revision||this.state?.campaignId!==state?.campaignId)this.atlas=null;this.state=state;this.selected=selected;this.schedule()}
+ setState(state,selected){if(this.state?.revision!==state?.revision||this.state?.campaignId!==state?.campaignId){this.atlas=null;this.ownerPaths=null}this.state=state;this.selected=selected;this.schedule()}
  setGrid(value){this.grid=!!value;this.schedule()}
  resize(){
   const b=this.host.getBoundingClientRect();this.w=Math.max(1,b.width);this.h=Math.max(1,b.height);this.dpr=Math.min(window.devicePixelRatio||1,2);
@@ -165,7 +185,7 @@ export class Geoscape{
   if(this.zoom<=1){this.center=[800,this.view[3]/2];return}
   this.center[0]=wrap(this.center[0]);const half=this.h/(2*this.scale),h=this.view[3];this.center[1]=half>=h/2?h/2:Math.max(half,Math.min(h-half,this.center[1]));
  }
- setZoom(z,point=null){const anchor=point?this.worldPoint(point):null;this.zoom=Math.max(1,Math.min(5,z));if(anchor){this.center=[anchor[0]-(point[0]-this.w/2)/this.scale,anchor[1]-(point[1]-this.h/2)/this.scale]}this.clamp();this.onZoom(this.zoom);this.schedule()}
+ setZoom(z,point=null){const anchor=point?this.worldPoint(point):null;this.zoom=Math.max(1,Math.min(12,z));if(anchor){this.center=[anchor[0]-(point[0]-this.w/2)/this.scale,anchor[1]-(point[1]-this.h/2)/this.scale]}this.clamp();this.onZoom(this.zoom);this.schedule()}
  fit(){this.center=[800,this.view[3]/2];this.setZoom(1)}
  focus(id){
   const r=this.map?.regions.find(r=>r.id===id);if(!r)return;
@@ -194,19 +214,44 @@ export class Geoscape{
   const c=this.ctx,css=getComputedStyle(document.documentElement),color=k=>css.getPropertyValue('--'+k).trim()||'#6c9689';
   const accent=color('accent'),line=color('line'),glow=color('glow'),ocean=color('ocean'),bg=color('background'),scale=this.scale,p=this.projection,[,,W,H]=this.view;
   const colors=Object.fromEntries((this.state?.factions??[]).map(f=>[f.id,f.color])),state=this.state?.regions??{};
-  const signature=[ocean,line,...Object.values(colors)].join('|');if(!this.atlas||this.atlasPalette!==signature){this.atlas=this.buildAtlas(colors,state,ocean,line);this.atlasPalette=signature}
+  if(this.vectorLand&&!this.ownerPaths){
+   this.ownerPaths=new Map();
+   for(const cell of this.cells){
+    const owner=state[cell.id]?.ownerFactionId??'';
+    if(!this.ownerPaths.has(owner))this.ownerPaths.set(owner,new Path2D());
+    this.ownerPaths.get(owner).addPath(cell.path);
+   }
+  }
+  const signature=[ocean,line,...Object.values(colors)].join('|');if(!this.vectorLand&&(!this.atlas||this.atlasPalette!==signature)){this.atlas=this.buildAtlas(colors,state,ocean,line);this.atlasPalette=signature}
   c.setTransform(this.dpr,0,0,this.dpr,0,0);c.clearRect(0,0,this.w,this.h);
   const copies=this.zoom<=1?[0]:[-1,0,1];
   for(const copy of copies){
+   const left=this.screenPoint([copy*W,0])[0],right=this.screenPoint([(copy+1)*W,0])[0];if(right<0||left>this.w)continue;
    c.save();c.translate(this.w/2,this.h/2);c.scale(scale,scale);c.translate(-this.center[0]+copy*W,-this.center[1]);
-   c.drawImage(this.atlas,0,0,W,H);c.save();c.clip(this.outline);
+   // Earth coastline and sector fills are vector geometry at every zoom.
+   if(this.vectorLand){
+    c.fillStyle=ocean;c.fillRect(0,0,W,H);
+    c.globalAlpha=.12;
+    for(const [owner,path] of this.ownerPaths){c.fillStyle=colors[owner]??line;c.fill(path)}
+    c.globalAlpha=1;
+    c.save();
+    const land=this.zoom>=2?this.vectorLand.detail:this.vectorLand.overview;
+    c.clip(land,'evenodd');
+    c.fillStyle='#83ab98';c.fillRect(0,0,W,H);
+    c.globalAlpha=.68;
+    for(const [owner,path] of this.ownerPaths){c.fillStyle=colors[owner]??line;c.fill(path)}
+    c.restore();
+    c.globalAlpha=.28;c.strokeStyle=glow;c.lineWidth=.55/scale;c.stroke(land);
+    c.globalAlpha=1;
+   }else c.drawImage(this.atlas,0,0,W,H);
+   c.save();c.clip(this.outline);
    c.strokeStyle=glow;c.globalAlpha=.105;c.lineWidth=.55/scale;
    for(let lon=-150;lon<=150;lon+=30){c.beginPath();c.moveTo(...project(-90,lon,p));c.lineTo(...project(90,lon,p));c.stroke()}
    for(let lat=-60;lat<=60;lat+=30){c.beginPath();c.moveTo(...project(lat,-180,p));c.lineTo(...project(lat,180,p));c.stroke()}
    for(const edge of this.edges){
     const [a,b]=edge.owners.map(id=>state[id]?.ownerFactionId),front=a&&b&&a!==b;
     if(!front&&!this.grid&&this.zoom<2.2)continue;
-    c.strokeStyle=front?glow:line;c.globalAlpha=front?.65:.38;c.lineWidth=(front?1.05:.6)/scale;c.stroke(edge.path);
+    c.strokeStyle=glow;c.globalAlpha=front?.65:.28;c.lineWidth=(front?1.05:.7)/scale;c.stroke(edge.path);
    }
    for(const cell of this.cells){
     if(!state[cell.id]?.contest&&cell.id!==this.selected)continue;
@@ -215,7 +260,7 @@ export class Geoscape{
    }
    c.restore();c.globalAlpha=.65;c.strokeStyle=line;c.lineWidth=.85/scale;c.stroke(this.outline);c.restore();
   }
-  const boxes=[],markers=[],visible=(x,y)=>x>4&&x<this.w-4&&y>4&&y<this.h-4;
+  const boxes=[],markers=[],sectorLabels=[],visible=(x,y)=>x>4&&x<this.w-4&&y>4&&y<this.h-4;
   const pointCopies=(lat,lon)=>copies.map(n=>{const [x,y]=project(lat,lon,p);return this.screenPoint([x+n*W,y])}).filter(q=>visible(...q));
   const put=(text,x,y,kind='normal')=>{
    const priority=kind==='priority',theater=kind==='theater',fs=priority?12:theater?11:10;
@@ -240,7 +285,15 @@ export class Geoscape{
    }
   }
   if(!this.grid&&this.zoom<1.85)for(const region of this.map.theaters??[])for(const [x,y] of pointCopies(region.lat,region.lon))put(this.getSiteLabel(region).toUpperCase(),x,y,'theater');
-  if(this.grid||this.zoom>=2.8)for(const r of this.map.regions)for(const [x,y] of pointCopies(r.lat,r.lon))put(this.getLabel(r),x,y);
+  if(this.grid||this.zoom>=2.8)for(const r of this.map.regions){
+   if(state[r.id]?.contest||r.id===this.selected)continue;
+   const name=this.getLabel(r);
+   for(const [x,y] of pointCopies(r.lat,r.lon)){
+    // Do not repeat the same broad geographic name on every adjacent cell.
+    if(sectorLabels.some(q=>q.name===name&&Math.hypot(q.x-x,q.y-y)<250))continue;
+    put(name,x,y);sectorLabels.push({name,x,y});
+   }
+  }
   this.markers=markers;
  }
 }

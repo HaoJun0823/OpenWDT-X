@@ -38,3 +38,8 @@ See GEOSCAPE.md. Flat Canvas projection replaces the active globe renderer; cont
 ## v0.0.5 superseding baseline
 
 See ATLAS.md for rectangular rendering, refined map packs, source licenses, and site control effects.
+
+
+## v0.0.6 superseding baseline
+
+See LAUNCHER.md. Outer main menu, vector Earth, local settings and geographic refinement supersede the active v005 UI and map notes.

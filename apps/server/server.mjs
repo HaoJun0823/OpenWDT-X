@@ -6,6 +6,7 @@ import {randomBytes,createHash} from 'node:crypto';
 import {CampaignEngine,DomainError} from '../../packages/core/engine.mjs';
 import {mockAdapter} from '../../packages/adapters/mock/index.mjs';
 import {createLocalGuest,validateLocalGuest,IdentityProviders} from '../../packages/identity/identity.mjs';
+import {loadSettings,saveSettings,settingsStatus} from '../../packages/identity/local-settings.mjs';
 import {validateCatalogs} from '../../packages/i18n/catalog.mjs';
 
 const root=fileURLToPath(new URL('../../',import.meta.url));
@@ -35,10 +36,11 @@ const accountPath=resolve(dataDir,'local-account.json');
 if(!existsSync(accountPath))writeFileSync(accountPath,JSON.stringify(createLocalGuest()),{encoding:'utf8',flag:'wx',mode:0o600});
 const localAccount=validateLocalGuest(JSON.parse(readFileSync(accountPath,'utf8')));
 const identityProviders=new IdentityProviders();
+const settingsPath=resolve(dataDir,'local-settings.json');let localSettings=loadSettings(settingsPath);
 let savePath,persist,engine;
 function loadWorld(key){
   const item=worlds[key];if(!Object.hasOwn(worlds,key)||!item)throw new DomainError('NOT_FOUND','Planet not found');
-  const file=resolve(dataDir,`${key}-v005-campaign.json`);
+  const file=resolve(dataDir,`${key}-v006-campaign.json`);
   const save=s=>{const temp=file+'.tmp';writeFileSync(temp,JSON.stringify(s),'utf8');renameSync(temp,file)};
   const next=new CampaignEngine({map:item.map,scenario:item.scenario,persist:save,saved:existsSync(file)?JSON.parse(readFileSync(file,'utf8')):null});
   activeKey=key;map=item.map;scenario=item.scenario;savePath=file;persist=save;engine=next;
@@ -83,7 +85,7 @@ const server=http.createServer(async(req,res)=>{
       if(!Object.hasOwn(catalogs,locale))error('NOT_FOUND','Locale not found');
       return send(res,200,catalogs[locale]);
     }
-    if(req.method==='GET'&&path==='/api/planets')return send(res,200,{active:activeKey,items:Object.entries(worlds).map(([id,w])=>({id,mapId:w.map.id,name:w.map.name,nameZh:w.map.nameZh,scenarioName:w.scenario.name,scenarioNameZh:w.scenario.nameZh,campaignMode:w.scenario.campaignMode,contributionMultiplier:w.scenario.campaignMode==='solo'?(w.scenario.soloContributionMultiplier??10):1,regions:w.map.regions.length}))});
+    if(req.method==='GET'&&path==='/api/planets')return send(res,200,{active:activeKey,items:Object.entries(worlds).map(([id,w])=>({id,mapId:w.map.id,name:w.map.name,nameZh:w.map.nameZh,scenarioName:w.scenario.name,scenarioNameZh:w.scenario.nameZh,campaignMode:w.scenario.campaignMode,contributionMultiplier:w.scenario.campaignMode==='solo'?(w.scenario.soloContributionMultiplier??10):1,regions:w.map.regions.length,defaultPlayerId:w.scenario.players.find(p=>(p.actorKind??'human')==='human')?.id,hasSave:existsSync(resolve(dataDir,`${id}-v006-campaign.json`))}))});
     if(req.method==='GET'&&path==='/api/map'){
       const key=url.searchParams.get('planet')??activeKey;
       if(!Object.hasOwn(worlds,key))error('NOT_FOUND','Planet not found');
@@ -91,6 +93,7 @@ const server=http.createServer(async(req,res)=>{
       if(req.headers['if-none-match']===w.etag){res.writeHead(304,{...defaultHeaders,ETag:w.etag});return res.end()}
       res.writeHead(200,{...defaultHeaders,'Content-Type':'application/json; charset=utf-8','Cache-Control':url.searchParams.has('planet')?'public, max-age=3600':'no-cache',ETag:w.etag});return res.end(w.bytes);
     }
+    if(req.method==='GET'&&path==='/api/settings')return send(res,200,settingsStatus(localSettings));
     if(req.method==='GET'&&path==='/api/themes')return send(res,200,themes);
     
     if(req.method==='GET'&&path==='/api/dashboard'){
@@ -107,6 +110,10 @@ const server=http.createServer(async(req,res)=>{
     if(req.headers.origin&&req.headers.origin!==`http://${host}`)error('FORBIDDEN','Origin rejected');
     if(req.headers['x-owdt-token']!==sessionToken)error('FORBIDDEN','Missing local session token');
     const body=await readBody(req);
+    if(path==='/api/settings'){
+      try{localSettings=saveSettings(settingsPath,body)}catch(e){error('INVALID_ARGUMENT',e.message)}
+      return send(res,200,settingsStatus(localSettings));
+    }
     if(body.campaignId!==undefined&&body.campaignId!==engine.state.campaignId)error('CONFLICT','Active campaign changed; refresh before retrying');
     if(path==='/api/planet'){
       if(inFlight.size)error('CONFLICT','Wait for mock processes to finish');

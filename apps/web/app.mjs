@@ -5,9 +5,11 @@ const NS='http://www.w3.org/2000/svg';
 let dict={en:{},zh:{}};
 
 let lang=localStorage.getItem('owdt-language')??(navigator.language?.startsWith('zh')?'zh':'en'),themeId=localStorage.getItem('owdt-theme')||'command-default';
-let playerId=localStorage.getItem('owdt-player')||'black-crab',token='',map,themes=[],state,selected=null,filterRegion=null,busy=false,archiveNext=null,toastTimer,newsPaused=false;
+let playerId='black-crab',token='',map,themes=[],state,selected=null,filterRegion=null,busy=false,archiveNext=null,toastTimer,newsPaused=false;
 let geoscape=null,planets=[],activePlanet='earth';
 const defs=new Map();
+let viewEpoch=0;
+let frontTab='solo',selectedPreset=null,localSettings=null,ready=false,entering=false;
 const catalogs=()=>({en:dict.en,'zh-CN':dict.zh});
 const locale=()=>lang==='zh'?'zh-CN':'en';
 const t=(k,p)=>translate(catalogs(),locale(),k,p);
@@ -23,13 +25,13 @@ const requestId=()=>Array.from(crypto.getRandomValues(new Uint8Array(16)),v=>v.t
 const outLabel=o=>o==='win'?t('victory'):o==='loss'?t('defeat'):t('drawn');
 const shortTime=stamp=>{const d=new Date(stamp);return `${pad(d.getHours())}:${pad(d.getMinutes())}`};
 async function api(path,{method='GET',body}={}){
- const res=await fetch(path,{method,headers:method==='POST'?{'Content-Type':'application/json','X-OWDT-Token':token}:{},body:body===undefined?undefined:JSON.stringify({...body,...(state?.campaignId?{campaignId:state.campaignId}:{})})});
+ const res=await fetch(path,{method,headers:method==='POST'?{'Content-Type':'application/json','X-OWDT-Token':token}:{},body:body===undefined?undefined:JSON.stringify({...body,...(state?.campaignId&&path!=='/api/settings'?{campaignId:state.campaignId}:{})})});
  const value=await res.json();if(!res.ok){const e=Error(value.message??`HTTP ${res.status}`);e.code=value.error;throw e}return value;
 }
 function toast(msg,error=false){
  const e=$('toast');e.textContent=msg;e.style.borderColor=error?'#c98170':'var(--accent)';e.hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>{e.hidden=true},4500);
 }
-function reportError(e){const key='error.'+e.code;toast(`${t('failed')}: ${dict[lang]?.[key]??e.message}`,true)}
+function reportError(e){const key='error.'+e.code,msg=`${t('failed')}: ${dict[lang]?.[key]??e.message}`;if(!$('frontScreen').hidden)setText('frontMessage',msg);else toast(msg,true)}
 function setText(id,v){$(id).textContent=v}
 function fillSelect(id,options,value){
  const s=$(id);s.replaceChildren(...options.map(o=>{const opt=el('option','',o.label);opt.value=o.value;return opt}));if(options.some(o=>o.value===value))s.value=value;
@@ -40,15 +42,15 @@ function close(id){if($(id).open)$(id).close()}
 function applyLang(){
  document.documentElement.lang=lang==='zh'?'zh-CN':'en';
  document.querySelectorAll('[data-t]').forEach(e=>e.textContent=t(e.dataset.t));
- $('languageSelect').value=lang;$('hudToggle').textContent=t($('shell').classList.contains('atlas-only')?'showHud':'hideHud');
+ $('languageSelect').value=lang;$('frontLanguage').value=lang;$('hudToggle').textContent=t($('shell').classList.contains('atlas-only')?'showHud':'hideHud');
  $('tickerPause').title=t(newsPaused?'newsResume':'newsPause');
- if(state)render();
+ if(state)render();if(ready)renderFront();
 }
 function applyTheme(){
  const theme=themes.find(x=>x.id===themeId)??themes[0];if(!theme)return;
  themeId=theme.id;
  for(const [k,v] of Object.entries(theme.tokens))if(/^#[0-9a-f]{6}$/i.test(v))document.documentElement.style.setProperty(`--${k}`,v);
- localStorage.setItem('owdt-theme',themeId);geoscape?.schedule();
+ localStorage.setItem('owdt-theme',themeId);$('frontTheme').value=themeId;geoscape?.schedule();
 }
 function buildMap(){
  defs.clear();for(const r of map.regions)defs.set(r.id,r);
@@ -57,7 +59,6 @@ function buildMap(){
  $('mapLoading').hidden=true;
 }
 function refreshMapSelectors(){
- fillSelect('planetSelect',planets.map(p=>({value:p.id,label:`${loc(p)} · ${t('mode.'+p.campaignMode)}`})),activePlanet);
  const sites=(map.sites??[]).slice().sort((a,b)=>loc(a).localeCompare(loc(b),lang));
  fillSelect('regionSelect',[{value:'',label:t('locateRegion')},...sites.map(s=>({value:'site:'+s.id,label:loc(s)})),...map.regions.map(r=>({value:r.id,label:sectorLabel(r)})).sort((a,b)=>a.label.localeCompare(b.label,lang))],selected??'');
 }
@@ -149,7 +150,8 @@ function render(){
  if(!state)return;
  const p=state.player,o=state.orders[0];
  setText('callsign',loc(p).toUpperCase());setText('faction',fac(p.factionId).toUpperCase());
- fillSelect('playerSelect',state.players.map(x=>({value:x.id,label:loc(x)+' · '+fac(x.factionId)})),playerId);
+ setText('commanderTime',String(state.tick).padStart(3,'0'));setText('commanderFaction',fac(p.factionId));
+ setText('commanderAlliance',loc(p.alliance)||t('unassigned'));setText('commanderSquad',loc(p.squad)||t('unassigned'));
  setText('campaignName',loc(state.scenario).toUpperCase());setText('clock',`${t('warCycle')} ${String(state.tick).padStart(3,'0')}`);
  setText('phase',`${t('phase')} ${pad(state.phase)}`);
  setText('orderTitle',o?loc(o):t('orderEmpty'));setText('orderCount',o?`${fmt(o.progress)} / ${fmt(o.target)}`:'—');
@@ -171,12 +173,14 @@ function render(){
  renderMap();renderMissions();
 }
 async function refresh(){
+ const epoch=viewEpoch;
  const next=await api(`/api/dashboard?player=${encodeURIComponent(playerId)}`);
+ if($('shell').hidden||epoch!==viewEpoch)return;
  if(next.mapId!==map?.id||next.presetId!==activePlanet){
   const list=await api('/api/planets');planets=list.items;activePlanet=next.presetId??list.active;
-  map=await api('/api/map?planet='+encodeURIComponent(activePlanet));selected=filterRegion=null;buildMap();
+  const nextMap=await api('/api/map?planet='+encodeURIComponent(activePlanet));if(epoch!==viewEpoch||$('shell').hidden)return;map=nextMap;selected=filterRegion=null;buildMap();
  }
- state=next;render();
+ if($('shell').hidden||epoch!==viewEpoch)return;state=next;render();
 }
 async function openMission(id){
  const m=state.missions.find(x=>x.id===id);if(!m)return toast(t('notAvailable'),true);
@@ -242,7 +246,6 @@ document.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',
 $('menuButton').addEventListener('click',()=>show('menuDialog'));
 $('themeSelect').addEventListener('change',()=>{themeId=$('themeSelect').value;applyTheme()});
 $('languageSelect').addEventListener('change',()=>{lang=$('languageSelect').value;localStorage.setItem('owdt-language',lang);applyLang()});
-$('playerSelect').addEventListener('change',async()=>{if(busy){$('playerSelect').value=playerId;return}playerId=$('playerSelect').value;localStorage.setItem('owdt-player',playerId);filterRegion=null;try{await refresh()}catch(e){reportError(e)}});
 $('clearFilter').addEventListener('click',()=>{filterRegion=null;selected=null;renderMap();renderMissions()});
 $('historyButton').addEventListener('click',history);
 $('archiveButton').addEventListener('click',openArchive);
@@ -251,7 +254,6 @@ for(const [id,type,args] of [['pauseButton','world.pause',{}],['resumeButton','w
 $('refreshButton').addEventListener('click',async()=>{try{await refresh();toast(t('updated'))}catch(e){reportError(e)}});
 $('consoleButton').addEventListener('click',()=>{close('menuDialog');show('consoleDialog')});
 $('executeCommand').addEventListener('click',async()=>{try{const value=JSON.parse($('commandInput').value),r=await command(value.type,value.args??{});setText('commandOutput',JSON.stringify(r,null,2));toast(t('updated'))}catch(e){setText('commandOutput',e.message);reportError(e)}});
-$('resetButton').addEventListener('click',async()=>{if(!confirm(t('resetConfirm')))return;try{await api('/api/reset',{method:'POST',body:{}});selected=filterRegion=null;geoscape?.fit();await refresh();close('menuDialog');toast(t('newCampaign'))}catch(e){reportError(e)}});
 $('tickerPause').addEventListener('click',()=>{newsPaused=!newsPaused;document.querySelector('.ticker').classList.toggle('paused',newsPaused);setText('tickerPause',newsPaused?'▶':'Ⅱ');$('tickerPause').title=t(newsPaused?'newsResume':'newsPause')});
 $('zoomIn').addEventListener('click',()=>geoscape?.setZoom(geoscape.zoom*1.3));
 $('zoomOut').addEventListener('click',()=>geoscape?.setZoom(geoscape.zoom/1.3));
@@ -265,24 +267,81 @@ $('hudToggle').addEventListener('click',()=>{
  geoscape?.resize();
 });
 $('gridToggle').addEventListener('click',()=>{if(!geoscape)return;geoscape.setGrid(!geoscape.grid);$('gridToggle').textContent=t(geoscape.grid?'hideGrid':'showGrid');$('gridToggle').setAttribute('aria-pressed',String(geoscape.grid))});
-$('planetSelect').addEventListener('change',async()=>{
- const key=$('planetSelect').value;if(key===activePlanet)return;
- if(busy){$('planetSelect').value=activePlanet;return}
- busy=true;
- try{await api('/api/planet',{method:'POST',body:{planet:key}});await refresh();toast(t('planetChanged'))}
- catch(e){$('planetSelect').value=activePlanet;reportError(e)}finally{busy=false;renderBattle()}
+function renderFront(){
+ const solos=planets.filter(p=>p.campaignMode==='solo');
+ if(!solos.some(p=>p.id===selectedPreset))selectedPreset=solos[0]?.id??null;
+ const cards=$('scenarioCards');cards.replaceChildren();
+ for(const p of solos){
+  const b=el('button','scenario-card');b.type='button';b.setAttribute('aria-pressed',String(p.id===selectedPreset));b.disabled=entering;
+  const symbol=svg('svg',{viewBox:'0 0 160 54','aria-hidden':'true'});
+  symbol.append(svg('circle',{cx:80,cy:27,r:22,fill:'none',stroke:'currentColor','stroke-width':'.8'}));
+  if(p.mapId?.startsWith('moon')){
+   symbol.append(svg('circle',{cx:72,cy:19,r:8,fill:'currentColor',opacity:'.25'}),svg('circle',{cx:86,cy:36,r:11,fill:'currentColor',opacity:'.14'}),svg('circle',{cx:93,cy:16,r:5,fill:'currentColor',opacity:'.2'}));
+  }else{
+   symbol.append(svg('ellipse',{cx:80,cy:27,rx:11,ry:22,fill:'none',stroke:'currentColor','stroke-width':'.6'}),svg('path',{d:'M58 27H102M63 14Q80 22 97 14M63 40Q80 32 97 40',fill:'none',stroke:'currentColor','stroke-width':'.7'}));
+  }
+  symbol.append(svg('path',{d:'M24 27H53M107 27H136M80 2V5M80 49V52',stroke:'currentColor','stroke-width':'.6'}));
+  b.append(symbol,el('strong','',lang==='zh'?(p.scenarioNameZh??p.scenarioName):p.scenarioName),el('small','',`${loc(p)} · ${fmt(p.regions)} ${t('sectors')}`));
+  b.addEventListener('click',()=>{selectedPreset=p.id;renderFront()});cards.append(b);
+ }
+ const p=solos.find(p=>p.id===selectedPreset),summary=$('frontSummary');summary.replaceChildren();
+ if(p){summary.append(el('strong','',`${t('mode.solo')} · ${t('warMultiplier')} ×${p.contributionMultiplier}`),el('div','tiny dim',t('mockCampaignNote')),el('div','tiny dim',p.hasSave?t('saveAvailable'):t('noSave')));}
+ $('enterCampaign').disabled=!p||entering;$('newCampaign').disabled=!p||entering;
+ $('enterCoop').disabled=entering||!planets.some(p=>p.campaignMode==='coop');
+ fillSelect('frontTheme',themes.map(x=>({value:x.id,label:loc(x)})),themeId);
+ if(localSettings)setText('veraPathStatus',`${t('pathStatus')}: ${t('path.'+localSettings.pathStatus)}`);
+}
+function showFrontTab(tab){
+ frontTab=tab;
+ for(const [key,id] of [['solo','frontSolo'],['online','frontOnline'],['settings','frontSettings']])$(id).hidden=key!==tab;
+ document.querySelectorAll('[data-front-tab]').forEach(b=>{const active=b.dataset.frontTab===tab;b.classList.toggle('active',active);b.setAttribute('aria-pressed',String(active))});
+ setText('frontMessage','');
+}
+async function enterPreset(key,reset=false){
+ if(entering||!ready)return;
+ const preset=planets.find(p=>p.id===key);if(!preset)return;
+ if(reset&&!confirm(t('resetConfirm')))return;
+ entering=true;viewEpoch++;setText('frontMessage',t('loadingCampaign'));renderFront();
+ try{
+  state=null;const response=await api('/api/planet',{method:'POST',body:{planet:key}});
+  activePlanet=response.active;playerId=preset.defaultPlayerId??'black-crab';
+  if(reset)await api('/api/reset',{method:'POST',body:{campaignId:response.campaignId}});
+  // Load the authoritative dashboard and map after preset selection.
+  [map,state]=await Promise.all([api('/api/map?planet='+encodeURIComponent(key)),api('/api/dashboard?player='+encodeURIComponent(playerId))]);
+  if(state.presetId!==key)throw Error(t('error.CONFLICT'));
+  selected=filterRegion=null;$('shell').classList.remove('atlas-only');$('hudToggle').setAttribute('aria-pressed','false');
+  $('frontScreen').hidden=true;$('shell').hidden=false;
+  buildMap();applyTheme();applyLang();setText('frontMessage','');
+ }catch(e){state=null;$('shell').hidden=true;$('frontScreen').hidden=false;reportError(e)}
+ finally{entering=false;renderFront()}
+}
+async function returnMain(){
+ if(busy||entering)return;
+ viewEpoch++;close('menuDialog');$('shell').hidden=true;$('frontScreen').hidden=false;state=null;selected=filterRegion=null;
+ showFrontTab('solo');try{const list=await api('/api/planets');planets=list.items;if(planets.some(p=>p.id===activePlanet&&p.campaignMode==='solo'))selectedPreset=activePlanet;renderFront()}catch(e){reportError(e)}
+}
+document.querySelectorAll('[data-front-tab]').forEach(b=>b.addEventListener('click',()=>showFrontTab(b.dataset.frontTab)));
+$('frontLanguage').addEventListener('change',()=>{lang=$('frontLanguage').value;localStorage.setItem('owdt-language',lang);applyLang()});
+$('frontTheme').addEventListener('change',()=>{themeId=$('frontTheme').value;applyTheme()});
+$('enterCampaign').addEventListener('click',()=>enterPreset(selectedPreset));
+$('newCampaign').addEventListener('click',()=>enterPreset(selectedPreset,true));
+$('enterCoop').addEventListener('click',()=>enterPreset(planets.find(p=>p.campaignMode==='coop')?.id));
+$('returnFront').addEventListener('click',returnMain);
+$('saveSettings').addEventListener('click',async()=>{
+ $('saveSettings').disabled=true;
+ try{localSettings=await api('/api/settings',{method:'POST',body:{vera20kPath:$('veraPath').value}});$('veraPath').value=localSettings.vera20kPath;renderFront();setText('frontMessage',t('settingsSaved'))}catch(e){reportError(e)}
+ finally{$('saveSettings').disabled=false}
 });
 async function init(){
  try{
    const session=await api('/api/session');token=session.token;
    [dict.en,dict.zh]=await Promise.all([api('/api/locales/en'),api('/api/locales/zh-CN')]);
    if(!['en','zh'].includes(lang))lang='en';
-   if(session.account){$('accountLabel').textContent=t('guestAccount');$('accountLabel').title=`${t('accountId')}: ${session.account.id}`;}
-   const list=await api('/api/planets');planets=list.items;activePlanet=list.active;
-   [map,themes]=await Promise.all([api('/api/map?planet='+encodeURIComponent(activePlanet)),api('/api/themes')]);
-   buildMap();applyTheme();
-   try{await refresh()}catch{playerId='black-crab';await refresh()}
-   applyLang();setInterval(()=>{if(!busy)refresh().catch(e=>reportError(e))},30000);
- }catch(e){setText('mapLoading',t('mapError'));reportError(e)}
+   if(session.account){$('accountLabel').title=`${t('accountId')}: ${session.account.id}`;}
+   const [list,themeList,settings]=await Promise.all([api('/api/planets'),api('/api/themes'),api('/api/settings')]);
+   planets=list.items;activePlanet=list.active;themes=themeList;localSettings=settings;$('veraPath').value=settings.vera20kPath;
+   ready=true;applyTheme();showFrontTab('solo');applyLang();
+   setInterval(()=>{if(!busy&&!entering&&!$('shell').hidden)refresh().catch(e=>reportError(e))},30000);
+ }catch(e){reportError(e)}
 }
 init();

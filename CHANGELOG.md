@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.0.6 — Command Entry & Vector Atlas
+
+- Separate main menu for solo scenarios, online entry/local test, and settings.
+- Persistent VERA20K path configuration, no real adapter execution.
+- Fixed commander badge and identity HUD; return to main menu.
+- Two-level Earth vector coastline, 12x zoom and cached ownership paths.
+- Nine local East Asia seeds, Korean Peninsula detail, Taiwan Island labels and physical outline coverage.
+- 37 tests, 266 localized keys, separate v006 saves.
+
 ## 0.0.5 — Strategic Atlas
 
 - Patterson Earth and equirectangular Moon, full-screen floating-HUD map.

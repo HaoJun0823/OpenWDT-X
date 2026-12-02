@@ -6,15 +6,67 @@
 <link rel="stylesheet" href="/style.css">
 </head>
 <body>
-<div id="shell">
+<main id="frontScreen" class="front-screen" aria-label="Main menu">
+  <div class="front-grid" aria-hidden="true"></div>
+  <header class="front-header"><div class="brand"><span class="signal"></span> OPENWDT-X</div><span class="micro dim">V 0.0.6 / COMMAND NETWORK</span><select id="frontLanguage" aria-label="Language"><option value="en">English</option><option value="zh">简体中文</option></select></header>
+  <div class="front-layout">
+    <aside class="front-nav">
+      <div class="front-kicker micro accent">WORLD DOMINATION TOUR / X</div>
+      <h1>OPENWDT<span>-X</span></h1>
+      <p data-t="frontTagline" class="dim">One world. Countless battles. One shared history.</p>
+      <nav aria-label="Game modes">
+        <button class="front-tab active" data-front-tab="solo"><span class="nav-number">01</span><span data-t="singlePlayer">SINGLE PLAYER</span><span>›</span></button>
+        <button class="front-tab" data-front-tab="online"><span class="nav-number">02</span><span data-t="onlineMode">ONLINE CAMPAIGN</span><span>›</span></button>
+        <button class="front-tab" data-front-tab="settings"><span class="nav-number">03</span><span data-t="settings">SETTINGS</span><span>›</span></button>
+      </nav>
+      <div class="front-account"><span class="signal"></span><div><strong data-t="guestAccount">LOCAL GUEST</strong><small class="dim" data-t="frontIdentityNote">Local identity · bridge and native accounts planned</small></div></div>
+    </aside>
+    <section class="front-content">
+      <div class="front-section" id="frontSolo">
+        <div class="micro accent">01 / <span data-t="singlePlayer">SINGLE PLAYER</span></div>
+        <h2 data-t="selectCampaign">SELECT CAMPAIGN</h2>
+        <p class="dim" data-t="soloIntro">Choose a scenario. Your successful operations move the war forward.</p>
+        <div id="scenarioCards" class="scenario-cards"></div>
+        <div class="front-summary" id="frontSummary"></div>
+        <div class="front-actions"><button id="enterCampaign" class="primary-action" disabled data-t="enterCampaign">ENTER CAMPAIGN</button><button id="newCampaign" disabled data-t="reset">START NEW CAMPAIGN</button></div>
+      </div>
+      <div class="front-section" id="frontOnline" hidden>
+        <div class="micro accent">02 / <span data-t="onlineMode">ONLINE CAMPAIGN</span></div>
+        <h2 data-t="sharedWorld">SHARED WORLD</h2>
+        <p class="dim" data-t="onlineIntro">Asynchronous faction warfare · PvE / PvP</p>
+        <div class="front-notice"><div class="micro accent" data-t="notConnected">NOT CONNECTED</div><p data-t="onlineUnavailable">The public campaign service and online authentication are not implemented yet.</p><button disabled data-t="connectServer">CONNECT TO SERVER</button></div>
+        <div class="front-notice"><strong data-t="localCoopTest">LOCAL CO-OP TEST</strong><p class="dim" data-t="localCoopNote">Test normal 1× contributions against the local development server. This is not an online game.</p><button id="enterCoop" disabled data-t="enterLocalTest">ENTER LOCAL TEST</button></div>
+      </div>
+      <div class="front-section" id="frontSettings" hidden>
+        <div class="micro accent">03 / <span data-t="settings">SETTINGS</span></div>
+        <h2 data-t="runtimeSettings">LOCAL RUNTIME</h2>
+        <label class="form-label" for="veraPath" data-t="veraPathLabel">VERA20K INSTALLATION PATH</label>
+        <input id="veraPath" type="text" autocomplete="off" spellcheck="false" maxlength="2048" placeholder="C:\Games\VERA20K">
+        <p class="dim tiny" data-t="veraPathHelp">Enter an absolute path to the installation directory or executable on this computer. Leave blank to clear.</p>
+        <div id="veraPathStatus" class="front-notice tiny"></div>
+        <button id="saveSettings" data-t="saveSettings">SAVE SETTINGS</button>
+        <label class="form-label" for="frontTheme" data-t="theme">INTERFACE THEME</label><select id="frontTheme"></select>
+        <div class="front-notice tiny dim" data-t="adapterPending">The path can be saved and checked. Actual VERA20K launch and result integration are not implemented.</div>
+      </div>
+      <div id="frontMessage" class="tiny accent" role="status"></div>
+    </section>
+  </div>
+  <footer class="front-footer"><span data-t="localMode">LOCAL DEMO · MOCK ADAPTER</span><span>OPENWDT-X / STRATEGIC ATLAS</span></footer>
+</main>
+<div id="shell" hidden>
   <div class="ambient" aria-hidden="true"></div>
   <section class="panel player" aria-label="Player">
-    <div class="panel-top"><span class="brand"><span class="signal"></span> OPENWDT-X</span><span class="micro">V 0.0.5</span></div>
+    <div class="panel-top"><span class="brand"><span class="signal"></span> OPENWDT-X</span><span class="micro">V 0.0.6</span></div>
     <div class="profile">
-      <svg viewBox="0 0 48 48" class="emblem" aria-hidden="true"><path d="M24 3 43 14v20L24 45 5 34V14Z M13 16l11 17 11-17 M24 10v23 M10 24h28" fill="none" stroke="currentColor" stroke-width="1.35"/></svg>
+      <svg viewBox="0 0 48 48" class="emblem" aria-hidden="true"><path d="M24 3 43 14v20L24 45 5 34V14Z M15 20l-5-7-3 8 7 6m19-7 5-7 3 8-7 6M15 24q9-9 18 0v7H15zM15 31l-5 5m11-5v7m6-7v7m6-7 5 5" fill="none" stroke="currentColor" stroke-width="1.35"/></svg>
       <div><strong id="callsign">CONNECTING</strong><small id="faction">—</small></div>
     </div>
-    <select id="playerSelect" aria-label="Local test commander"></select>
+    <div class="commander-details">
+      <div><span data-t="warCycle">WAR CYCLE</span><strong id="commanderTime">000</strong></div>
+      <div><span data-t="factionLabel">FACTION</span><strong id="commanderFaction">—</strong></div>
+      <div><span data-t="alliance">ALLIANCE</span><strong id="commanderAlliance">—</strong></div>
+      <div><span data-t="squad">SQUAD</span><strong id="commanderSquad">—</strong></div>
+    </div>
     <div class="micro accent" id="accountLabel" data-t="guestAccount">LOCAL GUEST</div><div class="tiny dim" data-t="localMode">LOCAL DEMO · MOCK ADAPTER</div>
   </section>
 
@@ -29,7 +81,7 @@
   <main id="mapPanel" aria-label="World map">
     <div class="map-top">
       <div><span class="eyebrow" data-t="mapTitle">GLOBAL THEATER</span><span class="map-caption" id="mapMeta">EARTH / GEOGRAPHIC SECTORS</span></div>
-      <div class="map-tools"><select id="planetSelect" aria-label="Planet"></select><select id="regionSelect" aria-label="Locate region"></select></div><div class="map-badges" id="mapLegend"></div>
+      <div class="map-tools"><select id="regionSelect" aria-label="Locate region"></select></div><div class="map-badges" id="mapLegend"></div>
     </div>
     <div class="map-viewport" id="mapViewport">
       <div id="geoscapeHost" class="geoscape-host"></div>
@@ -81,7 +133,7 @@
     <div class="button-row"><button id="pauseButton" data-t="pause">PAUSE</button><button id="resumeButton" data-t="resume">RESUME</button><button id="advanceButton" data-t="advance">+ 1 TICK</button></div>
     <button id="refreshButton" data-t="refresh">REFRESH WORLD</button>
     <button id="consoleButton" data-t="console">WORLD COMMAND CONSOLE</button>
-    <button id="resetButton" class="danger" data-t="reset">START NEW CAMPAIGN</button>
+    <button id="returnFront" data-t="returnMain">RETURN TO MAIN MENU</button>
     <p class="tiny dim" data-t="demoNote">Local prototype. Simulated battles only. No LLM, no public authentication, no real-game integration yet.</p>
   </div>
 </dialog>

@@ -80,3 +80,13 @@ owner, siteId, regionId and effects, filterable in `/api/activity`.
 Optional fixed win rewards are snapshotted as `configSnapshot.siteRewardBonus`;
 settlement returns `siteRewardBonus`. Bundled scenarios use capacity only.
 No public client can submit a site owner independently.
+
+
+## v0.0.6 additions
+
+`GET /api/planets` adds defaultPlayerId and hasSave to each preset.
+`GET /api/settings` returns local VERA20K path configuration and its
+filesystem status. `POST /api/settings` accepts only `vera20kPath`
+with the local session token. `adapterStatus` is always not-integrated.
+Paths never become executable commands. Map adds optional two-level
+`vectorLand`. See LAUNCHER.md. v006 saves are independent.

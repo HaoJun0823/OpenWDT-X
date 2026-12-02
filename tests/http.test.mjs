@@ -31,6 +31,7 @@ test('HTTP local runtime: shared missions, subprocess results, phase progression
  try{
   let session=await launch();
   const accountId=session.account.id;
+  assert.equal((await (await fetch(base+'/api/settings')).json()).pathStatus,'not-configured');
   assert.equal(session.account.provider,'guest');
   assert.equal(session.role,'local-owner');
   const providers=await (await fetch(base+'/api/identity/providers')).json();
@@ -40,9 +41,13 @@ test('HTTP local runtime: shared missions, subprocess results, phase progression
   assert.equal(zh.guestAccount,'本地游客');
   const post=(path,body,headers={})=>fetch(base+path,{method:'POST',headers:{'Content-Type':'application/json','X-OWDT-Token':session.token,...headers},body:JSON.stringify(body)});
   const json=async(path,body)=>{const r=await post(path,body);assert.ok(r.ok,`${path}: ${r.status} ${r.ok?'':await r.text()}`);return r.json()};
+  assert.equal((await post('/api/settings',{vera20kPath:dir},{'X-OWDT-Token':'wrong'})).status,403);
+  assert.equal((await post('/api/settings',{vera20kPath:'relative/path'})).status,400);
+  const settings=await json('/api/settings',{vera20kPath:dir});
+  assert.equal(settings.pathStatus,'directory');assert.equal(settings.adapterStatus,'not-integrated');
   const dashboard=async player=>(await fetch(base+'/api/dashboard?player='+player)).json();
   for(const path of ['/','/style.css','/app.mjs','/i18n.mjs','/geoscape.mjs'])assert.equal((await fetch(base+path)).status,200);
-  const m=await fetch(base+'/api/map');assert.equal((await m.json()).regions.length,1200);
+  const m=await fetch(base+'/api/map');assert.equal((await m.json()).regions.length,1209);
   assert.equal((await fetch(base+'/api/map',{headers:{'If-None-Match':m.headers.get('etag')}})).status,304);
   assert.equal((await post('/api/commands',{},{'X-OWDT-Token':'wrong'})).status,403);
   assert.equal((await post('/api/commands',{},{Origin:'https://untrusted.invalid'})).status,403);
@@ -64,8 +69,9 @@ test('HTTP local runtime: shared missions, subprocess results, phase progression
   assert.equal(archive.items.length,3);
   await json('/api/commands',{commandId:'http-pause',type:'world.pause',args:{}});
   await json('/api/commands',{commandId:'http-step',type:'world.advance',args:{ticks:1}});
-  const persisted=JSON.parse(await readFile(join(dir,'earth-v005-campaign.json'),'utf8'));
+  const persisted=JSON.parse(await readFile(join(dir,'earth-v006-campaign.json'),'utf8'));
   await stop();session=await launch();assert.equal(session.account.id,accountId);
+  assert.equal((await (await fetch(base+'/api/settings')).json()).vera20kPath,dir);
   const restored=await dashboard('black-crab');
   assert.equal(restored.campaignId,persisted.campaignId);assert.equal(restored.tick,4);assert.equal(restored.player.supply,240);assert.equal(restored.paused,true);
   const planets=await (await fetch(base+'/api/planets')).json();

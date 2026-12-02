@@ -103,7 +103,7 @@ test('refined atlas covers rectangular map; seam-split cells and named city core
   for(const site of m.sites)assert.equal(pickRegion(m,site.lat,site.lon).id,site.regionId);
   for(const r of m.regions){assert.ok(r.name&&!/^Sector [EM]-/i.test(r.name));assert.ok(r.nameZh&&!r.nameZh.startsWith('地理区'));assert.equal(r.country,undefined)}
  }
- assert.equal(map.regions.length,1200);
+ assert.equal(map.regions.length,1209);
  assert.equal(map.surface.width,2160);
  assert.equal(map.regions.find(r=>r.sectorCode==='E-0199').nameZh,'南太平洋东部');
 });

@@ -25,6 +25,19 @@ export function validateContent(map,scenario){
     ensure(Array.isArray(map.vertices)&&map.vertices.length<=20000&&map.vertices.every(unit),'Invalid spherical vertices');
     ensure(map.initialView&&Number.isFinite(map.initialView.lat)&&Math.abs(map.initialView.lat)<=90&&Number.isFinite(map.initialView.lon),'Invalid initial view');
     ensure(integer(map.surface?.width,1,4096)&&integer(map.surface?.height,1,2048)&&map.surface?.encoding==='base64-u8'&&typeof map.surface.data==='string'&&Buffer.from(map.surface.data,'base64').length===map.surface.width*map.surface.height,'Invalid surface');
+    if(map.vectorLand!==undefined){
+      ensure(map.vectorLand&&Object.keys(map.vectorLand).length===2,'Invalid vector land levels');
+      for(const key of ['overview','detail']){
+        const rings=map.vectorLand[key];
+        ensure(Array.isArray(rings)&&rings.length<=20000,'Invalid vector land rings');
+        let size=0;
+        for(const ring of rings){
+          ensure(Array.isArray(ring)&&ring.length>=6&&ring.length%2===0&&ring.every((v,i)=>Number.isFinite(v)&&Math.abs(v)<=(i%2?90:180)),'Invalid vector land coordinates');
+          size+=ring.length;
+        }
+        ensure(size<=1200000,'Vector land exceeds content limit');
+      }
+    }
   }else ensure(Array.isArray(map.viewBox)&&map.viewBox.length===4&&map.viewBox.every(Number.isFinite)&&map.viewBox[2]>0&&map.viewBox[3]>0,'Invalid viewBox');
   const ids=new Set(), factions=new Set(), templates=new Set(), players=new Set(), ruleIds=new Set();
   ensure(Array.isArray(map.regions)&&map.regions.length>0&&map.regions.length<=5000,'Invalid regions');

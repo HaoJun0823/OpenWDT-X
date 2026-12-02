@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "id": "operation-zero",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "name": "Operation Zero",
   "nameZh": "零号行动",
   "mapId": "earth-sphere",
@@ -1258,7 +1258,16 @@
     "atlas-earth-1197": "vanguard",
     "atlas-earth-1198": "vanguard",
     "atlas-earth-1199": "vanguard",
-    "atlas-earth-1200": "vanguard"
+    "atlas-earth-1200": "vanguard",
+    "peninsula-north": "vanguard",
+    "peninsula-west": "vanguard",
+    "peninsula-south": "vanguard",
+    "yellow-sea-central": "vanguard",
+    "yellow-sea-north": "vanguard",
+    "peninsula-east-sea": "vanguard",
+    "taiwan-strait": "vanguard",
+    "taiwan-east-sea": "vanguard",
+    "taiwan-south-sea": "vanguard"
   },
   "initialFlags": {
     "phase": 1,
