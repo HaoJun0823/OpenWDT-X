@@ -42,7 +42,7 @@ test('HTTP local runtime: shared missions, subprocess results, phase progression
   const json=async(path,body)=>{const r=await post(path,body);assert.ok(r.ok,`${path}: ${r.status} ${r.ok?'':await r.text()}`);return r.json()};
   const dashboard=async player=>(await fetch(base+'/api/dashboard?player='+player)).json();
   for(const path of ['/','/style.css','/app.mjs','/i18n.mjs','/geoscape.mjs'])assert.equal((await fetch(base+path)).status,200);
-  const m=await fetch(base+'/api/map');assert.equal((await m.json()).regions.length,653);
+  const m=await fetch(base+'/api/map');assert.equal((await m.json()).regions.length,1200);
   assert.equal((await fetch(base+'/api/map',{headers:{'If-None-Match':m.headers.get('etag')}})).status,304);
   assert.equal((await post('/api/commands',{},{'X-OWDT-Token':'wrong'})).status,403);
   assert.equal((await post('/api/commands',{},{Origin:'https://untrusted.invalid'})).status,403);
@@ -64,7 +64,7 @@ test('HTTP local runtime: shared missions, subprocess results, phase progression
   assert.equal(archive.items.length,3);
   await json('/api/commands',{commandId:'http-pause',type:'world.pause',args:{}});
   await json('/api/commands',{commandId:'http-step',type:'world.advance',args:{ticks:1}});
-  const persisted=JSON.parse(await readFile(join(dir,'earth-v004-campaign.json'),'utf8'));
+  const persisted=JSON.parse(await readFile(join(dir,'earth-v005-campaign.json'),'utf8'));
   await stop();session=await launch();assert.equal(session.account.id,accountId);
   const restored=await dashboard('black-crab');
   assert.equal(restored.campaignId,persisted.campaignId);assert.equal(restored.tick,4);assert.equal(restored.player.supply,240);assert.equal(restored.paused,true);
@@ -74,7 +74,7 @@ test('HTTP local runtime: shared missions, subprocess results, phase progression
   const lunar=await dashboard('black-crab');
   assert.equal(lunar.mapId,'moon-sphere');assert.equal(lunar.player.supply,0);
   assert.equal((await post('/api/battles',{campaignId:restored.campaignId,playerId:'black-crab',offerId:'primary-aegis',requestId:'stale-earth'})).status,409);
-  assert.equal((await (await fetch(base+'/api/map')).json()).regions.length,365);
+  assert.equal((await (await fetch(base+'/api/map')).json()).regions.length,500);
   const mb=await json('/api/battles',{playerId:'black-crab',offerId:'primary-aegis',requestId:'moon-a'});
   assert.equal(mb.regionId,'mare-imbrium');
   await json(`/api/battles/${mb.id}/mock-run`,{playerId:'black-crab',outcome:'win'});

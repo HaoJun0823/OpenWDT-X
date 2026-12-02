@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.0.5 — Strategic Atlas
+
+- Patterson Earth and equirectangular Moon, full-screen floating-HUD map.
+- Refine Earth to 1,200 sectors, Moon to 500; improve physical coast raster.
+- Natural geography names and separate strategic site markers.
+- Derived site-control effects, core transfer event, Shanghai demo capture.
+- Preserve 10x solo/1x coop war points, separate saves, localization.
+- 33 tests, 231 localized keys, browser harness verified.
+
 ## 0.0.4 — Geoscape
 
 - Flat Equal Earth overview for both planets, no active 3D renderer.

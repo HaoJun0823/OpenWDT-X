@@ -33,3 +33,8 @@ The original v0.0.2 map/rendering baseline remains. Identity, localization, time
 ## v0.0.4 superseding baseline
 
 See GEOSCAPE.md. Flat Canvas projection replaces the active globe renderer; contribution policy and preset saves supersede previous versions.
+
+
+## v0.0.5 superseding baseline
+
+See ATLAS.md for rectangular rendering, refined map packs, source licenses, and site control effects.

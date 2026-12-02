@@ -13,7 +13,8 @@ const locale=()=>lang==='zh'?'zh-CN':'en';
 const t=(k,p)=>translate(catalogs(),locale(),k,p);
 const loc=(o,field='name')=>localizedRecord(catalogs(),locale(),o,field);
 const fac=id=>loc(state?.factions?.find(f=>f.id===id))||id||'—';
-const regionName=id=>defs.get(id)?.sectorCode??id??'—';
+const regionName=id=>{const r=defs.get(id);return r?loc(r):'—'};
+const sectorLabel=r=>`${loc(r)} · ${r.coordinateLabel??''}`;
 const el=(tag,cls='',value='')=>{const e=document.createElement(tag);if(cls)e.className=cls;if(value!==undefined)e.textContent=value;return e};
 const svg=(tag,attrs={})=>{const e=document.createElementNS(NS,tag);for(const [k,v] of Object.entries(attrs))e.setAttribute(k,String(v));return e};
 const fmt=v=>Number(v).toLocaleString(lang==='zh'?'zh-CN':'en-US');
@@ -39,7 +40,7 @@ function close(id){if($(id).open)$(id).close()}
 function applyLang(){
  document.documentElement.lang=lang==='zh'?'zh-CN':'en';
  document.querySelectorAll('[data-t]').forEach(e=>e.textContent=t(e.dataset.t));
- $('languageSelect').value=lang;
+ $('languageSelect').value=lang;$('hudToggle').textContent=t($('shell').classList.contains('atlas-only')?'showHud':'hideHud');
  $('tickerPause').title=t(newsPaused?'newsResume':'newsPause');
  if(state)render();
 }
@@ -51,26 +52,31 @@ function applyTheme(){
 }
 function buildMap(){
  defs.clear();for(const r of map.regions)defs.set(r.id,r);
- if(!geoscape)geoscape=new Geoscape($('geoscapeHost'),{onSelect:id=>selectRegion(id,true),onZoom:z=>setText('zoomLabel',`${Math.round(z*100)}%`),getLabel:r=>r.sectorCode??r.id,getSiteLabel:r=>loc(r)});
+ if(!geoscape)geoscape=new Geoscape($('geoscapeHost'),{onSelect:id=>selectRegion(id,true),onZoom:z=>setText('zoomLabel',`${Math.round(z*100)}%`),getLabel:r=>loc(r),getSiteLabel:r=>loc(r)});
  geoscape.setMap(map);
  $('mapLoading').hidden=true;
 }
 function refreshMapSelectors(){
  fillSelect('planetSelect',planets.map(p=>({value:p.id,label:`${loc(p)} · ${t('mode.'+p.campaignMode)}`})),activePlanet);
  const sites=(map.sites??[]).slice().sort((a,b)=>loc(a).localeCompare(loc(b),lang));
- fillSelect('regionSelect',[{value:'',label:t('locateRegion')},...sites.map(s=>({value:'site:'+s.id,label:loc(s)})),...map.regions.map(r=>({value:r.id,label:regionName(r.id)}))],selected??'');
+ fillSelect('regionSelect',[{value:'',label:t('locateRegion')},...sites.map(s=>({value:'site:'+s.id,label:loc(s)})),...map.regions.map(r=>({value:r.id,label:sectorLabel(r)})).sort((a,b)=>a.label.localeCompare(b.label,lang))],selected??'');
 }
 function renderMap(){
  if(!map||!state||!geoscape)return;
  geoscape.setState(state,selected);
- setText('mapMeta',`${loc(map).toUpperCase()} / ${map.regions.length} ${t('sectors')} / ${t('flatMap')}`);
+ setText('mapMeta',`${loc(map).toUpperCase()} / ${fmt(map.regions.length)} ${t('sectors')} / ${t('projection.'+map.projection)}`);
  const read=$('regionReadout');read.replaceChildren(el('div','micro dim',t('region')));
  if(selected&&state.regions[selected]){
   const r=state.regions[selected],d=defs.get(selected);
   const lat=`${Math.abs(d.lat).toFixed(1)}°${d.lat>=0?'N':'S'}`,lon=`${Math.abs(d.lon).toFixed(1)}°${d.lon>=0?'E':'W'}`;
   const area=Math.round(d.areaSteradians*map.radiusKm**2);
   read.append(el('strong','',`${regionName(selected)}`),el('small','',`${lat} / ${lon} · ${t('owner')}: ${fac(r.ownerFactionId)}`));
-  read.append(el('small','',`${t('sectorArea')}: ${t('approx')} ${fmt(area)} km²`));
+  read.append(el('small','',`${t('sectorArea')}: ${t('approx')} ${fmt(area)} km² · ${d.sectorCode??selected}`));
+  for(const site of (map.sites??[]).filter(s=>s.regionId===selected)){
+   const info=state.siteControl?.[site.id],capacity=info?.effects?.filter(e=>e.type==='strategic.capacity').reduce((a,e)=>a+e.value,0)??0;
+   const bonus=info?.effects?.filter(e=>e.type==='battle.rewardFlat').reduce((a,e)=>a+e.value,0)??0;
+   read.append(el('small','accent',`${t('cityCore')} · ${loc(site)} · ${fac(info?.ownerFactionId)}${capacity?` · ${t('capacity')} +${capacity}`:''}${bonus?` · ${t('reward')} +${bonus}`:''}`));
+  }
   if(r.contest){
    const c=r.contest;
    read.append(el('small','accent',`${t('attacker')}: ${fac(c.attackerFactionId)} · ${fmt(c.progress)}/${fmt(c.target)} ${t('warPoints')}`));
@@ -93,6 +99,7 @@ function formatEvent(e){
  switch(e.type){
   case 'battle.settled':return [ `${loc(p,'playerName')} · ${outLabel(p.outcome)}`, `${where} · ${t('appliedWarPoints')} ${fmt(Math.abs(p.appliedContestDelta??0))} · ×${p.contributionMultiplier??1} · ${t(p.actorKind==='virtual'?'actorVirtual':'mock')}` ];
   case 'region.captured':case 'region.owner_changed':return [t(e.type==='region.captured'?'capture':'adminChange'),`${where} · ${fac(p.oldOwner)} → ${fac(p.newOwner)}`];
+  case 'site.control_changed':return [t('siteControlChanged'),`${loc(map?.sites?.find(s=>s.id===p.siteId))||where} · ${fac(p.oldOwner)} → ${fac(p.newOwner)}`];
   case 'contest.opened':return [t('open'),where];
   case 'contest.closed':return [t('close'),`${where} · ${dict[lang]?.['reason.'+p.reason]??p.reason}`];
   case 'mission.published':return [t('published'),loc(p)];
@@ -152,6 +159,7 @@ function render(){
  $('pauseButton').disabled=state.paused||state.status==='finished';$('resumeButton').disabled=!state.paused||state.status==='finished';$('advanceButton').disabled=!state.paused||state.status==='finished';
  setText('supply',fmt(p.supply));setText('record',`${p.stats.wins} ${t('winsShort')} / ${p.stats.losses} ${t('lossesShort')} / ${p.stats.draws} ${t('drawsShort')}`);
  setText('personalCycle',`${t('actionCycle')}: ${p.actionCycle??0}`);
+ setText('coreCapacity',`${t('capacity')}: ${fmt(state.factionBonuses?.[p.factionId]?.['strategic.capacity']??0)}`);
  setText('modeLabel',`${t('mode.'+state.campaignMode)} · ${t('warMultiplier')} ×${state.contributionMultiplier}`);
  $('gridToggle').textContent=t(geoscape?.grid?'hideGrid':'showGrid');
  $('gridToggle').setAttribute('aria-pressed',String(!!geoscape?.grid));
@@ -211,9 +219,9 @@ function history(){
  }
  show('historyDialog');
 }
-const eventTypes=[['battle.settled','victory'],['region.captured','capture'],['region.owner_changed','adminChange'],['contest.opened','open'],['contest.closed','close'],['mission.published','published'],['order.published','orderPublished'],['order.completed','orderDone'],['campaign.finished','campaignDone']];
+const eventTypes=[['battle.settled','victory'],['region.captured','capture'],['region.owner_changed','adminChange'],['site.control_changed','siteControlChanged'],['contest.opened','open'],['contest.closed','close'],['mission.published','published'],['order.published','orderPublished'],['order.completed','orderDone'],['campaign.finished','campaignDone']];
 async function openArchive(){
- fillSelect('archiveRegion',[{value:'',label:t('allRegions')},...map.regions.map(r=>({value:r.id,label:regionName(r.id)}))],filterRegion??'');
+ fillSelect('archiveRegion',[{value:'',label:t('allRegions')},...map.regions.map(r=>({value:r.id,label:sectorLabel(r)})).sort((a,b)=>a.label.localeCompare(b.label,lang))],filterRegion??'');
  fillSelect('archiveType',[{value:'',label:t('allEvents')},...eventTypes.map(([v,k])=>({value:v,label:v==='battle.settled'?(lang==='zh'?'对局结算':'Battle settled'):t(k)}))],'');
  fillSelect('archivePlayer',[{value:'',label:t('allPlayers')},...state.players.map(p=>({value:p.id,label:loc(p)}))],'');
  show('archiveDialog');await loadArchive(false);
@@ -251,6 +259,10 @@ $('fitMap').addEventListener('click',()=>geoscape?.fit());
 $('regionSelect').addEventListener('change',()=>{
  const id=$('regionSelect').value;if(!id)return;
  if(id.startsWith('site:')){const site=map.sites?.find(s=>s.id===id.slice(5));if(site){selectRegion(site.regionId,true,true);geoscape?.focusSite(site.id);$('regionSelect').value=id}}else selectRegion(id,true,true);
+});
+$('hudToggle').addEventListener('click',()=>{
+ const hidden=$('shell').classList.toggle('atlas-only');$('hudToggle').setAttribute('aria-pressed',String(hidden));$('hudToggle').textContent=t(hidden?'showHud':'hideHud');
+ geoscape?.resize();
 });
 $('gridToggle').addEventListener('click',()=>{if(!geoscape)return;geoscape.setGrid(!geoscape.grid);$('gridToggle').textContent=t(geoscape.grid?'hideGrid':'showGrid');$('gridToggle').setAttribute('aria-pressed',String(geoscape.grid))});
 $('planetSelect').addEventListener('change',async()=>{

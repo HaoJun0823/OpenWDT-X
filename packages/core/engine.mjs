@@ -24,7 +24,7 @@ export function validateContent(map,scenario){
   if(sphere){
     ensure(Array.isArray(map.vertices)&&map.vertices.length<=20000&&map.vertices.every(unit),'Invalid spherical vertices');
     ensure(map.initialView&&Number.isFinite(map.initialView.lat)&&Math.abs(map.initialView.lat)<=90&&Number.isFinite(map.initialView.lon),'Invalid initial view');
-    ensure(integer(map.surface?.width,1,2048)&&integer(map.surface?.height,1,1024)&&map.surface?.encoding==='base64-u8'&&typeof map.surface.data==='string'&&Buffer.from(map.surface.data,'base64').length===map.surface.width*map.surface.height,'Invalid surface');
+    ensure(integer(map.surface?.width,1,4096)&&integer(map.surface?.height,1,2048)&&map.surface?.encoding==='base64-u8'&&typeof map.surface.data==='string'&&Buffer.from(map.surface.data,'base64').length===map.surface.width*map.surface.height,'Invalid surface');
   }else ensure(Array.isArray(map.viewBox)&&map.viewBox.length===4&&map.viewBox.every(Number.isFinite)&&map.viewBox[2]>0&&map.viewBox[3]>0,'Invalid viewBox');
   const ids=new Set(), factions=new Set(), templates=new Set(), players=new Set(), ruleIds=new Set();
   ensure(Array.isArray(map.regions)&&map.regions.length>0&&map.regions.length<=5000,'Invalid regions');
@@ -39,6 +39,18 @@ export function validateContent(map,scenario){
       ensure(Array.isArray(r.labelPoint)&&r.labelPoint.length===2&&r.labelPoint.every(Number.isFinite),'Invalid label point');
     }
     ensure(Array.isArray(r.neighbors),'Missing neighbors');
+  }
+  const siteIds=new Set();
+  for(const site of map.sites??[]){
+    ensure(validId(site.id)&&!siteIds.has(site.id)&&ids.has(site.regionId)&&text(site.name,100),'Invalid site');
+    ensure(Number.isFinite(site.lat)&&Math.abs(site.lat)<=90&&Number.isFinite(site.lon)&&Math.abs(site.lon)<=180,'Invalid site coordinates');
+    siteIds.add(site.id);
+  }
+  ensure(scenario.siteBonuses===undefined||scenario.siteBonuses&&typeof scenario.siteBonuses==='object'&&!Array.isArray(scenario.siteBonuses),'Invalid site bonuses');
+  for(const [id,effects] of Object.entries(scenario.siteBonuses??{})){
+    ensure(siteIds.has(id)&&Array.isArray(effects)&&effects.length<=8,'Invalid site bonus reference');
+    ensure(new Set(effects.map(x=>x.type)).size===effects.length,'Duplicate site effect');
+    for(const x of effects)ensure(['strategic.capacity','battle.rewardFlat'].includes(x.type)&&integer(x.value,0,10000),'Invalid site effect');
   }
   const regionById=new Map(map.regions.map(r=>[r.id,r]));
   for(const r of map.regions) for(const n of r.neighbors) ensure(n!==r.id&&ids.has(n)&&regionById.get(n).neighbors.includes(r.id),'Invalid neighbor');
@@ -208,6 +220,7 @@ export class CampaignEngine{
     if(c.progress===c.target){
       const oldOwner=r.ownerFactionId;r.ownerFactionId=c.attackerFactionId;
       ctx.emit('region.captured',{regionId:r.regionId,contestId:c.id,oldOwner,newOwner:r.ownerFactionId});
+      this.emitSiteTransfers(ctx,r,oldOwner);
       this.closeContest(ctx,r,'captured');
     }
     return applied;
@@ -233,7 +246,7 @@ export class CampaignEngine{
       case 'contest.close':ensure(text(a.reason??'closed',100),'Invalid reason');this.closeContest(ctx,this.activeContest(s,a.regionId,a.contestId),a.reason??'closed');break;
       case 'region.set_owner':{
         const r=lookup(s.regions,a.regionId,'Region');lookup(this.factions,a.factionId,'Faction');ensure(text(a.reason,100),'Reason required');
-        if(r.ownerFactionId!==a.factionId){this.closeContest(ctx,r,'administrative-change');const oldOwner=r.ownerFactionId;r.ownerFactionId=a.factionId;emit('region.owner_changed',{regionId:r.regionId,oldOwner,newOwner:a.factionId,reason:a.reason})}break;
+        if(r.ownerFactionId!==a.factionId){this.closeContest(ctx,r,'administrative-change');const oldOwner=r.ownerFactionId;r.ownerFactionId=a.factionId;emit('region.owner_changed',{regionId:r.regionId,oldOwner,newOwner:a.factionId,reason:a.reason});this.emitSiteTransfers(ctx,r,oldOwner)}break;
       }
       case 'mission.publish':{
         const r=this.activeContest(s,a.regionId,a.contestId),t=lookup(this.templates,a.templateId,'Template');
@@ -303,7 +316,7 @@ export class CampaignEngine{
       const orderIds=Object.values(s.orders).filter(o=>o.status==='active'&&(!o.scope.factionId||o.scope.factionId===p.factionId)&&(!o.contestId||o.contestId===m.contestId)&&(!o.criteria.regionIds||o.criteria.regionIds.includes(m.regionId))&&(!o.criteria.templateIds||o.criteria.templateIds.includes(m.templateId))).map(o=>o.id);
       const b={id,offerId,playerId,factionId:p.factionId,regionId:m.regionId,contestId:m.contestId,templateId:t.id,missionName:m.name,missionNameZh:m.nameZh,...(m.nameKey?{missionNameKey:m.nameKey}:{}),
         status:'issued',issuedAt:new Date(this.clock()).toISOString(),leaseExpiresAt:this.clock()+this.scenario.leaseSeconds*1000,
-        seed:parseInt(id.slice(0,8),16),adapterId:t.adapterId,orderIds,configSnapshot:{reward:clone(t.reward),contribution:clone(t.contribution),contributionMultiplier:p.actorKind==='human'?this.humanContributionMultiplier:1,direction:p.factionId===r.ownerFactionId?-1:1,scenarioVersion:this.scenario.version}};
+        seed:parseInt(id.slice(0,8),16),adapterId:t.adapterId,orderIds,configSnapshot:{reward:clone(t.reward),siteRewardBonus:this.siteStatus(s).factionBonuses[p.factionId]['battle.rewardFlat'],contribution:clone(t.contribution),contributionMultiplier:p.actorKind==='human'?this.humanContributionMultiplier:1,direction:p.factionId===r.ownerFactionId?-1:1,scenarioVersion:this.scenario.version}};
       s.battles[id]=b;s.claimKeys[key]=id;emit('battle.issued',{battleId:id,playerId,regionId:m.regionId});return b;
     });
   }
@@ -325,7 +338,7 @@ export class CampaignEngine{
     return this.tx(ctx=>{
       const {s,emit}=ctx,b=s.battles[battleId],p=s.players[playerId],r=s.regions[b.regionId],outcome=result.outcome;
       ensure(b.status==='issued'&&b.leaseExpiresAt>this.clock(),'Battle no longer valid','INVALID_STATE');
-      const reward=b.configSnapshot.reward[outcome],baseContribution=b.configSnapshot.contribution[outcome],contributionMultiplier=b.configSnapshot.contributionMultiplier??1,contribution=baseContribution*contributionMultiplier;
+      const siteRewardBonus=outcome==='win'?(b.configSnapshot.siteRewardBonus??0):0,reward=b.configSnapshot.reward[outcome]+siteRewardBonus,baseContribution=b.configSnapshot.contribution[outcome],contributionMultiplier=b.configSnapshot.contributionMultiplier??1,contribution=baseContribution*contributionMultiplier;
       p.actionCycle=(p.actionCycle??0)+1;p.supply+=reward;p.stats[{win:'wins',loss:'losses',draw:'draws'}[outcome]]++;
       s.ledger.push({battleId,playerId,delta:reward,tick:s.tick,at:new Date(this.clock()).toISOString()});
       let appliedContestDelta=0;
@@ -339,7 +352,7 @@ export class CampaignEngine{
         }
       }
       b.status='settled';b.resultFingerprint=fp;
-      b.settlement={battleId,outcome,reward,baseContribution,contributionMultiplier,contribution,appliedContestDelta,actorKind:p.actorKind,actionCycle:p.actionCycle,trustClass:result.trustClass,settledAt:new Date(this.clock()).toISOString(),tick:s.tick};
+      b.settlement={battleId,outcome,reward,siteRewardBonus,baseContribution,contributionMultiplier,contribution,appliedContestDelta,actorKind:p.actorKind,actionCycle:p.actionCycle,trustClass:result.trustClass,settledAt:new Date(this.clock()).toISOString(),tick:s.tick};
       emit('battle.settled',{...b.settlement,playerId,playerName:p.name,playerNameZh:p.nameZh,...(p.nameKey?{playerNameKey:p.nameKey}:{}),factionId:p.factionId,regionId:b.regionId,templateId:b.templateId});
       // Process the result's terminal rules before deciding whether the world advances.
       ctx.drain();
@@ -355,13 +368,28 @@ export class CampaignEngine{
     ensure(b.status==='issued','Battle cannot abort','INVALID_STATE');
     return this.tx(ctx=>{const item=ctx.s.battles[battleId];item.status='aborted';ctx.emit('battle.aborted',{battleId,playerId});return item});
   }
+  emitSiteTransfers(ctx,region,oldOwner){
+    for(const site of this.map.sites??[])if(site.regionId===region.regionId){
+      ctx.emit('site.control_changed',{siteId:site.id,regionId:region.regionId,oldOwner,newOwner:region.ownerFactionId,effects:clone(this.scenario.siteBonuses?.[site.id]??[])});
+    }
+  }
+  siteStatus(s=this.state){
+    const siteControl=Object.create(null),factionBonuses=Object.fromEntries(this.scenario.factions.map(f=>[f.id,{'strategic.capacity':0,'battle.rewardFlat':0}]));
+    for(const site of this.map.sites??[]){
+      const owner=s.regions[site.regionId]?.ownerFactionId??null,effects=this.scenario.siteBonuses?.[site.id]??[];
+      siteControl[site.id]={regionId:site.regionId,ownerFactionId:owner,effects:clone(effects)};
+      if(owner&&own(factionBonuses,owner))for(const effect of effects)factionBonuses[owner][effect.type]+=effect.value;
+    }
+    return {siteControl,factionBonuses};
+  }
   dashboard(playerId){
     const s=this.state,p=lookup(s.players,playerId,'Player');
     const visible=o=>!o.scope?.factionId||o.scope.factionId===p.factionId;
+    const sites=this.siteStatus(s);
     return clone({campaignId:s.campaignId,mapId:this.map.id,revision:s.revision,status:s.status,paused:s.paused,tick:s.tick,clockMode:this.clockMode,campaignMode:this.campaignMode,contributionMultiplier:p.actorKind==='human'?this.humanContributionMultiplier:1,phase:s.flags.phase??1,outcome:s.outcome,
       scenario:{id:this.scenario.id,name:this.scenario.name,nameZh:this.scenario.nameZh,nameKey:this.scenario.nameKey,tickSeconds:this.scenario.clock.tickSeconds,regionAliases:this.scenario.regionAliases??{}},
-      factions:this.scenario.factions,regions:s.regions,player:p,players:Object.values(s.players).filter(p=>p.actorKind!=='virtual').map(({id,name,nameZh,nameKey,factionId})=>({id,name,nameZh,nameKey,factionId})),
-      missions:Object.values(s.offers).filter(m=>m.factionId===p.factionId&&m.status==='open').map(m=>({...m,reward:this.templates[m.templateId].reward.win,baseContribution:this.templates[m.templateId].contribution.win,contributionMultiplier:this.humanContributionMultiplier,contribution:this.templates[m.templateId].contribution.win*this.humanContributionMultiplier,difficulty:this.templates[m.templateId].difficulty})),
+      ...sites,factions:this.scenario.factions,regions:s.regions,player:p,players:Object.values(s.players).filter(p=>p.actorKind!=='virtual').map(({id,name,nameZh,nameKey,factionId})=>({id,name,nameZh,nameKey,factionId})),
+      missions:Object.values(s.offers).filter(m=>m.factionId===p.factionId&&m.status==='open').map(m=>({...m,reward:this.templates[m.templateId].reward.win+sites.factionBonuses[p.factionId]['battle.rewardFlat'],baseContribution:this.templates[m.templateId].contribution.win,contributionMultiplier:this.humanContributionMultiplier,contribution:this.templates[m.templateId].contribution.win*this.humanContributionMultiplier,difficulty:this.templates[m.templateId].difficulty})),
       orders:Object.values(s.orders).filter(o=>o.status==='active'&&visible(o)).sort((a,b)=>b.priority-a.priority||a.id.localeCompare(b.id)),
       news:s.events.filter(e=>e.type==='news.published').slice(-10).reverse(),
       activity:this.activity({limit:12}).items,
@@ -372,7 +400,7 @@ export class CampaignEngine{
   }
   activity({before=Infinity,limit=50,regionId=null,type=null,playerId=null}={}){
     ensure(integer(limit,1,100),'Invalid page size');
-    const allowed=new Set(['battle.settled','region.captured','region.owner_changed','contest.opened','contest.closed','mission.published','order.published','order.completed','campaign.finished']);
+    const allowed=new Set(['battle.settled','region.captured','region.owner_changed','site.control_changed','contest.opened','contest.closed','mission.published','order.published','order.completed','campaign.finished']);
     const items=this.state.events.filter(e=>allowed.has(e.type)&&e.sequence<before&&(!regionId||e.payload.regionId===regionId)&&(!type||e.type===type)&&(!playerId||e.payload.playerId===playerId)).reverse().slice(0,limit+1);
     const more=items.length>limit;const page=items.slice(0,limit);
     return clone({items:page,next:more?page.at(-1).sequence:null});

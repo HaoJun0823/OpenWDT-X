@@ -38,7 +38,7 @@ const identityProviders=new IdentityProviders();
 let savePath,persist,engine;
 function loadWorld(key){
   const item=worlds[key];if(!Object.hasOwn(worlds,key)||!item)throw new DomainError('NOT_FOUND','Planet not found');
-  const file=resolve(dataDir,`${key}-v004-campaign.json`);
+  const file=resolve(dataDir,`${key}-v005-campaign.json`);
   const save=s=>{const temp=file+'.tmp';writeFileSync(temp,JSON.stringify(s),'utf8');renameSync(temp,file)};
   const next=new CampaignEngine({map:item.map,scenario:item.scenario,persist:save,saved:existsSync(file)?JSON.parse(readFileSync(file,'utf8')):null});
   activeKey=key;map=item.map;scenario=item.scenario;savePath=file;persist=save;engine=next;

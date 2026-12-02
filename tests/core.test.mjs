@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {CampaignEngine,validateContent} from '../packages/core/engine.mjs';
 import {mockAdapter} from '../packages/adapters/mock/index.mjs';
-const map=JSON.parse(readFileSync(new URL('../content/maps/earth/planet.json',import.meta.url)));
+const map=JSON.parse(readFileSync(new URL('../content/maps/earth/planet-v004.json',import.meta.url)));
 const scenario=JSON.parse(readFileSync(new URL('./fixtures/operation-zero-v003.json',import.meta.url)));
 scenario.clock.mode='interval'; // interval policy regression fixture
 const make=(options={})=>new CampaignEngine({map,scenario,...options});

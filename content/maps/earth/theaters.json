@@ -1,0 +1,80 @@
+[
+  {
+    "name": "North America",
+    "nameZh": "北美洲",
+    "lat": 46,
+    "lon": -102
+  },
+  {
+    "name": "South America",
+    "nameZh": "南美洲",
+    "lat": -13,
+    "lon": -58
+  },
+  {
+    "name": "Europe",
+    "nameZh": "欧洲",
+    "lat": 58,
+    "lon": 19
+  },
+  {
+    "name": "Africa",
+    "nameZh": "非洲",
+    "lat": 10,
+    "lon": 19
+  },
+  {
+    "name": "Asia",
+    "nameZh": "亚洲",
+    "lat": 51,
+    "lon": 91
+  },
+  {
+    "name": "Oceania",
+    "nameZh": "大洋洲",
+    "lat": -25,
+    "lon": 135
+  },
+  {
+    "name": "Antarctica",
+    "nameZh": "南极洲",
+    "lat": -80,
+    "lon": 20
+  },
+  {
+    "name": "North Pacific",
+    "nameZh": "北太平洋",
+    "lat": 24,
+    "lon": -155
+  },
+  {
+    "name": "South Pacific",
+    "nameZh": "南太平洋",
+    "lat": -33,
+    "lon": -125
+  },
+  {
+    "name": "North Atlantic",
+    "nameZh": "北大西洋",
+    "lat": 23,
+    "lon": -43
+  },
+  {
+    "name": "South Atlantic",
+    "nameZh": "南大西洋",
+    "lat": -33,
+    "lon": -24
+  },
+  {
+    "name": "Indian Ocean",
+    "nameZh": "印度洋",
+    "lat": -24,
+    "lon": 77
+  },
+  {
+    "name": "Arctic Ocean",
+    "nameZh": "北冰洋",
+    "lat": 83,
+    "lon": -30
+  }
+]

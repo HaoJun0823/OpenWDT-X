@@ -98,3 +98,28 @@ button.plain{background:none;border:0;padding:2px;color:var(--text-muted)}button
 @media(min-width:801px){#mapPanel{top:158px;bottom:60px}}
 @media(max-width:800px){#mapPanel{height:clamp(300px,64vw,500px)}.map-tools select:first-child,.map-tools select:nth-child(2){min-width:0}}
 @media(max-width:460px){#mapPanel{height:310px}.map-bottom{align-items:flex-start}.map-controls{flex-wrap:wrap;max-width:144px}}
+
+/* Strategic Atlas: full-bleed desktop map under floating command panels. */
+#coreCapacity{margin-top:4px}
+.mission-meta>span:first-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:66%}
+.map-tools select:nth-child(2){min-width:0;max-width:215px}
+@media(min-width:801px){
+ #mapPanel{position:absolute;inset:0 0 36px;z-index:1;display:block;pointer-events:none}
+ #mapViewport{position:absolute;inset:0;pointer-events:auto}
+ #geoscapeHost{position:absolute;inset:0}
+ .map-top,.map-bottom{position:absolute;z-index:2;pointer-events:auto;background:color-mix(in srgb,var(--panel) 90%,transparent);border:1px solid var(--line);backdrop-filter:blur(4px)}
+ .map-top{top:157px;left:50%;transform:translateX(-50%);width:min(570px,calc(100% - var(--left) - var(--right) - 6*var(--edge)));padding:7px 11px;gap:6px}
+ .map-bottom{bottom:13px;left:50%;transform:translateX(-50%);width:min(650px,calc(100% - var(--left) - var(--right) - 6*var(--edge)));padding:7px 10px;min-height:44px}
+ .map-bottom .readout{max-width:65%;min-width:0}
+ .map-bottom .readout small{white-space:normal}
+ .map-controls{flex-wrap:wrap;justify-content:flex-end;max-width:44%}
+ .panel{background:color-mix(in srgb,var(--panel) 92%,transparent);backdrop-filter:blur(4px)}
+ #shell.atlas-only>.panel{display:none}
+ #shell.atlas-only .map-top{top:14px;width:min(720px,90%)}
+ #shell.atlas-only .map-bottom{width:min(720px,90%)}
+}
+@media(max-width:800px){
+ #shell.atlas-only>.panel{display:none}
+ #shell.atlas-only #mapPanel{height:80dvh}
+ .map-controls{flex-wrap:wrap}
+}

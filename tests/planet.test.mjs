@@ -13,7 +13,7 @@ test('both planet packs cover the whole sphere and have symmetric adjacency',()=
   const e=new CampaignEngine({map,scenario});assert.equal(e.dashboard('black-crab').mapId,map.id);
   assert.equal(e.dashboard('black-crab').missions.length,3);
  }
- assert.equal(moon.regions.length,365);
+ assert.equal(moon.regions.length,500);
 });
 test('rotating the real sphere centers named regions; ray pick and projection agree',()=>{
  for(const map of [earth,moon]){

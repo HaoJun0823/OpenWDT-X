@@ -1,0 +1,26 @@
+[
+  {
+    "name": "Near side",
+    "nameZh": "月球正面",
+    "lat": 48,
+    "lon": 0
+  },
+  {
+    "name": "Far side",
+    "nameZh": "月球背面",
+    "lat": 35,
+    "lon": 145
+  },
+  {
+    "name": "South polar region",
+    "nameZh": "南极区域",
+    "lat": -75,
+    "lon": 5
+  },
+  {
+    "name": "Northern highlands",
+    "nameZh": "北部高地",
+    "lat": 72,
+    "lon": 80
+  }
+]

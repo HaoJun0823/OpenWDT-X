@@ -36,3 +36,15 @@
   reward or clock multiplication. Preserve issuance snapshot and applied delta.
 - Site labels and sector codes are separate from political geography.
 - See docs/GEOSCAPE.md for implementation scope and limitations.
+
+
+## v0.0.5 superseding decisions
+
+- Flat rectangular atlas, Earth Patterson and Moon equirectangular; full-screen
+  canvas and floating HUD, with map-only mode. Preserve spherical truth.
+- Natural geography names and separate sites; codes in details only.
+  Do not add national/administrative/sovereignty fields.
+- Site effects derive from the containing sector's current owner. Capture
+  transfers effects; no independent city-control state. Do not invent new
+  balance mechanics without discussion.
+- See docs/ATLAS.md; retain physical source data attribution/licenses.

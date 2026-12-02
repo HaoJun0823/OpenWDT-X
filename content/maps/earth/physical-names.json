@@ -1,0 +1,542 @@
+[
+  {
+    "name": "Alaska Range",
+    "nameZh": "阿拉斯加山脉",
+    "lat": 63,
+    "lon": -150
+  },
+  {
+    "name": "Yukon Plateau",
+    "nameZh": "育空高原",
+    "lat": 64,
+    "lon": -135
+  },
+  {
+    "name": "Rocky Mountains",
+    "nameZh": "落基山脉",
+    "lat": 48,
+    "lon": -114
+  },
+  {
+    "name": "Great Basin",
+    "nameZh": "大盆地",
+    "lat": 39,
+    "lon": -116
+  },
+  {
+    "name": "Pacific Coast",
+    "nameZh": "太平洋沿岸",
+    "lat": 36,
+    "lon": -121
+  },
+  {
+    "name": "Great Plains",
+    "nameZh": "大平原",
+    "lat": 42,
+    "lon": -101
+  },
+  {
+    "name": "Canadian Shield",
+    "nameZh": "加拿大地盾",
+    "lat": 57,
+    "lon": -92
+  },
+  {
+    "name": "Great Lakes",
+    "nameZh": "五大湖",
+    "lat": 46,
+    "lon": -84
+  },
+  {
+    "name": "Atlantic Coastal Plain",
+    "nameZh": "大西洋沿海平原",
+    "lat": 34,
+    "lon": -79
+  },
+  {
+    "name": "Appalachians",
+    "nameZh": "阿巴拉契亚山脉",
+    "lat": 39,
+    "lon": -81
+  },
+  {
+    "name": "Gulf Coastal Plain",
+    "nameZh": "墨西哥湾沿岸平原",
+    "lat": 29,
+    "lon": -95
+  },
+  {
+    "name": "Mexican Plateau",
+    "nameZh": "墨西哥高原",
+    "lat": 23,
+    "lon": -102
+  },
+  {
+    "name": "Yucatan Peninsula",
+    "nameZh": "尤卡坦半岛",
+    "lat": 20,
+    "lon": -89
+  },
+  {
+    "name": "Central American Highlands",
+    "nameZh": "中美洲高地",
+    "lat": 14,
+    "lon": -87
+  },
+  {
+    "name": "Greenland Ice Sheet",
+    "nameZh": "格陵兰冰盖",
+    "lat": 74,
+    "lon": -42
+  },
+  {
+    "name": "Caribbean Islands",
+    "nameZh": "加勒比群岛",
+    "lat": 18,
+    "lon": -67
+  },
+  {
+    "name": "Orinoco Basin",
+    "nameZh": "奥里诺科河流域",
+    "lat": 7,
+    "lon": -66
+  },
+  {
+    "name": "Amazon Basin",
+    "nameZh": "亚马孙盆地",
+    "lat": -5,
+    "lon": -62
+  },
+  {
+    "name": "Guiana Highlands",
+    "nameZh": "圭亚那高地",
+    "lat": 4,
+    "lon": -58
+  },
+  {
+    "name": "Andes",
+    "nameZh": "安第斯山脉",
+    "lat": -17,
+    "lon": -70
+  },
+  {
+    "name": "Atacama Desert",
+    "nameZh": "阿塔卡马沙漠",
+    "lat": -24,
+    "lon": -69
+  },
+  {
+    "name": "Brazilian Highlands",
+    "nameZh": "巴西高原",
+    "lat": -18,
+    "lon": -47
+  },
+  {
+    "name": "Pampas",
+    "nameZh": "潘帕斯草原",
+    "lat": -34,
+    "lon": -60
+  },
+  {
+    "name": "Patagonia",
+    "nameZh": "巴塔哥尼亚",
+    "lat": -47,
+    "lon": -70
+  },
+  {
+    "name": "Scandinavian Mountains",
+    "nameZh": "斯堪的纳维亚山脉",
+    "lat": 65,
+    "lon": 15
+  },
+  {
+    "name": "British Isles",
+    "nameZh": "不列颠群岛",
+    "lat": 54,
+    "lon": -3
+  },
+  {
+    "name": "Iberian Peninsula",
+    "nameZh": "伊比利亚半岛",
+    "lat": 40,
+    "lon": -4
+  },
+  {
+    "name": "North European Plain",
+    "nameZh": "北欧平原",
+    "lat": 53,
+    "lon": 17
+  },
+  {
+    "name": "Alps",
+    "nameZh": "阿尔卑斯山脉",
+    "lat": 46,
+    "lon": 10
+  },
+  {
+    "name": "Carpathians",
+    "nameZh": "喀尔巴阡山脉",
+    "lat": 48,
+    "lon": 25
+  },
+  {
+    "name": "Danube Basin",
+    "nameZh": "多瑙河流域",
+    "lat": 45,
+    "lon": 21
+  },
+  {
+    "name": "Balkan Mountains",
+    "nameZh": "巴尔干山脉",
+    "lat": 42,
+    "lon": 24
+  },
+  {
+    "name": "East European Plain",
+    "nameZh": "东欧平原",
+    "lat": 55,
+    "lon": 38
+  },
+  {
+    "name": "Caucasus",
+    "nameZh": "高加索山脉",
+    "lat": 43,
+    "lon": 45
+  },
+  {
+    "name": "Anatolian Plateau",
+    "nameZh": "安纳托利亚高原",
+    "lat": 39,
+    "lon": 34
+  },
+  {
+    "name": "Atlas Mountains",
+    "nameZh": "阿特拉斯山脉",
+    "lat": 32,
+    "lon": -5
+  },
+  {
+    "name": "Sahara",
+    "nameZh": "撒哈拉沙漠",
+    "lat": 24,
+    "lon": 12
+  },
+  {
+    "name": "Nile Valley",
+    "nameZh": "尼罗河谷",
+    "lat": 23,
+    "lon": 31
+  },
+  {
+    "name": "Sahel",
+    "nameZh": "萨赫勒地带",
+    "lat": 15,
+    "lon": 15
+  },
+  {
+    "name": "Congo Basin",
+    "nameZh": "刚果盆地",
+    "lat": -1,
+    "lon": 23
+  },
+  {
+    "name": "Ethiopian Highlands",
+    "nameZh": "东非高原北部",
+    "lat": 9,
+    "lon": 39
+  },
+  {
+    "name": "East African Rift",
+    "nameZh": "东非裂谷",
+    "lat": -5,
+    "lon": 35
+  },
+  {
+    "name": "Kalahari Basin",
+    "nameZh": "卡拉哈里盆地",
+    "lat": -24,
+    "lon": 22
+  },
+  {
+    "name": "Southern African Plateau",
+    "nameZh": "南部非洲高原",
+    "lat": -29,
+    "lon": 28
+  },
+  {
+    "name": "Madagascar Highlands",
+    "nameZh": "马达加斯加高地",
+    "lat": -19,
+    "lon": 47
+  },
+  {
+    "name": "Arabian Desert",
+    "nameZh": "阿拉伯沙漠",
+    "lat": 23,
+    "lon": 46
+  },
+  {
+    "name": "Mesopotamian Plain",
+    "nameZh": "美索不达米亚平原",
+    "lat": 33,
+    "lon": 44
+  },
+  {
+    "name": "Iranian Plateau",
+    "nameZh": "伊朗高原",
+    "lat": 32,
+    "lon": 55
+  },
+  {
+    "name": "Caspian Lowland",
+    "nameZh": "里海低地",
+    "lat": 46,
+    "lon": 52
+  },
+  {
+    "name": "Ural Mountains",
+    "nameZh": "乌拉尔山脉",
+    "lat": 61,
+    "lon": 60
+  },
+  {
+    "name": "West Siberian Plain",
+    "nameZh": "西西伯利亚平原",
+    "lat": 62,
+    "lon": 78
+  },
+  {
+    "name": "Central Siberian Plateau",
+    "nameZh": "中西伯利亚高原",
+    "lat": 65,
+    "lon": 102
+  },
+  {
+    "name": "East Siberian Highlands",
+    "nameZh": "东西伯利亚高地",
+    "lat": 66,
+    "lon": 140
+  },
+  {
+    "name": "Kamchatka Peninsula",
+    "nameZh": "堪察加半岛",
+    "lat": 57,
+    "lon": 160
+  },
+  {
+    "name": "Central Asian Steppe",
+    "nameZh": "中亚草原",
+    "lat": 48,
+    "lon": 66
+  },
+  {
+    "name": "Pamir Mountains",
+    "nameZh": "帕米尔高原",
+    "lat": 38,
+    "lon": 73
+  },
+  {
+    "name": "Tarim Basin",
+    "nameZh": "塔里木盆地",
+    "lat": 39,
+    "lon": 83
+  },
+  {
+    "name": "Tibetan Plateau",
+    "nameZh": "青藏高原",
+    "lat": 33,
+    "lon": 91
+  },
+  {
+    "name": "Himalayas",
+    "nameZh": "喜马拉雅山脉",
+    "lat": 29,
+    "lon": 84
+  },
+  {
+    "name": "Indo-Gangetic Plain",
+    "nameZh": "印度河-恒河平原",
+    "lat": 27,
+    "lon": 79
+  },
+  {
+    "name": "Deccan Plateau",
+    "nameZh": "德干高原",
+    "lat": 17,
+    "lon": 77
+  },
+  {
+    "name": "Gobi Desert",
+    "nameZh": "戈壁",
+    "lat": 43,
+    "lon": 104
+  },
+  {
+    "name": "Sichuan Basin",
+    "nameZh": "四川盆地",
+    "lat": 30,
+    "lon": 105
+  },
+  {
+    "name": "Yunnan-Guizhou Plateau",
+    "nameZh": "云贵高原",
+    "lat": 25,
+    "lon": 104
+  },
+  {
+    "name": "North China Plain",
+    "nameZh": "华北平原",
+    "lat": 36,
+    "lon": 116
+  },
+  {
+    "name": "Yangtze River Delta",
+    "nameZh": "长江三角洲",
+    "lat": 31,
+    "lon": 120
+  },
+  {
+    "name": "Southeast Coastal Hills",
+    "nameZh": "东南沿海丘陵",
+    "lat": 26,
+    "lon": 118
+  },
+  {
+    "name": "Pearl River Delta",
+    "nameZh": "珠江三角洲",
+    "lat": 23,
+    "lon": 113
+  },
+  {
+    "name": "Northeast Plain",
+    "nameZh": "东北平原",
+    "lat": 45,
+    "lon": 125
+  },
+  {
+    "name": "Taiwan Island",
+    "nameZh": "台湾岛",
+    "lat": 23.7,
+    "lon": 121
+  },
+  {
+    "name": "Korean Peninsula",
+    "nameZh": "朝鲜半岛",
+    "lat": 37,
+    "lon": 128
+  },
+  {
+    "name": "Japanese Archipelago",
+    "nameZh": "日本列岛",
+    "lat": 36,
+    "lon": 139
+  },
+  {
+    "name": "Hokkaido",
+    "nameZh": "北海道",
+    "lat": 43.4,
+    "lon": 142.6
+  },
+  {
+    "name": "Mekong Basin",
+    "nameZh": "湄公河流域",
+    "lat": 15,
+    "lon": 105
+  },
+  {
+    "name": "Malay Peninsula",
+    "nameZh": "马来半岛",
+    "lat": 6,
+    "lon": 102
+  },
+  {
+    "name": "Borneo",
+    "nameZh": "婆罗洲",
+    "lat": 1,
+    "lon": 114
+  },
+  {
+    "name": "Sumatra",
+    "nameZh": "苏门答腊",
+    "lat": 0,
+    "lon": 101
+  },
+  {
+    "name": "Java",
+    "nameZh": "爪哇岛",
+    "lat": -7,
+    "lon": 110
+  },
+  {
+    "name": "Luzon",
+    "nameZh": "吕宋岛",
+    "lat": 16,
+    "lon": 121
+  },
+  {
+    "name": "New Guinea",
+    "nameZh": "新几内亚岛",
+    "lat": -5,
+    "lon": 144
+  },
+  {
+    "name": "Western Plateau",
+    "nameZh": "西澳高原",
+    "lat": -25,
+    "lon": 122
+  },
+  {
+    "name": "Central Australian Desert",
+    "nameZh": "澳洲中部荒漠",
+    "lat": -25,
+    "lon": 135
+  },
+  {
+    "name": "Great Dividing Range",
+    "nameZh": "大分水岭",
+    "lat": -27,
+    "lon": 151
+  },
+  {
+    "name": "Tasmania",
+    "nameZh": "塔斯马尼亚岛",
+    "lat": -42,
+    "lon": 147
+  },
+  {
+    "name": "Southern Alps",
+    "nameZh": "南阿尔卑斯山脉",
+    "lat": -44,
+    "lon": 170
+  },
+  {
+    "name": "Antarctic Plateau",
+    "nameZh": "南极高原",
+    "lat": -85,
+    "lon": 75
+  },
+  {
+    "name": "Transantarctic Mountains",
+    "nameZh": "横贯南极山脉",
+    "lat": -82,
+    "lon": 150
+  },
+  {
+    "name": "Antarctic Peninsula",
+    "nameZh": "南极半岛",
+    "lat": -69,
+    "lon": -65
+  },
+  {
+    "name": "West Antarctic Ice Sheet",
+    "nameZh": "西南极冰盖",
+    "lat": -79,
+    "lon": -110
+  },
+  {
+    "name": "East Antarctic Ice Sheet",
+    "nameZh": "东南极冰盖",
+    "lat": -77,
+    "lon": 20
+  }
+]

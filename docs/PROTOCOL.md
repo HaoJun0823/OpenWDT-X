@@ -69,3 +69,14 @@ include `contributionMultiplier`. Settlement includes `baseContribution`,
 `appliedContestDelta`. Clients cannot choose the multiplier.
 The installed preset `earth-coop` uses 1x and manual-window time. Presets
 have distinct v004 save files. `/geoscape.mjs` is the active map renderer.
+
+
+## v0.0.5 additions
+
+Map metadata includes `projection`, `theaters`, named sectors and refined
+spherical geometry. Dashboard includes `siteControl` (derived owner/effects)
+and `factionBonuses` per faction. `site.control_changed` records old/new
+owner, siteId, regionId and effects, filterable in `/api/activity`.
+Optional fixed win rewards are snapshotted as `configSnapshot.siteRewardBonus`;
+settlement returns `siteRewardBonus`. Bundled scenarios use capacity only.
+No public client can submit a site owner independently.
