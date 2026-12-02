@@ -47,7 +47,11 @@ test('HTTP local runtime: shared missions, subprocess results, phase progression
   assert.equal(settings.pathStatus,'directory');assert.equal(settings.adapterStatus,'not-integrated');
   const dashboard=async player=>(await fetch(base+'/api/dashboard?player='+player)).json();
   for(const path of ['/','/style.css','/app.mjs','/i18n.mjs','/geoscape.mjs'])assert.equal((await fetch(base+path)).status,200);
-  const m=await fetch(base+'/api/map');assert.equal((await m.json()).regions.length,1209);
+  const m=await fetch(base+'/api/map');const atlas=await m.json();assert.equal(atlas.regions.length,4123);assert.equal(atlas.type,'geographic-planar');assert.equal(m.headers.get('cache-control'),'no-store');assert.equal(atlas.surface,undefined);
+  const compressed=await fetch(base+'/api/map',{headers:{'Accept-Encoding':'gzip'}});
+  assert.equal(compressed.headers.get('content-encoding'),'gzip');
+  assert.equal((await compressed.json()).regions.length,4123);
+
   assert.equal((await fetch(base+'/api/map',{headers:{'If-None-Match':m.headers.get('etag')}})).status,304);
   assert.equal((await post('/api/commands',{},{'X-OWDT-Token':'wrong'})).status,403);
   assert.equal((await post('/api/commands',{},{Origin:'https://untrusted.invalid'})).status,403);
@@ -69,7 +73,7 @@ test('HTTP local runtime: shared missions, subprocess results, phase progression
   assert.equal(archive.items.length,3);
   await json('/api/commands',{commandId:'http-pause',type:'world.pause',args:{}});
   await json('/api/commands',{commandId:'http-step',type:'world.advance',args:{ticks:1}});
-  const persisted=JSON.parse(await readFile(join(dir,'earth-v006-campaign.json'),'utf8'));
+  const persisted=JSON.parse(await readFile(join(dir,'earth-v007-campaign.json'),'utf8'));
   await stop();session=await launch();assert.equal(session.account.id,accountId);
   assert.equal((await (await fetch(base+'/api/settings')).json()).vera20kPath,dir);
   const restored=await dashboard('black-crab');

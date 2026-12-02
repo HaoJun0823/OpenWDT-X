@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.0.7 — Physical Atlas
+
+- Real SVG viewBox camera for Earth and Moon; no active bitmap fallback.
+- Rebuild Earth as 4,123 geography-only land, water and natural island sectors.
+- Coast-accurate selection, shared-edge adjacency and independent city core bindings.
+- Generic geographic labels, physical Taiwan Island and Korean Peninsula features.
+- Versioned no-store assets, gzip shared map payloads, independent v007 saves.
+- 42 passing tests; existing menu, contribution policy and localization preserved.
+
 ## 0.0.6 — Command Entry & Vector Atlas
 
 - Separate main menu for solo scenarios, online entry/local test, and settings.

@@ -157,3 +157,9 @@ button.plain{background:none;border:0;padding:2px;color:var(--text-muted)}button
 .map-tools #regionSelect{min-width:0;max-width:230px}
 @media(max-width:800px){.front-layout{grid-template-columns:1fr;gap:24px;padding:30px 18px}.front-nav nav{margin-top:22px}.front-account{margin-top:16px}.front-header,.front-footer{padding:14px 18px}.front-header>.micro{display:none}.front-footer{gap:8px;flex-wrap:wrap}}
 @media(max-width:440px){.scenario-cards{grid-template-columns:1fr}.scenario-card{min-height:100px}}
+
+/* A real SVG viewBox camera. No bitmap background, CSS scaling or filter blur. */
+.geoscape-svg,.geoscape-labels{position:absolute;inset:0;width:100%;height:100%;display:block;overflow:hidden}
+.geoscape-svg{cursor:crosshair;touch-action:none;user-select:none;outline-offset:-3px}
+.geoscape-svg:active{cursor:grabbing}
+.geoscape-labels{pointer-events:none;font-family:system-ui,sans-serif;user-select:none}

@@ -8,7 +8,7 @@ import {normalizeSettings,settingsStatus,loadSettings,saveSettings} from '../pac
 import {projectLandRing,pickRegion,viewFor} from '../apps/web/geoscape.mjs';
 import {validateContent} from '../packages/core/engine.mjs';
 const read=p=>JSON.parse(readFileSync(new URL('../'+p,import.meta.url)));
-const map=read('content/maps/earth/planet.json'),scenario=read('content/scenarios/operation-zero.json');
+const map=read('content/maps/earth/planet-v006.json'),scenario=read('tests/fixtures/operation-zero-v006.json');
 test('launcher path saves and reloads, detects files/directories/missing, never enables adapter',()=>{
  const dir=mkdtempSync(join(tmpdir(),'owdt-settings-')),file=join(dir,'settings.json');
  try{

@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>OpenWDT-X — Strategic Command</title>
-<link rel="stylesheet" href="/style.css">
+<link rel="stylesheet" href="/style.css?v=007">
 </head>
 <body>
 <main id="frontScreen" class="front-screen" aria-label="Main menu">
   <div class="front-grid" aria-hidden="true"></div>
-  <header class="front-header"><div class="brand"><span class="signal"></span> OPENWDT-X</div><span class="micro dim">V 0.0.6 / COMMAND NETWORK</span><select id="frontLanguage" aria-label="Language"><option value="en">English</option><option value="zh">简体中文</option></select></header>
+  <header class="front-header"><div class="brand"><span class="signal"></span> OPENWDT-X</div><span class="micro dim">V 0.0.7 / COMMAND NETWORK</span><select id="frontLanguage" aria-label="Language"><option value="en">English</option><option value="zh">简体中文</option></select></header>
   <div class="front-layout">
     <aside class="front-nav">
       <div class="front-kicker micro accent">WORLD DOMINATION TOUR / X</div>
@@ -56,7 +56,7 @@
 <div id="shell" hidden>
   <div class="ambient" aria-hidden="true"></div>
   <section class="panel player" aria-label="Player">
-    <div class="panel-top"><span class="brand"><span class="signal"></span> OPENWDT-X</span><span class="micro">V 0.0.6</span></div>
+    <div class="panel-top"><span class="brand"><span class="signal"></span> OPENWDT-X</span><span class="micro">V 0.0.7</span></div>
     <div class="profile">
       <svg viewBox="0 0 48 48" class="emblem" aria-hidden="true"><path d="M24 3 43 14v20L24 45 5 34V14Z M15 20l-5-7-3 8 7 6m19-7 5-7 3 8-7 6M15 24q9-9 18 0v7H15zM15 31l-5 5m11-5v7m6-7v7m6-7 5 5" fill="none" stroke="currentColor" stroke-width="1.35"/></svg>
       <div><strong id="callsign">CONNECTING</strong><small id="faction">—</small></div>
@@ -172,6 +172,6 @@
     <button id="executeCommand" data-t="execute">EXECUTE COMMAND</button><pre id="commandOutput"></pre>
   </div>
 </dialog>
-<script type="module" src="/app.mjs"></script>
+<script type="module" src="/app.mjs?v=007"></script>
 </body>
 </html>

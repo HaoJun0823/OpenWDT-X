@@ -90,3 +90,14 @@ filesystem status. `POST /api/settings` accepts only `vera20kPath`
 with the local session token. `adapterStatus` is always not-integrated.
 Paths never become executable commands. Map adds optional two-level
 `vectorLand`. See LAUNCHER.md. v006 saves are independent.
+
+
+## v0.0.7 additions
+
+Active Earth map type `geographic-planar` contains physical SVG region paths,
+interior label points, domain land/water, approximate areas, coastPath and
+shared-edge paths. Opaque geo IDs replace the old sphere IDs; scenario
+references and site binding follow the new pack. New map URL includes an
+atlas version query and no-store cache policy. Gzip is negotiated through
+Accept-Encoding, sharing payloads by map. No arbitrary SVG markup is accepted.
+v007 saves are independent. See PHYSICAL_ATLAS.md.

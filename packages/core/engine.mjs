@@ -53,11 +53,24 @@ export function validateContent(map,scenario){
     }
     ensure(Array.isArray(r.neighbors),'Missing neighbors');
   }
+  if(map.type==='geographic-planar'){
+    const safePath=d=>typeof d==='string'&&d.length>0&&/^[MLZ0-9.,\s-]+$/.test(d);
+    ensure(map.partition==='physical-coast-grid-v1'&&map.surface===undefined&&map.vectorLand===undefined&&safePath(map.coastPath)&&map.coastPath.length<=8e6,'Invalid physical vector atlas');
+    for(const r of map.regions){
+      ensure(['land','water'].includes(r.domain)&&/^geo-[a-z0-9-]+$/.test(r.id),'Invalid geographic sector');
+      ensure(Number.isFinite(r.lat)&&Math.abs(r.lat)<=90&&Number.isFinite(r.lon)&&Math.abs(r.lon)<=180&&Number.isFinite(r.areaSteradians)&&r.areaSteradians>0,'Invalid geographical area/coordinates');
+      ensure(r.labelPoint[0]>=0&&r.labelPoint[0]<=map.viewBox[2]&&r.labelPoint[1]>=0&&r.labelPoint[1]<=map.viewBox[3],'Invalid geographic label point');
+      ensure(!['country','countryId','sovereignty','province','stateId','administrativeId'].some(k=>own(r,k)),'Political metadata not allowed in physical atlas');
+    }
+    ensure(Array.isArray(map.edges)&&map.edges.length<=50000,'Invalid geographical edges');
+    for(const e of map.edges)ensure(ids.has(e.a)&&ids.has(e.b)&&e.a!==e.b&&safePath(e.path)&&e.path.length<=1e6,'Invalid geographical edge');
+  }
   const siteIds=new Set();
   for(const site of map.sites??[]){
     ensure(validId(site.id)&&!siteIds.has(site.id)&&ids.has(site.regionId)&&text(site.name,100),'Invalid site');
     ensure(Number.isFinite(site.lat)&&Math.abs(site.lat)<=90&&Number.isFinite(site.lon)&&Math.abs(site.lon)<=180,'Invalid site coordinates');
     siteIds.add(site.id);
+    if(map.type==='geographic-planar')ensure(map.regions.find(r=>r.id===site.regionId).domain==='land','City must bind to a land sector');
   }
   ensure(scenario.siteBonuses===undefined||scenario.siteBonuses&&typeof scenario.siteBonuses==='object'&&!Array.isArray(scenario.siteBonuses),'Invalid site bonuses');
   for(const [id,effects] of Object.entries(scenario.siteBonuses??{})){

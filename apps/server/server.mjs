@@ -1,4 +1,5 @@
 import http from 'node:http';
+import {gzipSync} from 'node:zlib';
 import {readFileSync,writeFileSync,renameSync,mkdirSync,existsSync} from 'node:fs';
 import {resolve,dirname} from 'node:path';
 import {fileURLToPath} from 'node:url';
@@ -15,7 +16,7 @@ const themes=readJson('content/themes/themes.json');
 const catalogs={en:readJson('content/locales/en.json'),'zh-CN':readJson('content/locales/zh-CN.json')};
 validateCatalogs(catalogs);
 const manifest=readJson('content/campaigns.json');
-const worlds=Object.create(null);
+const worlds=Object.create(null),mapCache=new Map();
 if(manifest.schemaVersion!==1||!Array.isArray(manifest.campaigns)||!manifest.campaigns.length)throw Error('Invalid campaign catalog');
 for(const entry of manifest.campaigns){
   if(!/^[a-z0-9][a-z0-9-]{0,63}$/.test(entry.id)||Object.hasOwn(worlds,entry.id))throw Error('Invalid campaign preset ID');
@@ -24,7 +25,8 @@ for(const entry of manifest.campaigns){
   if(!['solo','coop','pvp'].includes(entry.mode??presetScenario.campaignMode??'coop'))throw Error('Invalid preset mode');
   presetScenario.campaignMode=entry.mode??presetScenario.campaignMode??'coop';
   if(presetScenario.campaignMode!=='solo')presetScenario.clock.mode='manual-window';
-  worlds[entry.id]={map:readJson('content/'+entry.map),scenario:presetScenario};
+  if(!mapCache.has(entry.map))mapCache.set(entry.map,readJson('content/'+entry.map));
+  worlds[entry.id]={map:mapCache.get(entry.map),scenario:presetScenario};
 }
 if(!Object.hasOwn(worlds,manifest.defaultId))throw Error('Unknown default campaign');
 let activeKey=manifest.defaultId,map=worlds[activeKey].map,scenario=worlds[activeKey].scenario;
@@ -40,7 +42,7 @@ const settingsPath=resolve(dataDir,'local-settings.json');let localSettings=load
 let savePath,persist,engine;
 function loadWorld(key){
   const item=worlds[key];if(!Object.hasOwn(worlds,key)||!item)throw new DomainError('NOT_FOUND','Planet not found');
-  const file=resolve(dataDir,`${key}-v006-campaign.json`);
+  const file=resolve(dataDir,`${key}-v007-campaign.json`);
   const save=s=>{const temp=file+'.tmp';writeFileSync(temp,JSON.stringify(s),'utf8');renameSync(temp,file)};
   const next=new CampaignEngine({map:item.map,scenario:item.scenario,persist:save,saved:existsSync(file)?JSON.parse(readFileSync(file,'utf8')):null});
   activeKey=key;map=item.map;scenario=item.scenario;savePath=file;persist=save;engine=next;
@@ -64,7 +66,14 @@ async function readBody(req){
   try{const value=JSON.parse(Buffer.concat(chunks).toString('utf8'));if(!value||typeof value!=='object'||Array.isArray(value))throw new Error();return value}
   catch{error('INVALID_ARGUMENT','Invalid JSON object')}
 }
-for(const w of Object.values(worlds)){w.bytes=JSON.stringify(w.map);w.etag='"'+createHash('sha256').update(w.bytes).digest('hex').slice(0,24)+'"'}
+const payloadCache=new Map();
+for(const w of Object.values(worlds)){
+  if(!payloadCache.has(w.map)){
+    const bytes=JSON.stringify(w.map);
+    payloadCache.set(w.map,{bytes,gzip:gzipSync(bytes),etag:'"'+createHash('sha256').update(bytes).digest('hex').slice(0,24)+'"'});
+  }
+  Object.assign(w,payloadCache.get(w.map));
+}
 const statusFor={PROVIDER_DISABLED:501,INVALID_ARGUMENT:400,FORBIDDEN:403,NOT_FOUND:404,CONFLICT:409,INVALID_STATE:409,RULE_LIMIT:422};
 const server=http.createServer(async(req,res)=>{
   try{
@@ -74,7 +83,7 @@ const server=http.createServer(async(req,res)=>{
     const url=new URL(req.url,`http://${host}`),path=url.pathname;
     if(req.method==='GET'&&assets.has(path)){
       const file=resolve(root,assets.get(path)),ext=file.slice(file.lastIndexOf('.'));
-      res.writeHead(200,{...defaultHeaders,'Content-Type':mime[ext],'Cache-Control':'no-cache'});
+      res.writeHead(200,{...defaultHeaders,'Content-Type':mime[ext],'Cache-Control':'no-store'});
       return res.end(readFileSync(file));
     }
     
@@ -85,13 +94,14 @@ const server=http.createServer(async(req,res)=>{
       if(!Object.hasOwn(catalogs,locale))error('NOT_FOUND','Locale not found');
       return send(res,200,catalogs[locale]);
     }
-    if(req.method==='GET'&&path==='/api/planets')return send(res,200,{active:activeKey,items:Object.entries(worlds).map(([id,w])=>({id,mapId:w.map.id,name:w.map.name,nameZh:w.map.nameZh,scenarioName:w.scenario.name,scenarioNameZh:w.scenario.nameZh,campaignMode:w.scenario.campaignMode,contributionMultiplier:w.scenario.campaignMode==='solo'?(w.scenario.soloContributionMultiplier??10):1,regions:w.map.regions.length,defaultPlayerId:w.scenario.players.find(p=>(p.actorKind??'human')==='human')?.id,hasSave:existsSync(resolve(dataDir,`${id}-v006-campaign.json`))}))});
+    if(req.method==='GET'&&path==='/api/planets')return send(res,200,{active:activeKey,items:Object.entries(worlds).map(([id,w])=>({id,mapId:w.map.id,name:w.map.name,nameZh:w.map.nameZh,scenarioName:w.scenario.name,scenarioNameZh:w.scenario.nameZh,campaignMode:w.scenario.campaignMode,contributionMultiplier:w.scenario.campaignMode==='solo'?(w.scenario.soloContributionMultiplier??10):1,regions:w.map.regions.length,defaultPlayerId:w.scenario.players.find(p=>(p.actorKind??'human')==='human')?.id,hasSave:existsSync(resolve(dataDir,`${id}-v007-campaign.json`))}))});
     if(req.method==='GET'&&path==='/api/map'){
       const key=url.searchParams.get('planet')??activeKey;
       if(!Object.hasOwn(worlds,key))error('NOT_FOUND','Planet not found');
       const w=worlds[key];
       if(req.headers['if-none-match']===w.etag){res.writeHead(304,{...defaultHeaders,ETag:w.etag});return res.end()}
-      res.writeHead(200,{...defaultHeaders,'Content-Type':'application/json; charset=utf-8','Cache-Control':url.searchParams.has('planet')?'public, max-age=3600':'no-cache',ETag:w.etag});return res.end(w.bytes);
+      const gz=/\bgzip\b/i.test(req.headers['accept-encoding']??'');
+      res.writeHead(200,{...defaultHeaders,'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store',ETag:w.etag,Vary:'Accept-Encoding',...(gz?{'Content-Encoding':'gzip'}:{})});return res.end(gz?w.gzip:w.bytes);
     }
     if(req.method==='GET'&&path==='/api/settings')return send(res,200,settingsStatus(localSettings));
     if(req.method==='GET'&&path==='/api/themes')return send(res,200,themes);

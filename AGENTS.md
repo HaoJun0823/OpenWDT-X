@@ -61,3 +61,16 @@
 - Use Taiwan Island / 台湾岛; peninsula cells are natural geography gameplay
   seeds, not national subdivisions. Preserve the main-island coverage test.
 - See docs/LAUNCHER.md.
+
+
+## v0.0.7 superseding decisions
+
+- Active renderer is SVG only, including Earth and Moon. No silent
+  raster fallback or CSS enlargement of bitmap map. Require v007 Earth
+  schema, preserve versioned resources and cache revalidation policy.
+- Earth sectors are geographic-grid and coast-derived physical land/water
+  objects, not administrative seeds. Geographic feature/site labels do
+  not determine real-world jurisdiction. Ordinary IDs remain opaque.
+- Preserve the independent main-island geometry, city-core relationships,
+  separate land/water hit tests and existing campaign settlement policy.
+- See docs/PHYSICAL_ATLAS.md. Historical fixtures are not active packs.

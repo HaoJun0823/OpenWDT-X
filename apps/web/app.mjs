@@ -1,5 +1,5 @@
-import {Geoscape} from './geoscape.mjs';
-import {translate,localizedRecord} from './i18n.mjs';
+import {Geoscape} from './geoscape.mjs?v=007';
+import {translate,localizedRecord} from './i18n.mjs?v=007';
 const $=id=>document.getElementById(id);
 const NS='http://www.w3.org/2000/svg';
 let dict={en:{},zh:{}};
@@ -15,7 +15,7 @@ const locale=()=>lang==='zh'?'zh-CN':'en';
 const t=(k,p)=>translate(catalogs(),locale(),k,p);
 const loc=(o,field='name')=>localizedRecord(catalogs(),locale(),o,field);
 const fac=id=>loc(state?.factions?.find(f=>f.id===id))||id||'—';
-const regionName=id=>{const r=defs.get(id);return r?loc(r):'—'};
+const regionName=id=>{const r=defs.get(id);return r?`${loc(r)}${r.domain&&r.name!=='Taiwan Island'?' · '+r.coordinateLabel:''}`:'—'};
 const sectorLabel=r=>`${loc(r)} · ${r.coordinateLabel??''}`;
 const el=(tag,cls='',value='')=>{const e=document.createElement(tag);if(cls)e.className=cls;if(value!==undefined)e.textContent=value;return e};
 const svg=(tag,attrs={})=>{const e=document.createElementNS(NS,tag);for(const [k,v] of Object.entries(attrs))e.setAttribute(k,String(v));return e};
@@ -25,7 +25,7 @@ const requestId=()=>Array.from(crypto.getRandomValues(new Uint8Array(16)),v=>v.t
 const outLabel=o=>o==='win'?t('victory'):o==='loss'?t('defeat'):t('drawn');
 const shortTime=stamp=>{const d=new Date(stamp);return `${pad(d.getHours())}:${pad(d.getMinutes())}`};
 async function api(path,{method='GET',body}={}){
- const res=await fetch(path,{method,headers:method==='POST'?{'Content-Type':'application/json','X-OWDT-Token':token}:{},body:body===undefined?undefined:JSON.stringify({...body,...(state?.campaignId&&path!=='/api/settings'?{campaignId:state.campaignId}:{})})});
+ const res=await fetch(path,{method,cache:'no-store',headers:method==='POST'?{'Content-Type':'application/json','X-OWDT-Token':token}:{},body:body===undefined?undefined:JSON.stringify({...body,...(state?.campaignId&&path!=='/api/settings'?{campaignId:state.campaignId}:{})})});
  const value=await res.json();if(!res.ok){const e=Error(value.message??`HTTP ${res.status}`);e.code=value.error;throw e}return value;
 }
 function toast(msg,error=false){
@@ -54,7 +54,7 @@ function applyTheme(){
 }
 function buildMap(){
  defs.clear();for(const r of map.regions)defs.set(r.id,r);
- if(!geoscape)geoscape=new Geoscape($('geoscapeHost'),{onSelect:id=>selectRegion(id,true),onZoom:z=>setText('zoomLabel',`${Math.round(z*100)}%`),getLabel:r=>loc(r),getSiteLabel:r=>loc(r)});
+ if(!geoscape)geoscape=new Geoscape($('geoscapeHost'),{onSelect:id=>selectRegion(id,true),onZoom:z=>setText('zoomLabel',`${Math.round(z*100)}%`),getLabel:(r,kind)=>{if(kind==='priority'){const site=map.sites?.find(s=>s.regionId===r.id);if(site)return loc(site);const mission=state?.missions?.find(m=>m.regionId===r.id);if(mission)return loc(mission)}return loc(r)},getSiteLabel:r=>loc(r)});
  geoscape.setMap(map);
  $('mapLoading').hidden=true;
 }
@@ -65,14 +65,14 @@ function refreshMapSelectors(){
 function renderMap(){
  if(!map||!state||!geoscape)return;
  geoscape.setState(state,selected);
- setText('mapMeta',`${loc(map).toUpperCase()} / ${fmt(map.regions.length)} ${t('sectors')} / ${t('projection.'+map.projection)}`);
+ setText('mapMeta',`${loc(map).toUpperCase()} / ${fmt(map.regions.length)} ${t('sectors')} / ${t('projection.'+map.projection)} / SVG`);
  const read=$('regionReadout');read.replaceChildren(el('div','micro dim',t('region')));
  if(selected&&state.regions[selected]){
   const r=state.regions[selected],d=defs.get(selected);
   const lat=`${Math.abs(d.lat).toFixed(1)}°${d.lat>=0?'N':'S'}`,lon=`${Math.abs(d.lon).toFixed(1)}°${d.lon>=0?'E':'W'}`;
   const area=Math.round(d.areaSteradians*map.radiusKm**2);
-  read.append(el('strong','',`${regionName(selected)}`),el('small','',`${lat} / ${lon} · ${t('owner')}: ${fac(r.ownerFactionId)}`));
-  read.append(el('small','',`${t('sectorArea')}: ${t('approx')} ${fmt(area)} km² · ${d.sectorCode??selected}`));
+  read.append(el('strong','',`${loc(d)}`),el('small','',`${lat} / ${lon} · ${t('owner')}: ${fac(r.ownerFactionId)}`));
+  read.append(el('small','',`${t('sectorArea')}: ${t('approx')} ${fmt(area)} km²`));
   for(const site of (map.sites??[]).filter(s=>s.regionId===selected)){
    const info=state.siteControl?.[site.id],capacity=info?.effects?.filter(e=>e.type==='strategic.capacity').reduce((a,e)=>a+e.value,0)??0;
    const bonus=info?.effects?.filter(e=>e.type==='battle.rewardFlat').reduce((a,e)=>a+e.value,0)??0;
@@ -178,7 +178,7 @@ async function refresh(){
  if($('shell').hidden||epoch!==viewEpoch)return;
  if(next.mapId!==map?.id||next.presetId!==activePlanet){
   const list=await api('/api/planets');planets=list.items;activePlanet=next.presetId??list.active;
-  const nextMap=await api('/api/map?planet='+encodeURIComponent(activePlanet));if(epoch!==viewEpoch||$('shell').hidden)return;map=nextMap;selected=filterRegion=null;buildMap();
+  const nextMap=await api('/api/map?atlas=007&planet='+encodeURIComponent(activePlanet));if(epoch!==viewEpoch||$('shell').hidden)return;map=nextMap;selected=filterRegion=null;buildMap();
  }
  if($('shell').hidden||epoch!==viewEpoch)return;state=next;render();
 }
@@ -307,7 +307,7 @@ async function enterPreset(key,reset=false){
   activePlanet=response.active;playerId=preset.defaultPlayerId??'black-crab';
   if(reset)await api('/api/reset',{method:'POST',body:{campaignId:response.campaignId}});
   // Load the authoritative dashboard and map after preset selection.
-  [map,state]=await Promise.all([api('/api/map?planet='+encodeURIComponent(key)),api('/api/dashboard?player='+encodeURIComponent(playerId))]);
+  [map,state]=await Promise.all([api('/api/map?atlas=007&planet='+encodeURIComponent(key)),api('/api/dashboard?player='+encodeURIComponent(playerId))]);
   if(state.presetId!==key)throw Error(t('error.CONFLICT'));
   selected=filterRegion=null;$('shell').classList.remove('atlas-only');$('hudToggle').setAttribute('aria-pressed','false');
   $('frontScreen').hidden=true;$('shell').hidden=false;

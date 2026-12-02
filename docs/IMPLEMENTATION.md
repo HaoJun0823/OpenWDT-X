@@ -43,3 +43,8 @@ See ATLAS.md for rectangular rendering, refined map packs, source licenses, and 
 ## v0.0.6 superseding baseline
 
 See LAUNCHER.md. Outer main menu, vector Earth, local settings and geographic refinement supersede the active v005 UI and map notes.
+
+
+## v0.0.7 superseding baseline
+
+See PHYSICAL_ATLAS.md. Active SVG renderer and geographic-planar Earth replace the v006 display and legacy named sphere sectors. Moon geometry remains spherical but its active renderer is SVG.

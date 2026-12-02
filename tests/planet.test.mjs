@@ -4,10 +4,10 @@ import {readFileSync} from 'node:fs';
 import {CampaignEngine,validateContent} from '../packages/core/engine.mjs';
 import {cameraBasis,cameraPoint,sphereHit,nearestRegion,fromLatLon,clipHemisphere} from '../apps/web/globe.mjs';
 const read=p=>JSON.parse(readFileSync(new URL('../'+p,import.meta.url)));
-const earth=read('content/maps/earth/planet.json'),moon=read('content/maps/moon/planet.json');
+const earth=read('content/maps/earth/planet-v006.json'),moon=read('content/maps/moon/planet.json');
 test('both planet packs cover the whole sphere and have symmetric adjacency',()=>{
  for(const [map,id] of [[earth,'operation-zero'],[moon,'lunar-watch']]){
-  const scenario=read(`content/scenarios/${id}.json`);
+  const scenario=read(id==='operation-zero'?'tests/fixtures/operation-zero-v006.json':`content/scenarios/${id}.json`);
   assert.equal(validateContent(map,scenario),true);
   assert.ok(Math.abs(map.regions.reduce((s,r)=>s+r.areaSteradians,0)-4*Math.PI)<.0001);
   const e=new CampaignEngine({map,scenario});assert.equal(e.dashboard('black-crab').mapId,map.id);
