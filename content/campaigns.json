@@ -5,12 +5,20 @@
     {
       "id": "earth",
       "map": "maps/earth/planet.json",
-      "scenario": "scenarios/operation-zero.json"
+      "scenario": "scenarios/operation-zero.json",
+      "mode": "solo"
     },
     {
       "id": "moon",
       "map": "maps/moon/planet.json",
-      "scenario": "scenarios/lunar-watch.json"
+      "scenario": "scenarios/lunar-watch.json",
+      "mode": "solo"
+    },
+    {
+      "id": "earth-coop",
+      "map": "maps/earth/planet.json",
+      "scenario": "scenarios/operation-zero.json",
+      "mode": "coop"
     }
   ]
 }

@@ -58,6 +58,8 @@ export function validateContent(map,scenario){
   ensure(scenario.players.some(p=>(p.actorKind??'human')==='human'),'No human commander');
   for(const p of scenario.players)ensure(['human','virtual'].includes(p.actorKind??'human'),'Invalid actor kind');
   ensure(['interval','action-driven','manual-window'].includes(scenario.clock?.mode??'interval'),'Invalid clock mode');
+  ensure(['solo','coop','pvp'].includes(scenario.campaignMode??'coop'),'Invalid campaign mode');
+  ensure(integer(scenario.soloContributionMultiplier??10,1,100),'Invalid solo contribution multiplier');
   ensure(integer(scenario.clock?.tickSeconds,1,3600)&&integer(scenario.leaseSeconds,1,86400),'Invalid clock');
   for(const [k,v] of Object.entries(scenario.initialFlags??{})) ensure(validId(k)&&['boolean','number','string'].includes(typeof v),'Invalid flag');
   ensure(Array.isArray(scenario.rules)&&scenario.rules.length<=1000,'Invalid rules');
@@ -76,18 +78,19 @@ export function validateContent(map,scenario){
 export class CampaignEngine{
   constructor({map,scenario,saved=null,persist=()=>{},clock=()=>Date.now()}){
     validateContent(map,scenario);
-    this.map=map;this.scenario=scenario;this.persist=persist;this.clock=clock;this.clockMode=scenario.clock.mode??'interval';
+    this.map=map;this.scenario=scenario;this.persist=persist;this.clock=clock;this.clockMode=scenario.clock.mode??'interval';this.campaignMode=scenario.campaignMode??'coop';this.humanContributionMultiplier=this.campaignMode==='solo'?(scenario.soloContributionMultiplier??10):1;
     this.factions=Object.fromEntries(scenario.factions.map(f=>[f.id,f]));
     this.templates=Object.fromEntries(scenario.templates.map(t=>[t.id,t]));
     this.rules=[...scenario.rules].sort((a,b)=>(b.priority??0)-(a.priority??0)||a.id.localeCompare(b.id));
     if(saved){
       ensure(saved.schemaVersion===1&&saved.scenarioId===scenario.id&&saved.scenarioVersion===scenario.version&&saved.mapVersion===map.version,'Save version mismatch');
+      ensure((saved.campaignMode??'coop')===this.campaignMode&&(saved.humanContributionMultiplier??1)===this.humanContributionMultiplier,'Save contribution policy mismatch','INVALID_STATE');
       this.state=saved;
       this.assertInvariants(saved);
     } else {
       this.state={
         schemaVersion:1,campaignId:randomUUID(),scenarioId:scenario.id,scenarioVersion:scenario.version,mapVersion:map.version,
-        status:'active',paused:false,tick:0,revision:0,sequence:0,flags:clone(scenario.initialFlags??{}),
+        campaignMode:this.campaignMode,humanContributionMultiplier:this.humanContributionMultiplier,status:'active',paused:false,tick:0,revision:0,sequence:0,flags:clone(scenario.initialFlags??{}),
         regions:Object.fromEntries(map.regions.map(r=>[r.id,{regionId:r.id,ownerFactionId:scenario.initialOwners[r.id],contest:null}])),
         players:Object.fromEntries(scenario.players.map(p=>[p.id,{...p,actorKind:p.actorKind??'human',actionCycle:0,supply:0,stats:{wins:0,losses:0,draws:0}}])),
         offers:{},battles:{},orders:{},contestIds:{},ruleRuns:{},commands:{},claimKeys:{},events:[],ledger:[],outcome:null
@@ -300,7 +303,7 @@ export class CampaignEngine{
       const orderIds=Object.values(s.orders).filter(o=>o.status==='active'&&(!o.scope.factionId||o.scope.factionId===p.factionId)&&(!o.contestId||o.contestId===m.contestId)&&(!o.criteria.regionIds||o.criteria.regionIds.includes(m.regionId))&&(!o.criteria.templateIds||o.criteria.templateIds.includes(m.templateId))).map(o=>o.id);
       const b={id,offerId,playerId,factionId:p.factionId,regionId:m.regionId,contestId:m.contestId,templateId:t.id,missionName:m.name,missionNameZh:m.nameZh,...(m.nameKey?{missionNameKey:m.nameKey}:{}),
         status:'issued',issuedAt:new Date(this.clock()).toISOString(),leaseExpiresAt:this.clock()+this.scenario.leaseSeconds*1000,
-        seed:parseInt(id.slice(0,8),16),adapterId:t.adapterId,orderIds,configSnapshot:{reward:clone(t.reward),contribution:clone(t.contribution),direction:p.factionId===r.ownerFactionId?-1:1,scenarioVersion:this.scenario.version}};
+        seed:parseInt(id.slice(0,8),16),adapterId:t.adapterId,orderIds,configSnapshot:{reward:clone(t.reward),contribution:clone(t.contribution),contributionMultiplier:p.actorKind==='human'?this.humanContributionMultiplier:1,direction:p.factionId===r.ownerFactionId?-1:1,scenarioVersion:this.scenario.version}};
       s.battles[id]=b;s.claimKeys[key]=id;emit('battle.issued',{battleId:id,playerId,regionId:m.regionId});return b;
     });
   }
@@ -322,7 +325,7 @@ export class CampaignEngine{
     return this.tx(ctx=>{
       const {s,emit}=ctx,b=s.battles[battleId],p=s.players[playerId],r=s.regions[b.regionId],outcome=result.outcome;
       ensure(b.status==='issued'&&b.leaseExpiresAt>this.clock(),'Battle no longer valid','INVALID_STATE');
-      const reward=b.configSnapshot.reward[outcome],contribution=b.configSnapshot.contribution[outcome];
+      const reward=b.configSnapshot.reward[outcome],baseContribution=b.configSnapshot.contribution[outcome],contributionMultiplier=b.configSnapshot.contributionMultiplier??1,contribution=baseContribution*contributionMultiplier;
       p.actionCycle=(p.actionCycle??0)+1;p.supply+=reward;p.stats[{win:'wins',loss:'losses',draw:'draws'}[outcome]]++;
       s.ledger.push({battleId,playerId,delta:reward,tick:s.tick,at:new Date(this.clock()).toISOString()});
       let appliedContestDelta=0;
@@ -336,7 +339,7 @@ export class CampaignEngine{
         }
       }
       b.status='settled';b.resultFingerprint=fp;
-      b.settlement={battleId,outcome,reward,contribution,appliedContestDelta,actorKind:p.actorKind,actionCycle:p.actionCycle,trustClass:result.trustClass,settledAt:new Date(this.clock()).toISOString(),tick:s.tick};
+      b.settlement={battleId,outcome,reward,baseContribution,contributionMultiplier,contribution,appliedContestDelta,actorKind:p.actorKind,actionCycle:p.actionCycle,trustClass:result.trustClass,settledAt:new Date(this.clock()).toISOString(),tick:s.tick};
       emit('battle.settled',{...b.settlement,playerId,playerName:p.name,playerNameZh:p.nameZh,...(p.nameKey?{playerNameKey:p.nameKey}:{}),factionId:p.factionId,regionId:b.regionId,templateId:b.templateId});
       // Process the result's terminal rules before deciding whether the world advances.
       ctx.drain();
@@ -355,10 +358,10 @@ export class CampaignEngine{
   dashboard(playerId){
     const s=this.state,p=lookup(s.players,playerId,'Player');
     const visible=o=>!o.scope?.factionId||o.scope.factionId===p.factionId;
-    return clone({campaignId:s.campaignId,mapId:this.map.id,revision:s.revision,status:s.status,paused:s.paused,tick:s.tick,clockMode:this.clockMode,phase:s.flags.phase??1,outcome:s.outcome,
+    return clone({campaignId:s.campaignId,mapId:this.map.id,revision:s.revision,status:s.status,paused:s.paused,tick:s.tick,clockMode:this.clockMode,campaignMode:this.campaignMode,contributionMultiplier:p.actorKind==='human'?this.humanContributionMultiplier:1,phase:s.flags.phase??1,outcome:s.outcome,
       scenario:{id:this.scenario.id,name:this.scenario.name,nameZh:this.scenario.nameZh,nameKey:this.scenario.nameKey,tickSeconds:this.scenario.clock.tickSeconds,regionAliases:this.scenario.regionAliases??{}},
       factions:this.scenario.factions,regions:s.regions,player:p,players:Object.values(s.players).filter(p=>p.actorKind!=='virtual').map(({id,name,nameZh,nameKey,factionId})=>({id,name,nameZh,nameKey,factionId})),
-      missions:Object.values(s.offers).filter(m=>m.factionId===p.factionId&&m.status==='open').map(m=>({...m,reward:this.templates[m.templateId].reward.win,contribution:this.templates[m.templateId].contribution.win,difficulty:this.templates[m.templateId].difficulty})),
+      missions:Object.values(s.offers).filter(m=>m.factionId===p.factionId&&m.status==='open').map(m=>({...m,reward:this.templates[m.templateId].reward.win,baseContribution:this.templates[m.templateId].contribution.win,contributionMultiplier:this.humanContributionMultiplier,contribution:this.templates[m.templateId].contribution.win*this.humanContributionMultiplier,difficulty:this.templates[m.templateId].difficulty})),
       orders:Object.values(s.orders).filter(o=>o.status==='active'&&visible(o)).sort((a,b)=>b.priority-a.priority||a.id.localeCompare(b.id)),
       news:s.events.filter(e=>e.type==='news.published').slice(-10).reverse(),
       activity:this.activity({limit:12}).items,

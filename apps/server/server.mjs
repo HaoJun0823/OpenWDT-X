@@ -19,7 +19,11 @@ if(manifest.schemaVersion!==1||!Array.isArray(manifest.campaigns)||!manifest.cam
 for(const entry of manifest.campaigns){
   if(!/^[a-z0-9][a-z0-9-]{0,63}$/.test(entry.id)||Object.hasOwn(worlds,entry.id))throw Error('Invalid campaign preset ID');
   for(const path of [entry.map,entry.scenario])if(typeof path!=='string'||!/^([a-zA-Z0-9_-]+\/)*[a-zA-Z0-9_.-]+\.json$/.test(path)||path.split('/').some(p=>p==='..'||p==='.'))throw Error('Invalid content path');
-  worlds[entry.id]={map:readJson('content/'+entry.map),scenario:readJson('content/'+entry.scenario)};
+  const presetScenario=readJson('content/'+entry.scenario);
+  if(!['solo','coop','pvp'].includes(entry.mode??presetScenario.campaignMode??'coop'))throw Error('Invalid preset mode');
+  presetScenario.campaignMode=entry.mode??presetScenario.campaignMode??'coop';
+  if(presetScenario.campaignMode!=='solo')presetScenario.clock.mode='manual-window';
+  worlds[entry.id]={map:readJson('content/'+entry.map),scenario:presetScenario};
 }
 if(!Object.hasOwn(worlds,manifest.defaultId))throw Error('Unknown default campaign');
 let activeKey=manifest.defaultId,map=worlds[activeKey].map,scenario=worlds[activeKey].scenario;
@@ -34,7 +38,7 @@ const identityProviders=new IdentityProviders();
 let savePath,persist,engine;
 function loadWorld(key){
   const item=worlds[key];if(!Object.hasOwn(worlds,key)||!item)throw new DomainError('NOT_FOUND','Planet not found');
-  const file=resolve(dataDir,`${key}-v003-campaign.json`);
+  const file=resolve(dataDir,`${key}-v004-campaign.json`);
   const save=s=>{const temp=file+'.tmp';writeFileSync(temp,JSON.stringify(s),'utf8');renameSync(temp,file)};
   const next=new CampaignEngine({map:item.map,scenario:item.scenario,persist:save,saved:existsSync(file)?JSON.parse(readFileSync(file,'utf8')):null});
   activeKey=key;map=item.map;scenario=item.scenario;savePath=file;persist=save;engine=next;
@@ -42,7 +46,7 @@ function loadWorld(key){
 loadWorld(manifest.defaultId);
 const sessionToken=randomBytes(32).toString('hex'),inFlight=new Map();
 const assets=new Map([
-  ['/','apps/web/index.html'],['/index.html','apps/web/index.html'],['/app.mjs','apps/web/app.mjs'],['/i18n.mjs','packages/i18n/catalog.mjs'],['/globe.mjs','apps/web/globe.mjs'],['/style.css','apps/web/style.css'],
+  ['/','apps/web/index.html'],['/index.html','apps/web/index.html'],['/app.mjs','apps/web/app.mjs'],['/i18n.mjs','packages/i18n/catalog.mjs'],['/geoscape.mjs','apps/web/geoscape.mjs'],['/style.css','apps/web/style.css'],
 ]);
 const mime={'.html':'text/html; charset=utf-8','.mjs':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8'};
 const defaultHeaders={'X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer','X-Frame-Options':'DENY','Content-Security-Policy':"default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'"};
@@ -79,7 +83,7 @@ const server=http.createServer(async(req,res)=>{
       if(!Object.hasOwn(catalogs,locale))error('NOT_FOUND','Locale not found');
       return send(res,200,catalogs[locale]);
     }
-    if(req.method==='GET'&&path==='/api/planets')return send(res,200,{active:activeKey,items:Object.entries(worlds).map(([id,w])=>({id,mapId:w.map.id,name:w.map.name,nameZh:w.map.nameZh,scenarioName:w.scenario.name,scenarioNameZh:w.scenario.nameZh,regions:w.map.regions.length}))});
+    if(req.method==='GET'&&path==='/api/planets')return send(res,200,{active:activeKey,items:Object.entries(worlds).map(([id,w])=>({id,mapId:w.map.id,name:w.map.name,nameZh:w.map.nameZh,scenarioName:w.scenario.name,scenarioNameZh:w.scenario.nameZh,campaignMode:w.scenario.campaignMode,contributionMultiplier:w.scenario.campaignMode==='solo'?(w.scenario.soloContributionMultiplier??10):1,regions:w.map.regions.length}))});
     if(req.method==='GET'&&path==='/api/map'){
       const key=url.searchParams.get('planet')??activeKey;
       if(!Object.hasOwn(worlds,key))error('NOT_FOUND','Planet not found');

@@ -26,3 +26,13 @@
   design decisions, not implemented production systems.
 - Preserve agreed future flat Geoscape direction; do not add country entities.
 - Discuss concrete gameplay rules before adding them to core.
+
+
+## v0.0.4 superseding decisions
+- The flat global Geoscape is the only active strategic renderer. The old
+  spherical geometry remains data; legacy 3D source/tests are not the active UI.
+- Scenario/preset selects solo contribution multiplier (default 10); coop
+  and PvP always use 1. Virtual results use 1. No client override, no personal
+  reward or clock multiplication. Preserve issuance snapshot and applied delta.
+- Site labels and sector codes are separate from political geography.
+- See docs/GEOSCAPE.md for implementation scope and limitations.

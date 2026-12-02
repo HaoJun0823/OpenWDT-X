@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "id": "lunar-watch",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "name": "Lunar Watch",
   "nameZh": "月面守望",
   "mapId": "moon-sphere",
@@ -461,7 +461,7 @@
         "draw": 40
       },
       "contribution": {
-        "win": 180,
+        "win": 1,
         "loss": 0,
         "draw": 0
       },
@@ -488,8 +488,8 @@
             "regionId": "mare-imbrium",
             "contestId": "front-primary",
             "attackerFactionId": "vanguard",
-            "target": 1000,
-            "initialProgress": 420
+            "target": 200,
+            "initialProgress": 40
           }
         },
         {
@@ -561,8 +561,8 @@
             "regionId": "mare-tranquillitatis",
             "contestId": "front-east",
             "attackerFactionId": "aegis",
-            "target": 1000,
-            "initialProgress": 420
+            "target": 200,
+            "initialProgress": 0
           }
         },
         {
@@ -634,8 +634,8 @@
             "regionId": "tycho",
             "contestId": "front-south",
             "attackerFactionId": "vanguard",
-            "target": 1000,
-            "initialProgress": 420
+            "target": 200,
+            "initialProgress": 40
           }
         },
         {
@@ -735,7 +735,7 @@
           "args": {
             "regionId": "mare-imbrium",
             "contestId": "front-primary",
-            "delta": 40
+            "delta": 2
           }
         }
       ]
@@ -833,34 +833,6 @@
           "args": {
             "key": "resolved-primary",
             "value": true
-          }
-        }
-      ]
-    },
-    {
-      "id": "pressure-east",
-      "trigger": {
-        "event": "world.ticked",
-        "everyTicks": 2
-      },
-      "when": {
-        "all": [
-          {
-            "path": "state.regions.mare-tranquillitatis.contest.id",
-            "op": "eq",
-            "value": "front-east"
-          }
-        ]
-      },
-      "policy": "per_event",
-      "priority": 0,
-      "commands": [
-        {
-          "type": "contest.adjust",
-          "args": {
-            "regionId": "mare-tranquillitatis",
-            "contestId": "front-east",
-            "delta": 40
           }
         }
       ]
@@ -985,7 +957,7 @@
           "args": {
             "regionId": "tycho",
             "contestId": "front-south",
-            "delta": 40
+            "delta": 2
           }
         }
       ]
@@ -1110,7 +1082,7 @@
           "args": {
             "regionId": "mare-moscoviense",
             "contestId": "front-reserve",
-            "delta": 40
+            "delta": 2
           }
         }
       ]
@@ -1247,8 +1219,8 @@
             "regionId": "mare-moscoviense",
             "contestId": "front-reserve",
             "attackerFactionId": "vanguard",
-            "target": 1000,
-            "initialProgress": 420
+            "target": 200,
+            "initialProgress": 40
           }
         },
         {
@@ -1365,7 +1337,137 @@
           }
         }
       ]
+    },
+    {
+      "id": "deadline-primary",
+      "trigger": {
+        "event": "world.ticked"
+      },
+      "when": {
+        "all": [
+          {
+            "path": "state.regions.mare-imbrium.contest.id",
+            "op": "eq",
+            "value": "front-primary"
+          },
+          {
+            "path": "event.tick",
+            "op": "gte",
+            "value": 120
+          }
+        ]
+      },
+      "policy": "once",
+      "priority": 5,
+      "commands": [
+        {
+          "type": "contest.close",
+          "args": {
+            "regionId": "mare-imbrium",
+            "contestId": "front-primary",
+            "reason": "deadline"
+          }
+        }
+      ]
+    },
+    {
+      "id": "deadline-east",
+      "trigger": {
+        "event": "world.ticked"
+      },
+      "when": {
+        "all": [
+          {
+            "path": "state.regions.mare-tranquillitatis.contest.id",
+            "op": "eq",
+            "value": "front-east"
+          },
+          {
+            "path": "event.tick",
+            "op": "gte",
+            "value": 120
+          }
+        ]
+      },
+      "policy": "once",
+      "priority": 5,
+      "commands": [
+        {
+          "type": "contest.close",
+          "args": {
+            "regionId": "mare-tranquillitatis",
+            "contestId": "front-east",
+            "reason": "deadline"
+          }
+        }
+      ]
+    },
+    {
+      "id": "deadline-south",
+      "trigger": {
+        "event": "world.ticked"
+      },
+      "when": {
+        "all": [
+          {
+            "path": "state.regions.tycho.contest.id",
+            "op": "eq",
+            "value": "front-south"
+          },
+          {
+            "path": "event.tick",
+            "op": "gte",
+            "value": 120
+          }
+        ]
+      },
+      "policy": "once",
+      "priority": 5,
+      "commands": [
+        {
+          "type": "contest.close",
+          "args": {
+            "regionId": "tycho",
+            "contestId": "front-south",
+            "reason": "deadline"
+          }
+        }
+      ]
+    },
+    {
+      "id": "deadline-reserve",
+      "trigger": {
+        "event": "world.ticked"
+      },
+      "when": {
+        "all": [
+          {
+            "path": "state.regions.mare-moscoviense.contest.id",
+            "op": "eq",
+            "value": "front-reserve"
+          },
+          {
+            "path": "event.tick",
+            "op": "gte",
+            "value": 240
+          }
+        ]
+      },
+      "policy": "once",
+      "priority": 5,
+      "commands": [
+        {
+          "type": "contest.close",
+          "args": {
+            "regionId": "mare-moscoviense",
+            "contestId": "front-reserve",
+            "reason": "deadline"
+          }
+        }
+      ]
     }
   ],
-  "nameKey": "scenario.lunar-watch.name"
+  "nameKey": "scenario.lunar-watch.name",
+  "campaignMode": "solo",
+  "soloContributionMultiplier": 10
 }

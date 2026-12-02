@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.0.4 — Geoscape
+
+- Flat Equal Earth overview for both planets, no active 3D renderer.
+- Hidden sector grid, coded sectors, independent city/landmark markers.
+- Server-defined solo 10x and cooperation/PvP 1x contribution snapshots.
+- 200-point demo fronts; separate local cooperation preset and saves.
+- 30 passing tests, 224 localization keys per locale.
+
 ## 0.0.3 — Foundation
 
 - Persistent local guest identity and disabled bridge/native provider contracts.

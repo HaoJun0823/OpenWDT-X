@@ -28,3 +28,8 @@ JSON saves use single-process cloned-state transactions and atomic file replacem
 ## v0.0.3 superseding foundation
 
 The original v0.0.2 map/rendering baseline remains. Identity, localization, time and preset selection now follow `FOUNDATION.md`; where this older document conflicts, the new foundation document takes precedence.
+
+
+## v0.0.4 superseding baseline
+
+See GEOSCAPE.md. Flat Canvas projection replaces the active globe renderer; contribution policy and preset saves supersede previous versions.

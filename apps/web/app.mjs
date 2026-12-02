@@ -1,4 +1,4 @@
-import {Globe} from './globe.mjs';
+import {Geoscape} from './geoscape.mjs';
 import {translate,localizedRecord} from './i18n.mjs';
 const $=id=>document.getElementById(id);
 const NS='http://www.w3.org/2000/svg';
@@ -6,14 +6,14 @@ let dict={en:{},zh:{}};
 
 let lang=localStorage.getItem('owdt-language')??(navigator.language?.startsWith('zh')?'zh':'en'),themeId=localStorage.getItem('owdt-theme')||'command-default';
 let playerId=localStorage.getItem('owdt-player')||'black-crab',token='',map,themes=[],state,selected=null,filterRegion=null,busy=false,archiveNext=null,toastTimer,newsPaused=false;
-let globe=null,planets=[],activePlanet='earth';
+let geoscape=null,planets=[],activePlanet='earth';
 const defs=new Map();
 const catalogs=()=>({en:dict.en,'zh-CN':dict.zh});
 const locale=()=>lang==='zh'?'zh-CN':'en';
 const t=(k,p)=>translate(catalogs(),locale(),k,p);
 const loc=(o,field='name')=>localizedRecord(catalogs(),locale(),o,field);
 const fac=id=>loc(state?.factions?.find(f=>f.id===id))||id||'—';
-const regionName=id=>loc(defs.get(id))||id||'—';
+const regionName=id=>defs.get(id)?.sectorCode??id??'—';
 const el=(tag,cls='',value='')=>{const e=document.createElement(tag);if(cls)e.className=cls;if(value!==undefined)e.textContent=value;return e};
 const svg=(tag,attrs={})=>{const e=document.createElementNS(NS,tag);for(const [k,v] of Object.entries(attrs))e.setAttribute(k,String(v));return e};
 const fmt=v=>Number(v).toLocaleString(lang==='zh'?'zh-CN':'en-US');
@@ -47,44 +47,51 @@ function applyTheme(){
  const theme=themes.find(x=>x.id===themeId)??themes[0];if(!theme)return;
  themeId=theme.id;
  for(const [k,v] of Object.entries(theme.tokens))if(/^#[0-9a-f]{6}$/i.test(v))document.documentElement.style.setProperty(`--${k}`,v);
- localStorage.setItem('owdt-theme',themeId);globe?.schedule();
+ localStorage.setItem('owdt-theme',themeId);geoscape?.schedule();
 }
 function buildMap(){
  defs.clear();for(const r of map.regions)defs.set(r.id,r);
- if(!globe)globe=new Globe($('globeHost'),{onSelect:id=>selectRegion(id,true),onZoom:z=>setText('zoomLabel',`${Math.round(z*100)}%`),getLabel:r=>loc(r)});
- globe.setMap(map);
+ if(!geoscape)geoscape=new Geoscape($('geoscapeHost'),{onSelect:id=>selectRegion(id,true),onZoom:z=>setText('zoomLabel',`${Math.round(z*100)}%`),getLabel:r=>r.sectorCode??r.id,getSiteLabel:r=>loc(r)});
+ geoscape.setMap(map);
  $('mapLoading').hidden=true;
 }
 function refreshMapSelectors(){
- fillSelect('planetSelect',planets.map(p=>({value:p.id,label:`${loc(p)} · ${lang==='zh'?p.scenarioNameZh:p.scenarioName}`})),activePlanet);
- const named=map.regions.filter(r=>r.named).sort((a,b)=>loc(a).localeCompare(loc(b),lang));
- fillSelect('regionSelect',[{value:'',label:t('locateRegion')},...named.map(r=>({value:r.id,label:loc(r)})),...map.regions.filter(r=>!r.named).map(r=>({value:r.id,label:loc(r)}))],selected??'');
+ fillSelect('planetSelect',planets.map(p=>({value:p.id,label:`${loc(p)} · ${t('mode.'+p.campaignMode)}`})),activePlanet);
+ const sites=(map.sites??[]).slice().sort((a,b)=>loc(a).localeCompare(loc(b),lang));
+ fillSelect('regionSelect',[{value:'',label:t('locateRegion')},...sites.map(s=>({value:'site:'+s.id,label:loc(s)})),...map.regions.map(r=>({value:r.id,label:regionName(r.id)}))],selected??'');
 }
 function renderMap(){
- if(!map||!state||!globe)return;
- globe.setState(state,selected);
- setText('mapMeta',`${loc(map).toUpperCase()} / ${map.regions.length} ${t('landSectors')}`);
+ if(!map||!state||!geoscape)return;
+ geoscape.setState(state,selected);
+ setText('mapMeta',`${loc(map).toUpperCase()} / ${map.regions.length} ${t('sectors')} / ${t('flatMap')}`);
  const read=$('regionReadout');read.replaceChildren(el('div','micro dim',t('region')));
  if(selected&&state.regions[selected]){
   const r=state.regions[selected],d=defs.get(selected);
   const lat=`${Math.abs(d.lat).toFixed(1)}°${d.lat>=0?'N':'S'}`,lon=`${Math.abs(d.lon).toFixed(1)}°${d.lon>=0?'E':'W'}`;
   const area=Math.round(d.areaSteradians*map.radiusKm**2);
-  read.append(el('strong','',`${regionName(selected)} · ${selected}`),el('small','',`${lat} / ${lon} · ${t('owner')}: ${fac(r.ownerFactionId)}`));
+  read.append(el('strong','',`${regionName(selected)}`),el('small','',`${lat} / ${lon} · ${t('owner')}: ${fac(r.ownerFactionId)}`));
   read.append(el('small','',`${t('sectorArea')}: ${t('approx')} ${fmt(area)} km²`));
-  if(r.contest)read.append(el('small','accent',`${t('attacker')}: ${fac(r.contest.attackerFactionId)} · ${fmt(r.contest.progress)}/${fmt(r.contest.target)}`));
+  if(r.contest){
+   const c=r.contest;
+   read.append(el('small','accent',`${t('attacker')}: ${fac(c.attackerFactionId)} · ${fmt(c.progress)}/${fmt(c.target)} ${t('warPoints')}`));
+   if(state.player.factionId===c.attackerFactionId)read.append(el('small','',t('remainingCapture',{points:fmt(c.target-c.progress)})));
+  }
   else read.append(el('small','',t('stable')));
  }else read.append(el('strong','',t('selectSector')),el('small','',t('geographic')));
+ const legend=$('mapLegend');legend.replaceChildren();
+ for(const f of state.factions){const entry=el('span'),dot=el('i','legend-dot');dot.style.background=f.color;entry.append(dot,document.createTextNode(fac(f.id)));legend.append(entry)}
+ const contested=el('span');contested.append(el('i','legend-dot contested'),document.createTextNode(t('contested')));legend.append(contested);
  refreshMapSelectors();
 }
 function selectRegion(id,filter=false,locate=false){
  if(!defs.has(id))return;selected=id;if(filter)filterRegion=id;
- if(locate)globe?.focus(id);
+ if(locate)geoscape?.focus(id);
  renderMap();renderMissions();
 }
 function formatEvent(e){
  const p=e.payload,where=p.regionId?regionName(p.regionId):'';
  switch(e.type){
-  case 'battle.settled':return [ `${loc(p,'playerName')} · ${outLabel(p.outcome)}`, `${where} · ${t('reward')} +${fmt(p.reward)} · ${t(p.actorKind==='virtual'?'actorVirtual':'mock')}` ];
+  case 'battle.settled':return [ `${loc(p,'playerName')} · ${outLabel(p.outcome)}`, `${where} · ${t('appliedWarPoints')} ${fmt(Math.abs(p.appliedContestDelta??0))} · ×${p.contributionMultiplier??1} · ${t(p.actorKind==='virtual'?'actorVirtual':'mock')}` ];
   case 'region.captured':case 'region.owner_changed':return [t(e.type==='region.captured'?'capture':'adminChange'),`${where} · ${fac(p.oldOwner)} → ${fac(p.newOwner)}`];
   case 'contest.opened':return [t('open'),where];
   case 'contest.closed':return [t('close'),`${where} · ${dict[lang]?.['reason.'+p.reason]??p.reason}`];
@@ -113,10 +120,10 @@ function renderMissions(){
  const list=$('missionList');list.replaceChildren();
  for(const m of missions){
    const item=el('button',`mission-card${selected===m.regionId?' selected':''}`);item.type='button';
-   const first=el('div','mission-meta');first.append(el('span','',m.regionId),el('span','accent',`${t('standard')} · ${t('mock')}`));
-   const last=el('div','mission-meta');last.append(el('span','',regionName(m.regionId)),el('span','accent',`+${fmt(m.reward)}`));
+   const first=el('div','mission-meta');first.append(el('span','',regionName(m.regionId)),el('span','accent',`${t('standard')} · ${t('mock')}`));
+   const last=el('div','mission-meta');last.append(el('span','',`${t('warPoints')} ${fmt(m.contribution)} · ×${m.contributionMultiplier}`),el('span','accent',`+${fmt(m.reward)}`));
    item.append(first,el('strong','',loc(m)),last);
-   item.addEventListener('click',()=>{selected=m.regionId;globe?.focus(m.regionId);renderMap();openMission(m.id)});
+   item.addEventListener('click',()=>{selected=m.regionId;geoscape?.focus(m.regionId);renderMap();openMission(m.id)});
    list.append(item);
  }
  if(!missions.length)list.append(el('div','empty',t('noMissions')));
@@ -145,6 +152,10 @@ function render(){
  $('pauseButton').disabled=state.paused||state.status==='finished';$('resumeButton').disabled=!state.paused||state.status==='finished';$('advanceButton').disabled=!state.paused||state.status==='finished';
  setText('supply',fmt(p.supply));setText('record',`${p.stats.wins} ${t('winsShort')} / ${p.stats.losses} ${t('lossesShort')} / ${p.stats.draws} ${t('drawsShort')}`);
  setText('personalCycle',`${t('actionCycle')}: ${p.actionCycle??0}`);
+ setText('modeLabel',`${t('mode.'+state.campaignMode)} · ${t('warMultiplier')} ×${state.contributionMultiplier}`);
+ $('gridToggle').textContent=t(geoscape?.grid?'hideGrid':'showGrid');
+ $('gridToggle').setAttribute('aria-pressed',String(!!geoscape?.grid));
+
  const feed=$('activityList');feed.replaceChildren(...state.activity.slice(0,5).map(e=>eventRow(e)));if(!feed.children.length)feed.append(el('div','empty',t('noActivity')));
  const news=state.news.map(e=>{const p=e.payload;return p.messageKey&&Object.hasOwn(dict.en,p.messageKey)?t(p.messageKey,p.params??{}):loc(p,'text')}).filter(Boolean);
  setText('tickerText',news.length?news.slice(0,3).join('    ///    '):t('newsNone'));
@@ -162,10 +173,10 @@ async function refresh(){
 async function openMission(id){
  const m=state.missions.find(x=>x.id===id);if(!m)return toast(t('notAvailable'),true);
  const r=state.regions[m.regionId],d=$('missionDetail');d.replaceChildren();
- d.append(el('div','micro accent',`${m.regionId} / ${t('mock')}`),el('h2','',loc(m)),el('p','dim',`${regionName(m.regionId)} · ${r.ownerFactionId===state.player.factionId?t('defense'):t('assault')}`));
- const lines=[[t('objective'),t('victory')],[t('reward'),`+${fmt(m.reward)}`],[t('effect'),`${r.ownerFactionId===state.player.factionId?'−':'+'}${fmt(m.contribution)}`],[t('deadline'),`${t('tick')} ${m.expiresAtTick}`]];
+ d.append(el('div','micro accent',`${regionName(m.regionId)} / ${t('mock')}`),el('h2','',loc(m)),el('p','dim',`${regionName(m.regionId)} · ${r.ownerFactionId===state.player.factionId?t('defense'):t('assault')}`));
+ const lines=[[t('objective'),t('victory')],[t('reward'),`+${fmt(m.reward)}`],[t('baseWarContribution'),fmt(m.baseContribution)],[t('warMultiplier'),`×${m.contributionMultiplier}`],[t('effect'),`${r.ownerFactionId===state.player.factionId?'−':'+'}${fmt(m.contribution)} ${t('warPoints')}`],[t('deadline'),`${t('tick')} ${m.expiresAtTick}`]];
  for(const [k,v] of lines){const row=el('div','detail-line');row.append(el('span','dim',k),el('strong','',v));d.append(row)}
- d.append(el('p','tiny dim',t('testOnly')));
+ d.append(el('p','tiny dim',t('contributionNote')),el('p','tiny dim',t('testOnly')));
  const accept=button(t('deploy'),()=>claim(m.id));accept.disabled=!!state.activeBattle||busy;
  if(state.activeBattle)d.append(el('p','tiny accent',t('activeExists')));
  d.append(accept,button(t('locate'),()=>{close('missionDialog');selectRegion(m.regionId,true,true)}));
@@ -178,7 +189,7 @@ async function claim(offerId){
 }
 async function runBattle(id,outcome){
  if(busy)return;busy=true;renderBattle();
- try{const result=await api(`/api/battles/${id}/mock-run`,{method:'POST',body:{playerId,outcome}});await refresh();toast(`${t('battleDone')}: ${outLabel(result.outcome)} · +${fmt(result.reward)}`)}
+ try{const result=await api(`/api/battles/${id}/mock-run`,{method:'POST',body:{playerId,outcome}});await refresh();toast(`${t('battleDone')}: ${outLabel(result.outcome)} · +${fmt(result.reward)} · ${t('appliedWarPoints')}: ${fmt(Math.abs(result.appliedContestDelta))}`)}
  catch(e){reportError(e);try{await refresh()}catch{}}finally{busy=false;renderBattle()}
 }
 async function abortBattle(id){
@@ -194,7 +205,7 @@ function history(){
  if(!state.history.length)d.append(el('div','empty',t('noHistory')));
  for(const b of state.history){
    const row=el('div','detail-line'),left=el('div'),right=el('div','mono');
-   left.append(el('strong','',loc(b,'missionName')),el('div','tiny dim',`${b.regionId} · ${shortTime(b.issuedAt)} · ${t(b.status)}`));
+   left.append(el('strong','',loc(b,'missionName')),el('div','tiny dim',`${regionName(b.regionId)} · ${shortTime(b.issuedAt)} · ${t(b.status)}`));
    right.textContent=b.settlement?`${outLabel(b.settlement.outcome)} / +${fmt(b.settlement.reward)}`:t(b.status);
    row.append(left,right);d.append(row);
  }
@@ -202,7 +213,7 @@ function history(){
 }
 const eventTypes=[['battle.settled','victory'],['region.captured','capture'],['region.owner_changed','adminChange'],['contest.opened','open'],['contest.closed','close'],['mission.published','published'],['order.published','orderPublished'],['order.completed','orderDone'],['campaign.finished','campaignDone']];
 async function openArchive(){
- fillSelect('archiveRegion',[{value:'',label:t('allRegions')},...map.regions.map(r=>({value:r.id,label:`${r.id} · ${regionName(r.id)}`}))],filterRegion??'');
+ fillSelect('archiveRegion',[{value:'',label:t('allRegions')},...map.regions.map(r=>({value:r.id,label:regionName(r.id)}))],filterRegion??'');
  fillSelect('archiveType',[{value:'',label:t('allEvents')},...eventTypes.map(([v,k])=>({value:v,label:v==='battle.settled'?(lang==='zh'?'对局结算':'Battle settled'):t(k)}))],'');
  fillSelect('archivePlayer',[{value:'',label:t('allPlayers')},...state.players.map(p=>({value:p.id,label:loc(p)}))],'');
  show('archiveDialog');await loadArchive(false);
@@ -232,12 +243,16 @@ for(const [id,type,args] of [['pauseButton','world.pause',{}],['resumeButton','w
 $('refreshButton').addEventListener('click',async()=>{try{await refresh();toast(t('updated'))}catch(e){reportError(e)}});
 $('consoleButton').addEventListener('click',()=>{close('menuDialog');show('consoleDialog')});
 $('executeCommand').addEventListener('click',async()=>{try{const value=JSON.parse($('commandInput').value),r=await command(value.type,value.args??{});setText('commandOutput',JSON.stringify(r,null,2));toast(t('updated'))}catch(e){setText('commandOutput',e.message);reportError(e)}});
-$('resetButton').addEventListener('click',async()=>{if(!confirm(t('resetConfirm')))return;try{await api('/api/reset',{method:'POST',body:{}});selected=filterRegion=null;globe?.fit();await refresh();close('menuDialog');toast(t('newCampaign'))}catch(e){reportError(e)}});
+$('resetButton').addEventListener('click',async()=>{if(!confirm(t('resetConfirm')))return;try{await api('/api/reset',{method:'POST',body:{}});selected=filterRegion=null;geoscape?.fit();await refresh();close('menuDialog');toast(t('newCampaign'))}catch(e){reportError(e)}});
 $('tickerPause').addEventListener('click',()=>{newsPaused=!newsPaused;document.querySelector('.ticker').classList.toggle('paused',newsPaused);setText('tickerPause',newsPaused?'▶':'Ⅱ');$('tickerPause').title=t(newsPaused?'newsResume':'newsPause')});
-$('zoomIn').addEventListener('click',()=>globe?.setZoom(globe.zoom*1.3));
-$('zoomOut').addEventListener('click',()=>globe?.setZoom(globe.zoom/1.3));
-$('fitMap').addEventListener('click',()=>globe?.fit());
-$('regionSelect').addEventListener('change',()=>{const id=$('regionSelect').value;if(id)selectRegion(id,true,true)});
+$('zoomIn').addEventListener('click',()=>geoscape?.setZoom(geoscape.zoom*1.3));
+$('zoomOut').addEventListener('click',()=>geoscape?.setZoom(geoscape.zoom/1.3));
+$('fitMap').addEventListener('click',()=>geoscape?.fit());
+$('regionSelect').addEventListener('change',()=>{
+ const id=$('regionSelect').value;if(!id)return;
+ if(id.startsWith('site:')){const site=map.sites?.find(s=>s.id===id.slice(5));if(site){selectRegion(site.regionId,true,true);geoscape?.focusSite(site.id);$('regionSelect').value=id}}else selectRegion(id,true,true);
+});
+$('gridToggle').addEventListener('click',()=>{if(!geoscape)return;geoscape.setGrid(!geoscape.grid);$('gridToggle').textContent=t(geoscape.grid?'hideGrid':'showGrid');$('gridToggle').setAttribute('aria-pressed',String(geoscape.grid))});
 $('planetSelect').addEventListener('change',async()=>{
  const key=$('planetSelect').value;if(key===activePlanet)return;
  if(busy){$('planetSelect').value=activePlanet;return}

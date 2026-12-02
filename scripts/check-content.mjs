@@ -16,6 +16,7 @@ const checkKeys=o=>{
 };
 for(const item of manifest.campaigns){
  const map=read(item.map),scenario=read(item.scenario);
+ scenario.campaignMode=item.mode??scenario.campaignMode??'coop';if(scenario.campaignMode!=='solo')scenario.clock.mode='manual-window';
  validateContent(map,scenario);checkKeys(map);checkKeys(scenario);
  const e=new CampaignEngine({map,scenario});
  console.log(`${item.id}: ${map.regions.length} regions; ${scenario.rules.length} rules; ${Object.keys(e.state.offers).length} mission offers; ${e.clockMode}.`);

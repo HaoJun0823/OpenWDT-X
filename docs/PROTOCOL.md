@@ -58,3 +58,14 @@ Public protocol later requires genuine identity and role enforcement, authentica
 - Internal virtual settlement is not exposed over HTTP.
 - The loopback-only demo session remains a trusted local development session,
   not a production authentication system.
+
+
+## v0.0.4 additions
+
+Dashboard includes `campaignMode`, `contributionMultiplier`, and mission
+`baseContribution` plus effective `contribution`. Issued battle snapshots
+include `contributionMultiplier`. Settlement includes `baseContribution`,
+`contributionMultiplier`, nominal `contribution`, and signed
+`appliedContestDelta`. Clients cannot choose the multiplier.
+The installed preset `earth-coop` uses 1x and manual-window time. Presets
+have distinct v004 save files. `/geoscape.mjs` is the active map renderer.

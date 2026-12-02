@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "id": "operation-zero",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "name": "Operation Zero",
   "nameZh": "零号行动",
   "mapId": "earth-sphere",
@@ -749,7 +749,7 @@
         "draw": 40
       },
       "contribution": {
-        "win": 180,
+        "win": 1,
         "loss": 0,
         "draw": 0
       },
@@ -776,8 +776,8 @@
             "regionId": "great-basin",
             "contestId": "front-primary",
             "attackerFactionId": "vanguard",
-            "target": 1000,
-            "initialProgress": 420
+            "target": 200,
+            "initialProgress": 40
           }
         },
         {
@@ -849,8 +849,8 @@
             "regionId": "zhejiang",
             "contestId": "front-east",
             "attackerFactionId": "aegis",
-            "target": 1000,
-            "initialProgress": 420
+            "target": 200,
+            "initialProgress": 0
           }
         },
         {
@@ -922,8 +922,8 @@
             "regionId": "southern-africa",
             "contestId": "front-south",
             "attackerFactionId": "vanguard",
-            "target": 1000,
-            "initialProgress": 420
+            "target": 200,
+            "initialProgress": 40
           }
         },
         {
@@ -1023,7 +1023,7 @@
           "args": {
             "regionId": "great-basin",
             "contestId": "front-primary",
-            "delta": 40
+            "delta": 2
           }
         }
       ]
@@ -1121,34 +1121,6 @@
           "args": {
             "key": "resolved-primary",
             "value": true
-          }
-        }
-      ]
-    },
-    {
-      "id": "pressure-east",
-      "trigger": {
-        "event": "world.ticked",
-        "everyTicks": 2
-      },
-      "when": {
-        "all": [
-          {
-            "path": "state.regions.zhejiang.contest.id",
-            "op": "eq",
-            "value": "front-east"
-          }
-        ]
-      },
-      "policy": "per_event",
-      "priority": 0,
-      "commands": [
-        {
-          "type": "contest.adjust",
-          "args": {
-            "regionId": "zhejiang",
-            "contestId": "front-east",
-            "delta": 40
           }
         }
       ]
@@ -1273,7 +1245,7 @@
           "args": {
             "regionId": "southern-africa",
             "contestId": "front-south",
-            "delta": 40
+            "delta": 2
           }
         }
       ]
@@ -1398,7 +1370,7 @@
           "args": {
             "regionId": "eastern-australia",
             "contestId": "front-reserve",
-            "delta": 40
+            "delta": 2
           }
         }
       ]
@@ -1535,8 +1507,8 @@
             "regionId": "eastern-australia",
             "contestId": "front-reserve",
             "attackerFactionId": "vanguard",
-            "target": 1000,
-            "initialProgress": 420
+            "target": 200,
+            "initialProgress": 40
           }
         },
         {
@@ -1653,7 +1625,137 @@
           }
         }
       ]
+    },
+    {
+      "id": "deadline-primary",
+      "trigger": {
+        "event": "world.ticked"
+      },
+      "when": {
+        "all": [
+          {
+            "path": "state.regions.great-basin.contest.id",
+            "op": "eq",
+            "value": "front-primary"
+          },
+          {
+            "path": "event.tick",
+            "op": "gte",
+            "value": 120
+          }
+        ]
+      },
+      "policy": "once",
+      "priority": 5,
+      "commands": [
+        {
+          "type": "contest.close",
+          "args": {
+            "regionId": "great-basin",
+            "contestId": "front-primary",
+            "reason": "deadline"
+          }
+        }
+      ]
+    },
+    {
+      "id": "deadline-east",
+      "trigger": {
+        "event": "world.ticked"
+      },
+      "when": {
+        "all": [
+          {
+            "path": "state.regions.zhejiang.contest.id",
+            "op": "eq",
+            "value": "front-east"
+          },
+          {
+            "path": "event.tick",
+            "op": "gte",
+            "value": 120
+          }
+        ]
+      },
+      "policy": "once",
+      "priority": 5,
+      "commands": [
+        {
+          "type": "contest.close",
+          "args": {
+            "regionId": "zhejiang",
+            "contestId": "front-east",
+            "reason": "deadline"
+          }
+        }
+      ]
+    },
+    {
+      "id": "deadline-south",
+      "trigger": {
+        "event": "world.ticked"
+      },
+      "when": {
+        "all": [
+          {
+            "path": "state.regions.southern-africa.contest.id",
+            "op": "eq",
+            "value": "front-south"
+          },
+          {
+            "path": "event.tick",
+            "op": "gte",
+            "value": 120
+          }
+        ]
+      },
+      "policy": "once",
+      "priority": 5,
+      "commands": [
+        {
+          "type": "contest.close",
+          "args": {
+            "regionId": "southern-africa",
+            "contestId": "front-south",
+            "reason": "deadline"
+          }
+        }
+      ]
+    },
+    {
+      "id": "deadline-reserve",
+      "trigger": {
+        "event": "world.ticked"
+      },
+      "when": {
+        "all": [
+          {
+            "path": "state.regions.eastern-australia.contest.id",
+            "op": "eq",
+            "value": "front-reserve"
+          },
+          {
+            "path": "event.tick",
+            "op": "gte",
+            "value": 240
+          }
+        ]
+      },
+      "policy": "once",
+      "priority": 5,
+      "commands": [
+        {
+          "type": "contest.close",
+          "args": {
+            "regionId": "eastern-australia",
+            "contestId": "front-reserve",
+            "reason": "deadline"
+          }
+        }
+      ]
     }
   ],
-  "nameKey": "scenario.operation-zero.name"
+  "nameKey": "scenario.operation-zero.name",
+  "campaignMode": "solo",
+  "soloContributionMultiplier": 10
 }
