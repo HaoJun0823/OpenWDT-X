@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "defaultId": "earth",
+  "campaigns": [
+    {
+      "id": "earth",
+      "map": "maps/earth/planet.json",
+      "scenario": "scenarios/operation-zero.json"
+    },
+    {
+      "id": "moon",
+      "map": "maps/moon/planet.json",
+      "scenario": "scenarios/lunar-watch.json"
+    }
+  ]
+}

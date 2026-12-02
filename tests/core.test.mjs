@@ -5,6 +5,7 @@ import {CampaignEngine,validateContent} from '../packages/core/engine.mjs';
 import {mockAdapter} from '../packages/adapters/mock/index.mjs';
 const map=JSON.parse(readFileSync(new URL('../content/maps/earth/planet.json',import.meta.url)));
 const scenario=JSON.parse(readFileSync(new URL('../content/scenarios/operation-zero.json',import.meta.url)));
+scenario.clock.mode='interval'; // interval policy regression fixture
 const make=(options={})=>new CampaignEngine({map,scenario,...options});
 const result=(id,outcome='win')=>({battleId:id,outcome,trustClass:'mock-local'});
 const claim=(engine,player,offer,key)=>engine.claim(player,offer,key);

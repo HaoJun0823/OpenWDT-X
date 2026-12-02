@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.0.3 — Foundation
+
+- Persistent local guest identity and disabled bridge/native provider contracts.
+- External English/Chinese localization catalogs and scenario message keys.
+- Action-driven clock and personal cycles; internal virtual-result settlement boundary.
+- Installed campaign catalog and new versioned saves.
+- 22 passing automated tests; two content packs validated.
+- No production auth, automatic virtual population scheduler, real game integration, or flat Geoscape yet.
+
 ## 0.0.2 — Planetary Command
 
 - Replace default latitude/longitude grid with spherical Voronoi globe.

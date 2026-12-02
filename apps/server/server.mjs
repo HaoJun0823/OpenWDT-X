@@ -5,31 +5,44 @@ import {fileURLToPath} from 'node:url';
 import {randomBytes,createHash} from 'node:crypto';
 import {CampaignEngine,DomainError} from '../../packages/core/engine.mjs';
 import {mockAdapter} from '../../packages/adapters/mock/index.mjs';
+import {createLocalGuest,validateLocalGuest,IdentityProviders} from '../../packages/identity/identity.mjs';
+import {validateCatalogs} from '../../packages/i18n/catalog.mjs';
 
 const root=fileURLToPath(new URL('../../',import.meta.url));
 const readJson=p=>JSON.parse(readFileSync(resolve(root,p),'utf8'));
 const themes=readJson('content/themes/themes.json');
-const worlds={
-  earth:{map:readJson('content/maps/earth/planet.json'),scenario:readJson('content/scenarios/operation-zero.json')},
-  moon:{map:readJson('content/maps/moon/planet.json'),scenario:readJson('content/scenarios/lunar-watch.json')}
-};
-let activeKey='earth',map=worlds.earth.map,scenario=worlds.earth.scenario;
+const catalogs={en:readJson('content/locales/en.json'),'zh-CN':readJson('content/locales/zh-CN.json')};
+validateCatalogs(catalogs);
+const manifest=readJson('content/campaigns.json');
+const worlds=Object.create(null);
+if(manifest.schemaVersion!==1||!Array.isArray(manifest.campaigns)||!manifest.campaigns.length)throw Error('Invalid campaign catalog');
+for(const entry of manifest.campaigns){
+  if(!/^[a-z0-9][a-z0-9-]{0,63}$/.test(entry.id)||Object.hasOwn(worlds,entry.id))throw Error('Invalid campaign preset ID');
+  for(const path of [entry.map,entry.scenario])if(typeof path!=='string'||!/^([a-zA-Z0-9_-]+\/)*[a-zA-Z0-9_.-]+\.json$/.test(path)||path.split('/').some(p=>p==='..'||p==='.'))throw Error('Invalid content path');
+  worlds[entry.id]={map:readJson('content/'+entry.map),scenario:readJson('content/'+entry.scenario)};
+}
+if(!Object.hasOwn(worlds,manifest.defaultId))throw Error('Unknown default campaign');
+let activeKey=manifest.defaultId,map=worlds[activeKey].map,scenario=worlds[activeKey].scenario;
 const PORT=Number(process.env.OWDT_PORT??4788),HOST='127.0.0.1';
 if(!Number.isInteger(PORT)||PORT<1024||PORT>65535)throw new Error('Invalid OWDT_PORT');
 const dataDir=resolve(process.env.OWDT_DATA_DIR??resolve(root,'data'));
 mkdirSync(dataDir,{recursive:true});
+const accountPath=resolve(dataDir,'local-account.json');
+if(!existsSync(accountPath))writeFileSync(accountPath,JSON.stringify(createLocalGuest()),{encoding:'utf8',flag:'wx',mode:0o600});
+const localAccount=validateLocalGuest(JSON.parse(readFileSync(accountPath,'utf8')));
+const identityProviders=new IdentityProviders();
 let savePath,persist,engine;
 function loadWorld(key){
   const item=worlds[key];if(!Object.hasOwn(worlds,key)||!item)throw new DomainError('NOT_FOUND','Planet not found');
-  const file=resolve(dataDir,`${key}-v002-campaign.json`);
+  const file=resolve(dataDir,`${key}-v003-campaign.json`);
   const save=s=>{const temp=file+'.tmp';writeFileSync(temp,JSON.stringify(s),'utf8');renameSync(temp,file)};
   const next=new CampaignEngine({map:item.map,scenario:item.scenario,persist:save,saved:existsSync(file)?JSON.parse(readFileSync(file,'utf8')):null});
   activeKey=key;map=item.map;scenario=item.scenario;savePath=file;persist=save;engine=next;
 }
-loadWorld('earth');
+loadWorld(manifest.defaultId);
 const sessionToken=randomBytes(32).toString('hex'),inFlight=new Map();
 const assets=new Map([
-  ['/','apps/web/index.html'],['/index.html','apps/web/index.html'],['/app.mjs','apps/web/app.mjs'],['/globe.mjs','apps/web/globe.mjs'],['/style.css','apps/web/style.css'],
+  ['/','apps/web/index.html'],['/index.html','apps/web/index.html'],['/app.mjs','apps/web/app.mjs'],['/i18n.mjs','packages/i18n/catalog.mjs'],['/globe.mjs','apps/web/globe.mjs'],['/style.css','apps/web/style.css'],
 ]);
 const mime={'.html':'text/html; charset=utf-8','.mjs':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8'};
 const defaultHeaders={'X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer','X-Frame-Options':'DENY','Content-Security-Policy':"default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'"};
@@ -46,7 +59,7 @@ async function readBody(req){
   catch{error('INVALID_ARGUMENT','Invalid JSON object')}
 }
 for(const w of Object.values(worlds)){w.bytes=JSON.stringify(w.map);w.etag='"'+createHash('sha256').update(w.bytes).digest('hex').slice(0,24)+'"'}
-const statusFor={INVALID_ARGUMENT:400,FORBIDDEN:403,NOT_FOUND:404,CONFLICT:409,INVALID_STATE:409,RULE_LIMIT:422};
+const statusFor={PROVIDER_DISABLED:501,INVALID_ARGUMENT:400,FORBIDDEN:403,NOT_FOUND:404,CONFLICT:409,INVALID_STATE:409,RULE_LIMIT:422};
 const server=http.createServer(async(req,res)=>{
   try{
     const host=req.headers.host, allowedHosts=[`${HOST}:${PORT}`,`localhost:${PORT}`];
@@ -58,8 +71,15 @@ const server=http.createServer(async(req,res)=>{
       res.writeHead(200,{...defaultHeaders,'Content-Type':mime[ext],'Cache-Control':'no-cache'});
       return res.end(readFileSync(file));
     }
-    if(req.method==='GET'&&path==='/api/session')return send(res,200,{token:sessionToken,mode:'local-demo',warning:'Local trusted development only; no public authentication.'});
-    if(req.method==='GET'&&path==='/api/planets')return send(res,200,{active:activeKey,items:Object.entries(worlds).map(([id,w])=>({id,mapId:w.map.id,name:w.map.name,nameZh:w.map.nameZh,regions:w.map.regions.length}))});
+    
+    if(req.method==='GET'&&path==='/api/session')return send(res,200,{token:sessionToken,mode:'local-demo',account:localAccount,role:'local-owner',warning:'Trusted local development only; no public authentication.'});
+    if(req.method==='GET'&&path==='/api/identity/providers')return send(res,200,identityProviders.capabilities());
+    if(req.method==='GET'&&path.startsWith('/api/locales/')){
+      const locale=path.slice('/api/locales/'.length);
+      if(!Object.hasOwn(catalogs,locale))error('NOT_FOUND','Locale not found');
+      return send(res,200,catalogs[locale]);
+    }
+    if(req.method==='GET'&&path==='/api/planets')return send(res,200,{active:activeKey,items:Object.entries(worlds).map(([id,w])=>({id,mapId:w.map.id,name:w.map.name,nameZh:w.map.nameZh,scenarioName:w.scenario.name,scenarioNameZh:w.scenario.nameZh,regions:w.map.regions.length}))});
     if(req.method==='GET'&&path==='/api/map'){
       const key=url.searchParams.get('planet')??activeKey;
       if(!Object.hasOwn(worlds,key))error('NOT_FOUND','Planet not found');
@@ -68,7 +88,12 @@ const server=http.createServer(async(req,res)=>{
       res.writeHead(200,{...defaultHeaders,'Content-Type':'application/json; charset=utf-8','Cache-Control':url.searchParams.has('planet')?'public, max-age=3600':'no-cache',ETag:w.etag});return res.end(w.bytes);
     }
     if(req.method==='GET'&&path==='/api/themes')return send(res,200,themes);
-    if(req.method==='GET'&&path==='/api/dashboard')return send(res,200,engine.dashboard(url.searchParams.get('player')??scenario.players[0].id));
+    
+    if(req.method==='GET'&&path==='/api/dashboard'){
+      const id=url.searchParams.get('player')??scenario.players.find(p=>(p.actorKind??'human')==='human')?.id;
+      if(!Object.hasOwn(engine.state.players,id)||engine.state.players[id].actorKind==='virtual')error('FORBIDDEN','Not a selectable local human commander');
+      return send(res,200,{...engine.dashboard(id),presetId:activeKey});
+    }
     if(req.method==='GET'&&path==='/api/activity'){
       const before=url.searchParams.has('before')?Number(url.searchParams.get('before')):Infinity,limit=Number(url.searchParams.get('limit')??50);
       if(!(before===Infinity||Number.isSafeInteger(before)&&before>0))error('INVALID_ARGUMENT','Invalid cursor');
@@ -85,13 +110,17 @@ const server=http.createServer(async(req,res)=>{
       return send(res,200,{ok:true,active:activeKey,mapId:map.id,campaignId:engine.state.campaignId});
     }
     if(path==='/api/commands')return send(res,200,engine.command(body,'local-owner'));
-    if(path==='/api/battles')return send(res,201,engine.claim(body.playerId,body.offerId,body.requestId));
+    
+    if(path==='/api/battles'){
+      if(engine.state.players[body.playerId]?.actorKind==='virtual')error('FORBIDDEN','Virtual actors are internal');
+      return send(res,201,engine.claim(body.playerId,body.offerId,body.requestId));
+    }
     const match=path.match(/^\/api\/battles\/([A-Za-z0-9-]+)\/(mock-run|abort)$/);
     if(match){
       const [,id,action]=match;
       const battle=engine.state.battles[id];
       if(!Object.hasOwn(engine.state.battles,id)||!battle)error('NOT_FOUND','Battle not found');
-      if(battle.playerId!==body.playerId)error('FORBIDDEN','Battle owner mismatch');
+      if(battle.playerId!==body.playerId||engine.state.players[battle.playerId]?.actorKind==='virtual')error('FORBIDDEN','Battle owner mismatch');
       if(action==='abort'){
         if(inFlight.has(id))error('CONFLICT','Mock process running');
         return send(res,200,engine.abort(body.playerId,id));
@@ -122,7 +151,17 @@ const server=http.createServer(async(req,res)=>{
   }
 });
 server.requestTimeout=15000;server.headersTimeout=10000;
-const timer=setInterval(()=>{try{engine.tick()}catch(e){console.error('Tick rejected:',e.message)}},scenario.clock.tickSeconds*1000);
+
+let lastAutoEngine=engine,lastAutoTick=Date.now();
+const timer=setInterval(()=>{
+  try{
+    const now=Date.now();
+    if(lastAutoEngine!==engine||engine.state.paused||engine.clockMode!=='interval'){
+      lastAutoEngine=engine;lastAutoTick=now;return;
+    }
+    if(now-lastAutoTick>=scenario.clock.tickSeconds*1000){lastAutoTick=now;engine.tick()}
+  }catch(e){console.error('Tick rejected:',e.message)}
+},1000);
 timer.unref();
 server.on('error',err=>{console.error(err);process.exitCode=1;clearInterval(timer)});
 server.listen(PORT,HOST,()=>{console.log(`OpenWDT-X · Operation Zero\nhttp://${HOST}:${PORT}\nLocal development only. Mock battle results; not a public multiplayer server.\nSave: ${savePath}`)});

@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "id": "lunar-watch",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "name": "Lunar Watch",
   "nameZh": "月面守望",
   "mapId": "moon-sphere",
@@ -9,7 +9,8 @@
   "description": "Fictional exercise; geographic names are locator labels, not administrative boundaries or sovereignty.",
   "descriptionZh": "虚构演练战役；地区名称仅用于定位，游戏地块不代表现实行政边界或主权。",
   "clock": {
-    "tickSeconds": 60
+    "tickSeconds": 60,
+    "mode": "action-driven"
   },
   "adapterId": "mock",
   "leaseSeconds": 7200,
@@ -19,14 +20,16 @@
       "name": "Aegis",
       "nameZh": "守望者",
       "color": "#385f61",
-      "playerJoinable": true
+      "playerJoinable": true,
+      "nameKey": "scenario.lunar-watch.faction.aegis"
     },
     {
       "id": "vanguard",
       "name": "Vanguard",
       "nameZh": "先锋者",
       "color": "#704a45",
-      "playerJoinable": true
+      "playerJoinable": true,
+      "nameKey": "scenario.lunar-watch.faction.vanguard"
     }
   ],
   "players": [
@@ -34,19 +37,25 @@
       "id": "black-crab",
       "name": "Black Crab",
       "nameZh": "黑色螃蟹",
-      "factionId": "aegis"
+      "factionId": "aegis",
+      "actorKind": "human",
+      "nameKey": "scenario.lunar-watch.actor.black-crab"
     },
     {
       "id": "white-fox",
       "name": "White Fox",
       "nameZh": "白狐",
-      "factionId": "aegis"
+      "factionId": "aegis",
+      "actorKind": "human",
+      "nameKey": "scenario.lunar-watch.actor.white-fox"
     },
     {
       "id": "red-raven",
       "name": "Red Raven",
       "nameZh": "红渡鸦",
-      "factionId": "vanguard"
+      "factionId": "vanguard",
+      "actorKind": "human",
+      "nameKey": "scenario.lunar-watch.actor.red-raven"
     }
   ],
   "initialOwners": {
@@ -493,7 +502,8 @@
             "factionId": "aegis",
             "expiresAtTick": 120,
             "name": "Defend Imbrium Shield",
-            "nameZh": "保卫雨海屏障"
+            "nameZh": "保卫雨海屏障",
+            "nameKey": "scenario.lunar-watch.initial-fronts.1.name"
           }
         },
         {
@@ -506,7 +516,8 @@
             "factionId": "vanguard",
             "expiresAtTick": 120,
             "name": "Assault Imbrium Shield",
-            "nameZh": "进攻雨海屏障"
+            "nameZh": "进攻雨海屏障",
+            "nameKey": "scenario.lunar-watch.initial-fronts.2.name"
           }
         },
         {
@@ -530,7 +541,8 @@
             "expiresAtTick": 120,
             "priority": 30,
             "name": "Hold Imbrium Shield",
-            "nameZh": "守住雨海屏障"
+            "nameZh": "守住雨海屏障",
+            "nameKey": "scenario.lunar-watch.initial-fronts.3.name"
           }
         },
         {
@@ -539,7 +551,8 @@
             "text": "HQ // Imbrium Shield: operations authorized.",
             "textZh": "总部通报 // 雨海屏障：作战行动已获授权。",
             "priority": "high",
-            "regionId": "mare-imbrium"
+            "regionId": "mare-imbrium",
+            "messageKey": "scenario.lunar-watch.initial-fronts.4.news"
           }
         },
         {
@@ -562,7 +575,8 @@
             "factionId": "vanguard",
             "expiresAtTick": 120,
             "name": "Defend Tranquility Front",
-            "nameZh": "保卫静海锋线"
+            "nameZh": "保卫静海锋线",
+            "nameKey": "scenario.lunar-watch.initial-fronts.6.name"
           }
         },
         {
@@ -575,7 +589,8 @@
             "factionId": "aegis",
             "expiresAtTick": 120,
             "name": "Assault Tranquility Front",
-            "nameZh": "进攻静海锋线"
+            "nameZh": "进攻静海锋线",
+            "nameKey": "scenario.lunar-watch.initial-fronts.7.name"
           }
         },
         {
@@ -599,7 +614,8 @@
             "expiresAtTick": 120,
             "priority": 10,
             "name": "Hold Tranquility Front",
-            "nameZh": "守住静海锋线"
+            "nameZh": "守住静海锋线",
+            "nameKey": "scenario.lunar-watch.initial-fronts.8.name"
           }
         },
         {
@@ -608,7 +624,8 @@
             "text": "HQ // Tranquility Front: operations authorized.",
             "textZh": "总部通报 // 静海锋线：作战行动已获授权。",
             "priority": "high",
-            "regionId": "mare-tranquillitatis"
+            "regionId": "mare-tranquillitatis",
+            "messageKey": "scenario.lunar-watch.initial-fronts.9.news"
           }
         },
         {
@@ -631,7 +648,8 @@
             "factionId": "aegis",
             "expiresAtTick": 120,
             "name": "Defend Tycho Watch",
-            "nameZh": "保卫第谷警戒"
+            "nameZh": "保卫第谷警戒",
+            "nameKey": "scenario.lunar-watch.initial-fronts.11.name"
           }
         },
         {
@@ -644,7 +662,8 @@
             "factionId": "vanguard",
             "expiresAtTick": 120,
             "name": "Assault Tycho Watch",
-            "nameZh": "进攻第谷警戒"
+            "nameZh": "进攻第谷警戒",
+            "nameKey": "scenario.lunar-watch.initial-fronts.12.name"
           }
         },
         {
@@ -668,7 +687,8 @@
             "expiresAtTick": 120,
             "priority": 20,
             "name": "Hold Tycho Watch",
-            "nameZh": "守住第谷警戒"
+            "nameZh": "守住第谷警戒",
+            "nameKey": "scenario.lunar-watch.initial-fronts.13.name"
           }
         },
         {
@@ -677,7 +697,8 @@
             "text": "HQ // Tycho Watch: operations authorized.",
             "textZh": "总部通报 // 第谷警戒：作战行动已获授权。",
             "priority": "high",
-            "regionId": "tycho"
+            "regionId": "tycho",
+            "messageKey": "scenario.lunar-watch.initial-fronts.14.news"
           }
         },
         {
@@ -685,7 +706,8 @@
           "args": {
             "text": "LUNAR WATCH // Commanders, report to the global operations network.",
             "textZh": "月面守望 // 全体指挥官向全球行动网络报到。",
-            "priority": "high"
+            "priority": "high",
+            "messageKey": "scenario.lunar-watch.initial-fronts.15.news"
           }
         }
       ]
@@ -754,7 +776,8 @@
             "text": "VICTORY // Imbrium Shield has held against the assault.",
             "textZh": "胜利通报 // 雨海屏障成功抵御进攻。",
             "priority": "high",
-            "regionId": "mare-imbrium"
+            "regionId": "mare-imbrium",
+            "messageKey": "scenario.lunar-watch.hold-primary.1.news"
           }
         }
       ]
@@ -782,7 +805,8 @@
             "text": "FRONT UPDATE // Control of Imbrium Shield has changed.",
             "textZh": "战线通报 // 雨海屏障控制权已发生变化。",
             "priority": "high",
-            "regionId": "mare-imbrium"
+            "regionId": "mare-imbrium",
+            "messageKey": "scenario.lunar-watch.capture-primary.0.news"
           }
         }
       ]
@@ -877,7 +901,8 @@
             "text": "VICTORY // Tranquility Front has held against the assault.",
             "textZh": "胜利通报 // 静海锋线成功抵御进攻。",
             "priority": "high",
-            "regionId": "mare-tranquillitatis"
+            "regionId": "mare-tranquillitatis",
+            "messageKey": "scenario.lunar-watch.hold-east.1.news"
           }
         }
       ]
@@ -905,7 +930,8 @@
             "text": "FRONT UPDATE // Control of Tranquility Front has changed.",
             "textZh": "战线通报 // 静海锋线控制权已发生变化。",
             "priority": "high",
-            "regionId": "mare-tranquillitatis"
+            "regionId": "mare-tranquillitatis",
+            "messageKey": "scenario.lunar-watch.capture-east.0.news"
           }
         }
       ]
@@ -1000,7 +1026,8 @@
             "text": "VICTORY // Tycho Watch has held against the assault.",
             "textZh": "胜利通报 // 第谷警戒成功抵御进攻。",
             "priority": "high",
-            "regionId": "tycho"
+            "regionId": "tycho",
+            "messageKey": "scenario.lunar-watch.hold-south.1.news"
           }
         }
       ]
@@ -1028,7 +1055,8 @@
             "text": "FRONT UPDATE // Control of Tycho Watch has changed.",
             "textZh": "战线通报 // 第谷警戒控制权已发生变化。",
             "priority": "high",
-            "regionId": "tycho"
+            "regionId": "tycho",
+            "messageKey": "scenario.lunar-watch.capture-south.0.news"
           }
         }
       ]
@@ -1123,7 +1151,8 @@
             "text": "VICTORY // Far-side Relay has held against the assault.",
             "textZh": "胜利通报 // 背面中继成功抵御进攻。",
             "priority": "high",
-            "regionId": "mare-moscoviense"
+            "regionId": "mare-moscoviense",
+            "messageKey": "scenario.lunar-watch.hold-reserve.1.news"
           }
         }
       ]
@@ -1151,7 +1180,8 @@
             "text": "FRONT UPDATE // Control of Far-side Relay has changed.",
             "textZh": "战线通报 // 背面中继控制权已发生变化。",
             "priority": "high",
-            "regionId": "mare-moscoviense"
+            "regionId": "mare-moscoviense",
+            "messageKey": "scenario.lunar-watch.capture-reserve.0.news"
           }
         }
       ]
@@ -1231,7 +1261,8 @@
             "factionId": "aegis",
             "expiresAtTick": 240,
             "name": "Defend Far-side Relay",
-            "nameZh": "保卫背面中继"
+            "nameZh": "保卫背面中继",
+            "nameKey": "scenario.lunar-watch.activate-reserve.2.name"
           }
         },
         {
@@ -1244,7 +1275,8 @@
             "factionId": "vanguard",
             "expiresAtTick": 240,
             "name": "Assault Far-side Relay",
-            "nameZh": "进攻背面中继"
+            "nameZh": "进攻背面中继",
+            "nameKey": "scenario.lunar-watch.activate-reserve.3.name"
           }
         },
         {
@@ -1268,7 +1300,8 @@
             "expiresAtTick": 240,
             "priority": 40,
             "name": "Hold Far-side Relay",
-            "nameZh": "守住背面中继"
+            "nameZh": "守住背面中继",
+            "nameKey": "scenario.lunar-watch.activate-reserve.4.name"
           }
         },
         {
@@ -1277,7 +1310,8 @@
             "text": "HQ // Far-side Relay: operations authorized.",
             "textZh": "总部通报 // 背面中继：作战行动已获授权。",
             "priority": "high",
-            "regionId": "mare-moscoviense"
+            "regionId": "mare-moscoviense",
+            "messageKey": "scenario.lunar-watch.activate-reserve.5.news"
           }
         }
       ]
@@ -1319,7 +1353,8 @@
           "args": {
             "text": "LUNAR WATCH // All fronts resolved. Campaign archive available.",
             "textZh": "月面守望 // 所有战线已结算，战役档案已开放。",
-            "priority": "high"
+            "priority": "high",
+            "messageKey": "scenario.lunar-watch.campaign-end.0.news"
           }
         },
         {
@@ -1331,5 +1366,6 @@
         }
       ]
     }
-  ]
+  ],
+  "nameKey": "scenario.lunar-watch.name"
 }

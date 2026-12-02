@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "id": "operation-zero",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "name": "Operation Zero",
   "nameZh": "零号行动",
   "mapId": "earth-sphere",
@@ -9,7 +9,8 @@
   "description": "Fictional exercise; geographic names are locator labels, not administrative boundaries or sovereignty.",
   "descriptionZh": "虚构演练战役；地区名称仅用于定位，游戏地块不代表现实行政边界或主权。",
   "clock": {
-    "tickSeconds": 60
+    "tickSeconds": 60,
+    "mode": "action-driven"
   },
   "adapterId": "mock",
   "leaseSeconds": 7200,
@@ -19,14 +20,16 @@
       "name": "Aegis",
       "nameZh": "守望者",
       "color": "#385f61",
-      "playerJoinable": true
+      "playerJoinable": true,
+      "nameKey": "scenario.operation-zero.faction.aegis"
     },
     {
       "id": "vanguard",
       "name": "Vanguard",
       "nameZh": "先锋者",
       "color": "#704a45",
-      "playerJoinable": true
+      "playerJoinable": true,
+      "nameKey": "scenario.operation-zero.faction.vanguard"
     }
   ],
   "players": [
@@ -34,19 +37,25 @@
       "id": "black-crab",
       "name": "Black Crab",
       "nameZh": "黑色螃蟹",
-      "factionId": "aegis"
+      "factionId": "aegis",
+      "actorKind": "human",
+      "nameKey": "scenario.operation-zero.actor.black-crab"
     },
     {
       "id": "white-fox",
       "name": "White Fox",
       "nameZh": "白狐",
-      "factionId": "aegis"
+      "factionId": "aegis",
+      "actorKind": "human",
+      "nameKey": "scenario.operation-zero.actor.white-fox"
     },
     {
       "id": "red-raven",
       "name": "Red Raven",
       "nameZh": "红渡鸦",
-      "factionId": "vanguard"
+      "factionId": "vanguard",
+      "actorKind": "human",
+      "nameKey": "scenario.operation-zero.actor.red-raven"
     }
   ],
   "initialOwners": {
@@ -781,7 +790,8 @@
             "factionId": "aegis",
             "expiresAtTick": 120,
             "name": "Defend Western Shield",
-            "nameZh": "保卫西部屏障"
+            "nameZh": "保卫西部屏障",
+            "nameKey": "scenario.operation-zero.initial-fronts.1.name"
           }
         },
         {
@@ -794,7 +804,8 @@
             "factionId": "vanguard",
             "expiresAtTick": 120,
             "name": "Assault Western Shield",
-            "nameZh": "进攻西部屏障"
+            "nameZh": "进攻西部屏障",
+            "nameKey": "scenario.operation-zero.initial-fronts.2.name"
           }
         },
         {
@@ -818,7 +829,8 @@
             "expiresAtTick": 120,
             "priority": 30,
             "name": "Hold Western Shield",
-            "nameZh": "守住西部屏障"
+            "nameZh": "守住西部屏障",
+            "nameKey": "scenario.operation-zero.initial-fronts.3.name"
           }
         },
         {
@@ -827,7 +839,8 @@
             "text": "HQ // Western Shield: operations authorized.",
             "textZh": "总部通报 // 西部屏障：作战行动已获授权。",
             "priority": "high",
-            "regionId": "great-basin"
+            "regionId": "great-basin",
+            "messageKey": "scenario.operation-zero.initial-fronts.4.news"
           }
         },
         {
@@ -850,7 +863,8 @@
             "factionId": "vanguard",
             "expiresAtTick": 120,
             "name": "Defend Eastern Spear",
-            "nameZh": "保卫东部锋线"
+            "nameZh": "保卫东部锋线",
+            "nameKey": "scenario.operation-zero.initial-fronts.6.name"
           }
         },
         {
@@ -863,7 +877,8 @@
             "factionId": "aegis",
             "expiresAtTick": 120,
             "name": "Assault Eastern Spear",
-            "nameZh": "进攻东部锋线"
+            "nameZh": "进攻东部锋线",
+            "nameKey": "scenario.operation-zero.initial-fronts.7.name"
           }
         },
         {
@@ -887,7 +902,8 @@
             "expiresAtTick": 120,
             "priority": 10,
             "name": "Hold Eastern Spear",
-            "nameZh": "守住东部锋线"
+            "nameZh": "守住东部锋线",
+            "nameKey": "scenario.operation-zero.initial-fronts.8.name"
           }
         },
         {
@@ -896,7 +912,8 @@
             "text": "HQ // Eastern Spear: operations authorized.",
             "textZh": "总部通报 // 东部锋线：作战行动已获授权。",
             "priority": "high",
-            "regionId": "zhejiang"
+            "regionId": "zhejiang",
+            "messageKey": "scenario.operation-zero.initial-fronts.9.news"
           }
         },
         {
@@ -919,7 +936,8 @@
             "factionId": "aegis",
             "expiresAtTick": 120,
             "name": "Defend Southern Watch",
-            "nameZh": "保卫南部警戒"
+            "nameZh": "保卫南部警戒",
+            "nameKey": "scenario.operation-zero.initial-fronts.11.name"
           }
         },
         {
@@ -932,7 +950,8 @@
             "factionId": "vanguard",
             "expiresAtTick": 120,
             "name": "Assault Southern Watch",
-            "nameZh": "进攻南部警戒"
+            "nameZh": "进攻南部警戒",
+            "nameKey": "scenario.operation-zero.initial-fronts.12.name"
           }
         },
         {
@@ -956,7 +975,8 @@
             "expiresAtTick": 120,
             "priority": 20,
             "name": "Hold Southern Watch",
-            "nameZh": "守住南部警戒"
+            "nameZh": "守住南部警戒",
+            "nameKey": "scenario.operation-zero.initial-fronts.13.name"
           }
         },
         {
@@ -965,7 +985,8 @@
             "text": "HQ // Southern Watch: operations authorized.",
             "textZh": "总部通报 // 南部警戒：作战行动已获授权。",
             "priority": "high",
-            "regionId": "southern-africa"
+            "regionId": "southern-africa",
+            "messageKey": "scenario.operation-zero.initial-fronts.14.news"
           }
         },
         {
@@ -973,7 +994,8 @@
           "args": {
             "text": "OPERATION ZERO // Commanders, report to the global operations network.",
             "textZh": "零号行动 // 全体指挥官向全球行动网络报到。",
-            "priority": "high"
+            "priority": "high",
+            "messageKey": "scenario.operation-zero.initial-fronts.15.news"
           }
         }
       ]
@@ -1042,7 +1064,8 @@
             "text": "VICTORY // Western Shield has held against the assault.",
             "textZh": "胜利通报 // 西部屏障成功抵御进攻。",
             "priority": "high",
-            "regionId": "great-basin"
+            "regionId": "great-basin",
+            "messageKey": "scenario.operation-zero.hold-primary.1.news"
           }
         }
       ]
@@ -1070,7 +1093,8 @@
             "text": "FRONT UPDATE // Control of Western Shield has changed.",
             "textZh": "战线通报 // 西部屏障控制权已发生变化。",
             "priority": "high",
-            "regionId": "great-basin"
+            "regionId": "great-basin",
+            "messageKey": "scenario.operation-zero.capture-primary.0.news"
           }
         }
       ]
@@ -1165,7 +1189,8 @@
             "text": "VICTORY // Eastern Spear has held against the assault.",
             "textZh": "胜利通报 // 东部锋线成功抵御进攻。",
             "priority": "high",
-            "regionId": "zhejiang"
+            "regionId": "zhejiang",
+            "messageKey": "scenario.operation-zero.hold-east.1.news"
           }
         }
       ]
@@ -1193,7 +1218,8 @@
             "text": "FRONT UPDATE // Control of Eastern Spear has changed.",
             "textZh": "战线通报 // 东部锋线控制权已发生变化。",
             "priority": "high",
-            "regionId": "zhejiang"
+            "regionId": "zhejiang",
+            "messageKey": "scenario.operation-zero.capture-east.0.news"
           }
         }
       ]
@@ -1288,7 +1314,8 @@
             "text": "VICTORY // Southern Watch has held against the assault.",
             "textZh": "胜利通报 // 南部警戒成功抵御进攻。",
             "priority": "high",
-            "regionId": "southern-africa"
+            "regionId": "southern-africa",
+            "messageKey": "scenario.operation-zero.hold-south.1.news"
           }
         }
       ]
@@ -1316,7 +1343,8 @@
             "text": "FRONT UPDATE // Control of Southern Watch has changed.",
             "textZh": "战线通报 // 南部警戒控制权已发生变化。",
             "priority": "high",
-            "regionId": "southern-africa"
+            "regionId": "southern-africa",
+            "messageKey": "scenario.operation-zero.capture-south.0.news"
           }
         }
       ]
@@ -1411,7 +1439,8 @@
             "text": "VICTORY // Pacific Relay has held against the assault.",
             "textZh": "胜利通报 // 太平洋中继成功抵御进攻。",
             "priority": "high",
-            "regionId": "eastern-australia"
+            "regionId": "eastern-australia",
+            "messageKey": "scenario.operation-zero.hold-reserve.1.news"
           }
         }
       ]
@@ -1439,7 +1468,8 @@
             "text": "FRONT UPDATE // Control of Pacific Relay has changed.",
             "textZh": "战线通报 // 太平洋中继控制权已发生变化。",
             "priority": "high",
-            "regionId": "eastern-australia"
+            "regionId": "eastern-australia",
+            "messageKey": "scenario.operation-zero.capture-reserve.0.news"
           }
         }
       ]
@@ -1519,7 +1549,8 @@
             "factionId": "aegis",
             "expiresAtTick": 240,
             "name": "Defend Pacific Relay",
-            "nameZh": "保卫太平洋中继"
+            "nameZh": "保卫太平洋中继",
+            "nameKey": "scenario.operation-zero.activate-reserve.2.name"
           }
         },
         {
@@ -1532,7 +1563,8 @@
             "factionId": "vanguard",
             "expiresAtTick": 240,
             "name": "Assault Pacific Relay",
-            "nameZh": "进攻太平洋中继"
+            "nameZh": "进攻太平洋中继",
+            "nameKey": "scenario.operation-zero.activate-reserve.3.name"
           }
         },
         {
@@ -1556,7 +1588,8 @@
             "expiresAtTick": 240,
             "priority": 40,
             "name": "Hold Pacific Relay",
-            "nameZh": "守住太平洋中继"
+            "nameZh": "守住太平洋中继",
+            "nameKey": "scenario.operation-zero.activate-reserve.4.name"
           }
         },
         {
@@ -1565,7 +1598,8 @@
             "text": "HQ // Pacific Relay: operations authorized.",
             "textZh": "总部通报 // 太平洋中继：作战行动已获授权。",
             "priority": "high",
-            "regionId": "eastern-australia"
+            "regionId": "eastern-australia",
+            "messageKey": "scenario.operation-zero.activate-reserve.5.news"
           }
         }
       ]
@@ -1607,7 +1641,8 @@
           "args": {
             "text": "OPERATION ZERO // All fronts resolved. Campaign archive available.",
             "textZh": "零号行动 // 所有战线已结算，战役档案已开放。",
-            "priority": "high"
+            "priority": "high",
+            "messageKey": "scenario.operation-zero.campaign-end.0.news"
           }
         },
         {
@@ -1619,5 +1654,6 @@
         }
       ]
     }
-  ]
+  ],
+  "nameKey": "scenario.operation-zero.name"
 }

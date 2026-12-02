@@ -30,10 +30,18 @@ test('HTTP local runtime: shared missions, subprocess results, phase progression
  }
  try{
   let session=await launch();
+  const accountId=session.account.id;
+  assert.equal(session.account.provider,'guest');
+  assert.equal(session.role,'local-owner');
+  const providers=await (await fetch(base+'/api/identity/providers')).json();
+  assert.equal(providers.find(p=>p.id==='bridge').enabled,false);
+  assert.equal(providers.find(p=>p.id==='native').enabled,false);
+  const zh=await (await fetch(base+'/api/locales/zh-CN')).json();
+  assert.equal(zh.guestAccount,'本地游客');
   const post=(path,body,headers={})=>fetch(base+path,{method:'POST',headers:{'Content-Type':'application/json','X-OWDT-Token':session.token,...headers},body:JSON.stringify(body)});
   const json=async(path,body)=>{const r=await post(path,body);assert.ok(r.ok,`${path}: ${r.status} ${r.ok?'':await r.text()}`);return r.json()};
   const dashboard=async player=>(await fetch(base+'/api/dashboard?player='+player)).json();
-  for(const path of ['/','/style.css','/app.mjs'])assert.equal((await fetch(base+path)).status,200);
+  for(const path of ['/','/style.css','/app.mjs','/i18n.mjs'])assert.equal((await fetch(base+path)).status,200);
   const m=await fetch(base+'/api/map');assert.equal((await m.json()).regions.length,653);
   assert.equal((await fetch(base+'/api/map',{headers:{'If-None-Match':m.headers.get('etag')}})).status,304);
   assert.equal((await post('/api/commands',{},{'X-OWDT-Token':'wrong'})).status,403);
@@ -56,10 +64,10 @@ test('HTTP local runtime: shared missions, subprocess results, phase progression
   assert.equal(archive.items.length,3);
   await json('/api/commands',{commandId:'http-pause',type:'world.pause',args:{}});
   await json('/api/commands',{commandId:'http-step',type:'world.advance',args:{ticks:1}});
-  const persisted=JSON.parse(await readFile(join(dir,'earth-v002-campaign.json'),'utf8'));
-  await stop();session=await launch();
+  const persisted=JSON.parse(await readFile(join(dir,'earth-v003-campaign.json'),'utf8'));
+  await stop();session=await launch();assert.equal(session.account.id,accountId);
   const restored=await dashboard('black-crab');
-  assert.equal(restored.campaignId,persisted.campaignId);assert.equal(restored.tick,1);assert.equal(restored.player.supply,240);assert.equal(restored.paused,true);
+  assert.equal(restored.campaignId,persisted.campaignId);assert.equal(restored.tick,4);assert.equal(restored.player.supply,240);assert.equal(restored.paused,true);
   const planets=await (await fetch(base+'/api/planets')).json();
   assert.equal(planets.items.length,2);assert.equal(planets.active,'earth');
   await json('/api/planet',{planet:'moon'});
@@ -72,7 +80,7 @@ test('HTTP local runtime: shared missions, subprocess results, phase progression
   await json(`/api/battles/${mb.id}/mock-run`,{playerId:'black-crab',outcome:'win'});
   await json('/api/planet',{planet:'earth'});
   const restoredEarth=await dashboard('black-crab');
-  assert.equal(restoredEarth.player.supply,240);assert.equal(restoredEarth.tick,1);
+  assert.equal(restoredEarth.player.supply,240);assert.equal(restoredEarth.tick,4);
   await json('/api/planet',{planet:'moon'});
   assert.equal((await dashboard('black-crab')).player.supply,120);
 

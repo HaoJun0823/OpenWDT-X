@@ -23,3 +23,8 @@ Chromium browser harness inlined the actual app modules and routed fetch calls v
 Real game adapter, public identities, trusted result source, public anti-abuse, production database and concurrency/load tests, public deployment, true terrain/lunar survey assets, fine-grained provincial boundary packs, cross-planet campaigns, flat-map UI, squads, alliances and chat. No LLM.
 
 JSON saves use single-process cloned-state transactions and atomic file replacement, not a production database. Do not expose public ports. New planet packs have new region IDs, so legacy saves are left untouched rather than migrated.
+
+
+## v0.0.3 superseding foundation
+
+The original v0.0.2 map/rendering baseline remains. Identity, localization, time and preset selection now follow `FOUNDATION.md`; where this older document conflicts, the new foundation document takes precedence.

@@ -9,13 +9,13 @@
 <div id="shell">
   <div class="ambient" aria-hidden="true"></div>
   <section class="panel player" aria-label="Player">
-    <div class="panel-top"><span class="brand"><span class="signal"></span> OPENWDT-X</span><span class="micro">V 0.0.2</span></div>
+    <div class="panel-top"><span class="brand"><span class="signal"></span> OPENWDT-X</span><span class="micro">V 0.0.3</span></div>
     <div class="profile">
       <svg viewBox="0 0 48 48" class="emblem" aria-hidden="true"><path d="M24 3 43 14v20L24 45 5 34V14Z M13 16l11 17 11-17 M24 10v23 M10 24h28" fill="none" stroke="currentColor" stroke-width="1.35"/></svg>
       <div><strong id="callsign">CONNECTING</strong><small id="faction">—</small></div>
     </div>
     <select id="playerSelect" aria-label="Local test commander"></select>
-    <div class="tiny dim" data-t="localMode">LOCAL DEMO · MOCK ADAPTER</div>
+    <div class="micro accent" id="accountLabel" data-t="guestAccount">LOCAL GUEST</div><div class="tiny dim" data-t="localMode">LOCAL DEMO · MOCK ADAPTER</div>
   </section>
 
   <section class="panel campaign" aria-label="Campaign">
@@ -55,7 +55,7 @@
     <div class="nav-item future"><span><span class="nav-icon">◇</span> <span data-t="squad">SQUAD</span></span><span data-t="planned">PLANNED</span></div>
     <div class="nav-item future"><span><span class="nav-icon">⌘</span> <span data-t="alliance">ALLIANCE</span></span><span data-t="planned">PLANNED</span></div>
     <div class="supply"><div><span class="micro dim" data-t="supply">STRATEGIC SUPPLY</span><strong id="supply" class="mono">0</strong></div><span class="supply-symbol">▰</span></div>
-    <div class="record"><span class="dim" data-t="record">RECORD</span><span id="record" class="mono">0 W / 0 L</span></div>
+    <div id="personalCycle" class="tiny dim"></div><div class="record"><span class="dim" data-t="record">RECORD</span><span id="record" class="mono">0 W / 0 L</span></div>
   </section>
 
   <section class="panel activity" aria-label="Theater activity">

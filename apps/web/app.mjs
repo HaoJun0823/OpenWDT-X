@@ -1,20 +1,17 @@
 import {Globe} from './globe.mjs';
+import {translate,localizedRecord} from './i18n.mjs';
 const $=id=>document.getElementById(id);
 const NS='http://www.w3.org/2000/svg';
-const dict={
- en:{localMode:'LOCAL DEMO · MOCK ADAPTER',menu:'MENU',major:'MAJOR ORDER',mapTitle:'GLOBAL THEATER',contested:'CONTESTED',region:'REGION INTELLIGENCE',selectSector:'Select a sector',geographic:'Geographic grid · no real-world borders',fit:'FIT',operations:'OPERATIONS',all:'ALL',available:'AVAILABLE FOR DEPLOYMENT',command:'COMMAND CENTER',history:'PERSONAL HISTORY',squad:'SQUAD',alliance:'ALLIANCE',planned:'PLANNED',supply:'STRATEGIC SUPPLY',record:'RECORD',activity:'THEATER ACTIVITY',archive:'VIEW ARCHIVE',broadcast:'HQ BROADCAST',theme:'INTERFACE THEME',language:'LANGUAGE',clockControl:'WORLD CLOCK · LOCAL OWNER',pause:'PAUSE',resume:'RESUME',advance:'+ 1 TICK',refresh:'REFRESH WORLD',console:'WORLD COMMAND CONSOLE',reset:'START NEW CAMPAIGN',demoNote:'Local prototype. Simulated battles only. No LLM, no public authentication, no real-game integration yet.',briefing:'OPERATION BRIEFING',search:'SEARCH',older:'OLDER EVENTS',consoleNote:'Local-owner test console. Validated JSON commands only; no arbitrary code execution.',execute:'EXECUTE COMMAND',
-  standard:'STANDARD',reward:'VICTORY REWARD',effect:'WORLD CONTRIBUTION',deadline:'Deadline',tick:'TICK',phase:'PHASE',active:'ACTIVE',paused:'PAUSED',finished:'FINISHED',noOrder:'No active major order',noMissions:'No operations in this view. Select ALL to show available tasks.',noActivity:'No recorded activity.',noHistory:'No completed or issued operations.',defense:'DEFENSE',assault:'ASSAULT',deploy:'ACCEPT OPERATION',locate:'LOCATE ON MAP',win:'SIMULATE WIN',loss:'SIMULATE LOSS',draw:'SIMULATE DRAW',abort:'CANCEL ATTEMPT',issued:'ISSUED',settled:'SETTLED',expired:'EXPIRED',aborted:'ABORTED',rejected:'REJECTED',mock:'MOCK · TEST ONLY',running:'External test process running…',objective:'OBJECTIVE',victory:'Victory',defeat:'Defeat',drawn:'Draw',owner:'Control',attacker:'Attacker',progress:'Contest progress',stable:'No active contest',selection:'SECTOR FILTER',allRegions:'All regions',allEvents:'All event types',allPlayers:'All commanders',capture:'Control changed',open:'Front opened',close:'Front closed',published:'Operation published',orderPublished:'Major order published',orderDone:'Major order complete',campaignDone:'Campaign finished',adminChange:'Control administratively changed',newsNone:'HQ // No current broadcast.',resetConfirm:'Start a new local campaign? This replaces the current saved campaign.',claimed:'Operation accepted. Choose a simulated outcome.',cancelled:'Attempt cancelled.',updated:'World updated.',failed:'Operation failed',battleDone:'Result settled',testOnly:'This launches a local mock process, not RA2/YR. The chosen outcome is only for development.',activeExists:'An operation is already active.',notAvailable:'Operation unavailable',scope:'Current commander',noMore:'No older events.',mapError:'Unable to connect. Check the local server.',orderEmpty:'No active major order',world:'EARTH · GEOGRAPHIC SECTORS',landSectors:'land sectors',contribution:'Contribution',status:'STATUS',balance:'Balance',turn:'Tick',newCampaign:'New campaign initialized.',newsPause:'Pause news',newsResume:'Resume news',timeRemaining:'ticks remaining'},
- zh:{localMode:'本地原型 · 测试适配器',menu:'主菜单',major:'全局命令',mapTitle:'全球战区',contested:'争夺中',region:'地区情报',selectSector:'选择地理区',geographic:'纯地理分区 · 无现实政治边界',fit:'全图',operations:'行动中心',all:'全部',available:'可领取的行动任务',command:'指挥中心',history:'个人战报',squad:'小队',alliance:'联盟',planned:'规划中',supply:'战略资金',record:'战绩',activity:'战区动态',archive:'查看档案',broadcast:'总部广播',theme:'界面主题',language:'语言',clockControl:'世界时钟 · 本地管理',pause:'暂停',resume:'继续',advance:'推进 1 周期',refresh:'刷新世界',console:'世界指令控制台',reset:'开始新战役',demoNote:'本地原型，仅模拟对局。无 LLM、无公开认证，尚未接入真实游戏。',briefing:'行动简报',search:'查询',older:'更早记录',consoleNote:'本地管理测试控制台。仅支持经过验证的 JSON 指令，不执行任意代码。',execute:'执行指令',
-  standard:'标准',reward:'胜利奖励',effect:'世界贡献',deadline:'截止',tick:'周期',phase:'阶段',active:'进行中',paused:'已暂停',finished:'已结束',noOrder:'当前没有全局命令',noMissions:'此视图没有任务。点击“全部”查看可领取任务。',noActivity:'暂无战况记录。',noHistory:'尚无对局记录。',defense:'防御',assault:'进攻',deploy:'接受任务',locate:'在地图定位',win:'模拟胜利',loss:'模拟失败',draw:'模拟平局',abort:'取消对局',issued:'已领取',settled:'已结算',expired:'已过期',aborted:'已中止',rejected:'已拒绝',mock:'模拟 · 仅测试',running:'本地测试进程正在运行…',objective:'任务目标',victory:'胜利',defeat:'失败',drawn:'平局',owner:'控制方',attacker:'进攻方',progress:'争夺进度',stable:'当前没有争夺战线',selection:'地区筛选',allRegions:'所有地区',allEvents:'所有事件类型',allPlayers:'所有指挥官',capture:'地区易主',open:'战线开启',close:'战线结束',published:'发布任务',orderPublished:'发布全局命令',orderDone:'全局命令完成',campaignDone:'战役结束',adminChange:'管理操作改变控制权',newsNone:'总部 // 暂无广播。',resetConfirm:'开始新的本地战役？这会替换当前存档。',claimed:'任务已领取。请选择一个模拟结果。',cancelled:'已取消对局。',updated:'世界已更新。',failed:'操作失败',battleDone:'结果已结算',testOnly:'这里调用的是本地模拟进程，不是 RA2/YR；结果由你选择，仅用于开发测试。',activeExists:'你已有一个未结束的对局。',notAvailable:'任务不可用',scope:'当前指挥官',noMore:'没有更早记录。',mapError:'无法连接。请检查本地服务器。',orderEmpty:'当前没有全局命令',world:'地球 · 纯地理分区',landSectors:'含陆地的地理区',contribution:'贡献',status:'状态',balance:'余额',turn:'周期',newCampaign:'新战役已初始化。',newsPause:'暂停新闻',newsResume:'恢复新闻',timeRemaining:'周期后到期'}
-};
-let lang=localStorage.getItem('owdt-language')==='zh'?'zh':'en',themeId=localStorage.getItem('owdt-theme')||'command-default';
+let dict={en:{},zh:{}};
+
+let lang=localStorage.getItem('owdt-language')??(navigator.language?.startsWith('zh')?'zh':'en'),themeId=localStorage.getItem('owdt-theme')||'command-default';
 let playerId=localStorage.getItem('owdt-player')||'black-crab',token='',map,themes=[],state,selected=null,filterRegion=null,busy=false,archiveNext=null,toastTimer,newsPaused=false;
 let globe=null,planets=[],activePlanet='earth';
 const defs=new Map();
-Object.assign(dict.en,{geographic:'Geographic game sectors · no political boundaries',landSectors:'spherical sectors',world:'PLANETARY THEATER',locateRegion:'Locate a region',planet:'Planet',sectorArea:'Cell area',approx:'Approx.',switchPlanet:'Switch local campaign?',planetChanged:'Planetary campaign loaded.',terrain:'Terrain'});
-Object.assign(dict.zh,{geographic:'游戏地理区 · 不代表行政边界或主权',landSectors:'球面地理区',world:'行星战区',locateRegion:'定位地区',planet:'星球',sectorArea:'地块面积',approx:'约',switchPlanet:'切换本地战役？',planetChanged:'星球战役已加载。',terrain:'地表'});
-const t=k=>dict[lang][k]??k;
-const loc=o=>lang==='zh'?(o?.nameZh??o?.name??''):(o?.name??'');
+const catalogs=()=>({en:dict.en,'zh-CN':dict.zh});
+const locale=()=>lang==='zh'?'zh-CN':'en';
+const t=(k,p)=>translate(catalogs(),locale(),k,p);
+const loc=(o,field='name')=>localizedRecord(catalogs(),locale(),o,field);
 const fac=id=>loc(state?.factions?.find(f=>f.id===id))||id||'—';
 const regionName=id=>loc(defs.get(id))||id||'—';
 const el=(tag,cls='',value='')=>{const e=document.createElement(tag);if(cls)e.className=cls;if(value!==undefined)e.textContent=value;return e};
@@ -26,12 +23,12 @@ const outLabel=o=>o==='win'?t('victory'):o==='loss'?t('defeat'):t('drawn');
 const shortTime=stamp=>{const d=new Date(stamp);return `${pad(d.getHours())}:${pad(d.getMinutes())}`};
 async function api(path,{method='GET',body}={}){
  const res=await fetch(path,{method,headers:method==='POST'?{'Content-Type':'application/json','X-OWDT-Token':token}:{},body:body===undefined?undefined:JSON.stringify({...body,...(state?.campaignId?{campaignId:state.campaignId}:{})})});
- const value=await res.json();if(!res.ok)throw Error(value.message??`HTTP ${res.status}`);return value;
+ const value=await res.json();if(!res.ok){const e=Error(value.message??`HTTP ${res.status}`);e.code=value.error;throw e}return value;
 }
 function toast(msg,error=false){
  const e=$('toast');e.textContent=msg;e.style.borderColor=error?'#c98170':'var(--accent)';e.hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>{e.hidden=true},4500);
 }
-function reportError(e){toast(`${t('failed')}: ${e.message}`,true)}
+function reportError(e){const key='error.'+e.code;toast(`${t('failed')}: ${dict[lang]?.[key]??e.message}`,true)}
 function setText(id,v){$(id).textContent=v}
 function fillSelect(id,options,value){
  const s=$(id);s.replaceChildren(...options.map(o=>{const opt=el('option','',o.label);opt.value=o.value;return opt}));if(options.some(o=>o.value===value))s.value=value;
@@ -59,7 +56,7 @@ function buildMap(){
  $('mapLoading').hidden=true;
 }
 function refreshMapSelectors(){
- fillSelect('planetSelect',planets.map(p=>({value:p.id,label:loc(p)})),activePlanet);
+ fillSelect('planetSelect',planets.map(p=>({value:p.id,label:`${loc(p)} · ${lang==='zh'?p.scenarioNameZh:p.scenarioName}`})),activePlanet);
  const named=map.regions.filter(r=>r.named).sort((a,b)=>loc(a).localeCompare(loc(b),lang));
  fillSelect('regionSelect',[{value:'',label:t('locateRegion')},...named.map(r=>({value:r.id,label:loc(r)})),...map.regions.filter(r=>!r.named).map(r=>({value:r.id,label:loc(r)}))],selected??'');
 }
@@ -87,14 +84,14 @@ function selectRegion(id,filter=false,locate=false){
 function formatEvent(e){
  const p=e.payload,where=p.regionId?regionName(p.regionId):'';
  switch(e.type){
-  case 'battle.settled':return [ `${lang==='zh'?(p.playerNameZh??p.playerName):p.playerName} · ${outLabel(p.outcome)}`, `${where} · ${t('reward')} +${fmt(p.reward)} · ${t('mock')}` ];
+  case 'battle.settled':return [ `${loc(p,'playerName')} · ${outLabel(p.outcome)}`, `${where} · ${t('reward')} +${fmt(p.reward)} · ${t(p.actorKind==='virtual'?'actorVirtual':'mock')}` ];
   case 'region.captured':case 'region.owner_changed':return [t(e.type==='region.captured'?'capture':'adminChange'),`${where} · ${fac(p.oldOwner)} → ${fac(p.newOwner)}`];
   case 'contest.opened':return [t('open'),where];
-  case 'contest.closed':return [t('close'),`${where} · ${p.reason}`];
-  case 'mission.published':return [t('published'),lang==='zh'?(p.nameZh??p.name):p.name];
-  case 'order.published':return [t('orderPublished'),lang==='zh'?(p.nameZh??p.name):p.name];
-  case 'order.completed':return [t('orderDone'),`${lang==='zh'?(p.nameZh??p.name):p.name} · ${p.progress}/${p.target}`];
-  case 'campaign.finished':return [t('campaignDone'),p.outcome];
+  case 'contest.closed':return [t('close'),`${where} · ${dict[lang]?.['reason.'+p.reason]??p.reason}`];
+  case 'mission.published':return [t('published'),loc(p)];
+  case 'order.published':return [t('orderPublished'),loc(p)];
+  case 'order.completed':return [t('orderDone'),`${loc(p)} · ${p.progress}/${p.target}`];
+  case 'campaign.finished':return [t('campaignDone'),dict[lang]?.['outcome.'+p.outcome]??p.outcome];
   default:return [e.type,where];
  }
 }
@@ -127,7 +124,7 @@ function renderMissions(){
 }
 function renderBattle(){
  const box=$('battleBox'),b=state.activeBattle;box.replaceChildren();box.hidden=!b;if(!b)return;
- box.append(el('div','micro accent',t('mock')),el('div','',lang==='zh'?b.missionNameZh:b.missionName));
+ box.append(el('div','micro accent',t('mock')),el('div','',loc(b,'missionName')));
  if(busy){box.append(el('p','tiny dim',t('running')));return}
  const actions=el('div','battle-actions');
  for(const outcome of ['win','loss','draw'])actions.append(button(t(outcome),()=>runBattle(b.id,outcome)));
@@ -139,24 +136,25 @@ function render(){
  const p=state.player,o=state.orders[0];
  setText('callsign',loc(p).toUpperCase());setText('faction',fac(p.factionId).toUpperCase());
  fillSelect('playerSelect',state.players.map(x=>({value:x.id,label:loc(x)+' · '+fac(x.factionId)})),playerId);
- setText('campaignName',loc(state.scenario).toUpperCase());setText('clock',`${t('tick')} ${String(state.tick).padStart(3,'0')}`);
+ setText('campaignName',loc(state.scenario).toUpperCase());setText('clock',`${t('warCycle')} ${String(state.tick).padStart(3,'0')}`);
  setText('phase',`${t('phase')} ${pad(state.phase)}`);
  setText('orderTitle',o?loc(o):t('orderEmpty'));setText('orderCount',o?`${fmt(o.progress)} / ${fmt(o.target)}`:'—');
  $('orderProgress').style.width=o?`${o.progress/o.target*100}%`:'0%';
  setText('orderDeadline',o?`${Math.max(0,o.expiresAtTick-state.tick)} ${t('timeRemaining')}`:'—');
  setText('campaignStatus',t(state.status==='finished'?'finished':state.paused?'paused':'active'));
  $('pauseButton').disabled=state.paused||state.status==='finished';$('resumeButton').disabled=!state.paused||state.status==='finished';$('advanceButton').disabled=!state.paused||state.status==='finished';
- setText('supply',fmt(p.supply));setText('record',`${p.stats.wins} W / ${p.stats.losses} L / ${p.stats.draws} D`);
+ setText('supply',fmt(p.supply));setText('record',`${p.stats.wins} ${t('winsShort')} / ${p.stats.losses} ${t('lossesShort')} / ${p.stats.draws} ${t('drawsShort')}`);
+ setText('personalCycle',`${t('actionCycle')}: ${p.actionCycle??0}`);
  const feed=$('activityList');feed.replaceChildren(...state.activity.slice(0,5).map(e=>eventRow(e)));if(!feed.children.length)feed.append(el('div','empty',t('noActivity')));
- const news=state.news.map(e=>lang==='zh'?e.payload.textZh:e.payload.text).filter(Boolean);
+ const news=state.news.map(e=>{const p=e.payload;return p.messageKey&&Object.hasOwn(dict.en,p.messageKey)?t(p.messageKey,p.params??{}):loc(p,'text')}).filter(Boolean);
  setText('tickerText',news.length?news.slice(0,3).join('    ///    '):t('newsNone'));
  fillSelect('themeSelect',themes.map(x=>({value:x.id,label:loc(x)})),themeId);
  renderMap();renderMissions();
 }
 async function refresh(){
  const next=await api(`/api/dashboard?player=${encodeURIComponent(playerId)}`);
- if(next.mapId!==map?.id){
-  const list=await api('/api/planets');planets=list.items;activePlanet=list.items.find(x=>x.mapId===next.mapId)?.id??list.active;
+ if(next.mapId!==map?.id||next.presetId!==activePlanet){
+  const list=await api('/api/planets');planets=list.items;activePlanet=next.presetId??list.active;
   map=await api('/api/map?planet='+encodeURIComponent(activePlanet));selected=filterRegion=null;buildMap();
  }
  state=next;render();
@@ -196,7 +194,7 @@ function history(){
  if(!state.history.length)d.append(el('div','empty',t('noHistory')));
  for(const b of state.history){
    const row=el('div','detail-line'),left=el('div'),right=el('div','mono');
-   left.append(el('strong','',lang==='zh'?b.missionNameZh:b.missionName),el('div','tiny dim',`${b.regionId} · ${shortTime(b.issuedAt)} · ${t(b.status)}`));
+   left.append(el('strong','',loc(b,'missionName')),el('div','tiny dim',`${b.regionId} · ${shortTime(b.issuedAt)} · ${t(b.status)}`));
    right.textContent=b.settlement?`${outLabel(b.settlement.outcome)} / +${fmt(b.settlement.reward)}`:t(b.status);
    row.append(left,right);d.append(row);
  }
@@ -250,6 +248,9 @@ $('planetSelect').addEventListener('change',async()=>{
 async function init(){
  try{
    const session=await api('/api/session');token=session.token;
+   [dict.en,dict.zh]=await Promise.all([api('/api/locales/en'),api('/api/locales/zh-CN')]);
+   if(!['en','zh'].includes(lang))lang='en';
+   if(session.account){$('accountLabel').textContent=t('guestAccount');$('accountLabel').title=`${t('accountId')}: ${session.account.id}`;}
    const list=await api('/api/planets');planets=list.items;activePlanet=list.active;
    [map,themes]=await Promise.all([api('/api/map?planet='+encodeURIComponent(activePlanet)),api('/api/themes')]);
    buildMap();applyTheme();

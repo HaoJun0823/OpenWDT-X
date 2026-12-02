@@ -45,3 +45,16 @@ Public protocol later requires genuine identity and role enforcement, authentica
 - `POST /api/planet`: `{ "planet": "earth" }` or `{ "planet": "moon" }`; local-owner only by the existing trusted development context. Does not delete saved state, cannot switch during an in-flight mock process.
 - Dashboard includes `mapId` and `campaignId`. UI includes `campaignId` in mutation bodies; if supplied and stale, server rejects with 409. Other trusted development callers should also include it.
 - Earth and Moon each have separate local saves. Only active campaign advances. The service starts on Earth. This is not public multi-planet hosting.
+
+
+## v0.0.3 additions
+
+- `GET /api/session` also returns the installation-scoped guest `account` and local `role`.
+- `GET /api/identity/providers` lists provider capabilities; bridge/native are disabled.
+- `GET /api/locales/en` and `/api/locales/zh-CN` return message catalogs.
+- `GET /api/planets` lists installed campaign presets (map and scenario names).
+  The legacy route name is retained. Dashboard adds `presetId` and `clockMode`.
+- The default campaign clock advances on accepted human mock results.
+- Internal virtual settlement is not exposed over HTTP.
+- The loopback-only demo session remains a trusted local development session,
+  not a production authentication system.

@@ -12,3 +12,17 @@
 - Do not claim a real game integration, browser validation, deployment or scalability that has not been verified.
 
 - Planetary renderer uses actual spherical vectors and client-side WebGL with a CPU projection fallback. Keep map type and geometry separate from campaign rules; preserve independent save/version boundaries. Moon's current surface is illustrative.
+
+
+## Foundation v0.0.3 constraints
+- `docs/FOUNDATION.md` defines the current identity, clock, localization and
+  simulation boundaries. Never treat the local guest token as public auth.
+- Do not bind campaign progression to a provider name or display name.
+  Accounts, sessions, actor membership and virtual actors are distinct.
+- Prefer message keys and parameters; preserve stable game IDs independent
+  of locale. Validate both shipped locales and content packs.
+- Default offline time is action-driven. Virtual results never recursively
+  advance the clock. Online aggregation and AI population policies remain
+  design decisions, not implemented production systems.
+- Preserve agreed future flat Geoscape direction; do not add country entities.
+- Discuss concrete gameplay rules before adding them to core.

@@ -11,6 +11,7 @@ const validId=v=>typeof v==='string' && /^[A-Za-z0-9][A-Za-z0-9_-]{0,95}$/.test(
 const integer=(v,min,max)=>Number.isSafeInteger(v)&&v>=min&&v<=max;
 const lookup=(obj,id,label)=>{ensure(validId(id)&&own(obj,id),`${label} not found: ${id}`,'NOT_FOUND');return obj[id]};
 const text=(v,max=400)=>typeof v==='string'&&v.length>0&&v.length<=max;
+const messageKey=v=>typeof v==='string'&&v.length<=180&&/^[a-zA-Z0-9][a-zA-Z0-9_.-]*$/.test(v);
 const canonical=v=>Array.isArray(v)?`[${v.map(canonical).join(',')}]`:v&&typeof v==='object'?`{${Object.keys(v).sort().map(k=>JSON.stringify(k)+':'+canonical(v[k])).join(',')}}`:JSON.stringify(v);
 const iso=()=>new Date().toISOString();
 const terminal=new Set(['settled','aborted','expired','rejected']);
@@ -54,6 +55,9 @@ export function validateContent(map,scenario){
   ensure(templates.size>0,'Missing mission template');
   for(const p of scenario.players??[]){ensure(validId(p.id)&&!players.has(p.id)&&factions.has(p.factionId),'Invalid player');players.add(p.id)}
   ensure(players.size>0,'No demo players');
+  ensure(scenario.players.some(p=>(p.actorKind??'human')==='human'),'No human commander');
+  for(const p of scenario.players)ensure(['human','virtual'].includes(p.actorKind??'human'),'Invalid actor kind');
+  ensure(['interval','action-driven','manual-window'].includes(scenario.clock?.mode??'interval'),'Invalid clock mode');
   ensure(integer(scenario.clock?.tickSeconds,1,3600)&&integer(scenario.leaseSeconds,1,86400),'Invalid clock');
   for(const [k,v] of Object.entries(scenario.initialFlags??{})) ensure(validId(k)&&['boolean','number','string'].includes(typeof v),'Invalid flag');
   ensure(Array.isArray(scenario.rules)&&scenario.rules.length<=1000,'Invalid rules');
@@ -72,7 +76,7 @@ export function validateContent(map,scenario){
 export class CampaignEngine{
   constructor({map,scenario,saved=null,persist=()=>{},clock=()=>Date.now()}){
     validateContent(map,scenario);
-    this.map=map;this.scenario=scenario;this.persist=persist;this.clock=clock;
+    this.map=map;this.scenario=scenario;this.persist=persist;this.clock=clock;this.clockMode=scenario.clock.mode??'interval';
     this.factions=Object.fromEntries(scenario.factions.map(f=>[f.id,f]));
     this.templates=Object.fromEntries(scenario.templates.map(t=>[t.id,t]));
     this.rules=[...scenario.rules].sort((a,b)=>(b.priority??0)-(a.priority??0)||a.id.localeCompare(b.id));
@@ -85,7 +89,7 @@ export class CampaignEngine{
         schemaVersion:1,campaignId:randomUUID(),scenarioId:scenario.id,scenarioVersion:scenario.version,mapVersion:map.version,
         status:'active',paused:false,tick:0,revision:0,sequence:0,flags:clone(scenario.initialFlags??{}),
         regions:Object.fromEntries(map.regions.map(r=>[r.id,{regionId:r.id,ownerFactionId:scenario.initialOwners[r.id],contest:null}])),
-        players:Object.fromEntries(scenario.players.map(p=>[p.id,{...p,supply:0,stats:{wins:0,losses:0,draws:0}}])),
+        players:Object.fromEntries(scenario.players.map(p=>[p.id,{...p,actorKind:p.actorKind??'human',actionCycle:0,supply:0,stats:{wins:0,losses:0,draws:0}}])),
         offers:{},battles:{},orders:{},contestIds:{},ruleRuns:{},commands:{},claimKeys:{},events:[],ledger:[],outcome:null
       };
       this.tx(ctx=>ctx.emit('campaign.started',{campaignId:ctx.s.campaignId}));
@@ -152,7 +156,7 @@ export class CampaignEngine{
       ensure(own(this.factions,r.ownerFactionId),'Invalid region owner','INVALID_STATE');
       if(r.contest)ensure(own(this.factions,r.contest.attackerFactionId)&&r.contest.attackerFactionId!==r.ownerFactionId&&integer(r.contest.progress,0,r.contest.target-1),'Invalid contest state','INVALID_STATE');
     }
-    for(const p of Object.values(s.players))ensure(integer(p.supply,0,Number.MAX_SAFE_INTEGER),'Invalid supply','INVALID_STATE');
+    for(const p of Object.values(s.players)){ensure(integer(p.supply,0,Number.MAX_SAFE_INTEGER),'Invalid supply','INVALID_STATE');ensure(integer(p.actionCycle??0,0,Number.MAX_SAFE_INTEGER),'Invalid personal action cycle','INVALID_STATE');}
     for(const o of Object.values(s.orders))ensure(integer(o.progress,0,o.target),'Invalid order progress','INVALID_STATE');
   }
   command(command,role='operator'){
@@ -170,7 +174,7 @@ export class CampaignEngine{
     });
   }
   tick(){
-    if(this.state.status!=='active'||this.state.paused)return false;
+    if(this.clockMode!=='interval'||this.state.status!=='active'||this.state.paused)return false;
     return this.tx(ctx=>{this.advanceOne(ctx);return true});
   }
   advanceOne(ctx){
@@ -234,8 +238,8 @@ export class CampaignEngine{
         ensure([r.ownerFactionId,r.contest.attackerFactionId].includes(a.factionId)&&integer(a.expiresAtTick,s.tick+1,1e9),'Invalid offer scope or deadline');
         const id=a.offerId??randomUUID();ensure(validId(id)&&!own(s.offers,id),'Offer ID reused','CONFLICT');
         ensure(text(a.name??t.id,100)&&text(a.nameZh??a.name??t.id,100),'Invalid mission name');
-        s.offers[id]={id,templateId:t.id,regionId:r.regionId,contestId:a.contestId,factionId:a.factionId,expiresAtTick:a.expiresAtTick,name:a.name??t.id,nameZh:a.nameZh??a.name??t.id,status:'open'};
-        emit('mission.published',{offerId:id,regionId:r.regionId,name:s.offers[id].name,nameZh:s.offers[id].nameZh});break;
+        s.offers[id]={id,templateId:t.id,regionId:r.regionId,contestId:a.contestId,factionId:a.factionId,expiresAtTick:a.expiresAtTick,name:a.name??t.id,nameZh:a.nameZh??a.name??t.id,...(messageKey(a.nameKey)?{nameKey:a.nameKey}:{}),status:'open'};
+        emit('mission.published',{offerId:id,regionId:r.regionId,name:s.offers[id].name,nameZh:s.offers[id].nameZh,...(s.offers[id].nameKey?{nameKey:s.offers[id].nameKey}:{})});break;
       }
       case 'mission.expire':{
         const m=lookup(s.offers,a.offerId,'Offer');if(m.status==='open'){m.status='expired';emit('mission.expired',{offerId:m.id,regionId:m.regionId})}break;
@@ -250,8 +254,8 @@ export class CampaignEngine{
         ensure((criteria.regionIds===undefined||Array.isArray(criteria.regionIds))&&(criteria.templateIds===undefined||Array.isArray(criteria.templateIds)),'Invalid order filters');
         if(a.contestId!==undefined)ensure(Object.values(s.regions).some(r=>r.contest?.id===a.contestId),'Order contest inactive');
         ensure(text(a.name??a.orderId,100)&&text(a.nameZh??a.name??a.orderId,100),'Invalid order name');
-        s.orders[a.orderId]={id:a.orderId,scope:clone(scope),criteria:clone(criteria),contestId:a.contestId??null,progress:0,target:a.target,expiresAtTick:a.expiresAtTick,priority:a.priority??0,name:a.name??a.orderId,nameZh:a.nameZh??a.name??a.orderId,status:'active'};
-        emit('order.published',{orderId:a.orderId,regionId:criteria.regionIds?.[0],name:s.orders[a.orderId].name,nameZh:s.orders[a.orderId].nameZh});break;
+        s.orders[a.orderId]={id:a.orderId,scope:clone(scope),criteria:clone(criteria),contestId:a.contestId??null,progress:0,target:a.target,expiresAtTick:a.expiresAtTick,priority:a.priority??0,name:a.name??a.orderId,nameZh:a.nameZh??a.name??a.orderId,...(messageKey(a.nameKey)?{nameKey:a.nameKey}:{}),status:'active'};
+        emit('order.published',{orderId:a.orderId,regionId:criteria.regionIds?.[0],name:s.orders[a.orderId].name,nameZh:s.orders[a.orderId].nameZh,...(s.orders[a.orderId].nameKey?{nameKey:s.orders[a.orderId].nameKey}:{})});break;
       }
       case 'order.expire':{
         const o=lookup(s.orders,a.orderId,'Order');if(o.status==='active'){o.status='expired';emit('order.expired',{orderId:o.id,regionId:o.criteria.regionIds?.[0]})}break;
@@ -259,7 +263,9 @@ export class CampaignEngine{
       case 'news.publish':
         ensure(text(a.text,500)&&text(a.textZh??a.text,500)&&['normal','high'].includes(a.priority??'normal'),'Invalid news');
         if(a.regionId!==undefined)lookup(s.regions,a.regionId,'Region');
-        emit('news.published',{text:a.text,textZh:a.textZh??a.text,regionId:a.regionId??null,priority:a.priority??'normal'});break;
+        if(a.messageKey!==undefined)ensure(messageKey(a.messageKey),'Invalid news message key');
+        if(a.params!==undefined)ensure(a.params&&typeof a.params==='object'&&!Array.isArray(a.params)&&Object.entries(a.params).length<=16&&Object.entries(a.params).every(([k,v])=>/^[a-zA-Z][a-zA-Z0-9_]{0,63}$/.test(k)&&(typeof v==='boolean'||typeof v==='number'&&Number.isFinite(v)||typeof v==='string'&&v.length<=200)),'Invalid message parameters');
+        emit('news.published',{text:a.text,textZh:a.textZh??a.text,...(a.messageKey?{messageKey:a.messageKey}:{}),params:clone(a.params??{}),regionId:a.regionId??null,priority:a.priority??'normal'});break;
       case 'flag.set':
         ensure(validId(a.key)&&own(s.flags,a.key)&&typeof a.value===typeof s.flags[a.key]&&['boolean','number','string'].includes(typeof a.value),'Invalid flag');
         if(typeof a.value==='number')ensure(Number.isFinite(a.value),'Invalid number');
@@ -292,16 +298,24 @@ export class CampaignEngine{
       }
       const t=lookup(this.templates,m.templateId,'Template'),id=randomUUID();
       const orderIds=Object.values(s.orders).filter(o=>o.status==='active'&&(!o.scope.factionId||o.scope.factionId===p.factionId)&&(!o.contestId||o.contestId===m.contestId)&&(!o.criteria.regionIds||o.criteria.regionIds.includes(m.regionId))&&(!o.criteria.templateIds||o.criteria.templateIds.includes(m.templateId))).map(o=>o.id);
-      const b={id,offerId,playerId,factionId:p.factionId,regionId:m.regionId,contestId:m.contestId,templateId:t.id,missionName:m.name,missionNameZh:m.nameZh,
+      const b={id,offerId,playerId,factionId:p.factionId,regionId:m.regionId,contestId:m.contestId,templateId:t.id,missionName:m.name,missionNameZh:m.nameZh,...(m.nameKey?{missionNameKey:m.nameKey}:{}),
         status:'issued',issuedAt:new Date(this.clock()).toISOString(),leaseExpiresAt:this.clock()+this.scenario.leaseSeconds*1000,
         seed:parseInt(id.slice(0,8),16),adapterId:t.adapterId,orderIds,configSnapshot:{reward:clone(t.reward),contribution:clone(t.contribution),direction:p.factionId===r.ownerFactionId?-1:1,scenarioVersion:this.scenario.version}};
       s.battles[id]=b;s.claimKeys[key]=id;emit('battle.issued',{battleId:id,playerId,regionId:m.regionId});return b;
     });
   }
   settle(playerId,battleId,result){
+    return this._settle(playerId,battleId,result,'mock-local','human');
+  }
+  // Trusted internal simulator only. No HTTP result endpoint exposes this method.
+  settleSimulated(actorId,battleId,outcome){
+    return this._settle(actorId,battleId,{battleId,outcome,trustClass:'simulated'},'simulated','virtual');
+  }
+  _settle(playerId,battleId,result,trustClass,actorKind){
     const b0=lookup(this.state.battles,battleId,'Battle');
     ensure(b0.playerId===playerId,'Battle owner mismatch','FORBIDDEN');
-    ensure(result&&result.battleId===battleId&&['win','loss','draw'].includes(result.outcome)&&result.trustClass==='mock-local','Unverified/invalid result');
+    ensure((lookup(this.state.players,playerId,'Actor').actorKind??'human')===actorKind,'Invalid result source for actor','FORBIDDEN');
+    ensure(result&&result.battleId===battleId&&['win','loss','draw'].includes(result.outcome)&&result.trustClass===trustClass,'Unverified/invalid result');
     const fp=canonical(result);
     if(b0.status==='settled'){ensure(b0.resultFingerprint===fp,'Conflicting result','CONFLICT');return clone(b0.settlement)}
     ensure(b0.status==='issued'&&b0.leaseExpiresAt>this.clock(),'Battle no longer valid','INVALID_STATE');
@@ -309,7 +323,7 @@ export class CampaignEngine{
       const {s,emit}=ctx,b=s.battles[battleId],p=s.players[playerId],r=s.regions[b.regionId],outcome=result.outcome;
       ensure(b.status==='issued'&&b.leaseExpiresAt>this.clock(),'Battle no longer valid','INVALID_STATE');
       const reward=b.configSnapshot.reward[outcome],contribution=b.configSnapshot.contribution[outcome];
-      p.supply+=reward;p.stats[{win:'wins',loss:'losses',draw:'draws'}[outcome]]++;
+      p.actionCycle=(p.actionCycle??0)+1;p.supply+=reward;p.stats[{win:'wins',loss:'losses',draw:'draws'}[outcome]]++;
       s.ledger.push({battleId,playerId,delta:reward,tick:s.tick,at:new Date(this.clock()).toISOString()});
       let appliedContestDelta=0;
       const active=s.status==='active'&&r.contest?.id===b.contestId;
@@ -318,12 +332,17 @@ export class CampaignEngine{
         if(outcome==='win')for(const id of b.orderIds){
           const o=s.orders[id];if(!o||o.status!=='active'||o.expiresAtTick<=s.tick)continue;
           o.progress=Math.min(o.target,o.progress+1);
-          if(o.progress===o.target){o.status='completed';emit('order.completed',{orderId:id,regionId:b.regionId,progress:o.progress,target:o.target,name:o.name,nameZh:o.nameZh})}
+          if(o.progress===o.target){o.status='completed';emit('order.completed',{orderId:id,regionId:b.regionId,progress:o.progress,target:o.target,name:o.name,nameZh:o.nameZh,...(o.nameKey?{nameKey:o.nameKey}:{})})}
         }
       }
       b.status='settled';b.resultFingerprint=fp;
-      b.settlement={battleId,outcome,reward,contribution,appliedContestDelta,trustClass:result.trustClass,settledAt:new Date(this.clock()).toISOString(),tick:s.tick};
-      emit('battle.settled',{...b.settlement,playerId,playerName:p.name,playerNameZh:p.nameZh,factionId:p.factionId,regionId:b.regionId,templateId:b.templateId});
+      b.settlement={battleId,outcome,reward,contribution,appliedContestDelta,actorKind:p.actorKind,actionCycle:p.actionCycle,trustClass:result.trustClass,settledAt:new Date(this.clock()).toISOString(),tick:s.tick};
+      emit('battle.settled',{...b.settlement,playerId,playerName:p.name,playerNameZh:p.nameZh,...(p.nameKey?{playerNameKey:p.nameKey}:{}),factionId:p.factionId,regionId:b.regionId,templateId:b.templateId});
+      // Process the result's terminal rules before deciding whether the world advances.
+      ctx.drain();
+      if(actorKind==='human'&&this.clockMode==='action-driven'&&s.status==='active'&&!s.paused){
+        this.advanceOne(ctx);
+      }
       return b.settlement;
     });
   }
@@ -336,9 +355,9 @@ export class CampaignEngine{
   dashboard(playerId){
     const s=this.state,p=lookup(s.players,playerId,'Player');
     const visible=o=>!o.scope?.factionId||o.scope.factionId===p.factionId;
-    return clone({campaignId:s.campaignId,mapId:this.map.id,revision:s.revision,status:s.status,paused:s.paused,tick:s.tick,phase:s.flags.phase??1,outcome:s.outcome,
-      scenario:{id:this.scenario.id,name:this.scenario.name,nameZh:this.scenario.nameZh,tickSeconds:this.scenario.clock.tickSeconds,regionAliases:this.scenario.regionAliases??{}},
-      factions:this.scenario.factions,regions:s.regions,player:p,players:Object.values(s.players).map(({id,name,nameZh,factionId})=>({id,name,nameZh,factionId})),
+    return clone({campaignId:s.campaignId,mapId:this.map.id,revision:s.revision,status:s.status,paused:s.paused,tick:s.tick,clockMode:this.clockMode,phase:s.flags.phase??1,outcome:s.outcome,
+      scenario:{id:this.scenario.id,name:this.scenario.name,nameZh:this.scenario.nameZh,nameKey:this.scenario.nameKey,tickSeconds:this.scenario.clock.tickSeconds,regionAliases:this.scenario.regionAliases??{}},
+      factions:this.scenario.factions,regions:s.regions,player:p,players:Object.values(s.players).filter(p=>p.actorKind!=='virtual').map(({id,name,nameZh,nameKey,factionId})=>({id,name,nameZh,nameKey,factionId})),
       missions:Object.values(s.offers).filter(m=>m.factionId===p.factionId&&m.status==='open').map(m=>({...m,reward:this.templates[m.templateId].reward.win,contribution:this.templates[m.templateId].contribution.win,difficulty:this.templates[m.templateId].difficulty})),
       orders:Object.values(s.orders).filter(o=>o.status==='active'&&visible(o)).sort((a,b)=>b.priority-a.priority||a.id.localeCompare(b.id)),
       news:s.events.filter(e=>e.type==='news.published').slice(-10).reverse(),
