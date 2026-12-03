@@ -1,5 +1,7 @@
 # War Kernel V2 — 战线、任务、执行与结算
 
+> v0.0.18补充：启用可选director模块后，自动生成/调度及代理授权已实现，受信手动模拟仅供未启用director的实验包。新现状见 [DIRECTOR_V2.md](DIRECTOR_V2.md)。本页保留0.0.17战斗契约。
+
 OpenWDT-X v0.0.17
 上位设计：docs/design/v2.3/M03-War-Missions-and-Time.md
 依赖：docs/KERNEL_V2.md（组织、身份、事务基础）

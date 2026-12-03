@@ -1,3 +1,4 @@
+import {directorCommands,reconcileDirector,runDirector} from './director.mjs';
 import {warCommands,reconcileWar,beforeAdvance,grantRecoveryGrace} from './war.mjs';
 import {requireThat as check,shape,id,int,text,scalar,own,get,pair,RELATIONS,rankFor} from './model.mjs';
 
@@ -64,12 +65,14 @@ export function advance(ctx,n){
   ctx.s.tick++;
   for(const o of Object.values(ctx.s.invitations))if(o.status==='open'&&o.expiresAt<=ctx.s.tick){o.status='expired';ctx.emit('invitation.expired',{invitationId:o.id,actorId:o.actorId})}
   for(const a of Object.values(ctx.s.actors))if(a.kind==='human'&&a.status==='awaiting'&&a.recoveryUntil<=ctx.s.tick)out(ctx,a,'recovery_deadline');
-  reconcileWar(ctx);
-  ctx.emit('world.ticked',{tick:ctx.s.tick});ctx.drain()
+  reconcileWar(ctx);reconcileDirector(ctx);
+  ctx.emit('world.ticked',{tick:ctx.s.tick});ctx.drain();
+  runDirector(ctx)
  }
 }
 const registry={
  ...warCommands,
+ ...directorCommands,
  'camp.set_relation':{
   validate:a=>fields(a,{a:identifier,b:identifier,status:v=>choice(v,RELATIONS)}),
   execute:(ctx,a)=>{
@@ -258,6 +261,6 @@ export function execute(ctx,action,principal){
  for(const o of Object.values(ctx.s.invitations))if(o.status==='open'&&!eligible(ctx,ctx.s.actors[o.actorId],ctx.s.factions[o.factionId])){
   o.status='closed';ctx.emit('invitation.closed',{invitationId:o.id,actorId:o.actorId,reason:'eligibility_changed'})
  }
- reconcileWar(ctx);
+ reconcileWar(ctx);reconcileDirector(ctx);
  return value
 }

@@ -211,3 +211,24 @@
 - Next: generic candidate generation and autonomous/authorized proxy cycle scheduling.
   Keep all old Web, official scenario content, maps, and tactical adapters unchanged.
   No real external verification is implied by the generic source marker.
+
+
+## v0.0.18 — world director
+
+- Optional `definition.director` / manifest.files.director; requires war module.
+  See docs/DIRECTOR_V2.md. Do not hardcode official scenario or faction IDs.
+- Generate adjacent hostile fronts under domain, flag, cooldown and capacity policy.
+  Use existing Contest/Mission commands and drain rules after opening both offers.
+- Personal BOTs act only on explicit proxy.enqueue orders or real teammate deployments;
+  autonomous BOTs are separate behavior, not separate entities.
+  Reconcile queued authorization after every state change; same BOT cannot act twice
+  in a cycle. All simulations use the existing battle settlement path.
+- Enabled director exclusively owns simulated outcomes. No user-selected result.
+  Stable seed, actor/mission/cycle identity, bounded global/per-contest quotas,
+  interleaved reserved shares, immediate rule checks and atomic saves.
+- Offline inclination affects legal candidate weights only; faction strength and
+  BOT skill affect simulated outcome probability only. Cooperative cycles advance
+  via trusted world windows even without human results; no production timer/server.
+- Next: generic economy/arsenal ledger, bounded task contracts and reservations;
+  later facilities, governance, intelligence, V2 UI and finally official content.
+  VERA20K bridge and all legacy runtime/content remain untouched.

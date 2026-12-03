@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.0.18 — World Director V2
+
+- Optional JSON-driven adjacent front generation, automatic attack/defense offers, autonomous BOT scheduling, one-shot authorized proxy queue and deterministic outcomes.
+- Offline strategic inclination, skill/strength probability model, occupancy and bounded alternating allocation; atomic cycle persistence and immediate invalidation.
+- 28 new director tests, 75 V2 and 148 total. Neutral data lab; no official content changes or real external game execution. Legacy Web and tactical bridges unchanged.
+
 ## 0.0.17 — War Kernel V2
 
 - Optional data-driven V2 war definitions, contest ownership, mission targets, frozen battle requests, idempotent settlement, rank experience, recovery missions, pause and explicit time.

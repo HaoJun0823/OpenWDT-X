@@ -1,0 +1,74 @@
+{
+  "inspectActor": "pilot",
+  "steps": [
+    {
+      "command": {
+        "id": "intent",
+        "type": "actor.set_intent",
+        "args": {
+          "actorId": "pilot",
+          "kind": "attack"
+        }
+      },
+      "principal": {
+        "kind": "actor",
+        "actorId": "pilot"
+      }
+    },
+    {
+      "command": {
+        "id": "delegate",
+        "type": "proxy.enqueue",
+        "args": {
+          "actorId": "pilot",
+          "botId": "deputy",
+          "missionId": "attack-c",
+          "orderId": "first-order"
+        }
+      },
+      "principal": {
+        "kind": "actor",
+        "actorId": "pilot"
+      }
+    },
+    {
+      "command": {
+        "id": "wait-1",
+        "type": "world.wait",
+        "args": {
+          "actorId": "pilot"
+        }
+      },
+      "principal": {
+        "kind": "actor",
+        "actorId": "pilot"
+      }
+    },
+    {
+      "command": {
+        "id": "wait-2",
+        "type": "world.wait",
+        "args": {
+          "actorId": "pilot"
+        }
+      },
+      "principal": {
+        "kind": "actor",
+        "actorId": "pilot"
+      }
+    },
+    {
+      "command": {
+        "id": "wait-3",
+        "type": "world.wait",
+        "args": {
+          "actorId": "pilot"
+        }
+      },
+      "principal": {
+        "kind": "actor",
+        "actorId": "pilot"
+      }
+    }
+  ]
+}

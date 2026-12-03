@@ -114,7 +114,7 @@ function closeMission(ctx,m,status,reason){
 }
 function closeContest(ctx,c,reason){
  if(c.status!=='open')return;
- c.status='closed';c.reason=reason;
+ c.status='closed';c.reason=reason;c.closedAt=ctx.s.tick;
  ctx.emit('contest.closed',{contestId:c.id,regionId:c.regionId,reason,progress:c.progress,target:c.target})
 }
 function cancel(ctx,b,status,reason){
@@ -262,6 +262,33 @@ function settle(ctx,b,result){
 }
 function resultFields(a){fields(a,{battleId:identifier,requestDigest:hash,source:v=>choice(v,['mock','external','simulated']),outcome:v=>choice(v,outcomes)})}
 
+
+// Read-only eligibility used by both proxy orders and the autonomous scheduler.
+export function missionEligible(ctx,missionId,actorId){
+ const m=ctx.s.war?.missions[missionId];return !!m&&eligible(ctx,m,ctx.s.actors[actorId])
+}
+export function simulationIndex(ctx){
+ const {s,w}=ctx,battles=Object.values(s.war.battles),busy=new Set(),byContest=new Map();
+ let runningHuman=false,runs=0;
+ for(const b of battles){
+  if(active(b)){
+   for(const k of [b.actorId,...b.teammates])busy.add(k);
+   if(s.actors[b.actorId].kind==='human')runningHuman=true
+  }
+  if(b.source==='simulated'&&b.startedTick===s.tick){
+   runs++;
+   const t=s.war.missions[b.missionId].target;
+   if(t.kind==='contest')byContest.set(t.contestId,(byContest.get(t.contestId)??0)+1)
+  }
+ }
+ return {busy,byContest,blocked:battles.length>=w.limits.records||runs>=w.limits.simulationsPerTick||s.mode==='solo'&&runningHuman}
+}
+export function simulationAvailable(ctx,actorId,missionId,index=simulationIndex(ctx)){
+ const {s,w}=ctx,a=s.actors[actorId],m=s.war.missions[missionId];
+ if(index.blocked||!a||a.kind!=='bot'||s.status!=='active'||s.war.paused||s.war.pendingAdvance||index.busy.has(actorId)||(own(s.war.botUsedThrough,actorId)&&s.war.botUsedThrough[actorId]>=s.tick)||!missionEligible(ctx,missionId,actorId))return false;
+ return m.target.kind!=='contest'||(index.byContest.get(m.target.contestId)??0)<w.limits.simulationsPerContest
+}
+export function missionCategory(m){return m.target.kind==='contest'?m.target.side:m.target.kind}
 export const warCommands={
  'contest.open':{validate:a=>fields(a,{contestId:identifier,regionId:identifier,attackerFactionId:identifier,target:amount,progress:v=>check(int(v,0,1e6),'Invalid progress'),ttl:amount}),
  execute:(ctx,a)=>{
@@ -291,7 +318,7 @@ export const warCommands={
  'battle.settle':{rule:false,finished:true,validate:resultFields,execute:(ctx,a)=>{
   policy(ctx);const b=get(ctx.s.war.battles,a.battleId,'Battle');check(b.source!=='simulated','Use simulation command');
   const fresh=settle(ctx,b,a);
-  if(fresh){ctx.drain();if(ctx.s.status==='active'&&ctx.s.mode==='solo'){if(ctx.s.war.paused)ctx.s.war.pendingAdvance=true;else ctx.advance(1)}}
+  if(fresh){if(b.settlement.worldApplied)ctx.notePlayerIntent(b.actorId,b.missionId);ctx.drain();if(ctx.s.status==='active'&&ctx.s.mode==='solo'){if(ctx.s.war.paused)ctx.s.war.pendingAdvance=true;else ctx.advance(1)}}
   return clone(b.settlement)
  }},
  'battle.abort':{actor:true,rule:false,finished:true,validate:a=>fields(a,{actorId:identifier,battleId:identifier,reason:v=>choice(v,['canceled','error'])}),
@@ -299,6 +326,7 @@ export const warCommands={
  'battle.simulate':{rule:false,validate:a=>fields(a,{actorId:identifier,battleId:identifier,missionId:identifier,outcome:v=>choice(v,outcomes)}),
  execute:(ctx,a)=>{
   const w=policy(ctx),{s}=ctx,m=get(s.war.missions,a.missionId,'Mission'),actor=get(s.actors,a.actorId,'Actor');
+  check(!ctx.d||ctx.directing===true,'Director owns simulated results','FORBIDDEN');
   check(actor.kind==='bot','Simulation requires BOT');check(!Object.values(s.war.battles).some(b=>active(b)&&s.mode==='solo'&&s.actors[b.actorId].kind==='human'),'Solo battle in progress','CONFLICT');
   const runs=Object.values(s.war.battles).filter(b=>b.source==='simulated'&&b.startedTick===s.tick);
   check(runs.length<w.limits.simulationsPerTick&&(m.target.kind!=='contest'||runs.filter(b=>s.war.missions[b.missionId].target.contestId===m.target.contestId).length<w.limits.simulationsPerContest),'Simulation budget reached','CONFLICT');
