@@ -1,0 +1,20 @@
+[
+  {
+    "id": "frontline",
+    "adapterId": "mock",
+    "difficulty": "standard",
+    "reward": {
+      "win": 120,
+      "loss": 20,
+      "draw": 40
+    },
+    "contribution": {
+      "win": 1,
+      "loss": 0,
+      "draw": 0
+    },
+    "objectives": [
+      "victory"
+    ]
+  }
+]

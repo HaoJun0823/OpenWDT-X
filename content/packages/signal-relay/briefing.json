@@ -1,0 +1,10 @@
+{
+  "tagKey": "scenario.signal-relay.briefing.tag",
+  "summaryKey": "scenario.signal-relay.briefing.summary",
+  "backgroundKey": "scenario.signal-relay.briefing.background",
+  "completionKey": "scenario.signal-relay.briefing.completion",
+  "factionDescriptionKeys": {
+    "aegis": "scenario.signal-relay.briefing.faction.aegis",
+    "vanguard": "scenario.signal-relay.briefing.faction.vanguard"
+  }
+}

@@ -58,3 +58,8 @@ See PERFORMANCE.md. The active map uses SVG tile culling and progressive vector 
 ## v0.0.9 superseding baseline
 
 See ROADMAP.md and VERA20K_ADAPTER.md for anonymous war-zone presentation and experimental real-game execution contract. All v007/v008 map/scenario/save versions remain compatible.
+
+
+## v0.0.10 superseding content architecture
+
+See SCENARIO_PACKAGES.md and FRONTEND_HANDOFF.md. Package discovery replaces the central runtime catalog; package-owned nodes overlay shared geometry. Web library/briefings and the short two-phase exercise are implemented. VERA20K adapter/core settlement code is unchanged.

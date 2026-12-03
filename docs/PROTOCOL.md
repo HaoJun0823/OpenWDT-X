@@ -130,3 +130,16 @@ battle. `GET /api/battles/:id/vera-status` reports preparation, running,
 settled, aborted or error. The authoritative result is read from the game
 directory, never from request-body outcome fields. Dashboard adds
 executionBackend and runtimeBattle. Local-only trust; no public auth.
+
+
+## v0.0.10 additions
+
+Scenario packages are discovered under `content/packages/<id>/manifest.json`.
+`GET /api/scenarios` returns the presentation library and rule-derived opening
+fronts. `/api/planets` retains legacy preset selection and adds package metadata,
+planet and effective execution backend. Package-owned site definitions overlay
+shared immutable map geometry. `atlas=009` uses the selected preset's site
+definitions while retaining common tile geometry and URLs. Global locale
+responses merge strictly namespaced package catalogs. Full-map tooling payloads
+are lazy and bounded. Existing preset IDs, map versions and save filenames
+remain unchanged. See SCENARIO_PACKAGES.md and FRONTEND_HANDOFF.md.

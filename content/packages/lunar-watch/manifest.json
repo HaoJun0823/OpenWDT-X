@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "id": "lunar-watch",
+  "packageVersion": "1.0.0",
+  "map": "maps/moon/planet.json",
+  "themeId": "command-default",
+  "sortOrder": 20,
+  "icon": "orbit",
+  "variants": [
+    {
+      "id": "moon",
+      "mode": "solo",
+      "default": false
+    }
+  ],
+  "files": {
+    "world": "world.json",
+    "actors": "actors.json",
+    "missions": "missions.json",
+    "rules": "rules.json",
+    "nodes": "nodes.json",
+    "briefing": "briefing.json",
+    "locales": {
+      "en": "locales/en.json",
+      "zh-CN": "locales/zh-CN.json"
+    }
+  }
+}

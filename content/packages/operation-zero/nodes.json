@@ -1,0 +1,336 @@
+{
+  "sites": [
+    {
+      "id": "los-angeles",
+      "name": "Strategic node 01",
+      "nameZh": "战略节点 01",
+      "type": "strategic-node",
+      "lat": 34.05,
+      "lon": -118.24,
+      "regionId": "geo-g33-013-l"
+    },
+    {
+      "id": "new-york",
+      "name": "Strategic node 02",
+      "nameZh": "战略节点 02",
+      "type": "strategic-node",
+      "lat": 40.71,
+      "lon": -74.01,
+      "regionId": "geo-g34-021-l"
+    },
+    {
+      "id": "chicago",
+      "name": "Strategic node 03",
+      "nameZh": "战略节点 03",
+      "type": "strategic-node",
+      "lat": 41.88,
+      "lon": -87.63,
+      "regionId": "geo-g35-017-l"
+    },
+    {
+      "id": "mexico-city",
+      "name": "Strategic node 04",
+      "nameZh": "战略节点 04",
+      "type": "strategic-node",
+      "lat": 19.43,
+      "lon": -99.13,
+      "regionId": "geo-g29-020-l"
+    },
+    {
+      "id": "sao-paulo",
+      "name": "Strategic node 05",
+      "nameZh": "战略节点 05",
+      "type": "strategic-node",
+      "lat": -23.55,
+      "lon": -46.63,
+      "regionId": "geo-g17-032-l"
+    },
+    {
+      "id": "buenos-aires",
+      "name": "Strategic node 06",
+      "nameZh": "战略节点 06",
+      "type": "strategic-node",
+      "lat": -34.6,
+      "lon": -58.38,
+      "regionId": "geo-g14-026-l"
+    },
+    {
+      "id": "london",
+      "name": "Strategic node 07",
+      "nameZh": "战略节点 07",
+      "type": "strategic-node",
+      "lat": 51.51,
+      "lon": -0.13,
+      "regionId": "geo-g37-030-0l"
+    },
+    {
+      "id": "paris",
+      "name": "Strategic node 08",
+      "nameZh": "战略节点 08",
+      "type": "strategic-node",
+      "lat": 48.86,
+      "lon": 2.35,
+      "regionId": "geo-g37-030-3l"
+    },
+    {
+      "id": "berlin",
+      "name": "Strategic node 09",
+      "nameZh": "战略节点 09",
+      "type": "strategic-node",
+      "lat": 52.52,
+      "lon": 13.4,
+      "regionId": "geo-g38-030-l"
+    },
+    {
+      "id": "moscow",
+      "name": "Strategic node 10",
+      "nameZh": "战略节点 10",
+      "type": "strategic-node",
+      "lat": 55.76,
+      "lon": 37.62,
+      "regionId": "geo-g38-033-l"
+    },
+    {
+      "id": "cairo",
+      "name": "Strategic node 11",
+      "nameZh": "战略节点 11",
+      "type": "strategic-node",
+      "lat": 30.04,
+      "lon": 31.24,
+      "regionId": "geo-g32-048-l"
+    },
+    {
+      "id": "nairobi",
+      "name": "Strategic node 12",
+      "nameZh": "战略节点 12",
+      "type": "strategic-node",
+      "lat": -1.29,
+      "lon": 36.82,
+      "regionId": "geo-g23-057-l"
+    },
+    {
+      "id": "cape-town",
+      "name": "Strategic node 13",
+      "nameZh": "战略节点 13",
+      "type": "strategic-node",
+      "lat": -33.93,
+      "lon": 18.42,
+      "regionId": "geo-g14-042-l"
+    },
+    {
+      "id": "istanbul",
+      "name": "Strategic node 14",
+      "nameZh": "战略节点 14",
+      "type": "strategic-node",
+      "lat": 41.01,
+      "lon": 28.98,
+      "regionId": "geo-g34-042-l"
+    },
+    {
+      "id": "mumbai",
+      "name": "Strategic node 15",
+      "nameZh": "战略节点 15",
+      "type": "strategic-node",
+      "lat": 19.08,
+      "lon": 72.88,
+      "regionId": "geo-g29-063-l"
+    },
+    {
+      "id": "beijing",
+      "name": "Strategic node 16",
+      "nameZh": "战略节点 16",
+      "type": "strategic-node",
+      "lat": 39.9,
+      "lon": 116.41,
+      "regionId": "geo-g34-060-l"
+    },
+    {
+      "id": "shanghai",
+      "name": "Strategic node 17",
+      "nameZh": "战略节点 17",
+      "type": "strategic-node",
+      "lat": 31.23,
+      "lon": 121.47,
+      "regionId": "geo-g32-068-l"
+    },
+    {
+      "id": "taipei",
+      "name": "Strategic node 18",
+      "nameZh": "战略节点 18",
+      "type": "strategic-node",
+      "lat": 25.03,
+      "lon": 121.57,
+      "regionId": "geo-i0062"
+    },
+    {
+      "id": "tokyo",
+      "name": "Strategic node 19",
+      "nameZh": "战略节点 19",
+      "type": "strategic-node",
+      "lat": 35.68,
+      "lon": 139.69,
+      "regionId": "geo-g33-069-l"
+    },
+    {
+      "id": "singapore",
+      "name": "Strategic node 20",
+      "nameZh": "战略节点 20",
+      "type": "strategic-node",
+      "lat": 1.35,
+      "lon": 103.82,
+      "regionId": "geo-g24-075-l"
+    },
+    {
+      "id": "sydney",
+      "name": "Strategic node 21",
+      "nameZh": "战略节点 21",
+      "type": "strategic-node",
+      "lat": -33.87,
+      "lon": 151.21,
+      "regionId": "geo-g14-071-l"
+    },
+    {
+      "id": "auckland",
+      "name": "Strategic node 22",
+      "nameZh": "战略节点 22",
+      "type": "strategic-node",
+      "lat": -36.85,
+      "lon": 174.76,
+      "regionId": "geo-g14-076-l"
+    }
+  ],
+  "bonuses": {
+    "los-angeles": [
+      {
+        "type": "strategic.capacity",
+        "value": 1
+      }
+    ],
+    "new-york": [
+      {
+        "type": "strategic.capacity",
+        "value": 1
+      }
+    ],
+    "chicago": [
+      {
+        "type": "strategic.capacity",
+        "value": 1
+      }
+    ],
+    "mexico-city": [
+      {
+        "type": "strategic.capacity",
+        "value": 1
+      }
+    ],
+    "sao-paulo": [
+      {
+        "type": "strategic.capacity",
+        "value": 1
+      }
+    ],
+    "buenos-aires": [
+      {
+        "type": "strategic.capacity",
+        "value": 1
+      }
+    ],
+    "london": [
+      {
+        "type": "strategic.capacity",
+        "value": 1
+      }
+    ],
+    "paris": [
+      {
+        "type": "strategic.capacity",
+        "value": 1
+      }
+    ],
+    "berlin": [
+      {
+        "type": "strategic.capacity",
+        "value": 1
+      }
+    ],
+    "moscow": [
+      {
+        "type": "strategic.capacity",
+        "value": 1
+      }
+    ],
+    "cairo": [
+      {
+        "type": "strategic.capacity",
+        "value": 1
+      }
+    ],
+    "nairobi": [
+      {
+        "type": "strategic.capacity",
+        "value": 1
+      }
+    ],
+    "cape-town": [
+      {
+        "type": "strategic.capacity",
+        "value": 1
+      }
+    ],
+    "istanbul": [
+      {
+        "type": "strategic.capacity",
+        "value": 1
+      }
+    ],
+    "mumbai": [
+      {
+        "type": "strategic.capacity",
+        "value": 1
+      }
+    ],
+    "beijing": [
+      {
+        "type": "strategic.capacity",
+        "value": 1
+      }
+    ],
+    "shanghai": [
+      {
+        "type": "strategic.capacity",
+        "value": 1
+      }
+    ],
+    "taipei": [
+      {
+        "type": "strategic.capacity",
+        "value": 1
+      }
+    ],
+    "tokyo": [
+      {
+        "type": "strategic.capacity",
+        "value": 1
+      }
+    ],
+    "singapore": [
+      {
+        "type": "strategic.capacity",
+        "value": 1
+      }
+    ],
+    "sydney": [
+      {
+        "type": "strategic.capacity",
+        "value": 1
+      }
+    ],
+    "auckland": [
+      {
+        "type": "strategic.capacity",
+        "value": 1
+      }
+    ]
+  }
+}

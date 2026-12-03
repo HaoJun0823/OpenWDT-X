@@ -1,0 +1,527 @@
+[
+  {
+    "id": "initial-fronts",
+    "trigger": {
+      "event": "campaign.started"
+    },
+    "when": {
+      "all": []
+    },
+    "policy": "once",
+    "priority": 0,
+    "commands": [
+      {
+        "type": "contest.open",
+        "args": {
+          "regionId": "geo-g32-068-l",
+          "contestId": "front-east",
+          "attackerFactionId": "aegis",
+          "target": 30,
+          "initialProgress": 0
+        }
+      },
+      {
+        "type": "mission.publish",
+        "args": {
+          "offerId": "east-vanguard",
+          "templateId": "frontline",
+          "regionId": "geo-g32-068-l",
+          "contestId": "front-east",
+          "factionId": "vanguard",
+          "expiresAtTick": 24,
+          "name": "Defend Signal Core",
+          "nameZh": "保卫信标核心",
+          "nameKey": "scenario.signal-relay.initial-fronts.6.name"
+        }
+      },
+      {
+        "type": "mission.publish",
+        "args": {
+          "offerId": "east-aegis",
+          "templateId": "frontline",
+          "regionId": "geo-g32-068-l",
+          "contestId": "front-east",
+          "factionId": "aegis",
+          "expiresAtTick": 24,
+          "name": "Assault Signal Core",
+          "nameZh": "进攻信标核心",
+          "nameKey": "scenario.signal-relay.initial-fronts.7.name"
+        }
+      },
+      {
+        "type": "order.publish",
+        "args": {
+          "orderId": "hold-east",
+          "scope": {
+            "factionId": "vanguard"
+          },
+          "contestId": "front-east",
+          "criteria": {
+            "metric": "wins",
+            "regionIds": [
+              "geo-g32-068-l"
+            ],
+            "templateIds": [
+              "frontline"
+            ]
+          },
+          "target": 2,
+          "expiresAtTick": 24,
+          "priority": 10,
+          "name": "Hold Signal Core",
+          "nameZh": "守住信标核心",
+          "nameKey": "scenario.signal-relay.initial-fronts.8.name"
+        }
+      },
+      {
+        "type": "news.publish",
+        "args": {
+          "text": "HQ // Signal core: operations authorized.",
+          "textZh": "总部通报 // 信标核心行动已获授权。",
+          "priority": "high",
+          "regionId": "geo-g32-068-l",
+          "messageKey": "scenario.signal-relay.initial-fronts.9.news"
+        }
+      },
+      {
+        "type": "news.publish",
+        "args": {
+          "text": "SIGNAL RELAY // Commanders, report to the global operations network.",
+          "textZh": "信标行动 // 全体指挥官向全球行动网络报到。",
+          "priority": "high",
+          "messageKey": "scenario.signal-relay.initial-fronts.15.news"
+        }
+      }
+    ]
+  },
+  {
+    "id": "hold-east",
+    "trigger": {
+      "event": "order.completed"
+    },
+    "when": {
+      "all": [
+        {
+          "path": "event.orderId",
+          "op": "eq",
+          "value": "hold-east"
+        },
+        {
+          "path": "state.regions.geo-g32-068-l.contest.id",
+          "op": "eq",
+          "value": "front-east"
+        }
+      ]
+    },
+    "policy": "once",
+    "priority": 0,
+    "commands": [
+      {
+        "type": "contest.close",
+        "args": {
+          "regionId": "geo-g32-068-l",
+          "contestId": "front-east",
+          "reason": "defense-success"
+        }
+      },
+      {
+        "type": "news.publish",
+        "args": {
+          "text": "HQ // Signal core defended.",
+          "textZh": "总部通报 // 信标核心防御成功。",
+          "priority": "high",
+          "regionId": "geo-g32-068-l",
+          "messageKey": "scenario.signal-relay.hold-east.1.news"
+        }
+      }
+    ]
+  },
+  {
+    "id": "capture-east",
+    "trigger": {
+      "event": "region.captured"
+    },
+    "when": {
+      "all": [
+        {
+          "path": "event.contestId",
+          "op": "eq",
+          "value": "front-east"
+        }
+      ]
+    },
+    "policy": "once",
+    "priority": 0,
+    "commands": [
+      {
+        "type": "news.publish",
+        "args": {
+          "text": "HQ // Signal core has changed hands. Strategic core bonuses have been reassigned.",
+          "textZh": "总部通报 // 信标核心地块易主，战略核心加成已重新分配。",
+          "priority": "high",
+          "regionId": "geo-g32-068-l",
+          "messageKey": "scenario.signal-relay.capture-east.0.news"
+        }
+      }
+    ]
+  },
+  {
+    "id": "resolved-east",
+    "trigger": {
+      "event": "contest.closed"
+    },
+    "when": {
+      "all": [
+        {
+          "path": "event.contestId",
+          "op": "eq",
+          "value": "front-east"
+        }
+      ]
+    },
+    "policy": "once",
+    "priority": 0,
+    "commands": [
+      {
+        "type": "flag.set",
+        "args": {
+          "key": "resolved-east",
+          "value": true
+        }
+      }
+    ]
+  },
+  {
+    "id": "pressure-reserve",
+    "trigger": {
+      "event": "world.ticked",
+      "everyTicks": 2
+    },
+    "when": {
+      "all": [
+        {
+          "path": "state.regions.geo-g16-077-l.contest.id",
+          "op": "eq",
+          "value": "front-reserve"
+        }
+      ]
+    },
+    "policy": "per_event",
+    "priority": 0,
+    "commands": [
+      {
+        "type": "contest.adjust",
+        "args": {
+          "regionId": "geo-g16-077-l",
+          "contestId": "front-reserve",
+          "delta": 2
+        }
+      }
+    ]
+  },
+  {
+    "id": "hold-reserve",
+    "trigger": {
+      "event": "order.completed"
+    },
+    "when": {
+      "all": [
+        {
+          "path": "event.orderId",
+          "op": "eq",
+          "value": "hold-reserve"
+        },
+        {
+          "path": "state.regions.geo-g16-077-l.contest.id",
+          "op": "eq",
+          "value": "front-reserve"
+        }
+      ]
+    },
+    "policy": "once",
+    "priority": 0,
+    "commands": [
+      {
+        "type": "contest.close",
+        "args": {
+          "regionId": "geo-g16-077-l",
+          "contestId": "front-reserve",
+          "reason": "defense-success"
+        }
+      },
+      {
+        "type": "news.publish",
+        "args": {
+          "text": "VICTORY // Relay Guard has held against the assault.",
+          "textZh": "胜利通报 // 中继防线成功抵御进攻。",
+          "priority": "high",
+          "regionId": "geo-g16-077-l",
+          "messageKey": "scenario.signal-relay.hold-reserve.1.news"
+        }
+      }
+    ]
+  },
+  {
+    "id": "capture-reserve",
+    "trigger": {
+      "event": "region.captured"
+    },
+    "when": {
+      "all": [
+        {
+          "path": "event.contestId",
+          "op": "eq",
+          "value": "front-reserve"
+        }
+      ]
+    },
+    "policy": "once",
+    "priority": 0,
+    "commands": [
+      {
+        "type": "news.publish",
+        "args": {
+          "text": "FRONT UPDATE // Control of Relay Guard has changed.",
+          "textZh": "战线通报 // 中继防线控制权已发生变化。",
+          "priority": "high",
+          "regionId": "geo-g16-077-l",
+          "messageKey": "scenario.signal-relay.capture-reserve.0.news"
+        }
+      }
+    ]
+  },
+  {
+    "id": "resolved-reserve",
+    "trigger": {
+      "event": "contest.closed"
+    },
+    "when": {
+      "all": [
+        {
+          "path": "event.contestId",
+          "op": "eq",
+          "value": "front-reserve"
+        }
+      ]
+    },
+    "policy": "once",
+    "priority": 0,
+    "commands": [
+      {
+        "type": "flag.set",
+        "args": {
+          "key": "resolved-reserve",
+          "value": true
+        }
+      }
+    ]
+  },
+  {
+    "id": "activate-reserve",
+    "trigger": {
+      "event": "flag.changed"
+    },
+    "when": {
+      "all": [
+        {
+          "path": "event.key",
+          "op": "eq",
+          "value": "resolved-east"
+        },
+        {
+          "path": "event.value",
+          "op": "eq",
+          "value": true
+        }
+      ]
+    },
+    "policy": "once",
+    "priority": 10,
+    "commands": [
+      {
+        "type": "flag.set",
+        "args": {
+          "key": "phase",
+          "value": 2
+        }
+      },
+      {
+        "type": "contest.open",
+        "args": {
+          "regionId": "geo-g16-077-l",
+          "contestId": "front-reserve",
+          "attackerFactionId": "vanguard",
+          "target": 50,
+          "initialProgress": 20
+        }
+      },
+      {
+        "type": "mission.publish",
+        "args": {
+          "offerId": "reserve-aegis",
+          "templateId": "frontline",
+          "regionId": "geo-g16-077-l",
+          "contestId": "front-reserve",
+          "factionId": "aegis",
+          "expiresAtTick": 48,
+          "name": "Defend Relay Guard",
+          "nameZh": "保卫中继防线",
+          "nameKey": "scenario.signal-relay.activate-reserve.2.name"
+        }
+      },
+      {
+        "type": "mission.publish",
+        "args": {
+          "offerId": "reserve-vanguard",
+          "templateId": "frontline",
+          "regionId": "geo-g16-077-l",
+          "contestId": "front-reserve",
+          "factionId": "vanguard",
+          "expiresAtTick": 48,
+          "name": "Assault Relay Guard",
+          "nameZh": "进攻中继防线",
+          "nameKey": "scenario.signal-relay.activate-reserve.3.name"
+        }
+      },
+      {
+        "type": "order.publish",
+        "args": {
+          "orderId": "hold-reserve",
+          "scope": {
+            "factionId": "aegis"
+          },
+          "contestId": "front-reserve",
+          "criteria": {
+            "metric": "wins",
+            "regionIds": [
+              "geo-g16-077-l"
+            ],
+            "templateIds": [
+              "frontline"
+            ]
+          },
+          "target": 2,
+          "expiresAtTick": 48,
+          "priority": 40,
+          "name": "Hold Relay Guard",
+          "nameZh": "守住中继防线",
+          "nameKey": "scenario.signal-relay.activate-reserve.4.name"
+        }
+      },
+      {
+        "type": "news.publish",
+        "args": {
+          "text": "HQ // Relay Guard: operations authorized.",
+          "textZh": "总部通报 // 中继防线：作战行动已获授权。",
+          "priority": "high",
+          "regionId": "geo-g16-077-l",
+          "messageKey": "scenario.signal-relay.activate-reserve.5.news"
+        }
+      }
+    ]
+  },
+  {
+    "id": "campaign-end",
+    "trigger": {
+      "event": "flag.changed"
+    },
+    "when": {
+      "all": [
+        {
+          "path": "state.flags.resolved-east",
+          "op": "eq",
+          "value": true
+        },
+        {
+          "path": "state.flags.resolved-reserve",
+          "op": "eq",
+          "value": true
+        }
+      ]
+    },
+    "policy": "once",
+    "priority": -10,
+    "commands": [
+      {
+        "type": "news.publish",
+        "args": {
+          "text": "SIGNAL RELAY // All fronts resolved. Campaign archive available.",
+          "textZh": "信标行动 // 所有战线已结算，战役档案已开放。",
+          "priority": "high",
+          "messageKey": "scenario.signal-relay.campaign-end.0.news"
+        }
+      },
+      {
+        "type": "campaign.finish",
+        "args": {
+          "outcome": "completed",
+          "reason": "all-fronts-resolved"
+        }
+      }
+    ]
+  },
+  {
+    "id": "deadline-east",
+    "trigger": {
+      "event": "world.ticked"
+    },
+    "when": {
+      "all": [
+        {
+          "path": "state.regions.geo-g32-068-l.contest.id",
+          "op": "eq",
+          "value": "front-east"
+        },
+        {
+          "path": "event.tick",
+          "op": "gte",
+          "value": 120
+        }
+      ]
+    },
+    "policy": "once",
+    "priority": 5,
+    "commands": [
+      {
+        "type": "contest.close",
+        "args": {
+          "regionId": "geo-g32-068-l",
+          "contestId": "front-east",
+          "reason": "deadline"
+        }
+      }
+    ]
+  },
+  {
+    "id": "deadline-reserve",
+    "trigger": {
+      "event": "world.ticked"
+    },
+    "when": {
+      "all": [
+        {
+          "path": "state.regions.geo-g16-077-l.contest.id",
+          "op": "eq",
+          "value": "front-reserve"
+        },
+        {
+          "path": "event.tick",
+          "op": "gte",
+          "value": 240
+        }
+      ]
+    },
+    "policy": "once",
+    "priority": 5,
+    "commands": [
+      {
+        "type": "contest.close",
+        "args": {
+          "regionId": "geo-g16-077-l",
+          "contestId": "front-reserve",
+          "reason": "deadline"
+        }
+      }
+    ]
+  }
+]

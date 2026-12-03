@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>OpenWDT-X — Strategic Command</title>
-<link rel="stylesheet" href="/style.css?v=009">
+<link rel="stylesheet" href="/style.css?v=010">
 </head>
 <body>
 <main id="frontScreen" class="front-screen" aria-label="Main menu">
   <div class="front-grid" aria-hidden="true"></div>
-  <header class="front-header"><div class="brand"><span class="signal"></span> OPENWDT-X</div><span class="micro dim">V 0.0.9 / COMMAND NETWORK</span><select id="frontLanguage" aria-label="Language"><option value="en">English</option><option value="zh">简体中文</option></select></header>
+  <header class="front-header"><div class="brand"><span class="signal"></span> OPENWDT-X</div><span class="micro dim">V 0.0.10 / COMMAND NETWORK</span><select id="frontLanguage" aria-label="Language"><option value="en">English</option><option value="zh">简体中文</option></select></header>
   <div class="front-layout">
     <aside class="front-nav">
       <div class="front-kicker micro accent">WORLD DOMINATION TOUR / X</div>
@@ -26,8 +26,8 @@
         <div class="micro accent">01 / <span data-t="singlePlayer">SINGLE PLAYER</span></div>
         <h2 data-t="selectCampaign">SELECT CAMPAIGN</h2>
         <p class="dim" data-t="soloIntro">Choose a scenario. Your successful operations move the war forward.</p>
-        <div id="scenarioCards" class="scenario-cards"></div>
-        <div class="front-summary" id="frontSummary"></div>
+        <div id="scenarioCards" class="scenario-cards" aria-label="Installed scenario packages"></div>
+        <div class="front-summary" id="frontSummary" aria-live="polite"></div>
         <div class="front-actions"><button id="enterCampaign" class="primary-action" disabled data-t="enterCampaign">ENTER CAMPAIGN</button><button id="newCampaign" disabled data-t="reset">START NEW CAMPAIGN</button></div>
       </div>
       <div class="front-section" id="frontOnline" hidden>
@@ -35,7 +35,7 @@
         <h2 data-t="sharedWorld">SHARED WORLD</h2>
         <p class="dim" data-t="onlineIntro">Asynchronous faction warfare · PvE / PvP</p>
         <div class="front-notice"><div class="micro accent" data-t="notConnected">NOT CONNECTED</div><p data-t="onlineUnavailable">The public campaign service and online authentication are not implemented yet.</p><button disabled data-t="connectServer">CONNECT TO SERVER</button></div>
-        <div class="front-notice"><strong data-t="localCoopTest">LOCAL CO-OP TEST</strong><p class="dim" data-t="localCoopNote">Test normal 1× contributions against the local development server. This is not an online game.</p><button id="enterCoop" disabled data-t="enterLocalTest">ENTER LOCAL TEST</button></div>
+        <div class="front-notice"><strong data-t="localCoopTest">LOCAL CO-OP TEST</strong><p class="dim" data-t="localCoopNote">Test normal 1× contributions against the local development server. This is not an online game.</p><label class="form-label" for="coopScenario" data-t="selectCampaign">SELECT CAMPAIGN</label><select id="coopScenario"></select><p id="coopSummary" class="tiny dim"></p><button id="enterCoop" disabled data-t="enterLocalTest">ENTER LOCAL TEST</button></div>
       </div>
       <div class="front-section" id="frontSettings" hidden>
         <div class="micro accent">03 / <span data-t="settings">SETTINGS</span></div>
@@ -60,7 +60,7 @@
 <div id="shell" hidden>
   <div class="ambient" aria-hidden="true"></div>
   <section class="panel player" aria-label="Player">
-    <div class="panel-top"><span class="brand"><span class="signal"></span> OPENWDT-X</span><span class="micro">V 0.0.9</span></div>
+    <div class="panel-top"><span class="brand"><span class="signal"></span> OPENWDT-X</span><span class="micro">V 0.0.10</span></div>
     <div class="profile">
       <svg viewBox="0 0 48 48" class="emblem" aria-hidden="true"><path d="M24 3 43 14v20L24 45 5 34V14Z M15 20l-5-7-3 8 7 6m19-7 5-7 3 8-7 6M15 24q9-9 18 0v7H15zM15 31l-5 5m11-5v7m6-7v7m6-7 5 5" fill="none" stroke="currentColor" stroke-width="1.35"/></svg>
       <div><strong id="callsign">CONNECTING</strong><small id="faction">—</small></div>
@@ -135,11 +135,15 @@
     <label class="form-label" for="languageSelect" data-t="language">LANGUAGE</label><select id="languageSelect"><option value="en">English</option><option value="zh">简体中文</option></select>
     <div class="form-label" data-t="clockControl">WORLD CLOCK · LOCAL OWNER</div>
     <div class="button-row"><button id="pauseButton" data-t="pause">PAUSE</button><button id="resumeButton" data-t="resume">RESUME</button><button id="advanceButton" data-t="advance">+ 1 TICK</button></div>
-    <button id="refreshButton" data-t="refresh">REFRESH WORLD</button>
+    <button id="campaignBriefingButton" data-t="campaignBriefing">CAMPAIGN BRIEFING</button><button id="refreshButton" data-t="refresh">REFRESH WORLD</button>
     <button id="consoleButton" data-t="console">WORLD COMMAND CONSOLE</button>
     <button id="returnFront" data-t="returnMain">RETURN TO MAIN MENU</button>
     <p class="tiny dim" data-t="demoNote">Local prototype. Simulated battles only. No LLM, no public authentication, no real-game integration yet.</p>
   </div>
+</dialog>
+<dialog id="campaignBriefingDialog" class="modal wide">
+  <div class="modal-head"><span class="eyebrow" data-t="campaignBriefing">CAMPAIGN BRIEFING</span><button class="plain close" data-close="campaignBriefingDialog" aria-label="Close">×</button></div>
+  <div class="modal-body package-briefing" id="campaignBriefingBody"></div>
 </dialog>
 <dialog id="missionDialog" class="modal">
   <div class="modal-head"><span class="eyebrow" data-t="briefing">OPERATION BRIEFING</span><button class="plain close" data-close="missionDialog" aria-label="Close">×</button></div>
@@ -176,6 +180,6 @@
     <button id="executeCommand" data-t="execute">EXECUTE COMMAND</button><pre id="commandOutput"></pre>
   </div>
 </dialog>
-<script type="module" src="/app.mjs?v=009"></script>
+<script type="module" src="/app.mjs?v=010"></script>
 </body>
 </html>

@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.0.10 — Scenario Packages
+
+- Auto-discovered independent JSON scenario packages, namespaced locales, package-owned nodes and shared geometry.
+- Package-driven Web campaign library, briefing, recommended theme and mode selection.
+- Add Signal Relay short exercise with two fronts and two nodes; five-win route verified.
+- Keep v009 VERA20K adapter and engine unchanged; preserve old saves and map topology.
+- 51 tests, 339 localized keys; authoring and adapter handoff documentation.
+
 ## 0.0.9 — War Zones & Tactical Bridge
 
 - Anonymous strategic map symbols, generic war-zone/node labels and independent land/water layers.

@@ -1,0 +1,10 @@
+{
+  "tagKey": "scenario.operation-zero.briefing.tag",
+  "summaryKey": "scenario.operation-zero.briefing.summary",
+  "backgroundKey": "scenario.operation-zero.briefing.background",
+  "completionKey": "scenario.operation-zero.briefing.completion",
+  "factionDescriptionKeys": {
+    "aegis": "scenario.operation-zero.briefing.faction.aegis",
+    "vanguard": "scenario.operation-zero.briefing.faction.vanguard"
+  }
+}

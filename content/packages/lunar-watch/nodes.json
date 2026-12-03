@@ -1,0 +1,81 @@
+{
+  "sites": [
+    {
+      "id": "imbrium",
+      "name": "Strategic node 01",
+      "nameZh": "战略节点 01",
+      "type": "strategic-node",
+      "lat": 34,
+      "lon": -15,
+      "regionId": "mare-imbrium"
+    },
+    {
+      "id": "tranquility",
+      "name": "Strategic node 02",
+      "nameZh": "战略节点 02",
+      "type": "strategic-node",
+      "lat": 8,
+      "lon": 31,
+      "regionId": "mare-tranquillitatis"
+    },
+    {
+      "id": "tycho-crater",
+      "name": "Strategic node 03",
+      "nameZh": "战略节点 03",
+      "type": "strategic-node",
+      "lat": -43,
+      "lon": -11,
+      "regionId": "tycho"
+    },
+    {
+      "id": "lunar-south",
+      "name": "Strategic node 04",
+      "nameZh": "战略节点 04",
+      "type": "strategic-node",
+      "lat": -87,
+      "lon": 0,
+      "regionId": "south-pole"
+    },
+    {
+      "id": "aitken",
+      "name": "Strategic node 05",
+      "nameZh": "战略节点 05",
+      "type": "strategic-node",
+      "lat": -54,
+      "lon": 169,
+      "regionId": "aitken-basin"
+    }
+  ],
+  "bonuses": {
+    "imbrium": [
+      {
+        "type": "strategic.capacity",
+        "value": 1
+      }
+    ],
+    "tranquility": [
+      {
+        "type": "strategic.capacity",
+        "value": 1
+      }
+    ],
+    "tycho-crater": [
+      {
+        "type": "strategic.capacity",
+        "value": 1
+      }
+    ],
+    "lunar-south": [
+      {
+        "type": "strategic.capacity",
+        "value": 1
+      }
+    ],
+    "aitken": [
+      {
+        "type": "strategic.capacity",
+        "value": 1
+      }
+    ]
+  }
+}

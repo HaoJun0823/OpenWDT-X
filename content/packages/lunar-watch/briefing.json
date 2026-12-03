@@ -1,0 +1,10 @@
+{
+  "tagKey": "scenario.lunar-watch.briefing.tag",
+  "summaryKey": "scenario.lunar-watch.briefing.summary",
+  "backgroundKey": "scenario.lunar-watch.briefing.background",
+  "completionKey": "scenario.lunar-watch.briefing.completion",
+  "factionDescriptionKeys": {
+    "aegis": "scenario.lunar-watch.briefing.faction.aegis",
+    "vanguard": "scenario.lunar-watch.briefing.faction.vanguard"
+  }
+}

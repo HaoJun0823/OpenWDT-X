@@ -10,28 +10,12 @@ import {CampaignEngine,DomainError} from '../../packages/core/engine.mjs';
 import {mockAdapter} from '../../packages/adapters/mock/index.mjs';
 import {createLocalGuest,validateLocalGuest,IdentityProviders} from '../../packages/identity/identity.mjs';
 import {loadSettings,saveSettings,settingsStatus} from '../../packages/identity/local-settings.mjs';
-import {validateCatalogs} from '../../packages/i18n/catalog.mjs';
+import {loadScenarioPackages} from '../../packages/content/scenario-packages.mjs';
 
 const root=fileURLToPath(new URL('../../',import.meta.url));
 const readJson=p=>JSON.parse(readFileSync(resolve(root,p),'utf8'));
-const themes=readJson('content/themes/themes.json');
-const catalogs={en:readJson('content/locales/en.json'),'zh-CN':readJson('content/locales/zh-CN.json')};
-validateCatalogs(catalogs);
-const manifest=readJson('content/campaigns.json');
-const worlds=Object.create(null),mapCache=new Map();
-if(manifest.schemaVersion!==1||!Array.isArray(manifest.campaigns)||!manifest.campaigns.length)throw Error('Invalid campaign catalog');
-for(const entry of manifest.campaigns){
-  if(!/^[a-z0-9][a-z0-9-]{0,63}$/.test(entry.id)||Object.hasOwn(worlds,entry.id))throw Error('Invalid campaign preset ID');
-  for(const path of [entry.map,entry.scenario])if(typeof path!=='string'||!/^([a-zA-Z0-9_-]+\/)*[a-zA-Z0-9_.-]+\.json$/.test(path)||path.split('/').some(p=>p==='..'||p==='.'))throw Error('Invalid content path');
-  const presetScenario=readJson('content/'+entry.scenario);
-  if(!['solo','coop','pvp'].includes(entry.mode??presetScenario.campaignMode??'coop'))throw Error('Invalid preset mode');
-  presetScenario.campaignMode=entry.mode??presetScenario.campaignMode??'coop';
-  if(presetScenario.campaignMode!=='solo')presetScenario.clock.mode='manual-window';
-  if(!mapCache.has(entry.map))mapCache.set(entry.map,readJson('content/'+entry.map));
-  worlds[entry.id]={map:mapCache.get(entry.map),scenario:presetScenario};
-}
-if(!Object.hasOwn(worlds,manifest.defaultId))throw Error('Unknown default campaign');
-let activeKey=manifest.defaultId,map=worlds[activeKey].map,scenario=worlds[activeKey].scenario;
+const {worlds,packages:scenarioPackages,defaultId,catalogs,themes}=loadScenarioPackages(resolve(root,'content'));
+let activeKey=defaultId,map=worlds[activeKey].map,scenario=worlds[activeKey].scenario;
 const PORT=Number(process.env.OWDT_PORT??4788),HOST='127.0.0.1';
 if(!Number.isInteger(PORT)||PORT<1024||PORT>65535)throw new Error('Invalid OWDT_PORT');
 const dataDir=resolve(process.env.OWDT_DATA_DIR??resolve(root,'data'));
@@ -49,7 +33,7 @@ function loadWorld(key){
   const next=new CampaignEngine({map:item.map,scenario:item.scenario,persist:save,saved:existsSync(file)?JSON.parse(readFileSync(file,'utf8')):null});
   activeKey=key;map=item.map;scenario=item.scenario;savePath=file;persist=save;engine=next;
 }
-loadWorld(manifest.defaultId);
+loadWorld(defaultId);
 const sessionToken=randomBytes(32).toString('hex'),inFlight=new Map(),veraJobs=new Map();
 let probing=false,shuttingDown=false;
 const jobsDir=resolve(dataDir,'vera20k-battles');mkdirSync(jobsDir,{recursive:true});
@@ -71,14 +55,16 @@ async function readBody(req){
   catch{error('INVALID_ARGUMENT','Invalid JSON object')}
 }
 const payloadCache=new Map();
-for(const w of Object.values(worlds)){
-  if(!payloadCache.has(w.map)){
-    const bytes=JSON.stringify(w.map);
-    payloadCache.set(w.map,{bytes,gzip:null,etag:'"'+createHash('sha256').update(bytes).digest('hex').slice(0,24)+'"'});
+function fullMapPayload(map){
+  let payload=payloadCache.get(map);
+  if(!payload){
+    const bytes=JSON.stringify(map);
+    payload={bytes,gzip:null,etag:'"'+createHash('sha256').update(bytes).digest('hex').slice(0,24)+'"'};
   }
-  Object.assign(w,payloadCache.get(w.map));
+  payloadCache.delete(map);payloadCache.set(map,payload);
+  if(payloadCache.size>2)payloadCache.delete(payloadCache.keys().next().value);
+  return payload;
 }
-
 const renderRoot='content/maps/earth/render-v008';
 const renderAtlas=readJson(renderRoot+'/overview.json');
 const sourceEarth=readFileSync(resolve(root,'content/maps/earth/planet.json'));
@@ -95,8 +81,10 @@ function anonymizeDisplay(map){
 const displayPayloads=new Map();
 function warZonePayload(map){
  if(!displayPayloads.has(map)){
-  const bytes=JSON.stringify(anonymizeDisplay(map));
+  const source=map.id===renderAtlas.id&&map.version===renderAtlas.version?{...renderAtlas,sites:map.sites}:map;
+  const bytes=JSON.stringify(anonymizeDisplay(source));
   displayPayloads.set(map,{bytes,gzip:gzipSync(bytes,{level:5})});
+  if(displayPayloads.size>4)displayPayloads.delete(displayPayloads.keys().next().value);
  }
  return displayPayloads.get(map);
 }
@@ -125,7 +113,8 @@ const server=http.createServer(async(req,res)=>{
       if(!Object.hasOwn(catalogs,locale))error('NOT_FOUND','Locale not found');
       return send(res,200,catalogs[locale]);
     }
-    if(req.method==='GET'&&path==='/api/planets')return send(res,200,{active:activeKey,items:Object.entries(worlds).map(([id,w])=>({id,mapId:w.map.id,mapVersion:w.map.version,name:w.map.name,nameZh:w.map.nameZh,scenarioName:w.scenario.name,scenarioNameZh:w.scenario.nameZh,campaignMode:w.scenario.campaignMode,contributionMultiplier:w.scenario.campaignMode==='solo'?(w.scenario.soloContributionMultiplier??10):1,regions:w.map.regions.length,defaultPlayerId:w.scenario.players.find(p=>(p.actorKind??'human')==='human')?.id,hasSave:existsSync(resolve(dataDir,`${id}-v007-campaign.json`))}))});
+    if(req.method==='GET'&&path==='/api/scenarios')return send(res,200,{schemaVersion:1,packages:scenarioPackages});
+    if(req.method==='GET'&&path==='/api/planets')return send(res,200,{active:activeKey,items:Object.entries(worlds).map(([id,w])=>({id,packageId:w.packageId,packageVersion:w.packageVersion,scenarioVersion:w.scenario.version,themeId:w.scenario.themeId,executionBackend:w.scenario.campaignMode==='solo'&&w.map.planet==='earth'?(localSettings.battleBackend??'mock'):'mock',planet:w.map.planet,mapId:w.map.id,mapVersion:w.map.version,name:w.map.name,nameZh:w.map.nameZh,scenarioName:w.scenario.name,scenarioNameZh:w.scenario.nameZh,campaignMode:w.scenario.campaignMode,contributionMultiplier:w.scenario.campaignMode==='solo'?(w.scenario.soloContributionMultiplier??10):1,regions:w.map.regions.length,defaultPlayerId:w.scenario.players.find(p=>(p.actorKind??'human')==='human')?.id,hasSave:existsSync(resolve(dataDir,`${id}-v007-campaign.json`))}))});
 
     if(req.method==='GET'&&path.startsWith(renderAtlas.tileBase)){
       const file=path.slice(renderAtlas.tileBase.length),id=file.endsWith('.json')?file.slice(0,-5):'';
@@ -142,12 +131,14 @@ const server=http.createServer(async(req,res)=>{
       const w=worlds[key];
       if(url.searchParams.get('atlas')==='008'&&w.map.id===renderAtlas.id&&w.map.version===renderAtlas.version)return sendStaticJson(req,res,renderBytes,renderGzip);
       if(url.searchParams.get('atlas')==='009'){
-        const display=warZonePayload(w.map.id===renderAtlas.id&&w.map.version===renderAtlas.version?renderAtlas:w.map);
+        const display=warZonePayload(w.map);
+
         return sendStaticJson(req,res,display.bytes,display.gzip);
       }
-      if(req.headers['if-none-match']===w.etag){res.writeHead(304,{...defaultHeaders,ETag:w.etag});return res.end()}
+      const full=fullMapPayload(w.map);
+      if(req.headers['if-none-match']===full.etag){res.writeHead(304,{...defaultHeaders,ETag:full.etag});return res.end()}
       const gz=/\bgzip\b/i.test(req.headers['accept-encoding']??'');
-      res.writeHead(200,{...defaultHeaders,'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store',ETag:w.etag,Vary:'Accept-Encoding',...(gz?{'Content-Encoding':'gzip'}:{})});if(gz&&!w.gzip)w.gzip=gzipSync(w.bytes,{level:5});return res.end(gz?w.gzip:w.bytes);
+      res.writeHead(200,{...defaultHeaders,'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store',ETag:full.etag,Vary:'Accept-Encoding',...(gz?{'Content-Encoding':'gzip'}:{})});if(gz&&!full.gzip)full.gzip=gzipSync(full.bytes,{level:5});return res.end(gz?full.gzip:full.bytes);
     }
     if(req.method==='GET'&&path==='/api/settings')return send(res,200,settingsStatus(localSettings));
     if(req.method==='GET'&&path==='/api/themes')return send(res,200,themes);

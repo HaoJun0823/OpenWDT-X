@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "id": "signal-relay",
+  "packageVersion": "1.0.0",
+  "map": "maps/earth/planet.json",
+  "themeId": "allied-blue",
+  "sortOrder": 5,
+  "icon": "shield",
+  "variants": [
+    {
+      "id": "signal-relay-solo",
+      "mode": "solo",
+      "default": false
+    }
+  ],
+  "files": {
+    "world": "world.json",
+    "actors": "actors.json",
+    "missions": "missions.json",
+    "rules": "rules.json",
+    "nodes": "nodes.json",
+    "briefing": "briefing.json",
+    "locales": {
+      "en": "locales/en.json",
+      "zh-CN": "locales/zh-CN.json"
+    }
+  }
+}

@@ -1,0 +1,997 @@
+[
+  {
+    "id": "initial-fronts",
+    "trigger": {
+      "event": "campaign.started"
+    },
+    "when": {
+      "all": []
+    },
+    "policy": "once",
+    "priority": 0,
+    "commands": [
+      {
+        "type": "contest.open",
+        "args": {
+          "regionId": "mare-imbrium",
+          "contestId": "front-primary",
+          "attackerFactionId": "vanguard",
+          "target": 200,
+          "initialProgress": 40
+        }
+      },
+      {
+        "type": "mission.publish",
+        "args": {
+          "offerId": "primary-aegis",
+          "templateId": "frontline",
+          "regionId": "mare-imbrium",
+          "contestId": "front-primary",
+          "factionId": "aegis",
+          "expiresAtTick": 120,
+          "name": "Defend Western Shield",
+          "nameZh": "保卫西部屏障",
+          "nameKey": "scenario.lunar-watch.initial-fronts.1.name"
+        }
+      },
+      {
+        "type": "mission.publish",
+        "args": {
+          "offerId": "primary-vanguard",
+          "templateId": "frontline",
+          "regionId": "mare-imbrium",
+          "contestId": "front-primary",
+          "factionId": "vanguard",
+          "expiresAtTick": 120,
+          "name": "Assault Western Shield",
+          "nameZh": "进攻西部屏障",
+          "nameKey": "scenario.lunar-watch.initial-fronts.2.name"
+        }
+      },
+      {
+        "type": "order.publish",
+        "args": {
+          "orderId": "hold-primary",
+          "scope": {
+            "factionId": "aegis"
+          },
+          "contestId": "front-primary",
+          "criteria": {
+            "metric": "wins",
+            "regionIds": [
+              "mare-imbrium"
+            ],
+            "templateIds": [
+              "frontline"
+            ]
+          },
+          "target": 3,
+          "expiresAtTick": 120,
+          "priority": 30,
+          "name": "Hold Western Shield",
+          "nameZh": "守住西部屏障",
+          "nameKey": "scenario.lunar-watch.initial-fronts.3.name"
+        }
+      },
+      {
+        "type": "news.publish",
+        "args": {
+          "text": "HQ // Western Shield: operations authorized.",
+          "textZh": "总部通报 // 西部屏障：作战行动已获授权。",
+          "priority": "high",
+          "regionId": "mare-imbrium",
+          "messageKey": "scenario.lunar-watch.initial-fronts.4.news"
+        }
+      },
+      {
+        "type": "contest.open",
+        "args": {
+          "regionId": "mare-tranquillitatis",
+          "contestId": "front-east",
+          "attackerFactionId": "aegis",
+          "target": 200,
+          "initialProgress": 0
+        }
+      },
+      {
+        "type": "mission.publish",
+        "args": {
+          "offerId": "east-vanguard",
+          "templateId": "frontline",
+          "regionId": "mare-tranquillitatis",
+          "contestId": "front-east",
+          "factionId": "vanguard",
+          "expiresAtTick": 120,
+          "name": "Defend Eastern Front",
+          "nameZh": "保卫东部锋线",
+          "nameKey": "scenario.lunar-watch.initial-fronts.6.name"
+        }
+      },
+      {
+        "type": "mission.publish",
+        "args": {
+          "offerId": "east-aegis",
+          "templateId": "frontline",
+          "regionId": "mare-tranquillitatis",
+          "contestId": "front-east",
+          "factionId": "aegis",
+          "expiresAtTick": 120,
+          "name": "Assault Eastern Front",
+          "nameZh": "进攻东部锋线",
+          "nameKey": "scenario.lunar-watch.initial-fronts.7.name"
+        }
+      },
+      {
+        "type": "order.publish",
+        "args": {
+          "orderId": "hold-east",
+          "scope": {
+            "factionId": "vanguard"
+          },
+          "contestId": "front-east",
+          "criteria": {
+            "metric": "wins",
+            "regionIds": [
+              "mare-tranquillitatis"
+            ],
+            "templateIds": [
+              "frontline"
+            ]
+          },
+          "target": 3,
+          "expiresAtTick": 120,
+          "priority": 10,
+          "name": "Hold Eastern Front",
+          "nameZh": "守住东部锋线",
+          "nameKey": "scenario.lunar-watch.initial-fronts.8.name"
+        }
+      },
+      {
+        "type": "news.publish",
+        "args": {
+          "text": "HQ // Eastern Front: operations authorized.",
+          "textZh": "总部通报 // 东部锋线：作战行动已获授权。",
+          "priority": "high",
+          "regionId": "mare-tranquillitatis",
+          "messageKey": "scenario.lunar-watch.initial-fronts.9.news"
+        }
+      },
+      {
+        "type": "contest.open",
+        "args": {
+          "regionId": "tycho",
+          "contestId": "front-south",
+          "attackerFactionId": "vanguard",
+          "target": 200,
+          "initialProgress": 40
+        }
+      },
+      {
+        "type": "mission.publish",
+        "args": {
+          "offerId": "south-aegis",
+          "templateId": "frontline",
+          "regionId": "tycho",
+          "contestId": "front-south",
+          "factionId": "aegis",
+          "expiresAtTick": 120,
+          "name": "Defend Southern Watch",
+          "nameZh": "保卫南部警戒",
+          "nameKey": "scenario.lunar-watch.initial-fronts.11.name"
+        }
+      },
+      {
+        "type": "mission.publish",
+        "args": {
+          "offerId": "south-vanguard",
+          "templateId": "frontline",
+          "regionId": "tycho",
+          "contestId": "front-south",
+          "factionId": "vanguard",
+          "expiresAtTick": 120,
+          "name": "Assault Southern Watch",
+          "nameZh": "进攻南部警戒",
+          "nameKey": "scenario.lunar-watch.initial-fronts.12.name"
+        }
+      },
+      {
+        "type": "order.publish",
+        "args": {
+          "orderId": "hold-south",
+          "scope": {
+            "factionId": "aegis"
+          },
+          "contestId": "front-south",
+          "criteria": {
+            "metric": "wins",
+            "regionIds": [
+              "tycho"
+            ],
+            "templateIds": [
+              "frontline"
+            ]
+          },
+          "target": 3,
+          "expiresAtTick": 120,
+          "priority": 20,
+          "name": "Hold Southern Watch",
+          "nameZh": "守住南部警戒",
+          "nameKey": "scenario.lunar-watch.initial-fronts.13.name"
+        }
+      },
+      {
+        "type": "news.publish",
+        "args": {
+          "text": "HQ // Southern Watch: operations authorized.",
+          "textZh": "总部通报 // 南部警戒：作战行动已获授权。",
+          "priority": "high",
+          "regionId": "tycho",
+          "messageKey": "scenario.lunar-watch.initial-fronts.14.news"
+        }
+      },
+      {
+        "type": "news.publish",
+        "args": {
+          "text": "LUNAR WATCH // Commanders, report to the global operations network.",
+          "textZh": "月面守望 // 全体指挥官向全球行动网络报到。",
+          "priority": "high",
+          "messageKey": "scenario.lunar-watch.initial-fronts.15.news"
+        }
+      }
+    ]
+  },
+  {
+    "id": "pressure-primary",
+    "trigger": {
+      "event": "world.ticked",
+      "everyTicks": 2
+    },
+    "when": {
+      "all": [
+        {
+          "path": "state.regions.mare-imbrium.contest.id",
+          "op": "eq",
+          "value": "front-primary"
+        }
+      ]
+    },
+    "policy": "per_event",
+    "priority": 0,
+    "commands": [
+      {
+        "type": "contest.adjust",
+        "args": {
+          "regionId": "mare-imbrium",
+          "contestId": "front-primary",
+          "delta": 2
+        }
+      }
+    ]
+  },
+  {
+    "id": "hold-primary",
+    "trigger": {
+      "event": "order.completed"
+    },
+    "when": {
+      "all": [
+        {
+          "path": "event.orderId",
+          "op": "eq",
+          "value": "hold-primary"
+        },
+        {
+          "path": "state.regions.mare-imbrium.contest.id",
+          "op": "eq",
+          "value": "front-primary"
+        }
+      ]
+    },
+    "policy": "once",
+    "priority": 0,
+    "commands": [
+      {
+        "type": "contest.close",
+        "args": {
+          "regionId": "mare-imbrium",
+          "contestId": "front-primary",
+          "reason": "defense-success"
+        }
+      },
+      {
+        "type": "news.publish",
+        "args": {
+          "text": "VICTORY // Western Shield has held against the assault.",
+          "textZh": "胜利通报 // 西部屏障成功抵御进攻。",
+          "priority": "high",
+          "regionId": "mare-imbrium",
+          "messageKey": "scenario.lunar-watch.hold-primary.1.news"
+        }
+      }
+    ]
+  },
+  {
+    "id": "capture-primary",
+    "trigger": {
+      "event": "region.captured"
+    },
+    "when": {
+      "all": [
+        {
+          "path": "event.contestId",
+          "op": "eq",
+          "value": "front-primary"
+        }
+      ]
+    },
+    "policy": "once",
+    "priority": 0,
+    "commands": [
+      {
+        "type": "news.publish",
+        "args": {
+          "text": "FRONT UPDATE // Control of Western Shield has changed.",
+          "textZh": "战线通报 // 西部屏障控制权已发生变化。",
+          "priority": "high",
+          "regionId": "mare-imbrium",
+          "messageKey": "scenario.lunar-watch.capture-primary.0.news"
+        }
+      }
+    ]
+  },
+  {
+    "id": "resolved-primary",
+    "trigger": {
+      "event": "contest.closed"
+    },
+    "when": {
+      "all": [
+        {
+          "path": "event.contestId",
+          "op": "eq",
+          "value": "front-primary"
+        }
+      ]
+    },
+    "policy": "once",
+    "priority": 0,
+    "commands": [
+      {
+        "type": "flag.set",
+        "args": {
+          "key": "resolved-primary",
+          "value": true
+        }
+      }
+    ]
+  },
+  {
+    "id": "hold-east",
+    "trigger": {
+      "event": "order.completed"
+    },
+    "when": {
+      "all": [
+        {
+          "path": "event.orderId",
+          "op": "eq",
+          "value": "hold-east"
+        },
+        {
+          "path": "state.regions.mare-tranquillitatis.contest.id",
+          "op": "eq",
+          "value": "front-east"
+        }
+      ]
+    },
+    "policy": "once",
+    "priority": 0,
+    "commands": [
+      {
+        "type": "contest.close",
+        "args": {
+          "regionId": "mare-tranquillitatis",
+          "contestId": "front-east",
+          "reason": "defense-success"
+        }
+      },
+      {
+        "type": "news.publish",
+        "args": {
+          "text": "VICTORY // Eastern Front has held against the assault.",
+          "textZh": "胜利通报 // 东部锋线成功抵御进攻。",
+          "priority": "high",
+          "regionId": "mare-tranquillitatis",
+          "messageKey": "scenario.lunar-watch.hold-east.1.news"
+        }
+      }
+    ]
+  },
+  {
+    "id": "capture-east",
+    "trigger": {
+      "event": "region.captured"
+    },
+    "when": {
+      "all": [
+        {
+          "path": "event.contestId",
+          "op": "eq",
+          "value": "front-east"
+        }
+      ]
+    },
+    "policy": "once",
+    "priority": 0,
+    "commands": [
+      {
+        "type": "news.publish",
+        "args": {
+          "text": "FRONT UPDATE // Control of Eastern Front has changed.",
+          "textZh": "战线通报 // 东部锋线控制权已发生变化。",
+          "priority": "high",
+          "regionId": "mare-tranquillitatis",
+          "messageKey": "scenario.lunar-watch.capture-east.0.news"
+        }
+      }
+    ]
+  },
+  {
+    "id": "resolved-east",
+    "trigger": {
+      "event": "contest.closed"
+    },
+    "when": {
+      "all": [
+        {
+          "path": "event.contestId",
+          "op": "eq",
+          "value": "front-east"
+        }
+      ]
+    },
+    "policy": "once",
+    "priority": 0,
+    "commands": [
+      {
+        "type": "flag.set",
+        "args": {
+          "key": "resolved-east",
+          "value": true
+        }
+      }
+    ]
+  },
+  {
+    "id": "pressure-south",
+    "trigger": {
+      "event": "world.ticked",
+      "everyTicks": 2
+    },
+    "when": {
+      "all": [
+        {
+          "path": "state.regions.tycho.contest.id",
+          "op": "eq",
+          "value": "front-south"
+        }
+      ]
+    },
+    "policy": "per_event",
+    "priority": 0,
+    "commands": [
+      {
+        "type": "contest.adjust",
+        "args": {
+          "regionId": "tycho",
+          "contestId": "front-south",
+          "delta": 2
+        }
+      }
+    ]
+  },
+  {
+    "id": "hold-south",
+    "trigger": {
+      "event": "order.completed"
+    },
+    "when": {
+      "all": [
+        {
+          "path": "event.orderId",
+          "op": "eq",
+          "value": "hold-south"
+        },
+        {
+          "path": "state.regions.tycho.contest.id",
+          "op": "eq",
+          "value": "front-south"
+        }
+      ]
+    },
+    "policy": "once",
+    "priority": 0,
+    "commands": [
+      {
+        "type": "contest.close",
+        "args": {
+          "regionId": "tycho",
+          "contestId": "front-south",
+          "reason": "defense-success"
+        }
+      },
+      {
+        "type": "news.publish",
+        "args": {
+          "text": "VICTORY // Southern Watch has held against the assault.",
+          "textZh": "胜利通报 // 南部警戒成功抵御进攻。",
+          "priority": "high",
+          "regionId": "tycho",
+          "messageKey": "scenario.lunar-watch.hold-south.1.news"
+        }
+      }
+    ]
+  },
+  {
+    "id": "capture-south",
+    "trigger": {
+      "event": "region.captured"
+    },
+    "when": {
+      "all": [
+        {
+          "path": "event.contestId",
+          "op": "eq",
+          "value": "front-south"
+        }
+      ]
+    },
+    "policy": "once",
+    "priority": 0,
+    "commands": [
+      {
+        "type": "news.publish",
+        "args": {
+          "text": "FRONT UPDATE // Control of Southern Watch has changed.",
+          "textZh": "战线通报 // 南部警戒控制权已发生变化。",
+          "priority": "high",
+          "regionId": "tycho",
+          "messageKey": "scenario.lunar-watch.capture-south.0.news"
+        }
+      }
+    ]
+  },
+  {
+    "id": "resolved-south",
+    "trigger": {
+      "event": "contest.closed"
+    },
+    "when": {
+      "all": [
+        {
+          "path": "event.contestId",
+          "op": "eq",
+          "value": "front-south"
+        }
+      ]
+    },
+    "policy": "once",
+    "priority": 0,
+    "commands": [
+      {
+        "type": "flag.set",
+        "args": {
+          "key": "resolved-south",
+          "value": true
+        }
+      }
+    ]
+  },
+  {
+    "id": "pressure-reserve",
+    "trigger": {
+      "event": "world.ticked",
+      "everyTicks": 2
+    },
+    "when": {
+      "all": [
+        {
+          "path": "state.regions.mare-moscoviense.contest.id",
+          "op": "eq",
+          "value": "front-reserve"
+        }
+      ]
+    },
+    "policy": "per_event",
+    "priority": 0,
+    "commands": [
+      {
+        "type": "contest.adjust",
+        "args": {
+          "regionId": "mare-moscoviense",
+          "contestId": "front-reserve",
+          "delta": 2
+        }
+      }
+    ]
+  },
+  {
+    "id": "hold-reserve",
+    "trigger": {
+      "event": "order.completed"
+    },
+    "when": {
+      "all": [
+        {
+          "path": "event.orderId",
+          "op": "eq",
+          "value": "hold-reserve"
+        },
+        {
+          "path": "state.regions.mare-moscoviense.contest.id",
+          "op": "eq",
+          "value": "front-reserve"
+        }
+      ]
+    },
+    "policy": "once",
+    "priority": 0,
+    "commands": [
+      {
+        "type": "contest.close",
+        "args": {
+          "regionId": "mare-moscoviense",
+          "contestId": "front-reserve",
+          "reason": "defense-success"
+        }
+      },
+      {
+        "type": "news.publish",
+        "args": {
+          "text": "VICTORY // Reserve Relay has held against the assault.",
+          "textZh": "胜利通报 // 预备中继成功抵御进攻。",
+          "priority": "high",
+          "regionId": "mare-moscoviense",
+          "messageKey": "scenario.lunar-watch.hold-reserve.1.news"
+        }
+      }
+    ]
+  },
+  {
+    "id": "capture-reserve",
+    "trigger": {
+      "event": "region.captured"
+    },
+    "when": {
+      "all": [
+        {
+          "path": "event.contestId",
+          "op": "eq",
+          "value": "front-reserve"
+        }
+      ]
+    },
+    "policy": "once",
+    "priority": 0,
+    "commands": [
+      {
+        "type": "news.publish",
+        "args": {
+          "text": "FRONT UPDATE // Control of Reserve Relay has changed.",
+          "textZh": "战线通报 // 预备中继控制权已发生变化。",
+          "priority": "high",
+          "regionId": "mare-moscoviense",
+          "messageKey": "scenario.lunar-watch.capture-reserve.0.news"
+        }
+      }
+    ]
+  },
+  {
+    "id": "resolved-reserve",
+    "trigger": {
+      "event": "contest.closed"
+    },
+    "when": {
+      "all": [
+        {
+          "path": "event.contestId",
+          "op": "eq",
+          "value": "front-reserve"
+        }
+      ]
+    },
+    "policy": "once",
+    "priority": 0,
+    "commands": [
+      {
+        "type": "flag.set",
+        "args": {
+          "key": "resolved-reserve",
+          "value": true
+        }
+      }
+    ]
+  },
+  {
+    "id": "activate-reserve",
+    "trigger": {
+      "event": "flag.changed"
+    },
+    "when": {
+      "all": [
+        {
+          "path": "event.key",
+          "op": "eq",
+          "value": "resolved-primary"
+        },
+        {
+          "path": "event.value",
+          "op": "eq",
+          "value": true
+        }
+      ]
+    },
+    "policy": "once",
+    "priority": 10,
+    "commands": [
+      {
+        "type": "flag.set",
+        "args": {
+          "key": "phase",
+          "value": 2
+        }
+      },
+      {
+        "type": "contest.open",
+        "args": {
+          "regionId": "mare-moscoviense",
+          "contestId": "front-reserve",
+          "attackerFactionId": "vanguard",
+          "target": 200,
+          "initialProgress": 40
+        }
+      },
+      {
+        "type": "mission.publish",
+        "args": {
+          "offerId": "reserve-aegis",
+          "templateId": "frontline",
+          "regionId": "mare-moscoviense",
+          "contestId": "front-reserve",
+          "factionId": "aegis",
+          "expiresAtTick": 240,
+          "name": "Defend Reserve Relay",
+          "nameZh": "保卫预备中继",
+          "nameKey": "scenario.lunar-watch.activate-reserve.2.name"
+        }
+      },
+      {
+        "type": "mission.publish",
+        "args": {
+          "offerId": "reserve-vanguard",
+          "templateId": "frontline",
+          "regionId": "mare-moscoviense",
+          "contestId": "front-reserve",
+          "factionId": "vanguard",
+          "expiresAtTick": 240,
+          "name": "Assault Reserve Relay",
+          "nameZh": "进攻预备中继",
+          "nameKey": "scenario.lunar-watch.activate-reserve.3.name"
+        }
+      },
+      {
+        "type": "order.publish",
+        "args": {
+          "orderId": "hold-reserve",
+          "scope": {
+            "factionId": "aegis"
+          },
+          "contestId": "front-reserve",
+          "criteria": {
+            "metric": "wins",
+            "regionIds": [
+              "mare-moscoviense"
+            ],
+            "templateIds": [
+              "frontline"
+            ]
+          },
+          "target": 3,
+          "expiresAtTick": 240,
+          "priority": 40,
+          "name": "Hold Reserve Relay",
+          "nameZh": "守住预备中继",
+          "nameKey": "scenario.lunar-watch.activate-reserve.4.name"
+        }
+      },
+      {
+        "type": "news.publish",
+        "args": {
+          "text": "HQ // Reserve Relay: operations authorized.",
+          "textZh": "总部通报 // 预备中继：作战行动已获授权。",
+          "priority": "high",
+          "regionId": "mare-moscoviense",
+          "messageKey": "scenario.lunar-watch.activate-reserve.5.news"
+        }
+      }
+    ]
+  },
+  {
+    "id": "campaign-end",
+    "trigger": {
+      "event": "flag.changed"
+    },
+    "when": {
+      "all": [
+        {
+          "path": "state.flags.resolved-primary",
+          "op": "eq",
+          "value": true
+        },
+        {
+          "path": "state.flags.resolved-east",
+          "op": "eq",
+          "value": true
+        },
+        {
+          "path": "state.flags.resolved-south",
+          "op": "eq",
+          "value": true
+        },
+        {
+          "path": "state.flags.resolved-reserve",
+          "op": "eq",
+          "value": true
+        }
+      ]
+    },
+    "policy": "once",
+    "priority": -10,
+    "commands": [
+      {
+        "type": "news.publish",
+        "args": {
+          "text": "LUNAR WATCH // All fronts resolved. Campaign archive available.",
+          "textZh": "月面守望 // 所有战线已结算，战役档案已开放。",
+          "priority": "high",
+          "messageKey": "scenario.lunar-watch.campaign-end.0.news"
+        }
+      },
+      {
+        "type": "campaign.finish",
+        "args": {
+          "outcome": "completed",
+          "reason": "all-fronts-resolved"
+        }
+      }
+    ]
+  },
+  {
+    "id": "deadline-primary",
+    "trigger": {
+      "event": "world.ticked"
+    },
+    "when": {
+      "all": [
+        {
+          "path": "state.regions.mare-imbrium.contest.id",
+          "op": "eq",
+          "value": "front-primary"
+        },
+        {
+          "path": "event.tick",
+          "op": "gte",
+          "value": 120
+        }
+      ]
+    },
+    "policy": "once",
+    "priority": 5,
+    "commands": [
+      {
+        "type": "contest.close",
+        "args": {
+          "regionId": "mare-imbrium",
+          "contestId": "front-primary",
+          "reason": "deadline"
+        }
+      }
+    ]
+  },
+  {
+    "id": "deadline-east",
+    "trigger": {
+      "event": "world.ticked"
+    },
+    "when": {
+      "all": [
+        {
+          "path": "state.regions.mare-tranquillitatis.contest.id",
+          "op": "eq",
+          "value": "front-east"
+        },
+        {
+          "path": "event.tick",
+          "op": "gte",
+          "value": 120
+        }
+      ]
+    },
+    "policy": "once",
+    "priority": 5,
+    "commands": [
+      {
+        "type": "contest.close",
+        "args": {
+          "regionId": "mare-tranquillitatis",
+          "contestId": "front-east",
+          "reason": "deadline"
+        }
+      }
+    ]
+  },
+  {
+    "id": "deadline-south",
+    "trigger": {
+      "event": "world.ticked"
+    },
+    "when": {
+      "all": [
+        {
+          "path": "state.regions.tycho.contest.id",
+          "op": "eq",
+          "value": "front-south"
+        },
+        {
+          "path": "event.tick",
+          "op": "gte",
+          "value": 120
+        }
+      ]
+    },
+    "policy": "once",
+    "priority": 5,
+    "commands": [
+      {
+        "type": "contest.close",
+        "args": {
+          "regionId": "tycho",
+          "contestId": "front-south",
+          "reason": "deadline"
+        }
+      }
+    ]
+  },
+  {
+    "id": "deadline-reserve",
+    "trigger": {
+      "event": "world.ticked"
+    },
+    "when": {
+      "all": [
+        {
+          "path": "state.regions.mare-moscoviense.contest.id",
+          "op": "eq",
+          "value": "front-reserve"
+        },
+        {
+          "path": "event.tick",
+          "op": "gte",
+          "value": 240
+        }
+      ]
+    },
+    "policy": "once",
+    "priority": 5,
+    "commands": [
+      {
+        "type": "contest.close",
+        "args": {
+          "regionId": "mare-moscoviense",
+          "contestId": "front-reserve",
+          "reason": "deadline"
+        }
+      }
+    ]
+  }
+]

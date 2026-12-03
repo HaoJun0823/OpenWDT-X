@@ -1,0 +1,46 @@
+{
+  "factions": [
+    {
+      "id": "aegis",
+      "name": "Aegis",
+      "nameZh": "守望者",
+      "color": "#385f61",
+      "playerJoinable": true,
+      "nameKey": "scenario.lunar-watch.faction.aegis"
+    },
+    {
+      "id": "vanguard",
+      "name": "Vanguard",
+      "nameZh": "先锋者",
+      "color": "#704a45",
+      "playerJoinable": true,
+      "nameKey": "scenario.lunar-watch.faction.vanguard"
+    }
+  ],
+  "players": [
+    {
+      "id": "black-crab",
+      "name": "Black Crab",
+      "nameZh": "黑色螃蟹",
+      "factionId": "aegis",
+      "actorKind": "human",
+      "nameKey": "scenario.lunar-watch.actor.black-crab"
+    },
+    {
+      "id": "white-fox",
+      "name": "White Fox",
+      "nameZh": "白狐",
+      "factionId": "aegis",
+      "actorKind": "human",
+      "nameKey": "scenario.lunar-watch.actor.white-fox"
+    },
+    {
+      "id": "red-raven",
+      "name": "Red Raven",
+      "nameZh": "红渡鸦",
+      "factionId": "vanguard",
+      "actorKind": "human",
+      "nameKey": "scenario.lunar-watch.actor.red-raven"
+    }
+  ]
+}

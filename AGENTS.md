@@ -100,3 +100,19 @@
   do not count as lost battles. Never reuse an existing battle directory.
 - Next priority is actual game acceptance, then data-driven battle profiles.
   See docs/ROADMAP.md and docs/VERA20K_ADAPTER.md.
+
+
+## v0.0.10 superseding decisions
+
+- User's local AI owns real VERA20K integration. Front-end work uses the
+  current adapter protocol and explicit Mock tests; do not change battle
+  execution or world settlement without an agreed contract.
+- Runtime authored scenario content lives in `content/packages/<id>/`.
+  No hardcoded scenario menu, no mandatory central catalog edits.
+- Keep atlas geometry shared; strategic nodes, actors, rules and translations
+  are scenario-owned. Cache UI map descriptors by package and map version.
+- Preserve old preset IDs/save compatibility. Package release version is
+  not the same as the engine's scenario/save compatibility version.
+- Do not imply support for arbitrary custom maps/assets or public online
+  mode until their contracts are implemented.
+- See docs/SCENARIO_PACKAGES.md and docs/FRONTEND_HANDOFF.md.

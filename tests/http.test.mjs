@@ -48,6 +48,16 @@ test('HTTP local runtime: shared missions, subprocess results, phase progression
   const dashboard=async player=>(await fetch(base+'/api/dashboard?player='+player)).json();
   for(const path of ['/','/style.css','/app.mjs','/i18n.mjs','/geoscape.mjs'])assert.equal((await fetch(base+path)).status,200);
   const m=await fetch(base+'/api/map');const atlas=await m.json();assert.equal(atlas.regions.length,4123);assert.equal(atlas.type,'geographic-planar');assert.equal(m.headers.get('cache-control'),'no-store');assert.equal(atlas.surface,undefined);
+  const library=await (await fetch(base+'/api/scenarios')).json();
+  assert.deepEqual(library.packages.map(p=>p.id),['signal-relay','operation-zero','lunar-watch']);
+  const presets=(await (await fetch(base+'/api/planets')).json()).items;
+  assert.equal(presets.find(p=>p.id==='earth').packageId,'operation-zero');
+  assert.equal(presets.find(p=>p.id==='signal-relay-solo').packageId,'signal-relay');
+  const relayView=await (await fetch(base+'/api/map?atlas=009&planet=signal-relay-solo')).json();
+  const earthView=await (await fetch(base+'/api/map?atlas=009&planet=earth')).json();
+  assert.equal(relayView.sites.length,2);assert.equal(earthView.sites.length,22);
+  assert.equal(relayView.tileBase,earthView.tileBase);
+  assert.deepEqual(relayView.sites.map(s=>s.id),['relay-01','relay-02']);
   const optimized=await fetch(base+'/api/map?atlas=008&planet=earth');
   const display=await optimized.json();assert.equal(display.renderVersion,'svg-tiles-v1');
   assert.equal(display.regions.length,atlas.regions.length);assert.ok(!display.regions[0].path);
@@ -88,7 +98,7 @@ test('HTTP local runtime: shared missions, subprocess results, phase progression
   const restored=await dashboard('black-crab');
   assert.equal(restored.campaignId,persisted.campaignId);assert.equal(restored.tick,4);assert.equal(restored.player.supply,240);assert.equal(restored.paused,true);
   const planets=await (await fetch(base+'/api/planets')).json();
-  assert.equal(planets.items.length,3);assert.equal(planets.active,'earth');
+  assert.equal(planets.items.length,4);assert.equal(planets.active,'earth');
   await json('/api/planet',{planet:'moon'});
   const lunar=await dashboard('black-crab');
   assert.equal(lunar.mapId,'moon-sphere');assert.equal(lunar.player.supply,0);

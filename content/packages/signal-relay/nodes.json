@@ -1,0 +1,36 @@
+{
+  "sites": [
+    {
+      "id": "relay-01",
+      "name": "Strategic node 01",
+      "nameZh": "战略节点 01",
+      "type": "strategic-node",
+      "lat": 31.89727,
+      "lon": 119.66565,
+      "regionId": "geo-g32-068-l"
+    },
+    {
+      "id": "relay-02",
+      "name": "Strategic node 02",
+      "nameZh": "战略节点 02",
+      "type": "strategic-node",
+      "lat": -28.1361,
+      "lon": 148.23529,
+      "regionId": "geo-g16-077-l"
+    }
+  ],
+  "bonuses": {
+    "relay-01": [
+      {
+        "type": "strategic.capacity",
+        "value": 1
+      }
+    ],
+    "relay-02": [
+      {
+        "type": "strategic.capacity",
+        "value": 1
+      }
+    ]
+  }
+}

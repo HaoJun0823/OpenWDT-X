@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "id": "operation-zero",
+  "packageVersion": "1.0.0",
+  "map": "maps/earth/planet.json",
+  "themeId": "command-default",
+  "sortOrder": 10,
+  "icon": "network",
+  "variants": [
+    {
+      "id": "earth",
+      "mode": "solo",
+      "default": true
+    },
+    {
+      "id": "earth-coop",
+      "mode": "coop",
+      "default": false
+    }
+  ],
+  "files": {
+    "world": "world.json",
+    "actors": "actors.json",
+    "missions": "missions.json",
+    "rules": "rules.json",
+    "nodes": "nodes.json",
+    "briefing": "briefing.json",
+    "locales": {
+      "en": "locales/en.json",
+      "zh-CN": "locales/zh-CN.json"
+    }
+  }
+}
