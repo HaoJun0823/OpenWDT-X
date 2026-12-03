@@ -1,3 +1,20 @@
+# v0.0.16 · World Kernel V2 — 引擎基础
+
+本轮按已确认的 v2.3 游戏设计，转为通用引擎优先开发；正式剧本最后制作。
+VERA20K桥接器保持原样。现有Web应用及旧版剧本仍使用v1核心。
+
+- 新核心：`packages/core/v2/`。阵营/派系、唯一权属、纯BOT代理成员、
+  配置军衔、待援/收留/超时出局、事务规则与结构化历史。
+- `npm run kernel:demo`：独立JSON测试世界的无界面操作演示。
+- `npm run test:kernel`：21项新核心测试。
+- `npm run check` 与 `npm test`：包校验及94项自动化测试（21新+73旧）。
+- 设计基线：`docs/design/v2.3/`；[V2核心规范](docs/KERNEL_V2.md)。
+- V2任务/战斗结算、BOT派遣调度、设施、完整经济、治理、情报与新UI尚待实现。
+  新核心尚未接入 `npm start`，旧版界面显示原版本；不迁移旧存档。
+  无实际VERA20K或公网验收。
+
+---
+
 
 # OpenWDT-X
 

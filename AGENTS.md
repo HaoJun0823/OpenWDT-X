@@ -171,3 +171,25 @@
   required before changing active enemies to non-hostile.
 - Preserve exact old YR scenario revision; do not retrofit new rules into old
   saves. New scenarios use the current revision. See FORCES.md.
+
+
+## v0.0.16 superseding direction
+
+- Approved gameplay design is `docs/design/v2.3/`. Engine first, official YR
+  content last. Do not add scenario-specific logic to the new core.
+- New engine development targets `packages/core/v2/`. Legacy engine, HTTP/UI,
+  maps and legacy packages are still used by the old runnable prototype.
+  Do not reinterpret legacy Faction/Command state as V2 Camp/Faction.
+- V2 packages are JSON-only; rank/capacity, organization limits, initial
+  ownership, actors, deadlines, rules and economics policies come from data.
+  Test with neutral fixtures, not new formal YR narrative.
+- Only BOTs are personal squad members. Actor IDs remain stable through
+  recovery. A player proxy is not a second wallet or additional political vote.
+- VERA20K and Mock adapter files unchanged. Do not alter VERA20K integration
+  in this engine effort. New task/settlement module will define generic
+  BattleRequest/Result semantics and use test results.
+- V2 currently has organization/actor/recovery primitives, not actual
+  contest/mission execution, proxy scheduler or fully playable campaign.
+  `npm run kernel:demo`, `npm run test:kernel`, `npm run check`, `npm test`.
+  See `docs/KERNEL_V2.md`. All writes must be transactional and validate
+  invariants; no caller-controlled public operator authorization.

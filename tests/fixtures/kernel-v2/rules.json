@@ -1,0 +1,48 @@
+[
+  {
+    "id": "opening",
+    "trigger": {
+      "event": "campaign.started"
+    },
+    "policy": "once",
+    "priority": 0,
+    "when": {
+      "all": []
+    },
+    "commands": [
+      {
+        "type": "flag.set",
+        "args": {
+          "key": "initialized",
+          "value": true
+        }
+      }
+    ]
+  },
+  {
+    "id": "after-promotion",
+    "trigger": {
+      "event": "actor.promoted"
+    },
+    "policy": "per_event",
+    "priority": 0,
+    "when": {
+      "all": [
+        {
+          "path": "event.payload.actorId",
+          "op": "eq",
+          "value": "pilot"
+        }
+      ]
+    },
+    "commands": [
+      {
+        "type": "flag.set",
+        "args": {
+          "key": "promotion-observed",
+          "value": true
+        }
+      }
+    ]
+  }
+]

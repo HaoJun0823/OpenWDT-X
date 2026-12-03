@@ -1,0 +1,143 @@
+{
+  "inspectActor": "pilot",
+  "steps": [
+    {
+      "command": {
+        "id": "identity",
+        "type": "actor.rename",
+        "args": {
+          "actorId": "pilot",
+          "name": "Test Commander",
+          "callsign": "Black Crab"
+        }
+      },
+      "principal": {
+        "kind": "actor",
+        "actorId": "pilot"
+      }
+    },
+    {
+      "command": {
+        "id": "rank",
+        "type": "actor.award_experience",
+        "args": {
+          "actorId": "pilot",
+          "amount": 3
+        }
+      },
+      "principal": {
+        "kind": "operator"
+      }
+    },
+    {
+      "command": {
+        "id": "recruit",
+        "type": "squad.recruit",
+        "args": {
+          "actorId": "pilot",
+          "botId": "scout"
+        }
+      },
+      "principal": {
+        "kind": "actor",
+        "actorId": "pilot"
+      }
+    },
+    {
+      "command": {
+        "id": "independence",
+        "type": "faction.independent",
+        "args": {
+          "factionId": "blue-one",
+          "campId": "independent",
+          "name": "Independent camp",
+          "color": "#729f90"
+        }
+      },
+      "principal": {
+        "kind": "operator"
+      }
+    },
+    {
+      "command": {
+        "id": "crisis",
+        "type": "faction.set_status",
+        "args": {
+          "factionId": "blue-one",
+          "status": "crisis"
+        }
+      },
+      "principal": {
+        "kind": "operator"
+      }
+    },
+    {
+      "command": {
+        "id": "offer",
+        "type": "invitation.issue",
+        "args": {
+          "invitationId": "safe-harbor",
+          "actorId": "pilot",
+          "factionId": "blue-two",
+          "requiresRescue": true
+        }
+      },
+      "principal": {
+        "kind": "operator"
+      }
+    },
+    {
+      "command": {
+        "id": "dissolution",
+        "type": "faction.terminate",
+        "args": {
+          "factionId": "blue-one",
+          "successorFactionId": "blue-two",
+          "reason": "laboratory"
+        }
+      },
+      "principal": {
+        "kind": "operator"
+      }
+    },
+    {
+      "command": {
+        "id": "wait",
+        "type": "world.wait",
+        "args": {
+          "actorId": "pilot"
+        }
+      },
+      "principal": {
+        "kind": "actor",
+        "actorId": "pilot"
+      }
+    },
+    {
+      "command": {
+        "id": "test-unlock",
+        "type": "invitation.unlock",
+        "args": {
+          "invitationId": "safe-harbor"
+        }
+      },
+      "principal": {
+        "kind": "operator"
+      }
+    },
+    {
+      "command": {
+        "id": "recover",
+        "type": "invitation.accept",
+        "args": {
+          "actorId": "pilot",
+          "invitationId": "safe-harbor"
+        }
+      },
+      "principal": {
+        "kind": "actor",
+        "actorId": "pilot"
+      }
+    }
+  ]
+}

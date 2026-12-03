@@ -1,0 +1,129 @@
+import {randomUUID} from 'node:crypto';
+import {requireThat as check,shape,id,int,text,record,scalar,own,clone,digest,canonical,rankFor,topology,validateConfig,initialState,assertState} from './model.mjs';
+import {validateAction,execute,campRelation} from './commands.mjs';
+
+const eventTypes=new Set(['campaign.started','campaign.finished','world.ticked','camp.created','camp.relation_changed','faction.created','faction.camp_changed','faction.status_changed','faction.terminated','region.owner_changed','region.ownership_batch_changed','actor.joined','actor.left','actor.unassigned','actor.renamed','actor.experience_awarded','actor.promoted','actor.recovery_started','actor.recovered','actor.out','squad.recruited','squad.released','invitation.issued','invitation.unlocked','invitation.closed','invitation.expired','invitation.accepted','flag.changed']);
+const ops=['eq','neq','gt','gte','lt','lte','in','exists'];
+const pathOk=p=>typeof p==='string'&&p.length<=240&&/^(state|event)(\.[A-Za-z0-9_-]+)+$/.test(p)&&!p.split('.').some(k=>['__proto__','prototype','constructor'].includes(k));
+function validateRules(rules){
+ check(Array.isArray(rules)&&rules.length<=1000,'Invalid rule list');
+ const ids=new Set();
+ for(const r of rules){
+  shape(r,['id','trigger','policy','priority','when','commands']);
+  check(id(r.id)&&!ids.has(r.id)&&['once','per_event'].includes(r.policy)&&int(r.priority,-1000,1000),'Invalid rule identity/policy');ids.add(r.id);
+  shape(r.trigger,['event'],['everyTicks']);
+  check(eventTypes.has(r.trigger.event)&&(r.trigger.everyTicks===undefined||r.trigger.event==='world.ticked'&&int(r.trigger.everyTicks,1,1000000)),'Invalid event trigger');
+  shape(r.when,['all']);check(Array.isArray(r.when.all)&&r.when.all.length<=32,'Invalid rule conditions');
+  for(const c of r.when.all){
+   shape(c,['path','op','value']);check(pathOk(c.path)&&ops.includes(c.op),'Invalid rule condition');
+   if(c.op==='in')check(Array.isArray(c.value)&&c.value.length<=100&&c.value.every(scalar),'Invalid in operand');
+   else if(c.op==='exists')check(typeof c.value==='boolean','Invalid exists operand');
+   else if(['gt','gte','lt','lte'].includes(c.op))check(Number.isSafeInteger(c.value),'Numeric condition required');
+   else check(scalar(c.value),'Invalid comparison operand')
+  }
+  check(Array.isArray(r.commands)&&r.commands.length>0&&r.commands.length<=16,'Invalid rule command list');
+  for(const c of r.commands)validateAction(c,{rule:true})
+ }
+}
+function condition(c,s,e){
+ let v={state:s,event:e};
+ for(const p of c.path.split('.')){if(v===null||typeof v!=='object'||!own(v,p)){v=undefined;break}v=v[p]}
+ switch(c.op){
+  case 'exists':return (v!==undefined)===c.value;
+  case 'eq':return v===c.value;
+  case 'neq':return v!==undefined&&v!==c.value;
+  case 'in':return c.value.includes(v);
+  case 'gt':return Number.isSafeInteger(v)&&v>c.value;
+  case 'gte':return Number.isSafeInteger(v)&&v>=c.value;
+  case 'lt':return Number.isSafeInteger(v)&&v<c.value;
+  case 'lte':return Number.isSafeInteger(v)&&v<=c.value;
+ }
+}
+// All state is private. Caller receives copies, not mutable references.
+// The persist callback must synchronously and atomically save the supplied snapshot.
+export class WorldKernel{
+ #s;#def;#map;#rules;#persist;#clock;#busy=false;
+ constructor({definition,map,saved=null,persist=()=>{},clock=()=>Date.now(),campaignId=randomUUID()}){
+  this.#def=clone(definition);this.#map=topology(map);this.#persist=persist;this.#clock=clock;
+  shape(this.#def,['config','initial','rules']);validateConfig(this.#def.config);validateRules(this.#def.rules);
+  this.#rules=[...this.#def.rules].sort((a,b)=>b.priority-a.priority||(a.id<b.id?-1:a.id>b.id?1:0));
+  // Validate the authored initial state even when loading a save.
+  check(id(campaignId),'Invalid campaign ID');const initial=initialState(this.#def,this.#map,campaignId);
+  if(saved!==null){assertState(saved,this.#def,this.#map);this.#s=clone(saved)}
+  else{this.#s=initial;this.#transaction(ctx=>ctx.emit('campaign.started',{campaignId}))}
+ }
+ snapshot(){return clone(this.#s)}
+ #transaction(fn,receipt=null){
+  check(!this.#busy,'Reentrant transaction','CONFLICT');this.#busy=true;
+  try{
+   const s=clone(this.#s),c=this.#def.config,queue=[];let eventCount=0,ruleCount=0,cursor=0;
+   const ctx={s,c,emit:(type,payload)=>{
+    check(eventTypes.has(type)&&++eventCount<=c.limits.eventsPerTransaction,'Event budget exceeded','BUDGET_EXCEEDED');
+    const event={sequence:++s.sequence,tick:s.tick,occurredAt:new Date(this.#clock()).toISOString(),type,payload:clone(payload)};
+    s.history.push(event);queue.push(event)
+   },drain:()=>{
+    while(cursor<queue.length){
+     const e=queue[cursor++];
+     if(s.status!=='active')continue;
+     for(const r of this.#rules){
+      if(s.status!=='active')break;
+      if(r.trigger.event!==e.type||r.trigger.everyTicks!==undefined&&e.tick%r.trigger.everyTicks!==0||r.policy==='once'&&own(s.ruleRuns,r.id)||!r.when.all.every(x=>condition(x,s,e)))continue;
+      check(++ruleCount<=c.limits.rulesPerTransaction,'Rule budget exceeded','BUDGET_EXCEEDED');
+      s.ruleRuns[r.id]=(own(s.ruleRuns,r.id)?s.ruleRuns[r.id]:0)+1;
+      for(const action of r.commands){if(s.status!=='active')break;execute(ctx,action,{kind:'rule'})}
+     }
+    }
+   }};
+   fn(ctx);ctx.drain();s.revision++;
+   const result={revision:s.revision,tick:s.tick,status:s.status,events:clone(queue)};
+   if(receipt)s.receipts[receipt.id]={fingerprint:receipt.fingerprint,result:clone(result)};
+   assertState(s,this.#def,this.#map);
+   const persisted=this.#persist(clone(s));
+   check(!persisted||typeof persisted.then!=='function','Persistence must be synchronous','INVALID_STATE');
+   this.#s=s;return result
+  }finally{this.#busy=false}
+ }
+ dispatch(command,principal){
+  shape(command,['id','type','args']);check(id(command.id),'Invalid command ID');
+  check(record(principal),'Principal required','FORBIDDEN');
+  if(principal.kind==='actor')shape(principal,['kind','actorId']);
+  else {shape(principal,['kind']);check(principal.kind==='operator','Only trusted operator or authenticated actor principals allowed','FORBIDDEN')}
+  const action={type:command.type,args:clone(command.args)},d=validateAction(action);
+  if(principal.kind==='actor')check(id(principal.actorId)&&own(this.#s.actors,principal.actorId)&&this.#s.actors[principal.actorId].kind==='human'&&d.actor&&principal.actorId===action.args.actorId,'Command forbidden for actor','FORBIDDEN');
+  const fingerprint=digest({action,principal});
+  if(own(this.#s.receipts,command.id)){
+   const r=this.#s.receipts[command.id];check(r.fingerprint===fingerprint,'Command ID conflict','CONFLICT');return clone(r.result)
+  }
+  return this.#transaction(ctx=>execute(ctx,action,principal),{id:command.id,fingerprint})
+ }
+ // Trusted local developer projection. Not an online/fog-of-war API.
+ overview(actorId=null){
+  const s=this.#s,config=this.#def.config;
+  const factions=Object.values(s.factions).map(f=>({...f,regions:0,members:0}));
+  const camps=Object.values(s.camps).map(c=>({...c,regions:0,factionIds:[]}));
+  const fm=new Map(factions.map(f=>[f.id,f])),cm=new Map(camps.map(c=>[c.id,c]));
+  for(const f of factions)if(f.status!=='terminated')cm.get(f.campId).factionIds.push(f.id);
+  let unowned=0;
+  for(const r of Object.values(s.regions)){
+   if(r.ownerFactionId===null){unowned++;continue}
+   const f=fm.get(r.ownerFactionId);f.regions++;cm.get(f.campId).regions++
+  }
+  for(const a of Object.values(s.actors))if(a.factionId!==null)fm.get(a.factionId).members++;
+  let commander=null;
+  if(actorId!==null){
+   check(id(actorId)&&own(s.actors,actorId),'Actor not found','NOT_FOUND');const a=s.actors[actorId];
+   const rank=rankFor(config,a.experience);
+   commander={...a,rankId:rank.id,proxyCapacity:a.kind==='human'?rank.proxySlots:0,proxies:Object.values(s.actors).filter(b=>b.proxyOf===actorId),invitations:Object.values(s.invitations).filter(o=>o.actorId===actorId&&o.status==='open')}
+  }
+  return clone({campaignId:s.campaignId,tick:s.tick,revision:s.revision,status:s.status,outcome:s.outcome,camps,factions,unowned,commander,relations:s.relations})
+ }
+ relation(a,b){
+  check(id(a)&&id(b)&&own(this.#s.camps,a)&&own(this.#s.camps,b),'Unknown camp','NOT_FOUND');
+  return campRelation(this.#s,a,b)
+ }
+ history({after=0,limit=100,type=null}={}){
+  check(int(after)&&int(limit,1,500)&&(type===null||eventTypes.has(type)),'Invalid history query');
+  const rows=this.#s.history.filter(e=>e.sequence>after&&(type===null||e.type===type)).slice(0,limit+1);
+  return {items:clone(rows.slice(0,limit)),next:rows.length>limit?rows[limit-1].sequence:null}
+ }
+}

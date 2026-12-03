@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.0.16 — World Kernel V2
+
+- Versioned, data-driven V2 core for dynamic camps/factions, exclusive zone ownership, actor identity, configurable ranks, BOT-only proxy rosters and recovery lifecycle.
+- Confined JSON test package loading, declarative event rules, atomic state/receipt transactions, structured history and local save store.
+- Neutral headless laboratory and 21 new tests; 94 total tests. Approved GDD 2.3 in repository.
+- Engine-first development; formal scenario production deferred. Legacy runtime, scenarios, map and tactical adapters unchanged. V2 not yet connected to Web or battle execution.
+
 ## 0.0.15 — Resistance Network
 
 - Optional data-driven faction relations, static command rosters and bounded deterministic virtual operations in solo world transactions.
