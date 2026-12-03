@@ -232,3 +232,25 @@
 - Next: generic economy/arsenal ledger, bounded task contracts and reservations;
   later facilities, governance, intelligence, V2 UI and finally official content.
   VERA20K bridge and all legacy runtime/content remain untouched.
+
+
+## v0.0.19 — economy
+
+- Optional `definition.economy` / manifest.files.economy requires war.
+  See docs/ECONOMY_V2.md. No hardcoded scenario or faction IDs.
+- Existing Actor/Faction balances are authoritative. All economy-enabled asset
+  movements use transferAsset/spendFunds/inheritFunds and audited ledger.
+  Finite pools fund base rewards and investment returns; no arbitrary minting.
+- Bounty escrows and investment escrows differ. Reserve complete authored
+  budgets; one valid win uses at most one slot. Freeze contract link at issue,
+  pay before closing captured targets; no self-bounty or retroactive reward.
+- Actor-funded plans are rank/experience-gated; public treasury publication
+  remains trusted until governance implements approval. No BOT wallet.
+- MCV reservation at issue or proxy queue; consume at verified start; release
+  before-start cancellation. Mock/simulated only for cross-arsenal choices.
+  Do not change VERA20K bridge or imply actual tactical capability is verified.
+- Close relevant contracts before faction inheritance. Preserve personal assets
+  and actor identity through recovery. Check all ledger balances and escrow
+  ownership in the same atomic save transaction.
+- Next: generic facility construction, maintenance, finite production, factories
+  and capabilities; then governance, intelligence and V2 UI; official content last.

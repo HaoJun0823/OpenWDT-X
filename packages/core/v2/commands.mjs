@@ -1,3 +1,4 @@
+import {economyCommands,spendFunds,inheritFunds,beforeFactionTerminate,reconcileEconomy} from './economy.mjs';
 import {directorCommands,reconcileDirector,runDirector} from './director.mjs';
 import {warCommands,reconcileWar,beforeAdvance,grantRecoveryGrace} from './war.mjs';
 import {requireThat as check,shape,id,int,text,scalar,own,get,pair,RELATIONS,rankFor} from './model.mjs';
@@ -65,7 +66,7 @@ export function advance(ctx,n){
   ctx.s.tick++;
   for(const o of Object.values(ctx.s.invitations))if(o.status==='open'&&o.expiresAt<=ctx.s.tick){o.status='expired';ctx.emit('invitation.expired',{invitationId:o.id,actorId:o.actorId})}
   for(const a of Object.values(ctx.s.actors))if(a.kind==='human'&&a.status==='awaiting'&&a.recoveryUntil<=ctx.s.tick)out(ctx,a,'recovery_deadline');
-  reconcileWar(ctx);reconcileDirector(ctx);
+  reconcileWar(ctx);reconcileDirector(ctx);reconcileEconomy(ctx);
   ctx.emit('world.ticked',{tick:ctx.s.tick});ctx.drain();
   runDirector(ctx)
  }
@@ -73,6 +74,18 @@ export function advance(ctx,n){
 const registry={
  ...warCommands,
  ...directorCommands,
+ ...economyCommands,
+ 'contract.publish':{
+  validate:a=>{
+   shape(a,['contractId','planId','payer','mission']);
+   warCommands['mission.publish'].validate(a.mission);
+   economyCommands['contract.open'].validate({contractId:a.contractId,missionId:a.mission.missionId,planId:a.planId,payer:a.payer})
+  },
+  execute:(ctx,a)=>{
+   warCommands['mission.publish'].execute(ctx,a.mission);
+   return economyCommands['contract.open'].execute(ctx,{contractId:a.contractId,missionId:a.mission.missionId,planId:a.planId,payer:a.payer})
+  }
+ },
  'camp.set_relation':{
   validate:a=>fields(a,{a:identifier,b:identifier,status:v=>choice(v,RELATIONS)}),
   execute:(ctx,a)=>{
@@ -92,7 +105,7 @@ const registry={
    check(!own(ctx.s.factions,a.factionId)&&Object.keys(ctx.s.factions).length<ctx.c.limits.factions&&ctx.c.arsenals.includes(a.arsenalId),'Faction ID/capacity/arsenal conflict');
    check(ctx.c.creation.enabled&&h.experience>=ctx.c.creation.minExperience,'Faction founding unavailable','FORBIDDEN');
    check(h.funds>=ctx.c.creation.cost,'Insufficient personal funds','CONFLICT');
-   newCamp(ctx,a.campId,a.campName,a.color);h.funds-=ctx.c.creation.cost;
+   newCamp(ctx,a.campId,a.campName,a.color);spendFunds(ctx,'actor',h.id,ctx.c.creation.cost,'faction_creation',a.factionId);
    ctx.s.factions[a.factionId]={id:a.factionId,name:a.name,campId:a.campId,arsenalId:a.arsenalId,funds:0,status:'normal'};
    ctx.emit('faction.created',{factionId:a.factionId,campId:a.campId,actorId:h.id,cost:ctx.c.creation.cost});
    setFaction(ctx,h,a.factionId);closeOffers(ctx,h.id,'joined')
@@ -127,8 +140,9 @@ const registry={
    const successor=a.successorFactionId===null?null:live(s,a.successorFactionId);
    // Transfer remaining treasury only to the explicitly named successor.
    // Otherwise it remains frozen on the archived record; no personal payout.
+   beforeFactionTerminate(ctx,f.id);
    const funds=f.funds;
-   if(successor){check(int(successor.funds+funds),'Treasury overflow');successor.funds+=funds;f.funds=0}
+   if(successor)inheritFunds(ctx,f.id,successor.id,funds);
    const changed=[];
    for(const [regionId,r] of Object.entries(s.regions))if(r.ownerFactionId===f.id){r.ownerFactionId=successor?.id??null;changed.push(regionId)}
    if(changed.length)ctx.emit('region.ownership_batch_changed',{regionIds:changed.sort(),fromFactionId:f.id,factionId:successor?.id??null,reason:'faction_terminated'});
@@ -261,6 +275,6 @@ export function execute(ctx,action,principal){
  for(const o of Object.values(ctx.s.invitations))if(o.status==='open'&&!eligible(ctx,ctx.s.actors[o.actorId],ctx.s.factions[o.factionId])){
   o.status='closed';ctx.emit('invitation.closed',{invitationId:o.id,actorId:o.actorId,reason:'eligibility_changed'})
  }
- reconcileWar(ctx);reconcileDirector(ctx);
+ reconcileWar(ctx);reconcileDirector(ctx);reconcileEconomy(ctx);
  return value
 }

@@ -1,3 +1,4 @@
+import {prepareBattleEconomy,consumeBattleGear,cancelBattleEconomy,settleBattleEconomy,spendFunds} from './economy.mjs';
 // Generic war mechanics. All values and identifiers come from content.
 // No tactical executable, faction lore, scenario name or UI dependency.
 import {requireThat as check,shape,id,int,text,record,own,get,unique,clone,digest,pair,rankFor} from './model.mjs';
@@ -118,6 +119,7 @@ function closeContest(ctx,c,reason){
  ctx.emit('contest.closed',{contestId:c.id,regionId:c.regionId,reason,progress:c.progress,target:c.target})
 }
 function cancel(ctx,b,status,reason){
+ cancelBattleEconomy(ctx,b);
  b.status=status;b.worldEligible=false;b.reason=reason;
  ctx.emit('battle.canceled',{battleId:b.id,missionId:b.missionId,actorId:b.actorId,status,reason})
 }
@@ -163,7 +165,7 @@ function validateBudget(ctx,a,teammates=[]){
  }
  if(a.kind==='human'&&s.mode==='solo')check(!battles.some(b=>active(b)&&s.actors[b.actorId].kind==='human'),'Solo battle already active','CONFLICT')
 }
-function issue(ctx,{battleId,missionId,actorId,teammates},source){
+function issue(ctx,{battleId,missionId,actorId,teammates,mcvId,orderId},source){
  const w=policy(ctx),{s}=ctx;check(!s.war.paused&&!s.war.pendingAdvance,'World paused','CONFLICT');
  check(!own(s.war.battles,battleId)&&Object.keys(s.war.battles).length<w.limits.records,'Battle ID/capacity conflict','CONFLICT');
  const a=get(s.actors,actorId,'Actor'),m=get(s.war.missions,missionId,'Mission');
@@ -178,12 +180,14 @@ function issue(ctx,{battleId,missionId,actorId,teammates},source){
  const faction=a.factionId===null?s.factions[m.beneficiaryFactionId]:s.factions[a.factionId];
  const campId=a.factionId===null?null:faction.campId;
  const request={schemaVersion:1,campaignId:s.campaignId,scenarioId:s.scenarioId,scenarioVersion:s.scenarioVersion,contentDigest:s.contentDigest,battleId,missionId,templateId:t.id,regionId:m.regionId,target:clone(m.target),actorId,actorName:a.name,callsign:a.callsign,teammates:[...teammates],proxyOf:a.proxyOf,factionId:a.factionId,campId,arsenalId:faction.arsenalId,profile:clone(p),settlementPolicy:{reward:clone(t.reward),contribution:clone(t.contribution),experience:clone(t.experience),multiplier:a.kind==='human'&&s.mode==='solo'?w.soloMultiplier:1},seed:parseInt(digest([s.campaignId,battleId]).slice(0,8),16),source};
+ prepareBattleEconomy(ctx,request,a,m,{mcvId,orderId});
  const b={id:battleId,missionId,actorId,proxyOf:a.proxyOf,actorStatus:a.status,factionId:a.factionId,campId,teammates:[...teammates],request,requestDigest:digest(request),source,status:'issued',issuedTick:s.tick,startedTick:null,worldEligible:true,reason:null,result:null,settlement:null};
  s.war.battles[b.id]=b;
  ctx.emit('battle.issued',{battleId,missionId,actorId,source,proxyOf:a.proxyOf});return b
 }
 function start(ctx,b,d){
  check(!ctx.s.war.paused&&b.status==='issued'&&b.requestDigest===d&&attemptValid(ctx,b),'Battle cannot start','CONFLICT');
+ consumeBattleGear(ctx,b);
  b.status='running';b.startedTick=ctx.s.tick;
  if(b.source==='simulated'||ctx.s.mode==='coop'){
   for(const k of [b.actorId,...b.teammates])if(ctx.s.actors[k].kind==='bot')ctx.s.war.botUsedThrough[k]=ctx.s.tick;
@@ -230,8 +234,7 @@ function settle(ctx,b,result){
  let appliedWP=0,captured=false;
  // Running but stale attempts still receive frozen personal rewards, but
  // can never affect a new contest, expired objective or new faction.
- const reward=a.kind==='human'?t.reward[result.outcome]:0;
- check(int(a.funds+reward),'Wallet overflow');a.funds+=reward;
+
  if(effective&&m.target.kind==='contest'){
   const c=s.war.contests[m.target.contestId],direction=m.target.side==='attack'?1:-1,old=c.progress;
   c.progress=Math.max(0,Math.min(c.target,old+baseWP*multiplier*direction));appliedWP=c.progress-old;
@@ -251,11 +254,12 @@ function settle(ctx,b,result){
    closeMission(ctx,m,'completed','recovery_ready')
   }else if(m.completed>=m.maxCompletions)closeMission(ctx,m,'completed','target_met')
  }
+ const payment=settleBattleEconomy(ctx,b,result.outcome,effective);
  const gained=experience(ctx,a,t.experience[result.outcome]);
  stat(s.war.stats,a.id,result.outcome,appliedWP);
  if(b.proxyOf!==null)stat(s.war.proxyStats,b.proxyOf,result.outcome,appliedWP);
  b.status='settled';b.result=clone(result);b.worldEligible=false;b.reason=null;
- b.settlement={battleId:b.id,missionId:m.id,actorId:a.id,actorName:b.request.actorName,callsign:b.request.callsign,proxyOf:b.proxyOf,factionId:b.factionId,campId:b.campId,regionId:m.regionId,source:b.source,outcome:result.outcome,baseWP,multiplier,appliedWP,reward,experience:gained,worldApplied:effective,captured,tick:s.tick};
+ b.settlement={battleId:b.id,missionId:m.id,actorId:a.id,actorName:b.request.actorName,callsign:b.request.callsign,proxyOf:b.proxyOf,factionId:b.factionId,campId:b.campId,regionId:m.regionId,source:b.source,outcome:result.outcome,baseWP,multiplier,appliedWP,...payment,experience:gained,worldApplied:effective,captured,tick:s.tick};
  ctx.emit('battle.settled',b.settlement);
  reconcileWar(ctx);
  return true
@@ -264,6 +268,9 @@ function resultFields(a){fields(a,{battleId:identifier,requestDigest:hash,source
 
 
 // Read-only eligibility used by both proxy orders and the autonomous scheduler.
+export function factionEligible(ctx,missionId,factionId){
+ const m=ctx.s.war?.missions[missionId];return !!m&&m.status==='open'&&m.expiresAt>ctx.s.tick&&targetLive(ctx,m)&&supports(ctx.s,m,factionId)
+}
 export function missionEligible(ctx,missionId,actorId){
  const m=ctx.s.war?.missions[missionId];return !!m&&eligible(ctx,m,ctx.s.actors[actorId])
 }
@@ -312,7 +319,7 @@ export const warCommands={
   s.war.missions[m.id]=m;ctx.emit('mission.published',m)
  }},
  'mission.close':{validate:a=>fields(a,{missionId:identifier,reason:v=>check(text(v),'Invalid reason')}),execute:(ctx,a)=>{policy(ctx);const m=get(ctx.s.war.missions,a.missionId,'Mission');check(m.status==='open','Mission closed','CONFLICT');closeMission(ctx,m,'closed',a.reason)}},
- 'battle.claim':{actor:true,rule:false,validate:a=>fields(a,{actorId:identifier,battleId:identifier,missionId:identifier,teammates:v=>check(Array.isArray(v)&&v.length<=128&&v.every(id)&&new Set(v).size===v.length,'Invalid teammates'),source:v=>choice(v,['mock','external'])}),
+ 'battle.claim':{actor:true,rule:false,validate:a=>{shape(a,['actorId','battleId','missionId','teammates','source'],['mcvId']);for(const k of ['actorId','battleId','missionId'])identifier(a[k]);check(Array.isArray(a.teammates)&&a.teammates.length<=128&&a.teammates.every(id)&&new Set(a.teammates).size===a.teammates.length,'Invalid teammates');choice(a.source,['mock','external']);if(own(a,'mcvId'))identifier(a.mcvId)},
  execute:(ctx,a)=>{human(ctx.s,a.actorId);const b=issue(ctx,a,a.source);return {request:clone(b.request),requestDigest:b.requestDigest}}},
  'battle.start':{rule:false,validate:a=>fields(a,{battleId:identifier,requestDigest:hash}),execute:(ctx,a)=>{policy(ctx);const b=get(ctx.s.war.battles,a.battleId,'Battle');check(b.source!=='simulated','Use simulation command');start(ctx,b,a.requestDigest)}},
  'battle.settle':{rule:false,finished:true,validate:resultFields,execute:(ctx,a)=>{
@@ -323,7 +330,7 @@ export const warCommands={
  }},
  'battle.abort':{actor:true,rule:false,finished:true,validate:a=>fields(a,{actorId:identifier,battleId:identifier,reason:v=>choice(v,['canceled','error'])}),
  execute:(ctx,a)=>{policy(ctx);const b=get(ctx.s.war.battles,a.battleId,'Battle');check(b.actorId===a.actorId&&active(b),'Battle unavailable','CONFLICT');cancel(ctx,b,a.reason,a.reason)}},
- 'battle.simulate':{rule:false,validate:a=>fields(a,{actorId:identifier,battleId:identifier,missionId:identifier,outcome:v=>choice(v,outcomes)}),
+ 'battle.simulate':{rule:false,validate:a=>{shape(a,['actorId','battleId','missionId','outcome'],['orderId']);for(const k of ['actorId','battleId','missionId'])identifier(a[k]);choice(a.outcome,outcomes);if(own(a,'orderId'))identifier(a.orderId)},
  execute:(ctx,a)=>{
   const w=policy(ctx),{s}=ctx,m=get(s.war.missions,a.missionId,'Mission'),actor=get(s.actors,a.actorId,'Actor');
   check(!ctx.d||ctx.directing===true,'Director owns simulated results','FORBIDDEN');
@@ -340,7 +347,7 @@ export const warCommands={
   check(h.status==='normal'&&s.mode==='solo'&&validFaction(s,h.factionId),'Occupation unavailable','FORBIDDEN');
   const r=get(s.regions,a.regionId,'Region'),topo=region(map,a.regionId);
   check(r.ownerFactionId===null&&topo.domain==='land'&&topo.neighbors.some(n=>s.regions[n].ownerFactionId===h.factionId),'Requires adjacent unowned land','CONFLICT');
-  check(h.funds>=w.occupationCost,'Insufficient funds','CONFLICT');h.funds-=w.occupationCost;r.ownerFactionId=h.factionId;
+  check(h.funds>=w.occupationCost,'Insufficient funds','CONFLICT');spendFunds(ctx,'actor',h.id,w.occupationCost,'region_occupation',a.regionId);r.ownerFactionId=h.factionId;
   ctx.emit('region.owner_changed',{regionId:a.regionId,fromFactionId:null,factionId:h.factionId,reason:'occupied'});
   ctx.emit('region.occupied',{actorId:h.id,factionId:h.factionId,regionId:a.regionId,cost:w.occupationCost});
   reconcileWar(ctx);ctx.drain();if(s.status==='active')ctx.advance(1)

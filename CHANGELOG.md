@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.0.19 — Economy V2
+
+- Optional finite economic pools, audited money/stock transfers, authored bounty and investment contracts, explicit executor payouts and unused-budget refunds.
+- MCV reservation/consumption for mock battles and authorized proxy orders, atomic cancellation and faction inheritance, save ledger replay.
+- 32 new economy tests, 107 V2 and 180 total. No new runtime dependencies, official narrative changes or tactical bridge changes. Facility production and public governance remain pending.
+
 ## 0.0.18 — World Director V2
 
 - Optional JSON-driven adjacent front generation, automatic attack/defense offers, autonomous BOT scheduling, one-shot authorized proxy queue and deterministic outcomes.

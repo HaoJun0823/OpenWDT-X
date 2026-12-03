@@ -1,3 +1,4 @@
+import {reserveOrderGear,releaseOrderGear} from './economy.mjs';
 // Optional, bounded, deterministic world director. All authored policy is
 // JSON data; the director uses the same trusted command/settlement pipeline.
 import {requireThat as check,shape,id,int,record,own,get,pair,digest,unique,clone} from './model.mjs';
@@ -64,6 +65,7 @@ function validOrder(ctx,o){
  return s.status==='active'&&h?.kind==='human'&&h.status!=='out'&&b?.kind==='bot'&&b.proxyOf===h.id&&h.factionId===o.factionId&&h.status===o.actorStatus&&(h.factionId===null?null:s.factions[h.factionId].campId)===o.campId&&missionEligible(ctx,o.missionId,b.id)
 }
 function cancelOrder(ctx,o,reason){
+ releaseOrderGear(ctx,o);
  o.status='canceled';o.reason=reason;o.completedAt=ctx.s.tick;
  ctx.emit('proxy.canceled',{orderId:o.id,actorId:o.actorId,botId:o.botId,missionId:o.missionId,reason})
 }
@@ -72,13 +74,14 @@ export function reconcileDirector(ctx){
  for(const o of sorted(ctx.s.director.orders))if(o.status==='queued'&&!validOrder(ctx,o))cancelOrder(ctx,o,'authorization_or_target_changed')
 }
 export const directorCommands={
- 'proxy.enqueue':{actor:true,rule:false,validate:a=>{shape(a,['actorId','botId','missionId','orderId']);for(const v of Object.values(a))identifier(v)},execute:(ctx,a)=>{
+ 'proxy.enqueue':{actor:true,rule:false,validate:a=>{shape(a,['actorId','botId','missionId','orderId'],['mcvId']);for(const v of Object.values(a))identifier(v)},execute:(ctx,a)=>{
   const d=policy(ctx),{s}=ctx,h=get(s.actors,a.actorId,'Actor'),b=get(s.actors,a.botId,'BOT');
   check(h.kind==='human'&&h.status!=='out'&&b.kind==='bot'&&b.proxyOf===h.id,'Not your proxy','FORBIDDEN');
   check(!s.war.paused&&!s.war.pendingAdvance,'World paused','CONFLICT');
   check(!own(s.director.orders,a.orderId)&&Object.keys(s.director.orders).length<d.maxOrders&&!Object.values(s.director.orders).some(o=>o.status==='queued'&&o.botId===b.id),'Order ID/capacity conflict','CONFLICT');
   const o={id:a.orderId,actorId:h.id,botId:b.id,missionId:a.missionId,factionId:h.factionId,campId:h.factionId===null?null:s.factions[h.factionId].campId,actorStatus:h.status,createdAt:s.tick,status:'queued',battleId:null,completedAt:null,reason:null};
   check(validOrder(ctx,o),'Proxy mission unavailable','CONFLICT');
+  reserveOrderGear(ctx,o,a.mcvId);
   s.director.orders[o.id]=o;ctx.emit('proxy.queued',{orderId:o.id,actorId:h.id,botId:b.id,missionId:o.missionId});
   return clone(o)
  }},
@@ -181,9 +184,9 @@ function chooseMission(ctx,b,index,missions){
  choices.sort((a,b)=>b.score-a.score||a.tie-b.tie||cmp(a.m.id,b.m.id));
  return choices[0]?.m??null
 }
-function runBattle(ctx,b,m){
+function runBattle(ctx,b,m,orderId){
  const battleId=nextId(ctx,'battle');
- const result=execute(ctx,'battle.simulate',{battleId,actorId:b.id,missionId:m.id,outcome:outcome(ctx,b,m)});
+ const result=execute(ctx,'battle.simulate',{battleId,actorId:b.id,missionId:m.id,outcome:outcome(ctx,b,m),...(ctx.e&&orderId!==undefined?{orderId}:{})});
  ctx.s.director.lastAction[b.id]=ctx.s.tick;
  return {battleId,result}
 }
@@ -204,7 +207,7 @@ function proxyOne(ctx){
   // Mark this order in flight during its atomic settlement so target
   // completion doesn't cancel the very order which completed it.
   o.status='executing';
-  const {battleId,result}=runBattle(ctx,s.actors[o.botId],s.war.missions[o.missionId]);
+  const {battleId,result}=runBattle(ctx,s.actors[o.botId],s.war.missions[o.missionId],o.id);
   o.status='completed';o.battleId=battleId;o.completedAt=s.tick;
   ctx.emit('proxy.completed',{orderId:o.id,actorId:o.actorId,botId:o.botId,missionId:o.missionId,battleId,outcome:result.outcome});
   ctx.drain();return true

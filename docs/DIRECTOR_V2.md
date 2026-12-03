@@ -1,5 +1,7 @@
 # World Director V2 · 动态世界与指挥官调度
 
+> v0.0.19补充：启用可选 economy 模块后，任务奖励、代理收益、MCV预留与消耗、资产流水见 [ECONOMY_V2.md](ECONOMY_V2.md)。本页保留上一阶段机制契约。
+
 OpenWDT-X v0.0.18
 上位设计：`docs/design/v2.3/M02-Commanders-and-Squads.md`、M03。
 依赖：`KERNEL_V2.md`（身份与事务）、`WAR_V2.md`（战争与结算）。

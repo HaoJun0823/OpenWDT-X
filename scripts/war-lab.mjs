@@ -15,11 +15,11 @@ console.log('WORLD KERNEL V2 // WAR LAB (trusted test outcomes only)');
 for(const step of spec.steps){
  if(step.kind==='command'){command(step.type,step.args,step.actorId?{kind:'actor',actorId:step.actorId}:operator);continue}
  if(step.kind!=='fight')throw Error('Unknown lab step');
- const {battleId,actorId,missionId,outcome,teammates=[]}=step;
- const issued=command('battle.claim',{battleId,actorId,missionId,teammates,source:'mock'},{kind:'actor',actorId});
+ const {battleId,actorId,missionId,outcome,teammates=[],mcvId}=step;
+ const issued=command('battle.claim',{battleId,actorId,missionId,teammates,source:'mock',...(mcvId===undefined?{}:{mcvId})},{kind:'actor',actorId});
  command('battle.start',{battleId,requestDigest:issued.value.requestDigest});
  const receipt=command('battle.settle',{battleId,requestDigest:issued.value.requestDigest,source:'mock',outcome}).value;
  console.log(JSON.stringify(receipt));
 }
 const final=k.overview(spec.inspectActor);
-console.log(JSON.stringify({tick:final.tick,regions:k.snapshot().regions,commander:final.commander,war:final.war},null,2));
+console.log(JSON.stringify({tick:final.tick,regions:k.snapshot().regions,commander:final.commander,war:final.war,...(final.economy?{economy:final.economy,director:final.director,ledger:k.ledger({limit:100})}:{})},null,2));

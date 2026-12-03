@@ -1,0 +1,52 @@
+{
+  "inspectActor": "pilot",
+  "steps": [
+    {
+      "kind": "command",
+      "type": "contract.fund",
+      "actorId": "pilot",
+      "args": {
+        "actorId": "pilot",
+        "contractId": "demo-investment",
+        "missionId": "attack-c",
+        "planId": "proxy-investment"
+      }
+    },
+    {
+      "kind": "fight",
+      "battleId": "demo-human",
+      "actorId": "pilot",
+      "missionId": "attack-c",
+      "outcome": "win",
+      "mcvId": "red-mcv"
+    },
+    {
+      "kind": "command",
+      "type": "proxy.enqueue",
+      "actorId": "pilot",
+      "args": {
+        "actorId": "pilot",
+        "botId": "deputy",
+        "missionId": "attack-c",
+        "orderId": "demo-proxy",
+        "mcvId": "red-mcv"
+      }
+    },
+    {
+      "kind": "command",
+      "type": "world.wait",
+      "actorId": "pilot",
+      "args": {
+        "actorId": "pilot"
+      }
+    },
+    {
+      "kind": "command",
+      "type": "world.wait",
+      "actorId": "pilot",
+      "args": {
+        "actorId": "pilot"
+      }
+    }
+  ]
+}
