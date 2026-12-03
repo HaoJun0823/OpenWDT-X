@@ -108,10 +108,14 @@ export function playerProjection(s,def,map,actorId){
  const templates=def.war.templates.filter(t=>missions.some(m=>m.templateId===t.id));
  const profiles=def.war.profiles.filter(p=>templates.some(t=>t.profileId===p.id));
  const contracts=Object.values(s.economy.contracts).filter(c=>missionIds.has(c.missionId)||c.payer==='actor:'+a.id||f&&c.payer==='faction:'+f.id);
+ const facilityShares=f?Object.values(s.facilities.shares).filter(g=>g.ownerFactionId===f.id||g.recipientFactionId===f.id).map(g=>({...g,capabilityIds:def.facilities.templates.find(t=>t.id===s.facilities.instances[g.facilityId].templateId).effects.filter(e=>e.type==='unlock').map(e=>e.capabilityId)})):[];
+ const shareablePermits=f?(s.facilities.permits[f.id]??[]).filter(k=>def.governance.shareablePermitTemplates.includes(k)):[];
+ const dailyUsed=f&&s.governance.daily[f.id]?.tick===s.tick?s.governance.daily[f.id].spent:0;
+ const canDaily=!!f&&a.experience>=def.governance.officerMinExperience&&(offices?.representative===a.id||offices?.officers.includes(a.id));
  const invitations=Object.values(s.invitations).filter(o=>o.actorId===a.id&&o.status==='open');
  return clone({campaignId:s.campaignId,tick:s.tick,revision:s.revision,status:s.status,outcome:s.outcome,paused:s.war.paused,pendingAdvance:s.war.pendingAdvance,
   commander:{...a,proxies,invitations,rankId:rank.id,proxyCapacity:rank.proxySlots,voteWeight:rank.voteWeight},faction:f?{id:f.id,name:f.name,campId:f.campId,arsenalId:f.arsenalId,funds:f.funds,stock:f.stock}:null,
-  regions,missions,personalBattles,recruitable,ownedFacilities,templates,profiles,contracts,policy:{ranks:def.config.ranks,arsenals:def.config.arsenals,creation:def.config.creation,occupationCost:def.war.occupationCost,soloMultiplier:def.war.soloMultiplier,dailyBudget:def.governance.dailyBudget,proposalTicks:def.governance.proposalTicks},
+  regions,missions,personalBattles,recruitable,ownedFacilities,templates,profiles,contracts,facilityShares,shareablePermits,canDaily:!!canDaily,dailyUsed,policy:{ranks:def.config.ranks,arsenals:def.config.arsenals,creation:def.config.creation,occupationCost:def.war.occupationCost,soloMultiplier:def.war.soloMultiplier,dailyBudget:def.governance.dailyBudget,proposalTicks:def.governance.proposalTicks},
   facilityTemplates:def.facilities.templates,
   buildPermits:f?(s.facilities.permits[f.id]??[]):[],
   gearItems:def.economy.items,

@@ -1,0 +1,19 @@
+{
+  "title": {
+    "zh-CN": "地球行动 · 战略地图实验",
+    "en": "Earth Operations · Atlas Lab"
+  },
+  "description": {
+    "zh-CN": "在完整地球战区中，夺取 G-3207 与 G-3205。40 周期内完成；所有战术结果使用 Mock。",
+    "en": "Secure G-3207 and G-3205 on the shared Earth atlas within 40 cycles. Mock tactical results only."
+  },
+  "playerActorId": "pilot",
+  "atlasId": "earth",
+  "focusRegionId": "geo-g36-033-l",
+  "initialZoom": 6,
+  "objectives": [
+    "geo-g34-037-l",
+    "geo-g34-036-l"
+  ],
+  "edition": "development"
+}

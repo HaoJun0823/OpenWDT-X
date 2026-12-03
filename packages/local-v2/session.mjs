@@ -1,3 +1,4 @@
+import {earthAtlas} from './atlas.mjs';
 // Local-only campaign library. The transport never accepts an operator
 // principal or a filesystem path. Saves are separate from V1.
 import {readdirSync,existsSync,mkdirSync,readFileSync,realpathSync,statSync} from 'node:fs';
@@ -14,22 +15,27 @@ const safeJson=(root,name)=>{
  check(!rel.startsWith('..')&&statSync(path).size<=16*1024*1024,'Invalid package metadata');
  return JSON.parse(readFileSync(path,'utf8'))
 };
-export function readLocalCatalog(root){
+export function readLocalCatalog(root,{atlasRoot}={}){
  const dir=realpathSync(root),result=new Map(),errors=[];
  for(const entry of readdirSync(dir,{withFileTypes:true})){
   if(!entry.isDirectory()||!id(entry.name))continue;
   try{
-   const folder=realpathSync(join(dir,entry.name)),presentation=safeJson(folder,'presentation.json'),pack=loadKernelPackage(folder,safeJson(folder,'map.json'));
-   shape(presentation,['title','description','playerActorId','layout','objectives','edition']);
+   const folder=realpathSync(join(dir,entry.name)),presentation=safeJson(folder,'presentation.json');
+   shape(presentation,['title','description','playerActorId','objectives','edition'],['layout','atlasId','focusRegionId','initialZoom']);
+   check(own(presentation,'layout')!==own(presentation,'atlasId'),'Choose a layout or shared atlas');
+   const atlas=presentation.atlasId===undefined?null:(check(presentation.atlasId==='earth','Unknown shared atlas'),earthAtlas(atlasRoot));
+   const pack=loadKernelPackage(folder,atlas?atlas.map:safeJson(folder,'map.json'));
    const d=pack.definition,regions=new Set(pack.map.regions.map(r=>r.id));
    check(pack.manifest.id===entry.name&&d.strategic&&d.config.mode==='solo'&&d.initial.actors.filter(a=>a.kind==='human').length===1&&d.initial.actors.some(a=>a.id===presentation.playerActorId&&a.kind==='human'),'Requires one local human and strategic solo package');
    check(['development','official','community'].includes(presentation.edition),'Invalid edition');
    for(const k of ['title','description']){shape(presentation[k],['zh-CN','en']);check(Object.values(presentation[k]).every(v=>text(v,k==='title'?100:500)),'Invalid presentation text')}
-   check(record(presentation.layout)&&Object.keys(presentation.layout).length===regions.size&&Object.entries(presentation.layout).every(([k,v])=>regions.has(k)&&Array.isArray(v)&&v.length===2&&v.every(n=>typeof n==='number'&&Number.isFinite(n)&&Math.abs(n)<=1000)),'Invalid map layout');
+   if(!atlas)check(record(presentation.layout)&&Object.keys(presentation.layout).length===regions.size&&Object.entries(presentation.layout).every(([k,v])=>regions.has(k)&&Array.isArray(v)&&v.length===2&&v.every(n=>typeof n==='number'&&Number.isFinite(n)&&Math.abs(n)<=1000)),'Invalid map layout');
+   if(own(presentation,'focusRegionId'))check(regions.has(presentation.focusRegionId),'Invalid initial map focus');
+   if(own(presentation,'initialZoom'))check(typeof presentation.initialZoom==='number'&&presentation.initialZoom>=1&&presentation.initialZoom<=12,'Invalid initial zoom');
    check(Array.isArray(presentation.objectives)&&presentation.objectives.every(k=>regions.has(k)),'Invalid objectives');
    // Validate the full definition before advertising the package.
    new WorldKernel({...pack,campaignId:'catalog-check'});
-   result.set(entry.name,{...pack,presentation,digest:digest(d)});
+   result.set(entry.name,{...pack,presentation,digest:digest(d),atlas});
   }catch(err){errors.push({id:entry.name,message:err.message})}
  }
  return {packages:result,errors}
@@ -37,9 +43,9 @@ export function readLocalCatalog(root){
 
 export class LocalSession{
  #root;#catalog;#profiles;#profileStore;#active=null;
- constructor({dataDir,packageDir}){
+ constructor({dataDir,packageDir,atlasRoot}){
   this.#root=resolve(dataDir);mkdirSync(join(this.#root,'campaigns'),{recursive:true});
-  this.#catalog=readLocalCatalog(packageDir);
+  this.#catalog=readLocalCatalog(packageDir,{atlasRoot});
   this.#profileStore=localSaveStore(join(this.#root,'users.json'),{maxBytes:1024*1024});
   this.#profiles=this.#profileStore.read()??{schemaVersion:1,users:[]};
   shape(this.#profiles,['schemaVersion','users']);
@@ -107,6 +113,11 @@ export class LocalSession{
  view(k){
   const {kernel,envelope:e,pack}=this.#require(k);
   return {save:this.#summary(e),presentation:clone(pack.presentation),map:clone(pack.map),view:kernel.playerView(e.actorId),history:kernel.playerHistory(e.actorId,{limit:500})}
+ }
+ atlas(k,atlasId,tileId=null){
+  const {pack}=this.#require(k);
+  check(pack.atlas?.id===atlasId,'Atlas not available in current campaign','NOT_FOUND');
+  return tileId===null?pack.atlas.overview:pack.atlas.tile(tileId)
  }
  history(k,after=0,limit=100){const {kernel,envelope:e}=this.#require(k);return kernel.playerHistory(e.actorId,{after,limit})}
  action(body){

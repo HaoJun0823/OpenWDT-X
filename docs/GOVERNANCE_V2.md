@@ -1,5 +1,7 @@
 # Diplomacy & Governance V2 · 外交、治理与情报
 
+> v0.0.24：新增共享地球地图和高级战略表单，见 [ATLAS_V2.md](ATLAS_V2.md)。本页保留之前版本的机制说明及测试统计。
+
 > v0.0.22：启用可选战略闭环模块时，远距行动、指挥容量、控制/解放、隐秘任务及历史投影见 [STRATEGIC_V2.md](STRATEGIC_V2.md)。本页保留此前机制契约。
 
 OpenWDT-X v0.0.21

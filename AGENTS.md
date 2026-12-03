@@ -355,3 +355,22 @@
 - Next finish full atlas display, public contract/joint/share operations,
   setup/news/recovery and actual UX. Test with neutral content first.
   Official YR content comes after integration. No network service claim.
+
+
+## v0.0.24 — shared Earth atlas and advanced actions
+
+- `packages/local-v2/atlas.mjs`: registered shared Earth geometry, source
+  SHA-256 + topology validation, whitelisted tile IDs; never expose raw
+  package files or world state. Presentation layout XOR atlasId.
+- `apps/web-v2/atlas.mjs` extends the existing Geoscape renderer with
+  observation-only coloring. Preserve LOD, exact polygon hit testing and
+  camera state. Unknown is not unowned, stale is not current control.
+  Use only authorized mission/public objective markers; no legacy cities.
+- New atlas-lab is neutral test data, not an official YR package.
+  Do not modify V1 runtime/assets or frontier-lab content.
+- Advanced dialogs use existing scoped proposals, daily budget and
+  real contracts. Public contract.close requires payer's faction approval;
+  closes funding only, not the underlying normal mission.
+- Retain local-only Mock boundary, exact save compatibility and no new
+  runtime dependencies. Next setup, narrative/news, recovery and complete
+  experience; official content last. VERA20K stays untouched.

@@ -1,5 +1,7 @@
 # Command Terminal V2 · 本机服务与可操作界面
 
+> v0.0.24：新增共享地球地图和高级战略表单，见 [ATLAS_V2.md](ATLAS_V2.md)。本页保留之前版本的机制说明及测试统计。
+
 OpenWDT-X v0.0.23
 
 ## 1. 启动

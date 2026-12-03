@@ -1,0 +1,217 @@
+[
+  {
+    "id": "opening",
+    "trigger": {
+      "event": "campaign.started"
+    },
+    "policy": "once",
+    "priority": 0,
+    "when": {
+      "all": []
+    },
+    "commands": [
+      {
+        "type": "flag.set",
+        "args": {
+          "key": "initialized",
+          "value": true
+        }
+      },
+      {
+        "type": "contest.open",
+        "args": {
+          "contestId": "front-c",
+          "regionId": "geo-g34-037-l",
+          "attackerFactionId": "blue-one",
+          "target": 50,
+          "progress": 0,
+          "ttl": 20
+        }
+      },
+      {
+        "type": "mission.publish",
+        "args": {
+          "missionId": "attack-c",
+          "templateId": "standard",
+          "target": {
+            "kind": "contest",
+            "contestId": "front-c",
+            "side": "attack"
+          },
+          "factionIds": [
+            "blue-one"
+          ],
+          "ttl": 20,
+          "maxCompletions": 100
+        }
+      },
+      {
+        "type": "mission.publish",
+        "args": {
+          "missionId": "defend-c",
+          "templateId": "standard",
+          "target": {
+            "kind": "contest",
+            "contestId": "front-c",
+            "side": "defense"
+          },
+          "factionIds": [
+            "red-one"
+          ],
+          "ttl": 20,
+          "maxCompletions": 100
+        }
+      },
+      {
+        "type": "mission.publish",
+        "args": {
+          "missionId": "lab-relay-survey",
+          "templateId": "site-action",
+          "target": {
+            "kind": "site",
+            "siteId": "relay-site"
+          },
+          "factionIds": [
+            "blue-one"
+          ],
+          "ttl": 15,
+          "maxCompletions": 1
+        }
+      },
+      {
+        "type": "mission.publish",
+        "args": {
+          "missionId": "lab-restricted-scout",
+          "templateId": "restricted-scout",
+          "target": {
+            "kind": "site",
+            "siteId": "secret-site"
+          },
+          "factionIds": [
+            "blue-one"
+          ],
+          "ttl": 15,
+          "maxCompletions": 1
+        }
+      }
+    ]
+  },
+  {
+    "id": "after-promotion",
+    "trigger": {
+      "event": "actor.promoted"
+    },
+    "policy": "per_event",
+    "priority": 0,
+    "when": {
+      "all": [
+        {
+          "path": "event.payload.actorId",
+          "op": "eq",
+          "value": "pilot"
+        }
+      ]
+    },
+    "commands": [
+      {
+        "type": "flag.set",
+        "args": {
+          "key": "promotion-observed",
+          "value": true
+        }
+      }
+    ]
+  },
+  {
+    "id": "lab-victory",
+    "trigger": {
+      "event": "region.owner_changed"
+    },
+    "policy": "once",
+    "priority": 10,
+    "when": {
+      "all": [
+        {
+          "path": "state.regions.geo-g34-037-l.ownerFactionId",
+          "op": "eq",
+          "value": "blue-one"
+        },
+        {
+          "path": "state.regions.geo-g34-036-l.ownerFactionId",
+          "op": "eq",
+          "value": "blue-one"
+        }
+      ]
+    },
+    "commands": [
+      {
+        "type": "campaign.finish",
+        "args": {
+          "outcome": "frontier-secured"
+        }
+      }
+    ]
+  },
+  {
+    "id": "lab-timeout",
+    "trigger": {
+      "event": "world.ticked"
+    },
+    "policy": "once",
+    "priority": 0,
+    "when": {
+      "all": [
+        {
+          "path": "state.tick",
+          "op": "gte",
+          "value": 40
+        }
+      ]
+    },
+    "commands": [
+      {
+        "type": "campaign.finish",
+        "args": {
+          "outcome": "deadline"
+        }
+      }
+    ]
+  },
+  {
+    "id": "lab-loss",
+    "trigger": {
+      "event": "region.owner_changed"
+    },
+    "policy": "once",
+    "priority": 20,
+    "when": {
+      "all": [
+        {
+          "path": "state.regions.geo-g36-033-l.ownerFactionId",
+          "op": "neq",
+          "value": "blue-one"
+        },
+        {
+          "path": "state.regions.geo-g35-036-l.ownerFactionId",
+          "op": "neq",
+          "value": "blue-one"
+        },
+        {
+          "path": "state.regions.geo-g35-037-l.ownerFactionId",
+          "op": "neq",
+          "value": "blue-one"
+        }
+      ]
+    },
+    "commands": [
+      {
+        "type": "faction.terminate",
+        "args": {
+          "factionId": "blue-one",
+          "successorFactionId": null,
+          "reason": "lab_hq_lost"
+        }
+      }
+    ]
+  }
+]

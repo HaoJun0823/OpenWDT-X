@@ -7,16 +7,16 @@ import {LocalSession} from '../../packages/local-v2/session.mjs';
 import {requireThat as check,shape,int} from '../../packages/core/v2/model.mjs';
 
 const root=fileURLToPath(new URL('../../',import.meta.url));
-const assets={'/':'index.html','/app.mjs':'app.mjs','/style.css':'style.css'};
-const mime={'index.html':'text/html; charset=utf-8','app.mjs':'text/javascript; charset=utf-8','style.css':'text/css; charset=utf-8'};
+const assets={'/':'index.html','/app.mjs':'app.mjs','/style.css':'style.css','/atlas.mjs':'atlas.mjs','/web/geoscape.mjs':'../web/geoscape.mjs'};
+const mime={'index.html':'text/html; charset=utf-8','app.mjs':'text/javascript; charset=utf-8','style.css':'text/css; charset=utf-8','atlas.mjs':'text/javascript; charset=utf-8','../web/geoscape.mjs':'text/javascript; charset=utf-8'};
 const actorErrors={INVALID_ARGUMENT:400,FORBIDDEN:403,NOT_FOUND:404,CONFLICT:409,INVALID_STATE:409,BUDGET_EXCEEDED:409};
 const body=async req=>{
  let size=0;const chunks=[];
  for await(const b of req){size+=b.length;check(size<=128*1024,'Request too large');chunks.push(b)}
  try{return JSON.parse(Buffer.concat(chunks).toString('utf8'))}catch{check(false,'Invalid JSON')}
 };
-export function createLocalServer({dataDir=resolve(root,'data/v2'),packageDir=resolve(root,'content/v2-packages')}={}){
- const session=new LocalSession({dataDir,packageDir}),token=randomBytes(32).toString('hex');
+export function createLocalServer({dataDir=resolve(root,'data/v2'),packageDir=resolve(root,'content/v2-packages'),atlasRoot}={}){
+ const session=new LocalSession({dataDir,packageDir,atlasRoot}),token=randomBytes(32).toString('hex');
  const server=createServer(async(req,res)=>{
   res.setHeader('Cache-Control','no-store');res.setHeader('X-Content-Type-Options','nosniff');
   res.setHeader('Referrer-Policy','no-referrer');res.setHeader('X-Frame-Options','DENY');
@@ -36,6 +36,12 @@ export function createLocalServer({dataDir=resolve(root,'data/v2'),packageDir=re
    const supplied=req.headers['x-owdt-token'];
    check(typeof supplied==='string'&&/^[a-f0-9]{64}$/.test(supplied)&&timingSafeEqual(Buffer.from(supplied),Buffer.from(token)),'Local token required','FORBIDDEN');
    if(req.method==='GET'){
+    const atlas=path.match(/^\/api\/atlas\/(earth)(?:\/tiles\/(t[0-9]{2}-[0-9]{2})\.json)?$/);
+    if(atlas){
+     const value=session.atlas(u.searchParams.get('campaignId'),atlas[1],atlas[2]??null);
+     if(Buffer.isBuffer(value)){res.writeHead(200,{'Content-Type':'application/json; charset=utf-8'});res.end(value);return}
+     return send(200,value)
+    }
     if(path==='/api/library')return send(200,session.library());
     if(path==='/api/view')return send(200,session.view(u.searchParams.get('campaignId')));
     if(path==='/api/history')return send(200,session.history(u.searchParams.get('campaignId'),Number(u.searchParams.get('after')??0),Number(u.searchParams.get('limit')??100)))

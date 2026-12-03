@@ -1,0 +1,138 @@
+{
+  "maxEntries": 100000,
+  "maxContracts": 1000,
+  "items": [
+    {
+      "id": "red-mcv",
+      "arsenalId": "red-kit",
+      "profileIds": [
+        "land-random"
+      ]
+    },
+    {
+      "id": "blue-mcv",
+      "arsenalId": "blue-kit",
+      "profileIds": [
+        "land-random"
+      ]
+    }
+  ],
+  "pools": [
+    {
+      "id": "mission-fund",
+      "funds": 200000,
+      "stock": {
+        "red-mcv": 50,
+        "blue-mcv": 50
+      }
+    },
+    {
+      "id": "investment-fund",
+      "funds": 500000,
+      "stock": {
+        "red-mcv": 24
+      }
+    },
+    {
+      "id": "production-fund",
+      "funds": 5000,
+      "stock": {
+        "red-mcv": 10,
+        "blue-mcv": 10
+      }
+    }
+  ],
+  "rewardPoolId": "mission-fund",
+  "stockRewards": {
+    "site-action": {
+      "win": {
+        "red-mcv": 1
+      },
+      "loss": {},
+      "draw": {}
+    }
+  },
+  "plans": [
+    {
+      "id": "field-bounty",
+      "kind": "bounty",
+      "templateId": "standard",
+      "slots": 3,
+      "ttl": 10,
+      "cost": 0,
+      "investorFunds": 0,
+      "executorFunds": 25,
+      "executorStock": {},
+      "sourcePoolId": null,
+      "executors": [
+        "human",
+        "proxy",
+        "autonomous"
+      ],
+      "allowSelf": false,
+      "personal": true,
+      "minExperience": 3
+    },
+    {
+      "id": "field-investment",
+      "kind": "investment",
+      "templateId": "standard",
+      "slots": 12,
+      "ttl": 40,
+      "cost": 100000,
+      "investorFunds": 10000,
+      "executorFunds": 2000,
+      "executorStock": {},
+      "sourcePoolId": "investment-fund",
+      "executors": [
+        "human",
+        "proxy",
+        "autonomous"
+      ],
+      "allowSelf": false,
+      "personal": false,
+      "minExperience": 0
+    },
+    {
+      "id": "proxy-investment",
+      "kind": "investment",
+      "templateId": "standard",
+      "slots": 2,
+      "ttl": 8,
+      "cost": 50,
+      "investorFunds": 40,
+      "executorFunds": 20,
+      "executorStock": {
+        "red-mcv": 1
+      },
+      "sourcePoolId": "investment-fund",
+      "executors": [
+        "human",
+        "proxy"
+      ],
+      "allowSelf": true,
+      "personal": true,
+      "minExperience": 0
+    },
+    {
+      "id": "lab-public-investment",
+      "kind": "investment",
+      "templateId": "standard",
+      "slots": 3,
+      "ttl": 10,
+      "cost": 60,
+      "investorFunds": 25,
+      "executorFunds": 20,
+      "executorStock": {},
+      "sourcePoolId": "investment-fund",
+      "executors": [
+        "human",
+        "proxy",
+        "autonomous"
+      ],
+      "allowSelf": false,
+      "personal": false,
+      "minExperience": 0
+    }
+  ]
+}

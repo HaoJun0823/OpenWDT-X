@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.0.24 — Global Command V2
+
+- Shared verified Earth atlas registry and campaign-scoped overview/detail endpoints; 4,123 regions, 170 existing tiles, no duplicate geometry or hidden control data.
+- V2 observation-only atlas rendering reuses original camera, LOD and exact picking; sector lookup, mission focus and neutral atlas lab. Previous schematic package unchanged.
+- Advanced bilateral arsenal/permit and joint-operation forms, public investment/bounty publication, officer budget, agreement revocation and payer-scoped contract closure.
+- 15 new tests; 229 core V2, 33 local/atlas, 73 legacy, 335 total. No new dependencies or changes to legacy assets, official scenario or tactical adapters. Setup/narrative/recovery UX remains pending.
+
 ## 0.0.23 — Command Terminal V2
 
 - Independent loopback V2 service, local User profiles and named atomic campaign saves with exact content/map compatibility and actor binding.

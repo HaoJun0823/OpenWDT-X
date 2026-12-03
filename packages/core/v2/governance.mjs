@@ -16,7 +16,7 @@ const ident=v=>check(id(v),'Invalid identifier');
 const count=v=>check(int(v,1,1000000),'Invalid duration/count');
 const requireModule=ctx=>{check(ctx.g,'Governance not enabled','CONFLICT');return ctx.g};
 const factionRef=k=>'faction:'+k;
-const permittedActions=new Set(['facility.build','facility.accelerate','facility.restore','facility.disable','facility.destroy','facility.activate','facility.share','facility.revoke_share','facility.grant_permit','economy.transfer','contract.publish','invitation.issue','faction.independent','faction.move','diplomacy.set_relation','diplomacy.intel_share','diplomacy.close_intel','diplomacy.joint_operation','diplomacy.close_joint','governance.appoint','governance.set_relation','strategic.open_operation','strategic.open_liberation']);
+const permittedActions=new Set(['facility.build','facility.accelerate','facility.restore','facility.disable','facility.destroy','facility.activate','facility.share','facility.revoke_share','facility.grant_permit','economy.transfer','contract.publish','contract.close','invitation.issue','faction.independent','faction.move','diplomacy.set_relation','diplomacy.intel_share','diplomacy.close_intel','diplomacy.joint_operation','diplomacy.close_joint','governance.appoint','governance.set_relation','strategic.open_operation','strategic.open_liberation']);
 
 export function validateGovernance(g,def,map){
  check(def.facilities&&def.economy&&def.war,'Governance requires facilities, economy and war');
@@ -87,6 +87,8 @@ export function actionScopes(ctx,origin,action){
    const c=get(s.war.contests,target.contestId,'Contest');requireOrigin(target.side==='attack'?c.attackerFactionId:c.defenderFactionId)
   }
   if(target.kind==='recovery')requireOrigin(get(s.invitations,target.invitationId,'Invitation').factionId);
+ }else if(t==='contract.close'){
+  const c=get(s.economy.contracts,a.contractId,'Contract');requireOrigin(parseFaction(c.payer))
  }else if(t==='invitation.issue')requireOrigin(a.factionId);
  else if(t==='faction.move'){
   requireOrigin(a.factionId);check(camp(s,a.campId)&&a.campId!==s.factions[origin].campId&&rel(s,s.factions[origin].campId,a.campId)!=='hostile','Destination camp unavailable','CONFLICT');

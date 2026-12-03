@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 2,
+  "id": "atlas-lab",
+  "packageVersion": "0.1.0",
+  "mapId": "earth-sphere",
+  "files": {
+    "config": "config.json",
+    "initial": "initial.json",
+    "rules": "rules.json",
+    "war": "war.json",
+    "director": "director.json",
+    "economy": "economy.json",
+    "facilities": "facilities.json",
+    "governance": "governance.json",
+    "strategic": "strategic.json"
+  }
+}

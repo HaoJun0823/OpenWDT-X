@@ -17,3 +17,10 @@ main{flex:1;max-width:1800px;width:100%;margin:auto;padding:20px 24px}.loading{p
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 
 progress{accent-color:var(--accent);height:9px}
+
+.atlas-host{height:440px;position:relative;background:#14232b;overflow:hidden;--ocean:#14232b;--sea-surface:#14232b;--sea-line:#567a88;--coast-line:#9db5bb;--glow:#b7d1d0;--background:#172128;--text:#e6eef1}
+.atlas-host .geoscape-svg,.atlas-host .geoscape-labels{position:absolute;inset:0;width:100%;height:100%;display:block}
+.atlas-host .geoscape-svg{touch-action:none;cursor:grab;outline:none}.atlas-host .geoscape-svg:active{cursor:grabbing}.atlas-host .geoscape-svg:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.atlas-host .geoscape-labels{pointer-events:none}.atlas-tools{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;padding:9px 13px;border-bottom:1px solid var(--line)}
+.atlas-tools button{font-size:12px;padding:5px 9px}.atlas-tools input{font-size:12px;padding:6px 9px}.atlas-status{font-size:10px;white-space:nowrap}
+@media(max-width:690px){.atlas-host{height:340px}.atlas-tools>div{width:100%}.atlas-tools .atlas-status{white-space:normal}}

@@ -1,0 +1,48 @@
+{
+  "seed": "lab-seed",
+  "autonomousMin": 4,
+  "maxOrders": 1000,
+  "fronts": {
+    "maxNewPerTick": 1,
+    "maxPerAttacker": 2,
+    "cooldownTicks": 3,
+    "policies": [
+      {
+        "domain": "land",
+        "targetWP": 30,
+        "ttl": 10,
+        "attackTemplateId": "standard",
+        "defenseTemplateId": "standard"
+      }
+    ],
+    "enabledFlag": null
+  },
+  "simulation": {
+    "drawBps": 1000,
+    "defaultStrength": 100,
+    "defaultSkill": 100,
+    "defaultWeights": {
+      "attack": 100,
+      "defense": 100,
+      "site": 50,
+      "recovery": 200
+    },
+    "followBps": 4000,
+    "followBonus": 100,
+    "urgencyBonus": 60,
+    "factionStrength": {},
+    "botPolicies": {
+      "locked": {
+        "enabled": true,
+        "skill": 100,
+        "followBps": 0,
+        "weights": {
+          "attack": 80,
+          "defense": 100,
+          "site": 60,
+          "recovery": 200
+        }
+      }
+    }
+  }
+}
