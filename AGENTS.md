@@ -334,3 +334,24 @@
 - Do not extend grand-strategy scope. Next connect V2 service, local campaign
   lifecycle and playable web UI against neutral fixtures, then official YR
   content. VERA20K and old runtime/content remain unchanged.
+
+
+## v0.0.23 — local playable V2
+
+- Local package catalog: `content/v2-packages/<id>` with V2 manifest,
+  data files, physical map and public presentation metadata. One human
+  actor in solo lab; other active commanders are BOTs.
+- `packages/local-v2/session.mjs` handles User profiles, isolated named
+  campaign envelopes and current actor binding; exact content/map
+  digests required. No implicit migration, no reset. Persist before publish.
+- `apps/server-v2/server.mjs` binds loopback, verifies Host/Origin/token,
+  allows only known local player actions; never expose raw kernel state,
+  internal receipts, arbitrary paths or caller-provided principal.
+  Mock start/result is a narrow trusted local adapter, not real validation.
+- `apps/web-v2` consumes player projection. Use text nodes for dynamic
+  values. Keep UI language separate from content and engine.
+- `npm run start:v2` / `start-v2.bat` independent of V1. Data directory
+  defaults to data/v2. Never modify VERA20K or official package here.
+- Next finish full atlas display, public contract/joint/share operations,
+  setup/news/recovery and actual UX. Test with neutral content first.
+  Official YR content comes after integration. No network service claim.

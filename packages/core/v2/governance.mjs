@@ -355,7 +355,7 @@ export function governanceView(s,actorId){
  const a=s.actors[actorId],f=a?.factionId,x=s.governance;
  if(!live(s,f))return {office:null,proposals:[],intelShares:[],jointOperations:[],relations:{},directory:[]};
  const c=s.factions[f].campId;
- const directory=sorted(s.factions).filter(x=>x.status!=='terminated').filter(x=>!isPuppetSlot(s,x.id)||Object.values(s.regions).some(r=>r.ownerFactionId===x.id)).map(x=>({id:x.id,name:x.name,campId:x.campId,campName:s.camps[x.campId].name,campRelation:rel(s,c,x.campId),factionRelation:x.id===f?'close':at(s.governance.relations,pair(f,x.id),'normal')}));
+ const directory=sorted(s.factions).filter(x=>x.status!=='terminated').filter(x=>!isPuppetSlot(s,x.id)||Object.values(s.regions).some(r=>r.ownerFactionId===x.id)).map(x=>({id:x.id,name:x.name,campId:x.campId,campName:s.camps[x.campId].name,campColor:s.camps[x.campId].color,campRelation:rel(s,c,x.campId),factionRelation:x.id===f?'close':at(s.governance.relations,pair(f,x.id),'normal')}));
  return {directory,office:clone(office(s,f)),proposals:sorted(x.proposals).filter(p=>p.originFactionId===f||p.chambers.some(ch=>ch.kind==='faction'?ch.id===f:ch.id===c)),intelShares:sorted(x.intelShares).filter(g=>g.fromFactionId===f||g.toFactionId===f),jointOperations:sorted(x.jointOperations).filter(g=>g.factionId===f||g.partnerFactionId===f),relations:Object.fromEntries(Object.entries(x.relations).filter(([k])=>k.split(':').includes(f)))}
 }
 

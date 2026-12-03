@@ -1,0 +1,232 @@
+{
+  "maxActive": 16,
+  "maxRecords": 1000,
+  "maxShares": 1000,
+  "templates": [
+    {
+      "id": "refinery",
+      "domains": [
+        "land"
+      ],
+      "buildArsenalIds": [],
+      "requiresPermit": false,
+      "buildCost": 80,
+      "buildTicks": 3,
+      "maintenance": 5,
+      "restoreCost": 20,
+      "acceleration": {
+        "costPerTick": 10,
+        "maxTicks": 1
+      },
+      "capture": "disable",
+      "effects": [
+        {
+          "type": "income",
+          "poolId": "production-fund",
+          "amount": 50
+        }
+      ]
+    },
+    {
+      "id": "special-factory",
+      "domains": [
+        "land"
+      ],
+      "buildArsenalIds": [],
+      "requiresPermit": true,
+      "buildCost": 100,
+      "buildTicks": 3,
+      "maintenance": 10,
+      "restoreCost": 20,
+      "acceleration": {
+        "costPerTick": 10,
+        "maxTicks": 1
+      },
+      "capture": "disable",
+      "effects": [
+        {
+          "type": "unlock",
+          "capabilityId": "fortress-defense",
+          "profileIds": [
+            "land-random"
+          ],
+          "arsenalIds": [
+            "blue-kit",
+            "red-kit"
+          ]
+        },
+        {
+          "type": "stock",
+          "poolId": "production-fund",
+          "itemId": "red-mcv",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "id": "radar-matrix",
+      "domains": [
+        "land"
+      ],
+      "buildArsenalIds": [],
+      "requiresPermit": false,
+      "buildCost": 80,
+      "buildTicks": 3,
+      "maintenance": 5,
+      "restoreCost": 20,
+      "acceleration": {
+        "costPerTick": 10,
+        "maxTicks": 1
+      },
+      "capture": "disable",
+      "effects": [
+        {
+          "type": "radar",
+          "radius": 1,
+          "bonus": 25
+        }
+      ]
+    },
+    {
+      "id": "command-post",
+      "domains": [
+        "land"
+      ],
+      "buildArsenalIds": [],
+      "requiresPermit": false,
+      "buildCost": 80,
+      "buildTicks": 3,
+      "maintenance": 5,
+      "restoreCost": 20,
+      "acceleration": {
+        "costPerTick": 10,
+        "maxTicks": 1
+      },
+      "capture": "disable",
+      "effects": [
+        {
+          "type": "command",
+          "capacity": 2
+        }
+      ]
+    },
+    {
+      "id": "relay",
+      "domains": [
+        "land",
+        "water"
+      ],
+      "buildArsenalIds": [],
+      "requiresPermit": false,
+      "buildCost": 80,
+      "buildTicks": 3,
+      "maintenance": 5,
+      "restoreCost": 20,
+      "acceleration": {
+        "costPerTick": 10,
+        "maxTicks": 1
+      },
+      "capture": "disable",
+      "effects": [
+        {
+          "type": "relay",
+          "capabilityId": "long-range-route"
+        }
+      ]
+    },
+    {
+      "id": "phase-array",
+      "domains": [
+        "land"
+      ],
+      "buildArsenalIds": [
+        "blue-kit"
+      ],
+      "requiresPermit": false,
+      "buildCost": 80,
+      "buildTicks": 3,
+      "maintenance": 5,
+      "restoreCost": 20,
+      "acceleration": {
+        "costPerTick": 10,
+        "maxTicks": 1
+      },
+      "capture": "destroy",
+      "effects": [
+        {
+          "type": "ability",
+          "abilityId": "phase-transfer",
+          "chargeTicks": 3,
+          "radius": 3,
+          "target": "hostile"
+        }
+      ]
+    },
+    {
+      "id": "mind-array",
+      "domains": [
+        "land"
+      ],
+      "buildArsenalIds": [
+        "red-kit"
+      ],
+      "requiresPermit": false,
+      "buildCost": 80,
+      "buildTicks": 3,
+      "maintenance": 5,
+      "restoreCost": 20,
+      "acceleration": {
+        "costPerTick": 10,
+        "maxTicks": 1
+      },
+      "capture": "destroy",
+      "effects": [
+        {
+          "type": "ability",
+          "abilityId": "influence-wave",
+          "chargeTicks": 2,
+          "radius": 1,
+          "target": "hostile"
+        }
+      ]
+    }
+  ],
+  "placements": [
+    {
+      "id": "phase-origin",
+      "templateId": "phase-array",
+      "regionId": "zone-a",
+      "status": "active",
+      "grantPermitOnControl": false
+    },
+    {
+      "id": "original-factory",
+      "templateId": "special-factory",
+      "regionId": "zone-b",
+      "status": "active",
+      "grantPermitOnControl": true
+    },
+    {
+      "id": "mind-tower",
+      "templateId": "mind-array",
+      "regionId": "zone-c",
+      "status": "active",
+      "grantPermitOnControl": false
+    },
+    {
+      "id": "relay-origin",
+      "templateId": "relay",
+      "regionId": "zone-f",
+      "status": "active",
+      "grantPermitOnControl": false
+    },
+    {
+      "id": "command-origin",
+      "templateId": "command-post",
+      "regionId": "zone-g",
+      "status": "active",
+      "grantPermitOnControl": false
+    }
+  ],
+  "permits": {}
+}

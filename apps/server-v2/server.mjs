@@ -1,0 +1,72 @@
+import {createServer} from 'node:http';
+import {randomBytes,timingSafeEqual} from 'node:crypto';
+import {readFileSync,mkdirSync,openSync,closeSync,unlinkSync} from 'node:fs';
+import {resolve,dirname,join} from 'node:path';
+import {fileURLToPath,pathToFileURL} from 'node:url';
+import {LocalSession} from '../../packages/local-v2/session.mjs';
+import {requireThat as check,shape,int} from '../../packages/core/v2/model.mjs';
+
+const root=fileURLToPath(new URL('../../',import.meta.url));
+const assets={'/':'index.html','/app.mjs':'app.mjs','/style.css':'style.css'};
+const mime={'index.html':'text/html; charset=utf-8','app.mjs':'text/javascript; charset=utf-8','style.css':'text/css; charset=utf-8'};
+const actorErrors={INVALID_ARGUMENT:400,FORBIDDEN:403,NOT_FOUND:404,CONFLICT:409,INVALID_STATE:409,BUDGET_EXCEEDED:409};
+const body=async req=>{
+ let size=0;const chunks=[];
+ for await(const b of req){size+=b.length;check(size<=128*1024,'Request too large');chunks.push(b)}
+ try{return JSON.parse(Buffer.concat(chunks).toString('utf8'))}catch{check(false,'Invalid JSON')}
+};
+export function createLocalServer({dataDir=resolve(root,'data/v2'),packageDir=resolve(root,'content/v2-packages')}={}){
+ const session=new LocalSession({dataDir,packageDir}),token=randomBytes(32).toString('hex');
+ const server=createServer(async(req,res)=>{
+  res.setHeader('Cache-Control','no-store');res.setHeader('X-Content-Type-Options','nosniff');
+  res.setHeader('Referrer-Policy','no-referrer');res.setHeader('X-Frame-Options','DENY');
+  res.setHeader('Content-Security-Policy',"default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'");
+  const send=(status,value)=>{res.writeHead(status,{'Content-Type':'application/json; charset=utf-8'});res.end(JSON.stringify(value))};
+  try{
+   const port=server.address().port,host=req.headers.host;
+   check(host===`127.0.0.1:${port}`||host===`localhost:${port}`,'Loopback Host required','FORBIDDEN');
+   check(!req.headers.origin||req.headers.origin===`http://${host}`,'Cross-origin access denied','FORBIDDEN');
+   check(req.headers['sec-fetch-site']!=='cross-site','Cross-site request denied','FORBIDDEN');
+   const u=new URL(req.url,`http://${host}`),path=u.pathname;
+   if(req.method==='GET'&&Object.hasOwn(assets,path)){
+    const name=assets[path];let data=readFileSync(join(root,'apps/web-v2',name));
+    if(name==='index.html')data=data.toString().replace('__LOCAL_TOKEN__',token);
+    res.writeHead(200,{'Content-Type':mime[name]});res.end(data);return
+   }
+   const supplied=req.headers['x-owdt-token'];
+   check(typeof supplied==='string'&&/^[a-f0-9]{64}$/.test(supplied)&&timingSafeEqual(Buffer.from(supplied),Buffer.from(token)),'Local token required','FORBIDDEN');
+   if(req.method==='GET'){
+    if(path==='/api/library')return send(200,session.library());
+    if(path==='/api/view')return send(200,session.view(u.searchParams.get('campaignId')));
+    if(path==='/api/history')return send(200,session.history(u.searchParams.get('campaignId'),Number(u.searchParams.get('after')??0),Number(u.searchParams.get('limit')??100)))
+   }
+   if(req.method==='POST'){
+    check(req.headers['content-type']?.split(';')[0]==='application/json','JSON required');
+    const a=await body(req);
+    if(path==='/api/users')return send(200,session.createUser(a));
+    if(path==='/api/campaigns')return send(200,session.create(a));
+    if(path==='/api/load'){shape(a,['id']);return send(200,session.load(a.id))}
+    if(path==='/api/action')return send(200,session.action(a))
+   }
+   send(404,{error:'NOT_FOUND',message:'Route unavailable'})
+  }catch(e){
+   const status=actorErrors[e.code]??500;
+   if(status===500)console.error(e);
+   if(!res.headersSent)send(status,{error:e.code??'INTERNAL',message:status===500?'Local service error':e.message});else res.end()
+  }
+ });
+ return server
+}
+if(process.argv[1]&&import.meta.url===pathToFileURL(resolve(process.argv[1])).href){
+ const dataDir=resolve(process.env.OWDT_V2_DATA_DIR??join(root,'data/v2'));
+ // Prevent two local service processes writing the same campaign directory.
+ mkdirSync(dataDir,{recursive:true});
+ const lock=join(dataDir,'.writer-lock');
+ let fd;try{fd=openSync(lock,'wx',0o600);closeSync(fd)}catch{console.error('V2 data directory is locked. Stop the other service; after a crash remove .writer-lock only after confirming no writer remains.');process.exit(1)}
+ process.on('exit',()=>{try{unlinkSync(lock)}catch{}});
+ process.on('SIGINT',()=>process.exit(0));process.on('SIGTERM',()=>process.exit(0));
+ const port=Number(process.env.OWDT_V2_PORT??4790);
+ check(int(port,1,65535),'Invalid port');
+ const server=createLocalServer({dataDir});
+ server.listen(port,'127.0.0.1',()=>console.log(`OpenWDT-X V2 Mock lab: http://127.0.0.1:${port}`))
+}

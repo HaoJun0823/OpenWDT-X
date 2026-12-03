@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.0.23 — Command Terminal V2
+
+- Independent loopback V2 service, local User profiles and named atomic campaign saves with exact content/map compatibility and actor binding.
+- JSON-discovered neutral Frontier Operations lab, nine regions, one human, autonomous BOTs, actual victory/deadline. Mock-only tactical lifecycle and scoped player command transport.
+- Native responsive web terminal: library, topology, mission deployment, proxy queue, facilities, governance, personal contracts, identity/recovery entry and result journal.
+- 18 new local-service tests; 229 core V2, 73 legacy, 320 total. No new dependencies. Legacy UI, official scenario, maps and VERA20K unchanged. Full atlas and advanced UI workflows remain pending.
+
 ## 0.0.22 — Strategic Operations V2
 
 - Optional data-driven long-range operations, single-use charged discounts, actual front creation, audited organization cost and authorization invalidation.

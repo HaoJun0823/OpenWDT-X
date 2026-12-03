@@ -1,0 +1,54 @@
+{
+  "title": {
+    "zh-CN": "边境行动 · 中立测试战役",
+    "en": "Frontier Operations · Neutral Lab"
+  },
+  "description": {
+    "zh-CN": "以蓝方第一派系夺取 C、E 两个战区为目标，40周期内完成。全部外部战斗使用 Mock 结果。",
+    "en": "Secure zones C and E for Blue One within 40 cycles. All tactical results use Mock."
+  },
+  "playerActorId": "pilot",
+  "layout": {
+    "zone-a": [
+      1,
+      2
+    ],
+    "zone-b": [
+      2,
+      2
+    ],
+    "zone-c": [
+      3,
+      2
+    ],
+    "zone-d": [
+      3,
+      3
+    ],
+    "zone-e": [
+      4,
+      2
+    ],
+    "zone-f": [
+      1,
+      1
+    ],
+    "zone-g": [
+      0,
+      1
+    ],
+    "zone-h": [
+      2,
+      1
+    ],
+    "zone-i": [
+      0,
+      2
+    ]
+  },
+  "objectives": [
+    "zone-c",
+    "zone-e"
+  ],
+  "edition": "development"
+}

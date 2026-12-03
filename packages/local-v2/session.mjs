@@ -1,0 +1,132 @@
+// Local-only campaign library. The transport never accepts an operator
+// principal or a filesystem path. Saves are separate from V1.
+import {readdirSync,existsSync,mkdirSync,readFileSync,realpathSync,statSync} from 'node:fs';
+import {resolve,join,relative} from 'node:path';
+import {WorldKernel,loadKernelPackage,localSaveStore} from '../core/v2/index.mjs';
+import {requireThat as check,shape,id,text,int,record,digest,clone,own} from '../core/v2/model.mjs';
+
+const actors=new Set(['actor.rename','actor.leave','actor.set_intent','faction.create','squad.recruit','squad.release','proxy.enqueue','proxy.cancel','proposal.create','proposal.vote','proposal.execute','governance.daily','invitation.accept','invitation.decline','contract.fund','contract.cancel','region.occupy','world.wait','battle.claim','battle.abort']);
+const uuid=x=>typeof x==='string'&&/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/.test(x);
+const goodName=x=>text(x,80);
+const now=()=>new Date().toISOString();
+const safeJson=(root,name)=>{
+ const path=realpathSync(join(root,name)),rel=relative(root,path);
+ check(!rel.startsWith('..')&&statSync(path).size<=16*1024*1024,'Invalid package metadata');
+ return JSON.parse(readFileSync(path,'utf8'))
+};
+export function readLocalCatalog(root){
+ const dir=realpathSync(root),result=new Map(),errors=[];
+ for(const entry of readdirSync(dir,{withFileTypes:true})){
+  if(!entry.isDirectory()||!id(entry.name))continue;
+  try{
+   const folder=realpathSync(join(dir,entry.name)),presentation=safeJson(folder,'presentation.json'),pack=loadKernelPackage(folder,safeJson(folder,'map.json'));
+   shape(presentation,['title','description','playerActorId','layout','objectives','edition']);
+   const d=pack.definition,regions=new Set(pack.map.regions.map(r=>r.id));
+   check(pack.manifest.id===entry.name&&d.strategic&&d.config.mode==='solo'&&d.initial.actors.filter(a=>a.kind==='human').length===1&&d.initial.actors.some(a=>a.id===presentation.playerActorId&&a.kind==='human'),'Requires one local human and strategic solo package');
+   check(['development','official','community'].includes(presentation.edition),'Invalid edition');
+   for(const k of ['title','description']){shape(presentation[k],['zh-CN','en']);check(Object.values(presentation[k]).every(v=>text(v,k==='title'?100:500)),'Invalid presentation text')}
+   check(record(presentation.layout)&&Object.keys(presentation.layout).length===regions.size&&Object.entries(presentation.layout).every(([k,v])=>regions.has(k)&&Array.isArray(v)&&v.length===2&&v.every(n=>typeof n==='number'&&Number.isFinite(n)&&Math.abs(n)<=1000)),'Invalid map layout');
+   check(Array.isArray(presentation.objectives)&&presentation.objectives.every(k=>regions.has(k)),'Invalid objectives');
+   // Validate the full definition before advertising the package.
+   new WorldKernel({...pack,campaignId:'catalog-check'});
+   result.set(entry.name,{...pack,presentation,digest:digest(d)});
+  }catch(err){errors.push({id:entry.name,message:err.message})}
+ }
+ return {packages:result,errors}
+}
+
+export class LocalSession{
+ #root;#catalog;#profiles;#profileStore;#active=null;
+ constructor({dataDir,packageDir}){
+  this.#root=resolve(dataDir);mkdirSync(join(this.#root,'campaigns'),{recursive:true});
+  this.#catalog=readLocalCatalog(packageDir);
+  this.#profileStore=localSaveStore(join(this.#root,'users.json'),{maxBytes:1024*1024});
+  this.#profiles=this.#profileStore.read()??{schemaVersion:1,users:[]};
+  shape(this.#profiles,['schemaVersion','users']);
+  check(this.#profiles.schemaVersion===1&&Array.isArray(this.#profiles.users)&&this.#profiles.users.length<=100&&new Set(this.#profiles.users.map(x=>x.id)).size===this.#profiles.users.length,'Invalid local user file','INVALID_STATE');
+  for(const u of this.#profiles.users){shape(u,['id','accountId','name','callsign']);check(uuid(u.id)&&u.accountId===null&&goodName(u.name)&&goodName(u.callsign),'Invalid local user','INVALID_STATE')}
+ }
+ #user(k){const u=this.#profiles.users.find(u=>u.id===k);check(u,'Unknown user','NOT_FOUND');return u}
+ #pack(k){const p=this.#catalog.packages.get(k);check(p,'Package unavailable','NOT_FOUND');return p}
+ #store(k){check(uuid(k),'Invalid save ID');return localSaveStore(join(this.#root,'campaigns',k+'.json'))}
+ #read(k){
+  const e=this.#store(k).read();check(e,'Save not found','NOT_FOUND');
+  shape(e,['schemaVersion','id','name','packageId','packageVersion','userId','actorId','createdAt','updatedAt','state']);
+  check(e.schemaVersion===1&&e.id===k&&goodName(e.name)&&id(e.packageId)&&uuid(e.userId)&&id(e.actorId)&&text(e.packageVersion,40)&&typeof e.createdAt==='string'&&typeof e.updatedAt==='string'&&record(e.state)&&e.state.campaignId===k,'Invalid save envelope','INVALID_STATE');
+  return e
+ }
+ #compatible(e){
+  const p=this.#catalog.packages.get(e.packageId);
+  return !!p&&e.packageVersion===p.manifest.packageVersion&&e.state.contentDigest===p.digest&&e.state.mapDigest===digest(p.map)&&e.actorId===p.presentation.playerActorId&&this.#profiles.users.some(u=>u.id===e.userId)&&e.state.actors?.[e.actorId]?.kind==='human'
+ }
+ #summary(e){return {id:e.id,name:e.name,packageId:e.packageId,packageVersion:e.packageVersion,userId:e.userId,createdAt:e.createdAt,updatedAt:e.updatedAt,tick:e.state.tick,status:e.state.status,outcome:e.state.outcome,compatible:this.#compatible(e)}}
+ #availableToSwitch(){
+  if(this.#active)check(!this.#active.kernel.playerView(this.#active.envelope.actorId).activeBattles.length,'Finish or abort active Mock deployment before switching','CONFLICT')
+ }
+ #require(campaignId){check(this.#active&&this.#active.envelope.id===campaignId,'Campaign selection changed','CONFLICT');return this.#active}
+ library(){
+  const saves=[];
+  for(const n of readdirSync(join(this.#root,'campaigns'))){
+   if(!n.endsWith('.json')||!uuid(n.slice(0,-5)))continue;
+   const k=n.slice(0,-5);
+   try{saves.push(this.#summary(this.#read(k)))}catch{saves.push({id:k,name:'Unreadable save',compatible:false,corrupt:true})}
+  }
+  saves.sort((a,b)=>(b.updatedAt??'').localeCompare(a.updatedAt??''));
+  return clone({users:this.#profiles.users,saves,packages:[...this.#catalog.packages].map(([k,p])=>({id:k,version:p.manifest.packageVersion,title:p.presentation.title,description:p.presentation.description,edition:p.presentation.edition})),packageErrors:this.#catalog.errors.map(e=>({id:e.id,message:'Package validation failed'})),activeId:this.#active?.envelope.id??null})
+ }
+ createUser(a){
+  shape(a,['id','name','callsign']);check(uuid(a.id)&&goodName(a.name)&&goodName(a.callsign),'Invalid user');
+  const existing=this.#profiles.users.find(u=>u.id===a.id);
+  if(existing){check(existing.name===a.name.trim()&&existing.callsign===a.callsign.trim(),'User ID conflict','CONFLICT');return clone(existing)}
+  check(this.#profiles.users.length<100,'User capacity reached');
+  const user={id:a.id,accountId:null,name:a.name.trim(),callsign:a.callsign.trim()},next={schemaVersion:1,users:[...this.#profiles.users,user]};
+  this.#profileStore.persist(next);this.#profiles=next;return clone(user)
+ }
+ create(a){
+  shape(a,['id','name','userId','packageId']);check(uuid(a.id)&&goodName(a.name),'Invalid campaign creation');
+  this.#availableToSwitch();
+  const p=this.#pack(a.packageId),u=this.#user(a.userId),store=this.#store(a.id);
+  if(existsSync(join(this.#root,'campaigns',a.id+'.json'))){
+   const e=this.#read(a.id);check(e.name===a.name.trim()&&e.userId===a.userId&&e.packageId===a.packageId,'Save ID conflict','CONFLICT');return this.load(a.id)
+  }
+  const e={schemaVersion:1,id:a.id,name:a.name.trim(),packageId:p.manifest.id,packageVersion:p.manifest.packageVersion,userId:u.id,actorId:p.presentation.playerActorId,createdAt:now(),updatedAt:now(),state:null};
+  let committed=false;
+  const persist=state=>{const next={...e,updatedAt:now(),state};if(committed)store.persist(next);Object.assign(e,next)};
+  const kernel=new WorldKernel({...p,campaignId:e.id,persist});
+  kernel.playerDispatch({id:'local-initialize-name',type:'actor.rename',args:{actorId:e.actorId,name:u.name,callsign:u.callsign}},e.actorId);
+  store.persist(e);committed=true;this.#active={kernel,envelope:e,pack:p};return this.view(e.id)
+ }
+ load(k){
+  if(this.#active?.envelope.id===k)return this.view(k);
+  this.#availableToSwitch();
+  const e=this.#read(k);check(this.#compatible(e),'Save package/version unavailable','CONFLICT');
+  const pack=this.#pack(e.packageId),store=this.#store(k);
+  const kernel=new WorldKernel({...pack,campaignId:k,saved:e.state,persist:state=>{const next={...e,state,updatedAt:now()};store.persist(next);Object.assign(e,next)}});
+  this.#active={kernel,envelope:e,pack};return this.view(k)
+ }
+ view(k){
+  const {kernel,envelope:e,pack}=this.#require(k);
+  return {save:this.#summary(e),presentation:clone(pack.presentation),map:clone(pack.map),view:kernel.playerView(e.actorId),history:kernel.playerHistory(e.actorId,{limit:500})}
+ }
+ history(k,after=0,limit=100){const {kernel,envelope:e}=this.#require(k);return kernel.playerHistory(e.actorId,{after,limit})}
+ action(body){
+  shape(body,['campaignId','id','type','args']);check(id(body.id)&&record(body.args)&&typeof body.type==='string','Invalid command');
+  const {kernel,envelope:e}=this.#require(body.campaignId),a=clone(body.args);
+  check(!own(a,'actorId'),'Actor principal is assigned by local session','FORBIDDEN');
+  if(actors.has(body.type)){
+   check(body.type!=='battle.claim'||a.source==='mock','Only Mock deployment is enabled','FORBIDDEN');
+   kernel.playerDispatch({id:body.id,type:body.type,args:{...a,actorId:e.actorId}},e.actorId)
+  }else if(body.type==='local.pause'||body.type==='local.resume'){
+   shape(a,[]);
+   kernel.dispatch({id:body.id,type:body.type==='local.pause'?'world.pause':'world.resume',args:{}},{kind:'operator'})
+  }else if(body.type==='local.mock_start'||body.type==='local.mock_result'){
+   shape(a,body.type==='local.mock_start'?['battleId']:['battleId','outcome']);
+   const b=kernel.battle(a.battleId);
+   check(b.actorId===e.actorId&&b.source==='mock','Mock deployment not owned by player','FORBIDDEN');
+   kernel.dispatch({id:body.id,type:body.type==='local.mock_start'?'battle.start':'battle.settle',args:{battleId:b.id,requestDigest:b.requestDigest,...(body.type==='local.mock_result'?{source:'mock',outcome:a.outcome}:{})}},{kind:'operator'})
+  }else check(false,'Action not available to local player','FORBIDDEN');
+  // A repeated command returns the CURRENT restricted view, not its raw
+  // historical internal receipt. The kernel retains exactly-once semantics.
+  return this.view(e.id)
+ }
+}

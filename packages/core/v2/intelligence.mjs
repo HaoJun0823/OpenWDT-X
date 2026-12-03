@@ -1,7 +1,7 @@
 import {strategicView} from './strategic.mjs';
 // Observation belongs to a faction, never to the region itself. Direct
 // observations are kept separate from received shares (no recursive relay).
-import {requireThat as check,shape,id,int,record,own,get,clone,digest} from './model.mjs';
+import {requireThat as check,shape,id,int,record,own,get,clone,digest,rankFor} from './model.mjs';
 import {strategicFacilityEffects} from './facilities.mjs';
 import {missionEligible} from './war.mjs';
 import {governanceView} from './governance.mjs';
@@ -96,14 +96,28 @@ export function playerProjection(s,def,map,actorId){
  const regions=visibleRegions(s,def,map,factionId);
  // An entitled task can disclose its own objective, not the entire enemy
  // state. Awaiting actors only receive their eligible recovery tasks.
- const ctx={s,w:def.war,map};
- const missions=Object.values(s.war.missions).filter(m=>missionEligible(ctx,m.id,a.id)).map(m=>({id:m.id,templateId:m.templateId,regionId:m.regionId,target:clone(m.target),expiresAt:m.expiresAt,beneficiaryFactionId:m.beneficiaryFactionId,completed:m.completed,maxCompletions:m.maxCompletions}));
+ const ctx={s,w:def.war,map,f:def.facilities,x:def.strategic};
+ const missions=Object.values(s.war.missions).filter(m=>missionEligible(ctx,m.id,a.id)).map(m=>({id:m.id,templateId:m.templateId,regionId:m.regionId,target:clone(m.target),expiresAt:m.expiresAt,beneficiaryFactionId:m.beneficiaryFactionId,completed:m.completed,maxCompletions:m.maxCompletions,...(m.target.kind==='contest'?{contest:{id:m.target.contestId,progress:s.war.contests[m.target.contestId].progress,target:s.war.contests[m.target.contestId].target}}:{})}));
  const personalBattles=Object.values(s.war.battles).filter(b=>b.actorId===a.id||b.proxyOf===a.id).filter(b=>b.settlement!==null).map(b=>clone(b.settlement));
  const proxies=Object.values(s.actors).filter(b=>b.proxyOf===a.id).map(b=>({id:b.id,name:b.name,callsign:b.callsign,status:b.status}));
+ const rank=rankFor(def.config,a.experience);
+ const ownedFacilities=f?Object.values(s.facilities.instances).filter(v=>v.ownerFactionId===f.id&&v.status!=='destroyed'): [];
+ const offices=f?s.governance.offices[f.id]:null;
+ const recruitable=f?Object.values(s.actors).filter(b=>b.kind==='bot'&&b.status==='normal'&&b.factionId===f.id&&b.proxyOf===null&&!b.locked&&offices?.representative!==b.id&&!offices?.officers.includes(b.id)&&!s.strategic?.clearances[b.id]).map(b=>({id:b.id,name:b.name,callsign:b.callsign})): [];
+ const missionIds=new Set(missions.map(m=>m.id));
+ const templates=def.war.templates.filter(t=>missions.some(m=>m.templateId===t.id));
+ const profiles=def.war.profiles.filter(p=>templates.some(t=>t.profileId===p.id));
+ const contracts=Object.values(s.economy.contracts).filter(c=>missionIds.has(c.missionId)||c.payer==='actor:'+a.id||f&&c.payer==='faction:'+f.id);
  const invitations=Object.values(s.invitations).filter(o=>o.actorId===a.id&&o.status==='open');
- return clone({campaignId:s.campaignId,tick:s.tick,revision:s.revision,status:s.status,
-  commander:{...a,proxies,invitations},faction:f?{id:f.id,name:f.name,campId:f.campId,arsenalId:f.arsenalId,funds:f.funds,stock:f.stock}:null,
-  regions,missions,personalBattles,governance:governanceView(s,actorId),...(def.strategic?{strategic:strategicView(s,def,map,actorId),orders:Object.values(s.director.orders).filter(o=>o.actorId===a.id),activeBattles:Object.values(s.war.battles).filter(b=>b.actorId===a.id&&['issued','running'].includes(b.status)).map(b=>({id:b.id,status:b.status,request:clone(b.request),requestDigest:b.requestDigest}))}:{})})
+ return clone({campaignId:s.campaignId,tick:s.tick,revision:s.revision,status:s.status,outcome:s.outcome,paused:s.war.paused,pendingAdvance:s.war.pendingAdvance,
+  commander:{...a,proxies,invitations,rankId:rank.id,proxyCapacity:rank.proxySlots,voteWeight:rank.voteWeight},faction:f?{id:f.id,name:f.name,campId:f.campId,arsenalId:f.arsenalId,funds:f.funds,stock:f.stock}:null,
+  regions,missions,personalBattles,recruitable,ownedFacilities,templates,profiles,contracts,policy:{ranks:def.config.ranks,arsenals:def.config.arsenals,creation:def.config.creation,occupationCost:def.war.occupationCost,soloMultiplier:def.war.soloMultiplier,dailyBudget:def.governance.dailyBudget,proposalTicks:def.governance.proposalTicks},
+  facilityTemplates:def.facilities.templates,
+  buildPermits:f?(s.facilities.permits[f.id]??[]):[],
+  gearItems:def.economy.items,
+  publicPlans:def.economy.plans.filter(p=>!def.strategic?.secretTemplates.some(t=>t.templateId===p.templateId)),
+  routes:def.strategic?.routes.filter(r=>f&&r.originRegionIds.some(k=>s.regions[k].ownerFactionId===f.id))??[],
+  governance:governanceView(s,actorId),...(def.strategic?{strategic:strategicView(s,def,map,actorId),orders:Object.values(s.director.orders).filter(o=>o.actorId===a.id),activeBattles:Object.values(s.war.battles).filter(b=>b.actorId===a.id&&['issued','running'].includes(b.status)).map(b=>({id:b.id,status:b.status,request:clone(b.request),requestDigest:b.requestDigest}))}:{})})
 }
 
 function assertObservation(s,def,k,r){
