@@ -1,0 +1,36 @@
+{
+  "id": "test-grid",
+  "version": "1",
+  "regions": [
+    {
+      "id": "zone-a",
+      "domain": "land",
+      "neighbors": [
+        "zone-b"
+      ]
+    },
+    {
+      "id": "zone-b",
+      "domain": "land",
+      "neighbors": [
+        "zone-a",
+        "zone-c"
+      ]
+    },
+    {
+      "id": "zone-c",
+      "domain": "land",
+      "neighbors": [
+        "zone-b",
+        "zone-d"
+      ]
+    },
+    {
+      "id": "zone-d",
+      "domain": "water",
+      "neighbors": [
+        "zone-c"
+      ]
+    }
+  ]
+}

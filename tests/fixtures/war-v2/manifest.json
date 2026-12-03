@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 2,
+  "id": "war-lab",
+  "packageVersion": "0.1.0",
+  "mapId": "test-grid",
+  "files": {
+    "config": "config.json",
+    "initial": "initial.json",
+    "rules": "rules.json",
+    "war": "war.json"
+  }
+}

@@ -1,3 +1,4 @@
+import {warCommands,reconcileWar,beforeAdvance,grantRecoveryGrace} from './war.mjs';
 import {requireThat as check,shape,id,int,text,scalar,own,get,pair,RELATIONS,rankFor} from './model.mjs';
 
 const identifier=v=>check(id(v),'Invalid ID');
@@ -58,14 +59,17 @@ function eligible(ctx,h,f){
 }
 // Expiration is an explicit world-cycle operation, never wall-clock time.
 export function advance(ctx,n){
+ beforeAdvance(ctx);
  for(let i=0;i<n&&ctx.s.status==='active';i++){
   ctx.s.tick++;
   for(const o of Object.values(ctx.s.invitations))if(o.status==='open'&&o.expiresAt<=ctx.s.tick){o.status='expired';ctx.emit('invitation.expired',{invitationId:o.id,actorId:o.actorId})}
   for(const a of Object.values(ctx.s.actors))if(a.kind==='human'&&a.status==='awaiting'&&a.recoveryUntil<=ctx.s.tick)out(ctx,a,'recovery_deadline');
+  reconcileWar(ctx);
   ctx.emit('world.ticked',{tick:ctx.s.tick});ctx.drain()
  }
 }
 const registry={
+ ...warCommands,
  'camp.set_relation':{
   validate:a=>fields(a,{a:identifier,b:identifier,status:v=>choice(v,RELATIONS)}),
   execute:(ctx,a)=>{
@@ -197,7 +201,7 @@ const registry={
   execute:(ctx,a)=>{
    const o=get(ctx.s.invitations,a.invitationId,'Invitation');check(o.status==='open'&&!o.ready,'Invitation not awaiting unlock','CONFLICT');
    check(eligible(ctx,human(ctx.s,o.actorId),live(ctx.s,o.factionId)),'Invitation no longer legal','CONFLICT');
-   o.ready=true;ctx.emit('invitation.unlocked',{invitationId:o.id,actorId:o.actorId,factionId:o.factionId})
+   o.ready=true;grantRecoveryGrace(ctx,o);ctx.emit('invitation.unlocked',{invitationId:o.id,actorId:o.actorId,factionId:o.factionId})
   }
  },
  'invitation.accept':{
@@ -246,12 +250,14 @@ export function validateAction(action,{rule=false}={}){
 }
 export function execute(ctx,action,principal){
  const d=validateAction(action,{rule:principal.kind==='rule'});
- check(ctx.s.status==='active','Campaign finished','CONFLICT');
+ check(ctx.s.status==='active'||d.finished===true&&principal.kind!=='rule','Campaign finished','CONFLICT');
  if(principal.kind==='actor')check(d.actor&&principal.actorId===action.args.actorId,'Command forbidden for actor','FORBIDDEN');
  else check(principal.kind==='operator'||principal.kind==='rule','Unknown principal','FORBIDDEN');
- d.execute(ctx,action.args);
+ const value=d.execute(ctx,action.args);
  // Invalidation after any organization change, including independence.
  for(const o of Object.values(ctx.s.invitations))if(o.status==='open'&&!eligible(ctx,ctx.s.actors[o.actorId],ctx.s.factions[o.factionId])){
   o.status='closed';ctx.emit('invitation.closed',{invitationId:o.id,actorId:o.actorId,reason:'eligibility_changed'})
  }
+ reconcileWar(ctx);
+ return value
 }

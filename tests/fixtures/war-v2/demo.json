@@ -1,0 +1,120 @@
+{
+  "inspectActor": "pilot",
+  "steps": [
+    {
+      "kind": "command",
+      "type": "contest.close",
+      "args": {
+        "contestId": "front-c",
+        "reason": "demo_reset"
+      }
+    },
+    {
+      "kind": "command",
+      "type": "contest.open",
+      "args": {
+        "contestId": "demo-front",
+        "regionId": "zone-c",
+        "attackerFactionId": "blue-one",
+        "target": 20,
+        "progress": 0,
+        "ttl": 12
+      }
+    },
+    {
+      "kind": "command",
+      "type": "mission.publish",
+      "args": {
+        "missionId": "demo-attack",
+        "templateId": "standard",
+        "target": {
+          "kind": "contest",
+          "contestId": "demo-front",
+          "side": "attack"
+        },
+        "factionIds": [
+          "blue-one",
+          "blue-two"
+        ],
+        "ttl": 12,
+        "maxCompletions": 8
+      }
+    },
+    {
+      "kind": "fight",
+      "battleId": "demo-battle-1",
+      "actorId": "pilot",
+      "missionId": "demo-attack",
+      "outcome": "win",
+      "teammates": [
+        "deputy"
+      ]
+    },
+    {
+      "kind": "fight",
+      "battleId": "demo-battle-2",
+      "actorId": "pilot",
+      "missionId": "demo-attack",
+      "outcome": "win",
+      "teammates": [
+        "deputy"
+      ]
+    },
+    {
+      "kind": "command",
+      "type": "faction.terminate",
+      "args": {
+        "factionId": "blue-one",
+        "successorFactionId": null,
+        "reason": "demo_collapse"
+      }
+    },
+    {
+      "kind": "command",
+      "type": "invitation.issue",
+      "args": {
+        "invitationId": "demo-rescue",
+        "actorId": "pilot",
+        "factionId": "blue-two",
+        "requiresRescue": true
+      }
+    },
+    {
+      "kind": "command",
+      "type": "mission.publish",
+      "args": {
+        "missionId": "demo-recovery",
+        "templateId": "standard",
+        "target": {
+          "kind": "recovery",
+          "invitationId": "demo-rescue",
+          "regionId": "zone-a"
+        },
+        "factionIds": [
+          "blue-two"
+        ],
+        "ttl": 3,
+        "maxCompletions": 1
+      }
+    },
+    {
+      "kind": "fight",
+      "battleId": "demo-battle-3",
+      "actorId": "pilot",
+      "missionId": "demo-recovery",
+      "outcome": "win",
+      "teammates": [
+        "deputy"
+      ]
+    },
+    {
+      "kind": "command",
+      "type": "invitation.accept",
+      "actorId": "pilot",
+      "args": {
+        "actorId": "pilot",
+        "invitationId": "demo-rescue"
+      }
+    }
+  ]
+}

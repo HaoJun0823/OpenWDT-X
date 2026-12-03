@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.0.17 — War Kernel V2
+
+- Optional data-driven V2 war definitions, contest ownership, mission targets, frozen battle requests, idempotent settlement, rank experience, recovery missions, pause and explicit time.
+- Authorized low-level simulation and participant occupancy budgets; automatic scheduler and player proxy queue remain pending. No real game execution or verification.
+- 26 new war tests; 47 V2 tests, 120 total. Neutral lab data and demo. Legacy UI, scenarios, maps and tactical bridges unchanged.
+
 ## 0.0.16 — World Kernel V2
 
 - Versioned, data-driven V2 core for dynamic camps/factions, exclusive zone ownership, actor identity, configurable ranks, BOT-only proxy rosters and recovery lifecycle.

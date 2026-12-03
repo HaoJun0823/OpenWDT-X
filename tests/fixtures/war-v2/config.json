@@ -1,0 +1,48 @@
+{
+  "id": "war-lab",
+  "version": "1.0.0",
+  "mode": "solo",
+  "limits": {
+    "camps": 16,
+    "factions": 32,
+    "actors": 64,
+    "eventsPerTransaction": 256,
+    "rulesPerTransaction": 128,
+    "advanceTicks": 16
+  },
+  "ranks": [
+    {
+      "id": "junior",
+      "minExperience": 0,
+      "proxySlots": 1,
+      "voteWeight": 1
+    },
+    {
+      "id": "field",
+      "minExperience": 3,
+      "proxySlots": 2,
+      "voteWeight": 2
+    },
+    {
+      "id": "senior",
+      "minExperience": 8,
+      "proxySlots": 4,
+      "voteWeight": 3
+    }
+  ],
+  "arsenals": [
+    "blue-kit",
+    "red-kit",
+    "neutral-kit"
+  ],
+  "recoveryTicks": 5,
+  "invitationTicks": 3,
+  "clock": {
+    "mode": "action-driven"
+  },
+  "creation": {
+    "enabled": true,
+    "minExperience": 0,
+    "cost": 50
+  }
+}

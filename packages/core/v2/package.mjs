@@ -13,10 +13,11 @@ export function loadKernelPackage(dir,map){
  const root=realpathSync(dir),m=jsonInside(root,'manifest.json');
  shape(m,['schemaVersion','id','packageVersion','mapId','files']);
  requireThat(m.schemaVersion===2&&id(m.id)&&text(m.packageVersion,40),'Invalid V2 manifest');
- shape(m.files,['config','initial','rules']);
+ shape(m.files,['config','initial','rules'],['war']);
  const atlas=topology(map);
  requireThat(atlas.id===m.mapId,'Map reference mismatch');
  const definition={config:jsonInside(root,m.files.config),initial:jsonInside(root,m.files.initial),rules:jsonInside(root,m.files.rules)};
+ if(Object.hasOwn(m.files,'war'))definition.war=jsonInside(root,m.files.war);
  validateConfig(definition.config);
  requireThat(definition.config.id===m.id,'Package identity mismatch');
  return {manifest:m,definition,map:atlas}

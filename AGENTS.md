@@ -193,3 +193,21 @@
   `npm run kernel:demo`, `npm run test:kernel`, `npm run check`, `npm test`.
   See `docs/KERNEL_V2.md`. All writes must be transactional and validate
   invariants; no caller-controlled public operator authorization.
+
+
+## v0.0.17 — war kernel
+
+- Optional `definition.war` / manifest.files.war, JSON-only. See docs/WAR_V2.md.
+- Use Contest/Mission/BattleAttempt/Settlement as the single strategic execution model.
+  Actor claim/abort versus trusted operator start/settle/simulate.
+  Preserve frozen request digest, idempotent receipt, actual source, and one world effect.
+- Stale running results may settle personal frozen records but cannot affect replacement
+  fronts, expired missions, or recovered faction ownership. Solo time advances once on
+  valid human result; simulated actions never recursively advance.
+- Personal proxy occupancy and global/per-contest simulation budgets are validated;
+  this version does not yet schedule or authorize player proxy orders automatically.
+- Recovery win unlocks an existing eligible invitation; acceptance belongs to the
+  original actor, with a bounded confirmation grace once per recovery episode.
+- Next: generic candidate generation and autonomous/authorized proxy cycle scheduling.
+  Keep all old Web, official scenario content, maps, and tactical adapters unchanged.
+  No real external verification is implied by the generic source marker.
