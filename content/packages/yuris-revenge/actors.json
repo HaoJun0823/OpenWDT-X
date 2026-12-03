@@ -1,0 +1,38 @@
+{
+  "factions": [
+    {
+      "id": "allied",
+      "name": "Allied Forces",
+      "nameZh": "盟军",
+      "nameKey": "scenario.yuris-revenge.faction.allied",
+      "color": "#427ba9",
+      "playerJoinable": true
+    },
+    {
+      "id": "soviet",
+      "name": "Soviet Forces",
+      "nameZh": "苏军",
+      "nameKey": "scenario.yuris-revenge.faction.soviet",
+      "color": "#b3524b",
+      "playerJoinable": false
+    },
+    {
+      "id": "yuri",
+      "name": "Yuri",
+      "nameZh": "尤里",
+      "nameKey": "scenario.yuris-revenge.faction.yuri",
+      "color": "#77579b",
+      "playerJoinable": false
+    }
+  ],
+  "players": [
+    {
+      "id": "black-crab",
+      "name": "Black Crab",
+      "nameZh": "黑色螃蟹",
+      "nameKey": "scenario.yuris-revenge.actor.black-crab",
+      "factionId": "allied",
+      "actorKind": "human"
+    }
+  ]
+}

@@ -417,3 +417,23 @@ button.plain{background:none;border:0;padding:2px;color:var(--text-muted)}button
  .chronicle-columns>div{overflow:auto;scrollbar-width:thin;scrollbar-color:var(--line) transparent;padding-right:6px}
 }
 @media(max-width:900px){.chronicle-columns{grid-template-columns:1fr}.chronicle-columns .chronicle-journal{border-left:0;border-top:1px solid var(--line);padding:12px 0 0}}
+
+/* Horizontal scenario shelf: native touch/trackpad scroll, snap points and
+   explicit navigation. The official single card remains a full-width dossier. */
+.scenario-library-toolbar{display:flex;align-items:center;gap:10px;margin:10px 0 0;flex-shrink:0}
+.scenario-library-toolbar>span{flex:1}
+.library-dev-toggle{display:flex;align-items:center;gap:5px;font-size:10px;color:var(--text-muted);cursor:pointer}
+.library-dev-toggle input{accent-color:var(--glow)}
+.scenario-library-arrows{display:flex;gap:5px}
+.scenario-library-arrows button{font-size:18px;padding:0;width:28px;height:27px;line-height:1;color:var(--glow)}
+.scenario-cards.scenario-carousel{display:flex;flex-direction:row;gap:10px;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x proximity;scrollbar-width:thin;scrollbar-color:var(--line) transparent;padding:0 0 5px;min-width:0;flex-shrink:0;margin-top:7px}
+.scenario-carousel .scenario-card{flex:0 0 clamp(205px,25vw,280px);min-width:0;scroll-snap-align:start;min-height:100px;grid-template-columns:45px minmax(0,1fr)}
+.scenario-carousel.single-package .scenario-card{flex:0 0 100%;min-height:96px;grid-template-columns:72px minmax(0,1fr);gap:16px;padding:12px 18px}
+.scenario-carousel.single-package .scenario-card-info strong{font-size:20px}
+.scenario-carousel .scenario-card-info small{white-space:normal}
+.briefing-control{border:1px solid var(--line);padding:8px 10px}
+.briefing-control .control-bar{height:7px;margin:7px 0}
+.briefing-control-legend{display:grid;gap:5px;margin:5px 0}
+.briefing-control .control-line{font-size:10px;gap:7px;grid-template-columns:10px minmax(0,1fr) auto}
+.briefing-control .faction-swatch{width:10px;height:10px}
+@media(max-width:500px){.scenario-carousel .scenario-card{flex-basis:230px}.scenario-library-toolbar{flex-wrap:wrap}.scenario-carousel.single-package .scenario-card{grid-template-columns:48px minmax(0,1fr)}}

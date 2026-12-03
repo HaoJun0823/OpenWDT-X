@@ -1,0 +1,231 @@
+{
+  "sites": [
+    {
+      "id": "allied-command",
+      "name": "Strategic node 01",
+      "nameZh": "战略节点 01",
+      "type": "strategic-node",
+      "lat": 49.76983,
+      "lon": 1.66118,
+      "regionId": "geo-g37-030-3l"
+    },
+    {
+      "id": "psychic-relay",
+      "name": "Strategic node 02",
+      "nameZh": "战略节点 02",
+      "type": "strategic-node",
+      "lat": 50.30022,
+      "lon": 23.60655,
+      "regionId": "geo-g37-034-l"
+    },
+    {
+      "id": "node-01",
+      "name": "Strategic node 03",
+      "nameZh": "战略节点 03",
+      "type": "strategic-node",
+      "lat": 54.39968,
+      "lon": -1.99883,
+      "regionId": "geo-g38-027-l"
+    },
+    {
+      "id": "node-02",
+      "name": "Strategic node 04",
+      "nameZh": "战略节点 04",
+      "type": "strategic-node",
+      "lat": 35.64158,
+      "lon": 103.84616,
+      "regionId": "geo-g33-061-l"
+    },
+    {
+      "id": "node-03",
+      "name": "Strategic node 05",
+      "nameZh": "战略节点 05",
+      "type": "strategic-node",
+      "lat": 27.52271,
+      "lon": 110.1177,
+      "regionId": "geo-g31-068-l"
+    },
+    {
+      "id": "node-04",
+      "name": "Strategic node 06",
+      "nameZh": "战略节点 06",
+      "type": "strategic-node",
+      "lat": 39.37473,
+      "lon": -99.72968,
+      "regionId": "geo-g34-016-l"
+    },
+    {
+      "id": "node-05",
+      "name": "Strategic node 07",
+      "nameZh": "战略节点 07",
+      "type": "strategic-node",
+      "lat": 35.73862,
+      "lon": -77.26009,
+      "regionId": "geo-g33-022-l"
+    },
+    {
+      "id": "node-06",
+      "name": "Strategic node 08",
+      "nameZh": "战略节点 08",
+      "type": "strategic-node",
+      "lat": 54.37703,
+      "lon": 67.5,
+      "regionId": "geo-g38-038-l"
+    },
+    {
+      "id": "node-07",
+      "name": "Strategic node 09",
+      "nameZh": "战略节点 09",
+      "type": "strategic-node",
+      "lat": 61.87186,
+      "lon": 120.00004,
+      "regionId": "geo-g40-037-l"
+    },
+    {
+      "id": "node-08",
+      "name": "Strategic node 10",
+      "nameZh": "战略节点 10",
+      "type": "strategic-node",
+      "lat": 13.12662,
+      "lon": 23.22585,
+      "regionId": "geo-g27-052-l"
+    },
+    {
+      "id": "node-09",
+      "name": "Strategic node 11",
+      "nameZh": "战略节点 11",
+      "type": "strategic-node",
+      "lat": -24.38314,
+      "lon": 24.82751,
+      "regionId": "geo-g17-049-l"
+    },
+    {
+      "id": "node-10",
+      "name": "Strategic node 12",
+      "nameZh": "战略节点 12",
+      "type": "strategic-node",
+      "lat": -76.82826,
+      "lon": 24.54548,
+      "regionId": "geo-g03-012-l"
+    },
+    {
+      "id": "node-11",
+      "name": "Strategic node 13",
+      "nameZh": "战略节点 13",
+      "type": "strategic-node",
+      "lat": 79.40041,
+      "lon": 12.34975,
+      "regionId": "geo-g45-008-l"
+    },
+    {
+      "id": "node-12",
+      "name": "Strategic node 14",
+      "nameZh": "战略节点 14",
+      "type": "strategic-node",
+      "lat": -24.38314,
+      "lon": 136.55171,
+      "regionId": "geo-g17-076-l"
+    },
+    {
+      "id": "node-13",
+      "name": "Strategic node 15",
+      "nameZh": "战略节点 15",
+      "type": "strategic-node",
+      "lat": -16.22443,
+      "lon": -56.73915,
+      "regionId": "geo-g19-031-l"
+    }
+  ],
+  "bonuses": {
+    "allied-command": [
+      {
+        "type": "strategic.capacity",
+        "value": 1
+      }
+    ],
+    "psychic-relay": [
+      {
+        "type": "strategic.capacity",
+        "value": 1
+      }
+    ],
+    "node-01": [
+      {
+        "type": "strategic.capacity",
+        "value": 1
+      }
+    ],
+    "node-02": [
+      {
+        "type": "strategic.capacity",
+        "value": 1
+      }
+    ],
+    "node-03": [
+      {
+        "type": "strategic.capacity",
+        "value": 1
+      }
+    ],
+    "node-04": [
+      {
+        "type": "strategic.capacity",
+        "value": 1
+      }
+    ],
+    "node-05": [
+      {
+        "type": "strategic.capacity",
+        "value": 1
+      }
+    ],
+    "node-06": [
+      {
+        "type": "strategic.capacity",
+        "value": 1
+      }
+    ],
+    "node-07": [
+      {
+        "type": "strategic.capacity",
+        "value": 1
+      }
+    ],
+    "node-08": [
+      {
+        "type": "strategic.capacity",
+        "value": 1
+      }
+    ],
+    "node-09": [
+      {
+        "type": "strategic.capacity",
+        "value": 1
+      }
+    ],
+    "node-10": [
+      {
+        "type": "strategic.capacity",
+        "value": 1
+      }
+    ],
+    "node-11": [
+      {
+        "type": "strategic.capacity",
+        "value": 1
+      }
+    ],
+    "node-12": [
+      {
+        "type": "strategic.capacity",
+        "value": 1
+      }
+    ],
+    "node-13": [
+      {
+        "type": "strategic.capacity",
+        "value": 1
+      }
+    ]
+  }
+}

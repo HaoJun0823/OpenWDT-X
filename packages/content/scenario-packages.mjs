@@ -45,7 +45,9 @@ function briefingFor(scenario,map,manifest,briefing){
    orderTarget:order?.target??null,orderDeadline:order?.expiresAtTick??null
   });
  }
- return {id:manifest.id,packageVersion:manifest.packageVersion,sortOrder:manifest.sortOrder,icon:manifest.icon,
+ const initialControl=Object.fromEntries(scenario.factions.map(f=>[f.id,0]));
+ for(const owner of Object.values(scenario.initialOwners))initialControl[owner]++;
+ return {id:manifest.id,edition:manifest.edition??'community',initialControl,packageVersion:manifest.packageVersion,sortOrder:manifest.sortOrder,icon:manifest.icon,
   name:scenario.name,nameZh:scenario.nameZh,nameKey:scenario.nameKey,mapId:map.id,mapName:map.name,mapNameZh:map.nameZh,
   themeId:manifest.themeId,defaultCommander:scenario.players.find(p=>(p.actorKind??'human')==='human'),regions:map.regions.length,strategicNodes:map.sites?.length??0,
   factions:scenario.factions.map(f=>({...f,descriptionKey:briefing.factionDescriptionKeys?.[f.id]??null})),
@@ -65,6 +67,7 @@ export function loadScenarioPackages(contentRoot){
    ensure(m.schemaVersion===1&&ID.test(m.id)&&m.id===directory,'Invalid package identity');
    ensure(typeof m.packageVersion==='string'&&/^\d+\.\d+\.\d+$/.test(m.packageVersion),'Invalid package version');
    ensure(Number.isSafeInteger(m.sortOrder)&&['network','orbit','shield'].includes(m.icon),'Invalid presentation');
+   ensure(['official','development','community'].includes(m.edition??'community'),'Invalid package edition');
    ensure(themes.some(t=>t.id===m.themeId),'Unknown theme');
    // Current renderer supports the two installed shared atlas contracts.
    // Future custom atlas types get an explicit renderer, not a silent fallback.
@@ -101,7 +104,7 @@ export function loadScenarioPackages(contentRoot){
     ensure(v.default===undefined||typeof v.default==='boolean','Invalid default preset flag');
     const variant={...scenario,campaignMode:v.mode,clock:{...scenario.clock,...(v.mode==='solo'?{}:{mode:'manual-window'})}};
     validateContent(map,variant);
-    worlds[v.id]={map,scenario:variant,packageId:m.id,packageVersion:m.packageVersion,eventNotices,mods,newsArticles,setup};
+    worlds[v.id]={map,scenario:variant,packageId:m.id,packageVersion:m.packageVersion,edition:m.edition??'community',eventNotices,mods,newsArticles,setup};
     if(v.default)defaults.push(v.id);
    }
    packages.push({...briefingFor(scenario,map,m,briefing),mods,eventNoticeCount:eventNotices.length,newsArticleCount:newsArticles.length,setup});

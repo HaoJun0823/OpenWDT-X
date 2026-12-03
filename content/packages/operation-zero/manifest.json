@@ -33,5 +33,6 @@
     "news": "news.json",
     "setup": "setup.json"
   },
-  "modRefs": []
+  "modRefs": [],
+  "edition": "development"
 }

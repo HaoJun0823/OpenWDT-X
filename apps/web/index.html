@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>OpenWDT-X — Strategic Command</title>
-<link rel="stylesheet" href="/style.css?v=013">
+<link rel="stylesheet" href="/style.css?v=014">
 </head>
 <body>
 <main id="frontScreen" class="front-screen" aria-label="Main menu">
   <div class="front-grid" aria-hidden="true"></div>
-  <header class="front-header"><div class="brand"><span class="signal"></span> OPENWDT-X</div><span class="micro dim">V 0.0.13 / COMMAND NETWORK</span><select id="frontLanguage" aria-label="Language"><option value="en">English</option><option value="zh">简体中文</option></select></header>
+  <header class="front-header"><div class="brand"><span class="signal"></span> OPENWDT-X</div><span class="micro dim">V 0.0.14 / COMMAND NETWORK</span><select id="frontLanguage" aria-label="Language"><option value="en">English</option><option value="zh">简体中文</option></select></header>
   <div class="front-layout">
     <aside class="front-nav">
       <div class="front-kicker micro accent">WORLD DOMINATION TOUR / X</div>
@@ -56,7 +56,12 @@
         <div class="setup-top"><span class="micro accent">01 / <span data-t="offlineGame">OFFLINE CAMPAIGN</span></span><button class="plain" id="backToStart" data-t="backToModes">BACK TO MODES</button></div>
         <h2 data-t="selectCampaign">SELECT CAMPAIGN</h2>
         <p class="dim" data-t="soloIntro">Choose a scenario. Your successful operations move the war forward.</p>
-        <div id="scenarioCards" class="scenario-cards" aria-label="Installed scenario packages"></div>
+        <div class="scenario-library-toolbar">
+          <span id="scenarioLibraryCount" class="tiny dim"></span>
+          <label class="library-dev-toggle"><input type="checkbox" id="showDevelopmentPackages"> <span data-t="showDevelopmentPackages">Show development packages</span></label>
+          <div class="scenario-library-arrows"><button id="scenarioPrev" aria-label="Previous scenarios">‹</button><button id="scenarioNext" aria-label="Next scenarios">›</button></div>
+        </div>
+        <div id="scenarioCards" class="scenario-cards scenario-carousel" tabindex="0" aria-label="Installed scenario packages"></div>
         <div class="setup-workspace">
           <section class="setup-parameters">
             <div class="micro accent" data-t="campaignSetup">CAMPAIGN PARAMETERS</div>
@@ -102,7 +107,7 @@
 <div id="shell" hidden>
   <div class="ambient" aria-hidden="true"></div>
   <section class="panel player" aria-label="Player">
-    <div class="panel-top"><span class="brand"><span class="signal"></span> OPENWDT-X</span><span class="micro">V 0.0.13</span></div>
+    <div class="panel-top"><span class="brand"><span class="signal"></span> OPENWDT-X</span><span class="micro">V 0.0.14</span></div>
     <div class="profile">
       <svg viewBox="0 0 48 48" class="emblem" aria-hidden="true"><path d="M24 3 43 14v20L24 45 5 34V14Z M15 20l-5-7-3 8 7 6m19-7 5-7 3 8-7 6M15 24q9-9 18 0v7H15zM15 31l-5 5m11-5v7m6-7v7m6-7 5 5" fill="none" stroke="currentColor" stroke-width="1.35"/></svg>
       <div><strong id="callsign">CONNECTING</strong><small id="faction">—</small></div>
@@ -118,7 +123,7 @@
 
   <section class="panel campaign" aria-label="Campaign">
     <div class="panel-top"><button id="menuButton" class="plain"><span class="hamburger">☰</span> <span data-t="menu">MENU</span></button><span id="campaignName" class="eyebrow">OPERATION ZERO</span><span id="clock" class="micro">TICK 000</span></div>
-    <div class="order-label"><span class="diamond"></span><span data-t="major">MAJOR ORDER</span><span id="phase" class="dim">PHASE 01</span></div>
+    <div class="order-label"><span class="diamond"></span><span id="orderKind">MAJOR ORDER</span><span id="phase" class="dim">PHASE 01</span></div>
     <div class="order-heading"><strong id="orderTitle">Awaiting briefing</strong><span id="orderCount" class="mono accent">—</span></div>
     <div class="meter"><span id="orderProgress"></span></div>
     <div class="order-foot"><span id="orderDeadline" class="tiny dim">—</span><span id="campaignStatus" class="tiny accent">CONNECTING</span></div>
@@ -281,6 +286,6 @@
     <button id="executeCommand" data-t="execute">EXECUTE COMMAND</button><pre id="commandOutput"></pre>
   </div>
 </dialog>
-<script type="module" src="/app.mjs?v=013"></script>
+<script type="module" src="/app.mjs?v=014"></script>
 </body>
 </html>

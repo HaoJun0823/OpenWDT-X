@@ -143,3 +143,11 @@ LLM。请参考三个包的可运行规则与 `docs/PROTOCOL.md`，不要将任�
 ## v0.0.13 开局配置
 
 可选 `manifest.files.setup` 引用 `setup.json`，定义战略难度及阵营强度选项。三个包发布版本为1.3.0。运行时冻结的参数由命名存档保存，包不会直接执行战术命令。信标行动两条截止规则修正至24/48周期。参见 CAMPAIGN_MANAGEMENT.md。
+
+
+## v0.0.14 剧本分类
+
+`manifest.edition` 为 official/development/community，缺省 community。
+这是项目内容分类而非外部权利方认证。剧本库默认隐藏开发包，可显式
+显示；旧存档、地图、预设仍有效。目录描述增加 edition 和从真实
+initialOwners 统计的 initialControl。当前唯一 official 为 yuris-revenge。

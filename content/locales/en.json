@@ -333,5 +333,14 @@
   "nameRequired": "Enter a campaign name.",
   "reviewNoCompatibility": "Historical data may not match the installed content version.",
   "scenarioDefaultMultiplier": "Default contribution",
-  "defaultPlanNote": "The operation plan and example completion route assume default strategic parameters. Your configured strengths and difficulty may change the number of battles required."
+  "defaultPlanNote": "The operation plan and example completion route assume default strategic parameters. Your configured strengths and difficulty may change the number of battles required.",
+  "showDevelopmentPackages": "Development packages",
+  "scenarioLibraryCount": "{count} scenario packages",
+  "packageEdition.official": "OFFICIAL PROJECT SCENARIO",
+  "packageEdition.development": "DEVELOPMENT TEST",
+  "packageEdition.community": "COMMUNITY SCENARIO",
+  "initialZoneControl": "INITIAL ZONE CONTROL",
+  "zoneCountNote": "Percent of all war zones, including maritime zones; not geographic area.",
+  "currentFront": "ACTIVE FRONT",
+  "noScriptedFront": "Reserved"
 }

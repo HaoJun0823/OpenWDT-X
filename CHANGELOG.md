@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.0.14 — Psychic Dominion
+
+- Horizontal scenario shelf with edition filter and scroll controls; retain development packages and legacy saves.
+- Add sole first-party unofficial YR scenario, three factions, 15 nodes, two resistance fronts, five event notices and articles.
+- Real initial control counts, reserved inactive Soviet strength label and active-front HUD fallback.
+- 66 tests, 572 localized keys; eight-battle chapter and failure routes. Core, atlas and adapters unchanged.
+
 ## 0.0.13 — Campaign Command
 
 - Start/mode selection, offline configuration, independent save library and read-only chronicle.

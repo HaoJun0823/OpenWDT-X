@@ -1,0 +1,386 @@
+[
+  {
+    "id": "opening",
+    "trigger": {
+      "event": "campaign.started"
+    },
+    "when": {
+      "all": []
+    },
+    "policy": "once",
+    "priority": 0,
+    "commands": [
+      {
+        "type": "contest.open",
+        "args": {
+          "regionId": "geo-g37-030-3l",
+          "contestId": "last-command",
+          "attackerFactionId": "yuri",
+          "target": 40,
+          "initialProgress": 12
+        }
+      },
+      {
+        "type": "mission.publish",
+        "args": {
+          "offerId": "defend-command",
+          "templateId": "frontline",
+          "regionId": "geo-g37-030-3l",
+          "contestId": "last-command",
+          "factionId": "allied",
+          "expiresAtTick": 30,
+          "name": "Defend the last command",
+          "nameZh": "保卫最后的指挥部",
+          "nameKey": "scenario.yuris-revenge.mission.defend-command"
+        }
+      },
+      {
+        "type": "order.publish",
+        "args": {
+          "orderId": "hold-command",
+          "scope": {
+            "factionId": "allied"
+          },
+          "contestId": "last-command",
+          "criteria": {
+            "metric": "wins",
+            "regionIds": [
+              "geo-g37-030-3l"
+            ],
+            "templateIds": [
+              "frontline"
+            ]
+          },
+          "target": 3,
+          "expiresAtTick": 30,
+          "priority": 40,
+          "name": "The last command",
+          "nameZh": "最后的指挥部",
+          "nameKey": "scenario.yuris-revenge.order.hold-command"
+        }
+      },
+      {
+        "type": "news.publish",
+        "args": {
+          "text": "HQ // The psychic network has taken control. All remaining commanders, report in.",
+          "textZh": "总部通报 // 心灵网络已控制大部分战区。残存指挥官立即报到。",
+          "messageKey": "scenario.yuris-revenge.news.opening",
+          "priority": "high",
+          "regionId": "geo-g37-030-3l"
+        }
+      }
+    ]
+  },
+  {
+    "id": "pressure-command",
+    "trigger": {
+      "event": "world.ticked",
+      "everyTicks": 2
+    },
+    "when": {
+      "all": [
+        {
+          "path": "state.regions.geo-g37-030-3l.contest.id",
+          "op": "eq",
+          "value": "last-command"
+        }
+      ]
+    },
+    "policy": "per_event",
+    "priority": 0,
+    "commands": [
+      {
+        "type": "contest.adjust",
+        "args": {
+          "regionId": "geo-g37-030-3l",
+          "contestId": "last-command",
+          "delta": 2
+        }
+      }
+    ]
+  },
+  {
+    "id": "hold-command",
+    "trigger": {
+      "event": "order.completed"
+    },
+    "when": {
+      "all": [
+        {
+          "path": "event.orderId",
+          "op": "eq",
+          "value": "hold-command"
+        },
+        {
+          "path": "state.regions.geo-g37-030-3l.contest.id",
+          "op": "eq",
+          "value": "last-command"
+        }
+      ]
+    },
+    "policy": "once",
+    "priority": 10,
+    "commands": [
+      {
+        "type": "contest.close",
+        "args": {
+          "regionId": "geo-g37-030-3l",
+          "contestId": "last-command",
+          "reason": "defense-success"
+        }
+      }
+    ]
+  },
+  {
+    "id": "command-deadline",
+    "trigger": {
+      "event": "world.ticked"
+    },
+    "when": {
+      "all": [
+        {
+          "path": "state.regions.geo-g37-030-3l.contest.id",
+          "op": "eq",
+          "value": "last-command"
+        },
+        {
+          "path": "event.tick",
+          "op": "gte",
+          "value": 30
+        }
+      ]
+    },
+    "policy": "once",
+    "priority": 20,
+    "commands": [
+      {
+        "type": "contest.close",
+        "args": {
+          "regionId": "geo-g37-030-3l",
+          "contestId": "last-command",
+          "reason": "deadline"
+        }
+      }
+    ]
+  },
+  {
+    "id": "activate-counterattack",
+    "trigger": {
+      "event": "contest.closed"
+    },
+    "when": {
+      "all": [
+        {
+          "path": "event.contestId",
+          "op": "eq",
+          "value": "last-command"
+        },
+        {
+          "path": "event.reason",
+          "op": "eq",
+          "value": "defense-success"
+        }
+      ]
+    },
+    "policy": "once",
+    "priority": 10,
+    "commands": [
+      {
+        "type": "flag.set",
+        "args": {
+          "key": "phase",
+          "value": 2
+        }
+      },
+      {
+        "type": "contest.open",
+        "args": {
+          "regionId": "geo-g37-034-l",
+          "contestId": "psychic-relay",
+          "attackerFactionId": "allied",
+          "target": 50,
+          "initialProgress": 0
+        }
+      },
+      {
+        "type": "mission.publish",
+        "args": {
+          "offerId": "strike-relay",
+          "templateId": "frontline",
+          "regionId": "geo-g37-034-l",
+          "contestId": "psychic-relay",
+          "factionId": "allied",
+          "expiresAtTick": 60,
+          "name": "Strike the psychic relay",
+          "nameZh": "突袭心灵中继",
+          "nameKey": "scenario.yuris-revenge.mission.strike-relay"
+        }
+      },
+      {
+        "type": "news.publish",
+        "args": {
+          "text": "HQ // Contact with the Soviet command restored. A counterattack on the psychic relay is authorized.",
+          "textZh": "总部通报 // 与苏军指挥部恢复联系。心灵中继反攻行动获准。",
+          "messageKey": "scenario.yuris-revenge.news.contact",
+          "priority": "high",
+          "regionId": "geo-g37-034-l"
+        }
+      }
+    ]
+  },
+  {
+    "id": "command-defeat",
+    "trigger": {
+      "event": "contest.closed"
+    },
+    "when": {
+      "all": [
+        {
+          "path": "event.contestId",
+          "op": "eq",
+          "value": "last-command"
+        },
+        {
+          "path": "event.reason",
+          "op": "neq",
+          "value": "defense-success"
+        }
+      ]
+    },
+    "policy": "once",
+    "priority": 0,
+    "commands": [
+      {
+        "type": "news.publish",
+        "args": {
+          "text": "HQ // The initial resistance operation has failed.",
+          "textZh": "总部通报 // 首次抵抗行动未能完成。",
+          "messageKey": "scenario.yuris-revenge.news.defeat-command",
+          "priority": "high",
+          "regionId": "geo-g37-030-3l"
+        }
+      },
+      {
+        "type": "campaign.finish",
+        "args": {
+          "outcome": "defeat",
+          "reason": "resistance-command-failed"
+        }
+      }
+    ]
+  },
+  {
+    "id": "relay-deadline",
+    "trigger": {
+      "event": "world.ticked"
+    },
+    "when": {
+      "all": [
+        {
+          "path": "state.regions.geo-g37-034-l.contest.id",
+          "op": "eq",
+          "value": "psychic-relay"
+        },
+        {
+          "path": "event.tick",
+          "op": "gte",
+          "value": 60
+        }
+      ]
+    },
+    "policy": "once",
+    "priority": 20,
+    "commands": [
+      {
+        "type": "contest.close",
+        "args": {
+          "regionId": "geo-g37-034-l",
+          "contestId": "psychic-relay",
+          "reason": "deadline"
+        }
+      }
+    ]
+  },
+  {
+    "id": "relay-victory",
+    "trigger": {
+      "event": "contest.closed"
+    },
+    "when": {
+      "all": [
+        {
+          "path": "event.contestId",
+          "op": "eq",
+          "value": "psychic-relay"
+        },
+        {
+          "path": "event.reason",
+          "op": "eq",
+          "value": "captured"
+        }
+      ]
+    },
+    "policy": "once",
+    "priority": 0,
+    "commands": [
+      {
+        "type": "news.publish",
+        "args": {
+          "text": "HQ // Psychic relay secured. The first resistance chapter is complete.",
+          "textZh": "总部通报 // 心灵中继已夺回，抵抗战役第一章完成。",
+          "messageKey": "scenario.yuris-revenge.news.victory",
+          "priority": "high",
+          "regionId": "geo-g37-034-l"
+        }
+      },
+      {
+        "type": "campaign.finish",
+        "args": {
+          "outcome": "victory",
+          "reason": "first-resistance-chapter"
+        }
+      }
+    ]
+  },
+  {
+    "id": "relay-defeat",
+    "trigger": {
+      "event": "contest.closed"
+    },
+    "when": {
+      "all": [
+        {
+          "path": "event.contestId",
+          "op": "eq",
+          "value": "psychic-relay"
+        },
+        {
+          "path": "event.reason",
+          "op": "neq",
+          "value": "captured"
+        }
+      ]
+    },
+    "policy": "once",
+    "priority": 0,
+    "commands": [
+      {
+        "type": "news.publish",
+        "args": {
+          "text": "HQ // The relay operation has failed.",
+          "textZh": "总部通报 // 心灵中继行动未能完成。",
+          "messageKey": "scenario.yuris-revenge.news.defeat-relay",
+          "priority": "high",
+          "regionId": "geo-g37-034-l"
+        }
+      },
+      {
+        "type": "campaign.finish",
+        "args": {
+          "outcome": "defeat",
+          "reason": "relay-operation-failed"
+        }
+      }
+    ]
+  }
+]

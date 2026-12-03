@@ -333,5 +333,14 @@
   "nameRequired": "请输入战役名称。",
   "reviewNoCompatibility": "历史记录可能与当前安装的内容版本不同。",
   "scenarioDefaultMultiplier": "默认贡献倍率",
-  "defaultPlanNote": "行动计划及示例完成路线基于默认战略参数。配置难度和阵营强度后，所需实际对局数可能不同。"
+  "defaultPlanNote": "行动计划及示例完成路线基于默认战略参数。配置难度和阵营强度后，所需实际对局数可能不同。",
+  "showDevelopmentPackages": "显示开发测试剧本",
+  "scenarioLibraryCount": "共 {count} 个剧本包",
+  "packageEdition.official": "项目正式剧本",
+  "packageEdition.development": "开发测试剧本",
+  "packageEdition.community": "社区剧本",
+  "initialZoneControl": "初始战区控制",
+  "zoneCountNote": "按全部战区数量统计（含海域），不是实际地理面积。",
+  "currentFront": "当前主战线",
+  "noScriptedFront": "本章暂未参战"
 }

@@ -78,3 +78,11 @@ Bottom broadcast reader, rule-bound bilingual articles, paged committed news pro
 ## v0.0.13
 
 Campaign management screens, package-owned setup choices, immutable saved strategic parameters, multiple named saves, read-only chronicle and bounded relative strength policy. Signal Relay deadlines corrected. See CAMPAIGN_MANAGEMENT.md.
+
+
+## v0.0.14
+
+Horizontal scenario shelf and development-content filter. Single first-party
+fan scenario Yuri's Revenge with three factions, fifteen nodes, two playable
+fronts, five notices and five corresponding articles. No new simulation engine
+or adapter behavior. See YURIS_REVENGE.md.

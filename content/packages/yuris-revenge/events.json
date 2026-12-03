@@ -1,0 +1,42 @@
+[
+  {
+    "id": "opening",
+    "messageKey": "scenario.yuris-revenge.news.opening",
+    "kind": "dispatch",
+    "titleKey": "scenario.yuris-revenge.event.opening.title",
+    "bodyKey": "scenario.yuris-revenge.event.opening.body",
+    "acknowledgeKey": "scenario.yuris-revenge.event.opening.ack"
+  },
+  {
+    "id": "contact",
+    "messageKey": "scenario.yuris-revenge.news.contact",
+    "kind": "turning-point",
+    "titleKey": "scenario.yuris-revenge.event.contact.title",
+    "bodyKey": "scenario.yuris-revenge.event.contact.body",
+    "acknowledgeKey": "scenario.yuris-revenge.event.contact.ack"
+  },
+  {
+    "id": "victory",
+    "messageKey": "scenario.yuris-revenge.news.victory",
+    "kind": "conclusion",
+    "titleKey": "scenario.yuris-revenge.event.victory.title",
+    "bodyKey": "scenario.yuris-revenge.event.victory.body",
+    "acknowledgeKey": "scenario.yuris-revenge.event.victory.ack"
+  },
+  {
+    "id": "defeat-command",
+    "messageKey": "scenario.yuris-revenge.news.defeat-command",
+    "kind": "conclusion",
+    "titleKey": "scenario.yuris-revenge.event.defeat-command.title",
+    "bodyKey": "scenario.yuris-revenge.event.defeat-command.body",
+    "acknowledgeKey": "scenario.yuris-revenge.event.defeat-command.ack"
+  },
+  {
+    "id": "defeat-relay",
+    "messageKey": "scenario.yuris-revenge.news.defeat-relay",
+    "kind": "conclusion",
+    "titleKey": "scenario.yuris-revenge.event.defeat-relay.title",
+    "bodyKey": "scenario.yuris-revenge.event.defeat-relay.body",
+    "acknowledgeKey": "scenario.yuris-revenge.event.defeat-relay.ack"
+  }
+]

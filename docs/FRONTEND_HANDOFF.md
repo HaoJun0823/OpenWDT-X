@@ -66,3 +66,11 @@
 ## v0.0.13
 
 主菜单新增命名战役创建、载入、历史只读 API。dashboard 增加 saveId/saveName/campaignParameters；每场任务的贡献倍率可能因双方战略强度而不同。已有 battle configSnapshot 和 settlement 字段不改。外部 VERA20K 适配器及地图渲染均保持 v0.0.12。战略难度不等于战术 AIDifficulty。请勿把战略强度直接传成任意游戏参数。详见 CAMPAIGN_MANAGEMENT.md。
+
+
+## v0.0.14
+
+新增 YR 内容原型（yr-solo，三战略阵营 allied/soviet/yuri）。
+`/api/scenarios` 的包描述增加 edition、initialControl。现有
+BattleRequest/settlement、VERA20K 调用和规则引擎未修改。
+实际 YR 侧别映射、Mod 与战术参数仍由本机适配侧确认。

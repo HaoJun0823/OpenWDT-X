@@ -166,3 +166,12 @@ Optional package news.json binds long-form localized articles to existing news.p
 ## v0.0.13 additions
 
 Named campaign library: GET /api/campaigns, POST /api/campaigns/create, POST /api/campaigns/load, and GET /api/campaigns/history. Independent UUID envelopes under data/campaigns contain frozen policy-v1 setup and engine state. Legacy files/routes remain. Dashboard adds saveId, saveName, campaignParameters. Optional solo faction strengths scale issued contribution and rule pressure; battle wire contracts remain unchanged. See CAMPAIGN_MANAGEMENT.md.
+
+
+## v0.0.14
+
+Scenario descriptors include optional manifest edition (official/development/community)
+and derived initialControl counts. All old API routes, preset IDs and legacy
+save compatibility remain. New yr-solo uses the same campaign creation and
+battle settlement protocol. No new relationship, command hierarchy or tactical
+execution API.

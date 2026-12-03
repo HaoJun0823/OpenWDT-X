@@ -145,3 +145,16 @@
 - Setup is package-defined, policy-v1 parameters are frozen in each named save. Strategic difficulty scales base solo contribution; relative faction strength scales battle contribution and rule-originated pressure. Keep reward/order/adapter behavior separate. No tactical AI setting without adapter contract.
 - Signal Relay deadline closure aligns with existing 24/48 mission/order deadlines; still absolute campaign cycles. Do not claim old stuck saves auto-recover.
 - See CAMPAIGN_MANAGEMENT.md for exact formulas, APIs and limitations.
+
+
+## v0.0.14 superseding decisions
+
+- Focus first-party content on one unofficial YR alternate-timeline scenario.
+  "official" means OpenWDT-X-authored content, not external rights-holder approval.
+  Keep old packages as development content and preserve saves/preset IDs.
+- War-zone ownership is scenario data on anonymous physical geometry. No
+  administrative/sovereignty boundaries. Never equate zone counts with area.
+- YR prototype chapter is Allied-only, Soviet presence is narrative/static,
+  Yuri pressure is scripted. No fake virtual battles, no diplomacy or
+  command hierarchy implemented. See YURIS_REVENGE.md for proposed layers.
+- Keep core and adapters unchanged; no actual YR assets or Mod payload shipped.

@@ -1,0 +1,59 @@
+[
+  {
+    "id": "opening",
+    "messageKey": "scenario.yuris-revenge.news.opening",
+    "category": "headquarters",
+    "titleKey": "scenario.yuris-revenge.article.opening.title",
+    "summaryKey": "scenario.yuris-revenge.article.opening.summary",
+    "authorKey": "scenario.yuris-revenge.article.opening.author",
+    "paragraphKeys": [
+      "scenario.yuris-revenge.article.opening.p1",
+      "scenario.yuris-revenge.article.opening.p2"
+    ]
+  },
+  {
+    "id": "contact",
+    "messageKey": "scenario.yuris-revenge.news.contact",
+    "category": "frontline",
+    "titleKey": "scenario.yuris-revenge.article.contact.title",
+    "summaryKey": "scenario.yuris-revenge.article.contact.summary",
+    "authorKey": "scenario.yuris-revenge.article.contact.author",
+    "paragraphKeys": [
+      "scenario.yuris-revenge.article.contact.p1",
+      "scenario.yuris-revenge.article.contact.p2"
+    ]
+  },
+  {
+    "id": "victory",
+    "messageKey": "scenario.yuris-revenge.news.victory",
+    "category": "headquarters",
+    "titleKey": "scenario.yuris-revenge.article.victory.title",
+    "summaryKey": "scenario.yuris-revenge.article.victory.summary",
+    "authorKey": "scenario.yuris-revenge.article.victory.author",
+    "paragraphKeys": [
+      "scenario.yuris-revenge.article.victory.p1"
+    ]
+  },
+  {
+    "id": "defeat-command",
+    "messageKey": "scenario.yuris-revenge.news.defeat-command",
+    "category": "headquarters",
+    "titleKey": "scenario.yuris-revenge.article.defeat-command.title",
+    "summaryKey": "scenario.yuris-revenge.article.defeat-command.summary",
+    "authorKey": "scenario.yuris-revenge.article.defeat-command.author",
+    "paragraphKeys": [
+      "scenario.yuris-revenge.article.defeat-command.p1"
+    ]
+  },
+  {
+    "id": "defeat-relay",
+    "messageKey": "scenario.yuris-revenge.news.defeat-relay",
+    "category": "headquarters",
+    "titleKey": "scenario.yuris-revenge.article.defeat-relay.title",
+    "summaryKey": "scenario.yuris-revenge.article.defeat-relay.summary",
+    "authorKey": "scenario.yuris-revenge.article.defeat-relay.author",
+    "paragraphKeys": [
+      "scenario.yuris-revenge.article.defeat-relay.p1"
+    ]
+  }
+]
