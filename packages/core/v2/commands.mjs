@@ -1,10 +1,11 @@
+import {strategicCommands,canRecruitCleared} from './strategic.mjs';
 import {intelligenceCommands} from './intelligence.mjs';
 import {governanceCommands,reconcileGovernance,runGovernance,canRecruitOfficial} from './governance.mjs';
 import {facilityCommands,runFacilities,inheritFacilityStock} from './facilities.mjs';
 import {economyCommands,spendFunds,inheritFunds,beforeFactionTerminate,reconcileEconomy} from './economy.mjs';
 import {directorCommands,reconcileDirector,runDirector} from './director.mjs';
 import {warCommands,reconcileWar,beforeAdvance,grantRecoveryGrace} from './war.mjs';
-import {requireThat as check,shape,id,int,text,scalar,own,get,pair,RELATIONS,rankFor} from './model.mjs';
+import {requireThat as check,shape,id,int,text,scalar,own,get,pair,RELATIONS,rankFor,isPuppetSlot,refreshCampStatus} from './model.mjs';
 
 const identifier=v=>check(id(v),'Invalid ID');
 const name=v=>check(text(v),'Invalid name');
@@ -22,7 +23,7 @@ export function campRelation(s,a,b){
  return s.relations[pair(a,b)]??'neutral'
 }
 function refreshCamps(s){
- for(const c of Object.values(s.camps))c.status=Object.values(s.factions).some(f=>f.campId===c.id&&f.status!=='terminated')?'active':'archived'
+ refreshCampStatus(s)
 }
 function newCamp(ctx,id,label,tint){
  const {s,c}=ctx;check(!own(s.camps,id)&&Object.keys(s.camps).length<c.limits.camps,'Camp ID/capacity conflict','CONFLICT');
@@ -58,7 +59,7 @@ function owner(ctx,regionId,factionId,reason){
  }
 }
 function eligible(ctx,h,f){
- if(f.id===h.factionId)return false;
+ if(f.id===h.factionId||isPuppetSlot(ctx.s,f.id))return false;
  const origin=h.factionId??h.formerFactionId;
  return origin===null||campRelation(ctx.s,ctx.s.factions[origin].campId,f.campId)!=='hostile'
 }
@@ -85,6 +86,7 @@ const registry={
  ...facilityCommands,
  ...governanceCommands,
  ...intelligenceCommands,
+ ...strategicCommands,
  'contract.publish':{
   validate:a=>{
    shape(a,['contractId','planId','payer','mission']);
@@ -124,14 +126,14 @@ const registry={
  'faction.independent':{
   validate:a=>fields(a,{factionId:identifier,campId:identifier,name,color}),
   execute:(ctx,a)=>{
-   const f=live(ctx.s,a.factionId),old=f.campId;newCamp(ctx,a.campId,a.name,a.color);f.campId=a.campId;refreshCamps(ctx.s);
+   const f=live(ctx.s,a.factionId),old=f.campId;check(!isPuppetSlot(ctx.s,f.id),'Reserved puppet slot cannot change camp','FORBIDDEN');newCamp(ctx,a.campId,a.name,a.color);f.campId=a.campId;refreshCamps(ctx.s);
    ctx.emit('faction.camp_changed',{factionId:f.id,fromCampId:old,campId:f.campId})
   }
  },
  'faction.move':{
   validate:a=>fields(a,{factionId:identifier,campId:identifier}),
   execute:(ctx,a)=>{
-   const f=live(ctx.s,a.factionId),c=get(ctx.s.camps,a.campId,'Camp');check(c.status==='active','Cannot join archived camp','CONFLICT');
+   const f=live(ctx.s,a.factionId),c=get(ctx.s.camps,a.campId,'Camp');check(!isPuppetSlot(ctx.s,f.id),'Reserved puppet slot cannot change camp','FORBIDDEN');check(c.status==='active','Cannot join archived camp','CONFLICT');
    if(f.campId===c.id)return;const from=f.campId;f.campId=c.id;refreshCamps(ctx.s);ctx.emit('faction.camp_changed',{factionId:f.id,fromCampId:from,campId:c.id})
   }
  },
@@ -199,6 +201,7 @@ const registry={
    check(h.factionId!==null&&b.kind==='bot'&&b.status==='normal'&&b.factionId===h.factionId&&b.proxyOf===null&&!b.locked,'BOT unavailable','CONFLICT');
    check(Object.values(ctx.s.actors).filter(x=>x.proxyOf===h.id).length<rankFor(ctx.c,h.experience).proxySlots,'Rank capacity reached','CONFLICT');
    check(canRecruitOfficial(ctx,b.id),'Official must relinquish office before recruitment','CONFLICT');
+   check(canRecruitCleared(ctx,b.id),'BOT clearance must be revoked before recruitment','CONFLICT');
    b.proxyOf=h.id;b.formerFactionId=h.formerFactionId;ctx.emit('squad.recruited',{actorId:h.id,botId:b.id})
   }
  },

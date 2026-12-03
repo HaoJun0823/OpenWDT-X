@@ -22,4 +22,8 @@ for(const step of spec.steps){
  console.log(JSON.stringify(receipt));
 }
 const final=k.overview(spec.inspectActor);
+if(pack.definition.strategic){
+ console.log('STRATEGIC OPERATIONS AND RESTRICTED JOURNAL');
+ console.log(JSON.stringify({strategic:k.playerView(spec.inspectActor).strategic,history:k.playerHistory(spec.inspectActor,{limit:100})},null,2))
+}
 console.log(JSON.stringify({tick:final.tick,regions:k.snapshot().regions,commander:final.commander,war:final.war,...(final.economy?{economy:final.economy,director:final.director,ledger:k.ledger({limit:100})}:{})},null,2));

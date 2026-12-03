@@ -1,3 +1,4 @@
+import {reconcileStrategic,secretEligible,secretMissionPolicy,simulationCapacity,effectiveFaction} from './strategic.mjs';
 import {reconcileFacilities,freezeFacilityLoadout,facilityLoadoutValid} from './facilities.mjs';
 import {prepareBattleEconomy,consumeBattleGear,cancelBattleEconomy,settleBattleEconomy,spendFunds} from './economy.mjs';
 // Generic war mechanics. All values and identifiers come from content.
@@ -96,7 +97,7 @@ function supports(s,m,factionId){
 }
 function eligible(ctx,m,a){
  if(!a||a.status==='out'||!targetLive(ctx,m)||m.status!=='open'||m.expiresAt<=ctx.s.tick||m.completed>=m.maxCompletions)return false;
- const t=template(ctx.w,m.templateId);if(a.kind==='bot'&&!t.allowBot)return false;
+ const t=template(ctx.w,m.templateId);if(a.kind==='bot'&&!t.allowBot||!secretEligible(ctx.s,m,a))return false;
  if(a.status==='awaiting'){
   if(m.target.kind!=='recovery')return false;
   const o=ctx.s.invitations[m.target.invitationId];return o.actorId===(a.proxyOf??a.id)
@@ -126,6 +127,7 @@ function cancel(ctx,b,status,reason){
 }
 export function reconcileWar(ctx){
  reconcileFacilities(ctx);
+ reconcileStrategic(ctx);
  if(!ctx.w)return;
  const {s}=ctx;
  for(const c of ordered(s.war.contests))if(c.status==='open'){
@@ -145,6 +147,7 @@ export function reconcileWar(ctx){
  }
  for(const k of Object.keys(s.war.recoveryGrace))if(s.actors[k]?.status!=='awaiting')delete s.war.recoveryGrace[k];
  if(s.status!=='active'){s.war.pendingAdvance=false;s.war.paused=false}
+ reconcileStrategic(ctx);
 }
 export function beforeAdvance(ctx){
  if(!ctx.w)return;
@@ -174,6 +177,7 @@ function issue(ctx,{battleId,missionId,actorId,teammates,mcvId,orderId},source){
  check(eligible(ctx,m,a),'Actor not eligible for mission','FORBIDDEN');
  check((source==='simulated')===(a.kind==='bot'),'Execution source mismatch');
  check(a.kind==='human'||teammates.length===0,'Simulated BOT cannot have teammates');
+ check(!m.secret||m.secret.allowProxy||teammates.length===0,'Restricted mission forbids proxy teammates','FORBIDDEN');
  for(const k of teammates){
   const b=get(s.actors,k,'BOT');check(b.kind==='bot'&&b.proxyOf===a.id&&b.status===a.status&&b.factionId===a.factionId,'Not your available proxy','FORBIDDEN')
  }
@@ -278,7 +282,7 @@ export function missionEligible(ctx,missionId,actorId){
  const m=ctx.s.war?.missions[missionId];return !!m&&eligible(ctx,m,ctx.s.actors[actorId])
 }
 export function simulationIndex(ctx){
- const {s,w}=ctx,battles=Object.values(s.war.battles),busy=new Set(),byContest=new Map();
+ const {s,w}=ctx,battles=Object.values(s.war.battles),busy=new Set(),byContest=new Map(),byFaction=new Map();
  let runningHuman=false,runs=0;
  for(const b of battles){
   if(active(b)){
@@ -287,15 +291,19 @@ export function simulationIndex(ctx){
   }
   if(b.source==='simulated'&&b.startedTick===s.tick){
    runs++;
-   const t=s.war.missions[b.missionId].target;
+   const m=s.war.missions[b.missionId],f=b.factionId??m.beneficiaryFactionId;
+   byFaction.set(f,(byFaction.get(f)??0)+1);
+   const t=m.target;
    if(t.kind==='contest')byContest.set(t.contestId,(byContest.get(t.contestId)??0)+1)
   }
  }
- return {busy,byContest,blocked:battles.length>=w.limits.records||runs>=w.limits.simulationsPerTick||s.mode==='solo'&&runningHuman}
+ return {busy,byContest,byFaction,blocked:battles.length>=w.limits.records||runs>=w.limits.simulationsPerTick||s.mode==='solo'&&runningHuman}
 }
 export function simulationAvailable(ctx,actorId,missionId,index=simulationIndex(ctx)){
  const {s,w}=ctx,a=s.actors[actorId],m=s.war.missions[missionId];
  if(index.blocked||!a||a.kind!=='bot'||s.status!=='active'||s.war.paused||s.war.pendingAdvance||index.busy.has(actorId)||(own(s.war.botUsedThrough,actorId)&&s.war.botUsedThrough[actorId]>=s.tick)||!missionEligible(ctx,missionId,actorId))return false;
+ const f=effectiveFaction(s,a,m);
+ if(ctx.x&&(index.byFaction.get(f)??0)>=simulationCapacity(ctx,f))return false;
  return m.target.kind!=='contest'||(index.byContest.get(m.target.contestId)??0)<w.limits.simulationsPerContest
 }
 export function missionCategory(m){return m.target.kind==='contest'?m.target.side:m.target.kind}
@@ -317,7 +325,8 @@ export const warCommands={
   check(!own(s.war.missions,a.missionId)&&Object.keys(s.war.missions).length<w.limits.records&&count(s.war.missions,m=>m.status==='open')<w.limits.activeMissions,'Mission ID/capacity conflict','CONFLICT');
   const info=targetInfo(ctx,a.target),p=profile(w,t.profileId);
   check(p.domains.includes(region(map,info.regionId).domain),'Profile cannot execute target domain');
-  const m={id:a.missionId,templateId:t.id,target:clone(a.target),regionId:info.regionId,beneficiaryFactionId:info.beneficiaryFactionId,factionIds:[...a.factionIds],ownerAtPublish:s.regions[info.regionId].ownerFactionId,openedAt:s.tick,expiresAt:Math.min(s.tick+a.ttl,info.expiresAt),maxCompletions:a.maxCompletions,completed:0,status:'open',closedReason:null};
+  const secret=secretMissionPolicy(ctx,t.id,a.target);
+  const m={id:a.missionId,templateId:t.id,...(secret?{secret}:{}),target:clone(a.target),regionId:info.regionId,beneficiaryFactionId:info.beneficiaryFactionId,factionIds:[...a.factionIds],ownerAtPublish:s.regions[info.regionId].ownerFactionId,openedAt:s.tick,expiresAt:Math.min(s.tick+a.ttl,info.expiresAt),maxCompletions:a.maxCompletions,completed:0,status:'open',closedReason:null};
   check(m.factionIds.every(f=>supports(s,m,f)),'Unauthorized support faction','FORBIDDEN');
   s.war.missions[m.id]=m;ctx.emit('mission.published',m)
  }},
@@ -340,6 +349,8 @@ export const warCommands={
   check(actor.kind==='bot','Simulation requires BOT');check(!Object.values(s.war.battles).some(b=>active(b)&&s.mode==='solo'&&s.actors[b.actorId].kind==='human'),'Solo battle in progress','CONFLICT');
   const runs=Object.values(s.war.battles).filter(b=>b.source==='simulated'&&b.startedTick===s.tick);
   check(runs.length<w.limits.simulationsPerTick&&(m.target.kind!=='contest'||runs.filter(b=>s.war.missions[b.missionId].target.contestId===m.target.contestId).length<w.limits.simulationsPerContest),'Simulation budget reached','CONFLICT');
+  const f=effectiveFaction(s,actor,m);
+  check(!ctx.x||runs.filter(b=>(b.factionId??s.war.missions[b.missionId].beneficiaryFactionId)===f).length<simulationCapacity(ctx,f),'Faction command capacity reached','CONFLICT');
   const b=issue(ctx,{...a,teammates:[]},'simulated');start(ctx,b,b.requestDigest);
   settle(ctx,b,{battleId:b.id,requestDigest:b.requestDigest,source:'simulated',outcome:a.outcome});return clone(b.settlement)
  }},

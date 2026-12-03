@@ -1,5 +1,7 @@
 # Diplomacy & Governance V2 · 外交、治理与情报
 
+> v0.0.22：启用可选战略闭环模块时，远距行动、指挥容量、控制/解放、隐秘任务及历史投影见 [STRATEGIC_V2.md](STRATEGIC_V2.md)。本页保留此前机制契约。
+
 OpenWDT-X v0.0.21
 设计基线：`docs/design/v2.3/M05-Diplomacy-Intelligence-and-Governance.md`。
 前置机制：`KERNEL_V2.md`、`WAR_V2.md`、`DIRECTOR_V2.md`、

@@ -131,6 +131,7 @@ export function beforeFactionTerminate(ctx,factionId){
 }
 function openContract(ctx,{contractId,missionId,planId,payer},personal=false){
  const e=enabled(ctx),s=ctx.s,p=plan(e,planId),m=get(s.war.missions,missionId,'Mission');
+ check(!m.secret,'Restricted mission contracts unavailable','FORBIDDEN');
  check(p&&p.templateId===m.templateId&&m.status==='open'&&m.expiresAt>s.tick,'Contract plan/mission unavailable','CONFLICT');
  check(!own(s.economy.contracts,contractId)&&Object.keys(s.economy.contracts).length<e.maxContracts&&!Object.values(s.economy.contracts).some(c=>c.missionId===m.id),'Contract ID/mission capacity conflict','CONFLICT');
  check(livePlayer(s,payer),'Payer unavailable','FORBIDDEN');
@@ -149,7 +150,7 @@ function validateTransfer(a){
 }
 export const economyCommands={
  'economy.transfer':{validate:validateTransfer,execute:(ctx,a)=>{
-  enabled(ctx);check((a.from.startsWith('pool:')||livePlayer(ctx.s,a.from))&&livePlayer(ctx.s,a.to),'Account unavailable','FORBIDDEN');
+  enabled(ctx);check(!ctx.x||a.reason!=='strategic_operation','Reserved ledger reason','FORBIDDEN');check((a.from.startsWith('pool:')||livePlayer(ctx.s,a.from))&&livePlayer(ctx.s,a.to),'Account unavailable','FORBIDDEN');
   transferAsset(ctx,a.from,a.to,a.asset,a.amount,a.reason,'authorized');
   ctx.emit('economy.transferred',clone(a))
  }},

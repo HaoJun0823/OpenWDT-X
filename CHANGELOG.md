@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.0.22 — Strategic Operations V2
+
+- Optional data-driven long-range operations, single-use charged discounts, actual front creation, audited organization cost and authorization invalidation.
+- Command facility effects constrain combined autonomous/proxy simulation quotas. Reserved matching-arsenal puppet slots, per-region provenance, network disruption and ordinary liberation battles.
+- Site-only restricted missions, affiliation-bound clearances and proxy constraints; occurrence-time history audiences, explicit disclosure and limited local player read/write projections.
+- 39 new tests, 229 V2 and 302 total. Neutral eight-region demo; no new runtime dependencies, legacy content/WEB changes or VERA20K changes. V2 playable service/UI and official narrative remain pending.
+
 ## 0.0.21 — Diplomacy & Governance V2
 
 - Optional JSON-driven political offices, rank-weighted frozen electorates, one-seat-per-faction camp decisions, scoped bilateral approvals, bounded daily authorization and savepoint execution.

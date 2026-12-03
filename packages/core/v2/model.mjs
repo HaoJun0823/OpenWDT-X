@@ -12,6 +12,17 @@ export const scalar=x=>x===null||typeof x==='boolean'||typeof x==='string'&&x.le
 export const clone=structuredClone;
 export const pair=(a,b)=>[a,b].sort().join(':');
 export const RELATIONS=['neutral','hostile','ceasefire','cooperative'];
+// Reserved puppet slots are ordinary faction records used as administrative
+// territory holders, not independent political constituencies.
+export const isPuppetSlot=(s,k)=>s.strategic?.puppetSlots.includes(k)??false;
+export function activeCampIds(s){
+ const occupied=new Set(Object.values(s.regions).map(r=>r.ownerFactionId));
+ return new Set(Object.values(s.factions).filter(f=>f.status!=='terminated'&&(!isPuppetSlot(s,f.id)||occupied.has(f.id))).map(f=>f.campId))
+}
+export function refreshCampStatus(s){
+ const active=activeCampIds(s);
+ for(const c of Object.values(s.camps))c.status=active.has(c.id)?'active':'archived'
+}
 export const MODES=['solo','coop']; // PvP deliberately not implemented.
 export function shape(obj,required,optional=[]){
  requireThat(record(obj)&&required.every(k=>own(obj,k))&&Object.keys(obj).every(k=>required.includes(k)||optional.includes(k)),'Unexpected or missing fields');
@@ -82,7 +93,7 @@ export function initialState(def,map,campaignId){
  }
  // Missing pairs are explicitly neutral; every pair exists in saved state.
  for(const a of Object.keys(camps))for(const b of Object.keys(camps))if(a<b&&!own(s.relations,pair(a,b)))s.relations[pair(a,b)]='neutral';
- for(const c of Object.values(s.camps))c.status=Object.values(s.factions).some(f=>f.campId===c.id)?'active':'archived';
+ refreshCampStatus(s);
  assertState(s,def,map);return s
 }
 export function assertState(s,def,map){
@@ -96,8 +107,9 @@ export function assertState(s,def,map){
  for(const [k,f] of Object.entries(s.factions)){
   requireThat(k===f.id&&id(k)&&text(f.name)&&id(f.campId)&&own(s.camps,f.campId)&&c.arsenals.includes(f.arsenalId)&&int(f.funds)&&['normal','crisis','terminated'].includes(f.status),'Invalid faction','INVALID_STATE');
  }
+ const activeCamps=activeCampIds(s);
  for(const [k,g] of Object.entries(s.camps)){
-  requireThat(k===g.id&&id(k)&&text(g.name)&&/^#[a-fA-F0-9]{6}$/.test(g.color)&&g.status===(Object.values(s.factions).some(f=>live(f)&&f.campId===k)?'active':'archived'),'Invalid camp','INVALID_STATE');
+  requireThat(k===g.id&&id(k)&&text(g.name)&&/^#[a-fA-F0-9]{6}$/.test(g.color)&&g.status===(activeCamps.has(k)?'active':'archived'),'Invalid camp','INVALID_STATE');
  }
  const camps=Object.keys(s.camps);
  requireThat(Object.keys(s.relations).length===camps.length*(camps.length-1)/2,'Invalid relation count','INVALID_STATE');

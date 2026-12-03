@@ -214,6 +214,7 @@ export const facilityCommands={
   check(operational(s,x)&&effect&&x.charge===effect.chargeTicks,'Ability not charged','CONFLICT');
   check(neighborsWithin(map,x.regionId,effect.radius).has(a.targetRegionId)&&canTarget(s,x.ownerFactionId,target.ownerFactionId,effect.target),'Invalid ability target','FORBIDDEN');
   x.charge=0;
+  ctx.activateStrategic?.(x,effect,a.targetRegionId);
   // Declarative rules may react to this event. There is no implicit
   // capture, teleport, diplomacy change or arbitrary executable payload.
   ctx.emit('facility.activated',{facilityId:x.id,abilityId:effect.abilityId,factionId:x.ownerFactionId,regionId:x.regionId,targetRegionId:a.targetRegionId})

@@ -1,3 +1,4 @@
+import {strategicView} from './strategic.mjs';
 // Observation belongs to a faction, never to the region itself. Direct
 // observations are kept separate from received shares (no recursive relay).
 import {requireThat as check,shape,id,int,record,own,get,clone,digest} from './model.mjs';
@@ -102,7 +103,7 @@ export function playerProjection(s,def,map,actorId){
  const invitations=Object.values(s.invitations).filter(o=>o.actorId===a.id&&o.status==='open');
  return clone({campaignId:s.campaignId,tick:s.tick,revision:s.revision,status:s.status,
   commander:{...a,proxies,invitations},faction:f?{id:f.id,name:f.name,campId:f.campId,arsenalId:f.arsenalId,funds:f.funds,stock:f.stock}:null,
-  regions,missions,personalBattles,governance:governanceView(s,actorId)})
+  regions,missions,personalBattles,governance:governanceView(s,actorId),...(def.strategic?{strategic:strategicView(s,def,map,actorId),orders:Object.values(s.director.orders).filter(o=>o.actorId===a.id),activeBattles:Object.values(s.war.battles).filter(b=>b.actorId===a.id&&['issued','running'].includes(b.status)).map(b=>({id:b.id,status:b.status,request:clone(b.request),requestDigest:b.requestDigest}))}:{})})
 }
 
 function assertObservation(s,def,k,r){

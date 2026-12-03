@@ -306,3 +306,31 @@
 - Next: close remaining strategic capability and permission/visibility
   gaps, then connect V2 UI and saved campaigns, then official narrative.
   All existing legacy runtime/content and VERA20K remain untouched.
+
+
+## v0.0.22 — strategic closure
+
+- Optional `definition.strategic` / manifest.files.strategic requires
+  director and governance with their prerequisites. See docs/STRATEGIC_V2.md.
+- Use existing facilities, war and ledger primitives: authored route
+  endpoints and range, controlled origin, hostile target, required relay,
+  one-time opening cost. Charge-based discounts bind a single source,
+  target, faction/camp, policy and expiry. No free capture or repeated refund.
+- Faction simulation quota = base + operational command capacity, capped
+  by global budget. Preserve rank-based squad membership and ordinary
+  human deployment. Invalid source/route closes its outstanding operations.
+- Control uses matching authored puppet slots, keeps per-region original
+  affiliation and source provenance, never transfers people or victim treasury.
+  Reserved slots cannot recruit/move camps or vote; empty slots do not
+  keep camps active. Network disruption is not free liberation.
+- Restricted mission templates are site-only; explicit clearance, optional
+  proxy permission and ordinary mission checks apply at queue/issue/start.
+  No secret public contracts or joint fronts.
+- Freeze result-history audiences; project only whitelisted metadata.
+  `playerView`, `playerHistory`, `playerDispatch` are local facades,
+  not authentication. Never expose raw authoritative state or trusted
+  receipts to a network player. Explicit disclosure requires a closed
+  restricted mission and client history refresh.
+- Do not extend grand-strategy scope. Next connect V2 service, local campaign
+  lifecycle and playable web UI against neutral fixtures, then official YR
+  content. VERA20K and old runtime/content remain unchanged.

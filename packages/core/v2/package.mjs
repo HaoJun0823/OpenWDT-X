@@ -13,7 +13,7 @@ export function loadKernelPackage(dir,map){
  const root=realpathSync(dir),m=jsonInside(root,'manifest.json');
  shape(m,['schemaVersion','id','packageVersion','mapId','files']);
  requireThat(m.schemaVersion===2&&id(m.id)&&text(m.packageVersion,40),'Invalid V2 manifest');
- shape(m.files,['config','initial','rules'],['war','director','economy','facilities','governance']);
+ shape(m.files,['config','initial','rules'],['war','director','economy','facilities','governance','strategic']);
  const atlas=topology(map);
  requireThat(atlas.id===m.mapId,'Map reference mismatch');
  const definition={config:jsonInside(root,m.files.config),initial:jsonInside(root,m.files.initial),rules:jsonInside(root,m.files.rules)};
@@ -22,6 +22,7 @@ export function loadKernelPackage(dir,map){
  if(Object.hasOwn(m.files,'economy'))definition.economy=jsonInside(root,m.files.economy);
  if(Object.hasOwn(m.files,'facilities'))definition.facilities=jsonInside(root,m.files.facilities);
  if(Object.hasOwn(m.files,'governance'))definition.governance=jsonInside(root,m.files.governance);
+ if(Object.hasOwn(m.files,'strategic'))definition.strategic=jsonInside(root,m.files.strategic);
  validateConfig(definition.config);
  requireThat(definition.config.id===m.id,'Package identity mismatch');
  return {manifest:m,definition,map:atlas}

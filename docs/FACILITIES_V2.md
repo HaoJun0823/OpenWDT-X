@@ -1,5 +1,7 @@
 # Strategic Facilities V2 · 通用设施系统
 
+> v0.0.22：启用可选战略闭环模块时，远距行动、指挥容量、控制/解放、隐秘任务及历史投影见 [STRATEGIC_V2.md](STRATEGIC_V2.md)。本页保留此前机制契约。
+
 > v0.0.21：新增可选外交、治理与情报模块，见 [GOVERNANCE_V2.md](GOVERNANCE_V2.md)。本页保留此前机制契约。
 
 OpenWDT-X v0.0.20

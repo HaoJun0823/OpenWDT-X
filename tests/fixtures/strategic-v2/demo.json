@@ -1,0 +1,95 @@
+{
+  "inspectActor": "pilot",
+  "steps": [
+    {
+      "kind": "command",
+      "type": "world.advance",
+      "args": {
+        "ticks": 3
+      }
+    },
+    {
+      "kind": "command",
+      "type": "facility.activate",
+      "args": {
+        "facilityId": "phase-origin",
+        "targetRegionId": "zone-e"
+      }
+    },
+    {
+      "kind": "command",
+      "type": "strategic.open_operation",
+      "args": {
+        "operationId": "lab-remote",
+        "policyId": "distant-land",
+        "factionId": "blue-one",
+        "originRegionId": "zone-a",
+        "targetRegionId": "zone-e",
+        "grantId": "route-grant-1"
+      }
+    },
+    {
+      "kind": "command",
+      "type": "facility.activate",
+      "args": {
+        "facilityId": "mind-tower",
+        "targetRegionId": "zone-b"
+      }
+    },
+    {
+      "kind": "command",
+      "type": "facility.destroy",
+      "args": {
+        "facilityId": "mind-tower"
+      }
+    },
+    {
+      "kind": "command",
+      "type": "strategic.open_liberation",
+      "args": {
+        "operationId": "lab-liberation",
+        "controlId": "control-1",
+        "factionId": "blue-two",
+        "originRegionId": "zone-h"
+      }
+    },
+    {
+      "kind": "fight",
+      "battleId": "lab-rescue",
+      "actorId": "helper",
+      "missionId": "lab-liberation-attack",
+      "outcome": "win"
+    },
+    {
+      "kind": "command",
+      "type": "mission.publish",
+      "args": {
+        "missionId": "lab-secret",
+        "templateId": "restricted-scout",
+        "target": {
+          "kind": "site",
+          "siteId": "secret-site"
+        },
+        "factionIds": [
+          "blue-one"
+        ],
+        "ttl": 8,
+        "maxCompletions": 1
+      }
+    },
+    {
+      "kind": "fight",
+      "battleId": "lab-scout",
+      "actorId": "pilot",
+      "missionId": "lab-secret",
+      "outcome": "win"
+    },
+    {
+      "kind": "command",
+      "type": "strategic.disclose",
+      "args": {
+        "missionId": "lab-secret"
+      }
+    }
+  ]
+}

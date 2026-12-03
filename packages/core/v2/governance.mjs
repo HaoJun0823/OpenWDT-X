@@ -1,6 +1,6 @@
 // Optional governance: fixed electorates, explicit scopes and whitelisted
 // authoritative actions. No player-supplied operator principal.
-import {requireThat as check,shape,id,int,record,own,get,clone,pair,rankFor,digest,RELATIONS} from './model.mjs';
+import {requireThat as check,shape,id,int,record,own,get,clone,pair,rankFor,digest,RELATIONS,isPuppetSlot} from './model.mjs';
 export const governanceEvents=['governance.appointed','governance.office_vacated','governance.relation_changed','governance.proposed','governance.voted','governance.approved','governance.closed','governance.executed','governance.daily_action','diplomacy.intel_shared','diplomacy.agreement_closed','diplomacy.ceasefire_started','diplomacy.joint_opened','diplomacy.joint_closed'];
 const levels=['distant','normal','close'],choices=['yes','no','abstain'];
 const open=p=>['open','approved'].includes(p.status);
@@ -16,7 +16,7 @@ const ident=v=>check(id(v),'Invalid identifier');
 const count=v=>check(int(v,1,1000000),'Invalid duration/count');
 const requireModule=ctx=>{check(ctx.g,'Governance not enabled','CONFLICT');return ctx.g};
 const factionRef=k=>'faction:'+k;
-const permittedActions=new Set(['facility.build','facility.accelerate','facility.restore','facility.disable','facility.destroy','facility.activate','facility.share','facility.revoke_share','facility.grant_permit','economy.transfer','contract.publish','invitation.issue','faction.independent','faction.move','diplomacy.set_relation','diplomacy.intel_share','diplomacy.close_intel','diplomacy.joint_operation','diplomacy.close_joint','governance.appoint','governance.set_relation']);
+const permittedActions=new Set(['facility.build','facility.accelerate','facility.restore','facility.disable','facility.destroy','facility.activate','facility.share','facility.revoke_share','facility.grant_permit','economy.transfer','contract.publish','invitation.issue','faction.independent','faction.move','diplomacy.set_relation','diplomacy.intel_share','diplomacy.close_intel','diplomacy.joint_operation','diplomacy.close_joint','governance.appoint','governance.set_relation','strategic.open_operation','strategic.open_liberation']);
 
 export function validateGovernance(g,def,map){
  check(def.facilities&&def.economy&&def.war,'Governance requires facilities, economy and war');
@@ -67,7 +67,7 @@ export function actionScopes(ctx,origin,action){
  const scopes=[{kind:'faction',id:origin}];
  const requireOrigin=f=>check(f===origin,'Action outside proposing faction','FORBIDDEN');
  const bilateral=f=>{check(f!==origin&&live(s,f)&&facRel(s,origin,f)!=='hostile','Counterparty unavailable','CONFLICT');scopes.push({kind:'faction',id:f})};
- if(t==='facility.build'||t==='faction.independent'||t==='governance.appoint')requireOrigin(a.factionId);
+ if(['facility.build','faction.independent','governance.appoint','strategic.open_operation','strategic.open_liberation'].includes(t))requireOrigin(a.factionId);
  else if(['facility.accelerate','facility.restore','facility.disable','facility.destroy','facility.activate','facility.share'].includes(t)){
   requireOrigin(controlledFacility(s,a.facilityId));if(t==='facility.share'){bilateral(a.recipientFactionId);check(facRel(s,origin,a.recipientFactionId)==='cooperative','Use sharing requires cooperation','CONFLICT')}
  }else if(t==='facility.revoke_share'){
@@ -80,6 +80,7 @@ export function actionScopes(ctx,origin,action){
   else {check(a.to.startsWith('actor:')&&eligible(s,a.to.slice(6),origin)&&s.actors[a.to.slice(6)].kind==='human','Allocation outside faction','FORBIDDEN')}
  }else if(t==='contract.publish'){
   requireOrigin(parseFaction(a.payer));
+  check(!ctx.x?.secretTemplates.some(p=>p.templateId===a.mission.templateId),'Restricted missions cannot be published by public governance','FORBIDDEN');
   check(a.mission.factionIds.length===1&&a.mission.factionIds[0]===origin,'Use explicit joint-operation approval','FORBIDDEN');
   const target=a.mission.target;
   if(target.kind==='contest'){
@@ -99,7 +100,7 @@ export function actionScopes(ctx,origin,action){
  }else if(t==='diplomacy.close_intel'){
   const g=get(s.governance.intelShares,a.shareId,'Intel share');check([g.fromFactionId,g.toFactionId].includes(origin),'Share outside faction','FORBIDDEN')
  }else if(t==='diplomacy.joint_operation'){
-  requireOrigin(a.factionId);bilateral(a.partnerFactionId);check(facRel(s,origin,a.partnerFactionId)==='cooperative','Joint operation requires cooperation','CONFLICT')
+  requireOrigin(a.factionId);bilateral(a.partnerFactionId);check(!ctx.x?.secretTemplates.some(p=>p.templateId===a.templateId),'Restricted mission cannot be a joint operation','FORBIDDEN');check(facRel(s,origin,a.partnerFactionId)==='cooperative','Joint operation requires cooperation','CONFLICT')
  }else if(t==='diplomacy.close_joint'){
   const g=get(s.governance.jointOperations,a.missionId,'Joint operation');check([g.factionId,g.partnerFactionId].includes(origin),'Operation outside faction','FORBIDDEN')
  }else if(t==='governance.set_relation'){
@@ -112,13 +113,13 @@ function electorate(ctx,scope){
  if(scope.kind==='faction'){
   return members(s,scope.id).map(a=>({id:a.id,actorId:a.id,factionId:scope.id,weight:rankFor(c,a.experience).voteWeight,revoked:false,vote:null})).sort((a,b)=>a.id.localeCompare(b.id))
  }
- return Object.values(s.factions).filter(f=>f.status!=='terminated'&&f.campId===scope.id).map(f=>({
+ return Object.values(s.factions).filter(f=>f.status!=='terminated'&&!isPuppetSlot(s,f.id)&&f.campId===scope.id).map(f=>({
   id:f.id,actorId:office(s,f.id).representative,factionId:f.id,weight:1,revoked:false,vote:null
  })).sort((a,b)=>a.id.localeCompare(b.id))
 }
 function chamberCurrent(s,ch){
  if(ch.kind==='faction')return live(s,ch.id)&&s.factions[ch.id].campId===ch.campId;
- return camp(s,ch.id)&&digest(Object.values(s.factions).filter(f=>f.status!=='terminated'&&f.campId===ch.id).map(f=>f.id).sort())===digest(ch.seats.map(x=>x.factionId).sort())
+ return camp(s,ch.id)&&digest(Object.values(s.factions).filter(f=>f.status!=='terminated'&&!isPuppetSlot(s,f.id)&&f.campId===ch.id).map(f=>f.id).sort())===digest(ch.seats.map(x=>x.factionId).sort())
 }
 function seatCurrent(s,ch,v){
  return v.actorId!==null&&eligible(s,v.actorId,v.factionId)&&(ch.kind==='faction'||representative(s,v.factionId,v.actorId))
@@ -354,7 +355,7 @@ export function governanceView(s,actorId){
  const a=s.actors[actorId],f=a?.factionId,x=s.governance;
  if(!live(s,f))return {office:null,proposals:[],intelShares:[],jointOperations:[],relations:{},directory:[]};
  const c=s.factions[f].campId;
- const directory=sorted(s.factions).filter(x=>x.status!=='terminated').map(x=>({id:x.id,name:x.name,campId:x.campId,campName:s.camps[x.campId].name,campRelation:rel(s,c,x.campId),factionRelation:x.id===f?'close':at(s.governance.relations,pair(f,x.id),'normal')}));
+ const directory=sorted(s.factions).filter(x=>x.status!=='terminated').filter(x=>!isPuppetSlot(s,x.id)||Object.values(s.regions).some(r=>r.ownerFactionId===x.id)).map(x=>({id:x.id,name:x.name,campId:x.campId,campName:s.camps[x.campId].name,campRelation:rel(s,c,x.campId),factionRelation:x.id===f?'close':at(s.governance.relations,pair(f,x.id),'normal')}));
  return {directory,office:clone(office(s,f)),proposals:sorted(x.proposals).filter(p=>p.originFactionId===f||p.chambers.some(ch=>ch.kind==='faction'?ch.id===f:ch.id===c)),intelShares:sorted(x.intelShares).filter(g=>g.fromFactionId===f||g.toFactionId===f),jointOperations:sorted(x.jointOperations).filter(g=>g.factionId===f||g.partnerFactionId===f),relations:Object.fromEntries(Object.entries(x.relations).filter(([k])=>k.split(':').includes(f)))}
 }
 
