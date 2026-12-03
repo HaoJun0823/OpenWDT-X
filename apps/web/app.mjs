@@ -1,5 +1,5 @@
-import {Geoscape} from './geoscape.mjs?v=014';
-import {translate,localizedRecord} from './i18n.mjs?v=014';
+import {Geoscape} from './geoscape.mjs?v=015';
+import {translate,localizedRecord} from './i18n.mjs?v=015';
 const $=id=>document.getElementById(id);
 const NS='http://www.w3.org/2000/svg';
 let dict={en:{},zh:{}};
@@ -200,6 +200,82 @@ function renderReceipt(){
 function openReceipt(b,r,fromHistory=false,currentTick){
  if(!b||!r)return;receipt={battle:b,result:r,currentTick};receiptFromHistory=fromHistory;renderReceipt();show('battleReceiptDialog');
 }
+function relationLabel(status){return t('relation.'+status)}
+function renderRelations(host,relations,factions){
+ if(!relations?.length)return;
+ const names=id=>loc(factions.find(f=>f.id===id));
+ const list=el('div','force-relations');
+ list.append(el('div','micro accent',t('factionRelations')));
+ for(const r of relations){
+  const row=el('div','force-relation');row.dataset.relation=r.status;
+  row.append(el('span','',names(r.a)),el('span','relation-tag',relationLabel(r.status)),el('span','',names(r.b)));list.append(row);
+ }
+ host.append(list);
+}
+function renderForces(){
+ if(!state)return;
+ const host=$('forcesBody');host.replaceChildren();
+ const forces=state.forces,regions=Object.values(state.regions),counts={},landCounts={},sites={};
+ for(const r of regions){
+  counts[r.ownerFactionId]=(counts[r.ownerFactionId]??0)+1;
+  if(defs.get(r.regionId)?.domain==='land')landCounts[r.ownerFactionId]=(landCounts[r.ownerFactionId]??0)+1;
+ }
+ for(const n of Object.values(state.siteControl??{}))sites[n.ownerFactionId]=(sites[n.ownerFactionId]??0)+1;
+ const intro=el('div','forces-intro');
+ intro.append(el('span','micro accent',`${t('warCycle')} ${pad(state.tick)} / ${loc(state.scenario)}`),el('p','tiny dim',t(forces?'forceOverviewNote':'forceLegacyNote')));
+ host.append(intro);
+ const grid=el('div','forces-grid');
+ for(const f of state.factions){
+  const card=el('section','force-card'),stat=forces?.stats[f.id],heading=el('div','force-card-heading'),dot=el('i','faction-swatch');
+  dot.style.background=f.color;card.style.setProperty('--faction-color',f.color);
+  heading.append(dot,el('strong','',loc(f)));card.append(heading);
+  const control=el('div','force-count');
+  control.append(el('strong','mono',fmt(counts[f.id]??0)),el('span','tiny dim',`${t('sectors')} · ${regions.length?(100*(counts[f.id]??0)/regions.length).toFixed(1):'0.0'}%`));card.append(control);
+  receiptLine(card,t('forceLandZones'),fmt(landCounts[f.id]??0));
+  receiptLine(card,t('strategicNode'),fmt(sites[f.id]??0));
+  receiptLine(card,t('factionStrength'),`${state.campaignParameters?.factionStrengths[f.id]??100}%`);
+  if(stat){
+   receiptLine(card,t('forceHuman'),fmt(stat.humans));
+   receiptLine(card,t('forceVirtual'),fmt(stat.virtuals));
+   receiptLine(card,t('forceBattleRecord'),`${fmt(stat.wins)} / ${fmt(stat.losses)} / ${fmt(stat.draws)}`);
+  }
+  grid.append(card);
+ }
+ host.append(grid);
+ const middle=el('div','forces-middle');
+ renderRelations(middle,forces?.relations,state.factions);
+ const fronts=el('div','forces-fronts');
+ fronts.append(el('div','micro accent',t('forceActiveFronts')));
+ const active=regions.filter(r=>r.contest);
+ for(const r of active){
+  const c=r.contest,row=el('button','force-front-row');row.type='button';
+  const left=el('div','');
+  left.append(el('strong','',regionName(r.regionId)),el('small','dim',`${fac(c.attackerFactionId)} → ${fac(r.ownerFactionId)}`));
+  row.append(left,el('span','mono accent',`${fmt(c.progress)} / ${fmt(c.target)} WP`));
+  row.addEventListener('click',()=>{close('forcesDialog');selectRegion(r.regionId,true,true)});fronts.append(row);
+ }
+ if(!active.length)fronts.append(el('p','tiny dim',t('forceNoFronts')));
+ middle.append(fronts);host.append(middle);
+ if(!forces)return;
+ const roster=el('div','forces-roster');
+ const total=forces.roster.filter(p=>p.actorKind==='virtual').reduce((sum,p)=>sum+p.stats.wins+p.stats.losses+p.stats.draws,0);
+ const top=el('div','force-roster-heading');
+ top.append(el('div','micro accent',t('forceCommands')),el('span','tiny dim',t('forceSimulatedCount',{count:total})));
+ roster.append(top);
+ if(forces.simulation?.enabled)roster.append(el('p','tiny dim',t('forceScheduleNote',{cycles:forces.simulation.everyTicks,count:forces.simulation.maxActionsPerTick})));
+ for(const g of forces.commands){
+  const item=el('div','force-group'),head=el('div','force-group-heading');
+  head.append(el('strong','',loc(g)),el('span','tiny dim',fac(g.factionId)));item.append(head);
+  for(const id of g.memberIds){
+   const actor=forces.roster.find(p=>p.id===id);if(!actor)continue;
+   const row=el('div','force-member'),name=el('div','');
+   name.append(el('strong','',loc(actor)),el('small','dim',actor.actorKind==='virtual'?t(actor.active?'forceAssigned':'forceWaiting'):t('forceHuman')));
+   row.append(name,el('span','tiny dim',actor.actorKind==='virtual'?t('actorVirtual'):t('forceHuman')),el('span','mono',`${fmt(actor.stats.wins)} / ${fmt(actor.stats.losses)} / ${fmt(actor.stats.draws)}`));item.append(row);
+  }
+  roster.append(item);
+ }
+ host.append(roster,el('p','tiny dim',t('forceSimulationNote')));
+}
 function applyLang(){
  document.documentElement.lang=lang==='zh'?'zh-CN':'en';
  document.querySelectorAll('[data-t]').forEach(e=>e.textContent=t(e.dataset.t));
@@ -285,7 +361,8 @@ function selectRegion(id,filter=false,locate=false){
 function formatEvent(e){
  const p=e.payload,where=p.regionId?regionName(p.regionId):'';
  switch(e.type){
-  case 'battle.settled':return [ `${loc(p,'playerName')} · ${outLabel(p.outcome)}`, `${where} · ${t('appliedWarPoints')} ${fmt(Math.abs(p.appliedContestDelta??0))} · ×${p.contributionMultiplier??1} · ${t(p.actorKind==='virtual'?'actorVirtual':'mock')}` ];
+  case 'battle.settled':return [ `${loc(p,'playerName')} · ${outLabel(p.outcome)}`, `${where} · ${t('appliedWarPoints')} ${signed(p.appliedContestDelta??0)} · ×${p.contributionMultiplier??1} · ${t(p.trustClass==='simulated'?'actorVirtual':p.trustClass==='vera20k-local'?'backendVera':'mock')}` ];
+  case 'faction.relation_changed':return [t('factionRelationChanged'),`${fac(p.a)} / ${fac(p.b)} · ${relationLabel(p.oldStatus)} → ${relationLabel(p.status)}`];
   case 'region.captured':case 'region.owner_changed':return [t(e.type==='region.captured'?'capture':'adminChange'),`${where} · ${fac(p.oldOwner)} → ${fac(p.newOwner)}`];
   case 'site.control_changed':return [t('siteControlChanged'),`${nodeLabel(map?.sites?.find(s=>s.id===p.siteId))} · ${fac(p.oldOwner)} → ${fac(p.newOwner)}`];
   case 'contest.opened':return [t('open'),where];
@@ -342,6 +419,8 @@ function render(){
  const p=state.player,o=state.orders[0];
  setText('callsign',loc(p).toUpperCase());setText('faction',fac(p.factionId).toUpperCase());
  setText('commanderTime',String(state.tick).padStart(3,'0'));setText('commanderFaction',fac(p.factionId));
+ const group=state.forces?.commands.find(g=>g.memberIds.includes(p.id));$('commanderCommandRow').hidden=!group;setText('commanderCommand',group?loc(group):'—');
+ if($('forcesDialog').open)renderForces();
  setText('commanderAlliance',loc(p.alliance)||t('unassigned'));setText('commanderSquad',loc(p.squad)||t('unassigned'));
  setText('campaignName',state.campaignParameters?state.saveName:loc(state.scenario).toUpperCase());setText('clock',`${t('warCycle')} ${String(state.tick).padStart(3,'0')}`);
  setText('phase',`${t('phase')} ${pad(state.phase)}`);
@@ -460,11 +539,11 @@ function history(){
  }
  show('historyDialog');
 }
-const eventTypes=[['battle.settled','victory'],['region.captured','capture'],['region.owner_changed','adminChange'],['site.control_changed','siteControlChanged'],['contest.opened','open'],['contest.closed','close'],['mission.published','published'],['order.published','orderPublished'],['order.completed','orderDone'],['campaign.finished','campaignDone']];
+const eventTypes=[['battle.settled','victory'],['region.captured','capture'],['region.owner_changed','adminChange'],['site.control_changed','siteControlChanged'],['contest.opened','open'],['contest.closed','close'],['mission.published','published'],['order.published','orderPublished'],['order.completed','orderDone'],['campaign.finished','campaignDone'],['faction.relation_changed','factionRelationChanged']];
 async function openArchive(){
  if(archiveSelectorMap!==map||archiveSelectorLang!==lang){archiveSelectorMap=map;archiveSelectorLang=lang;fillSelect('archiveRegion',[{value:'',label:t('allRegions')},...sectorOptions],filterRegion??'')}else $('archiveRegion').value=filterRegion??'';
  fillSelect('archiveType',[{value:'',label:t('allEvents')},...eventTypes.map(([v,k])=>({value:v,label:v==='battle.settled'?(lang==='zh'?'对局结算':'Battle settled'):t(k)}))],'');
- fillSelect('archivePlayer',[{value:'',label:t('allPlayers')},...state.players.map(p=>({value:p.id,label:loc(p)}))],'');
+ fillSelect('archivePlayer',[{value:'',label:t('allPlayers')},...(state.forces?.roster??state.players).map(p=>({value:p.id,label:loc(p)+(p.actorKind==='virtual'?' · '+t('actorVirtual'):'')}))],'');
  show('archiveDialog');await loadArchive(false);
 }
 async function loadArchive(older){
@@ -499,6 +578,7 @@ $('themeSelect').addEventListener('change',()=>{themeId=$('themeSelect').value;a
 $('languageSelect').addEventListener('change',()=>{lang=$('languageSelect').value;localStorage.setItem('owdt-language',lang);applyLang()});
 $('clearFilter').addEventListener('click',()=>{filterRegion=null;selected=null;renderMap();renderMissions()});
 $('historyButton').addEventListener('click',history);
+$('forcesButton').addEventListener('click',()=>{renderForces();show('forcesDialog')});
 $('archiveButton').addEventListener('click',openArchive);
 $('archiveSearch').addEventListener('click',()=>loadArchive(false));$('archiveMore').addEventListener('click',()=>loadArchive(true));
 for(const [id,type,args] of [['pauseButton','world.pause',{}],['resumeButton','world.resume',{}],['advanceButton','world.advance',{ticks:1}]])$(id).addEventListener('click',async()=>{try{await command(type,args);toast(t('updated'))}catch(e){reportError(e)}});
@@ -534,10 +614,13 @@ function scenarioSymbol(icon){
  symbol.append(svg('path',{d:'M4 32H22M78 32H96M50 3V6M50 58V61',stroke:'currentColor','stroke-width':'.65'}));return symbol;
 }
 function packageBriefing(host,preset,{live=false}={}){
- host.replaceChildren();const pkg=packageFor(preset);if(!pkg)return;
+ host.replaceChildren();const current=packageFor(preset);if(!current)return;
+ const historical=live?current.previousPlans?.[state.scenarioVersion]:null;
+ const pkg=historical?{...current,...historical,forceModule:null}:current;
  const b=pkg.briefing,header=el('div','briefing-header'),title=el('div','');
  title.append(el('div','micro accent',t(b.tagKey)),el('h2','briefing-title',loc(pkg)));
- header.append(title,el('span','package-version mono',`PKG ${pkg.packageVersion}`));host.append(header);
+ header.append(title,el('span','package-version mono',historical?`REV ${state.scenarioVersion}`:`PKG ${pkg.packageVersion}`));host.append(header);
+ if(historical)host.append(el('p','tiny dim',t('forceLegacyNote')));
  host.append(el('p','briefing-summary',t(b.backgroundKey)));
  const metrics=el('div','briefing-metrics');
  for(const [value,label] of [[fmt(pkg.regions),t('sectors')],[fmt(pkg.strategicNodes),t('strategicNode')],[fmt(pkg.fronts.filter(f=>f.initial).length),t('initialFronts')],[`×${live?(state?.contributionMultiplier??preset.contributionMultiplier):preset.contributionMultiplier}`,t(live&&state?.campaignParameters?'baseStrategicMultiplier':'scenarioDefaultMultiplier')]]){
@@ -569,6 +652,7 @@ function packageBriefing(host,preset,{live=false}={}){
   factionGrid.append(item);
  }
  host.append(factionGrid);
+ renderRelations(host,live?state.forces?.relations:pkg.forceModule?.relations,pkg.factions);
  const fronts=el('div','briefing-fronts');fronts.append(el('h3','micro accent',t(live?'frontPlan':'openingPlan')));
  for(const f of pkg.fronts){
   const row=el('div','briefing-front'),meta=el('div','front-information'),isLive=live&&state?.regions?.[f.regionId]?.contest?.id===f.id,contest=isLive?state.regions[f.regionId].contest:null;
@@ -659,7 +743,8 @@ function historyEventText(e,factions){
  const p=e.payload??{},name=id=>loc(factions.find(f=>f.id===id))||id||'—';
  const zone=p.regionId?' · '+p.regionId:'';
  switch(e.type){
-  case 'battle.settled':return [t('battleReceipt')+' · '+outLabel(p.outcome),`${loc(p,'playerName')||p.playerId} · ${t('receiptFunds')} ${signed(p.reward)} · ${t('receiptApplied')} ${signed(p.appliedContestDelta)}${zone}`];
+  case 'faction.relation_changed':return [t('factionRelationChanged'),`${name(p.a)} / ${name(p.b)} · ${relationLabel(p.oldStatus)} → ${relationLabel(p.status)}`];
+  case 'battle.settled':return [t(p.trustClass==='simulated'?'actorVirtual':'battleReceipt')+' · '+outLabel(p.outcome),`${loc(p,'playerName')||p.playerId} · ${t('receiptFunds')} ${signed(p.reward)} · ${t('receiptApplied')} ${signed(p.appliedContestDelta)}${zone}`];
   case 'news.published':return [t('broadcast'),newsMessage(p)];
   case 'region.captured':case 'region.owner_changed':return [t('reviewControlChanged'),`${name(p.oldOwner)} → ${name(p.newOwner)}${zone}`];
   case 'contest.opened':return [t('frontActive'),`${p.contestId}${zone}`];
@@ -684,6 +769,7 @@ function renderHistoryReview(){
   const item=el('div','briefing-metric');item.append(el('strong','mono',fmt(value)),el('small','dim',label));metrics.append(item);
  }
  overview.append(metrics);
+ if(s.simulatedBattles)overview.append(el('p','tiny dim',t('forceSimulatedCount',{count:s.simulatedBattles})));
  if(s.player)overview.append(el('p','tiny dim',`${t('victory')} ${fmt(s.player.stats.wins)} · ${t('defeat')} ${fmt(s.player.stats.losses)} · ${t('drawn')} ${fmt(s.player.stats.draws)}`));
  if(!s.compatible)overview.append(el('p','tiny accent',t('reviewNoCompatibility')));
  if(s.outcome)overview.append(el('p','briefing-completion',t('campaignOutcome.'+s.outcome)));

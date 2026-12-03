@@ -55,5 +55,19 @@
   "scenario.yuris-revenge.article.defeat-relay.title": "The counterattack ends",
   "scenario.yuris-revenge.article.defeat-relay.summary": "The resistance operation did not reach its objective.",
   "scenario.yuris-revenge.article.defeat-relay.author": "Resistance communications desk",
-  "scenario.yuris-revenge.article.defeat-relay.p1": "The operation has concluded without completing its objective. No automatic rescue or retroactive victory has been applied."
+  "scenario.yuris-revenge.article.defeat-relay.p1": "The operation has concluded without completing its objective. No automatic rescue or retroactive victory has been applied.",
+  "scenario.yuris-revenge.actor.iron-wolf": "Iron Wolf",
+  "scenario.yuris-revenge.actor.red-bear": "Red Bear",
+  "scenario.yuris-revenge.actor.violet-mantis": "Violet Mantis",
+  "scenario.yuris-revenge.actor.silver-viper": "Silver Viper",
+  "scenario.yuris-revenge.command.allied-resistance": "Resistance Command",
+  "scenario.yuris-revenge.command.eastern-command": "Eastern Command",
+  "scenario.yuris-revenge.command.psychic-network": "Psychic Network",
+  "scenario.yuris-revenge.mission.eastern-offensive": "Advance on the eastern relay",
+  "scenario.yuris-revenge.mission.eastern-defense": "Defend the eastern relay",
+  "scenario.yuris-revenge.news.eastern-captured": "FRONTLINE // Soviet forces secured the eastern relay.",
+  "scenario.yuris-revenge.briefing.v2.background": "Yuri has seized most war zones. Carville and Vladimir lead separate surviving commands. Allied and Soviet forces begin in ceasefire; completing the first Allied defense order establishes cooperation. Soviet and Yuri virtual commanders contest the eastern relay as world cycles advance. This first chapter follows the Allied commander.",
+  "scenario.yuris-revenge.briefing.v2.faction.soviet": "Vladimir leads the Eastern Command. Its virtual commanders take part in a separate offensive.",
+  "scenario.yuris-revenge.briefing.v2.faction.yuri": "The psychic network exerts scripted pressure on the Allied front and uses virtual commanders to defend the eastern relay.",
+  "scenario.yuris-revenge.briefing.v2.summary": "Three factions. Separate fronts. A fragile ceasefire becomes cooperation."
 }

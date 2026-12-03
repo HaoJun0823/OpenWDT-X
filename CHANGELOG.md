@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.0.15 — Resistance Network
+
+- Optional data-driven faction relations, static command rosters and bounded deterministic virtual operations in solo world transactions.
+- YR eastern front, four virtual commanders, actual Allied–Soviet relation transition, faction intelligence UI and simulated battle archive.
+- Exact previous YR revision preserved for existing saves. 73 tests, 607 localized keys; browser acceptance. Tactical adapters and atlas unchanged.
+
 ## 0.0.14 — Psychic Dominion
 
 - Horizontal scenario shelf with edition filter and scroll controls; retain development packages and legacy saves.

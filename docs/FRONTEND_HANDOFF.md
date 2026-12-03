@@ -74,3 +74,12 @@
 `/api/scenarios` 的包描述增加 edition、initialControl。现有
 BattleRequest/settlement、VERA20K 调用和规则引擎未修改。
 实际 YR 侧别映射、Mod 与战术参数仍由本机适配侧确认。
+
+
+## v0.0.15
+
+Faction relations, command roster and bounded virtual actions are core-side
+strategic features. Existing external battle request/result and VERA20K
+adapter files unchanged. Virtual actors never invoke the external backend.
+Only trusted internal simulation uses trustClass=simulated; keep existing
+HTTP and human result checks. Actual tactical faction mapping remains pending.

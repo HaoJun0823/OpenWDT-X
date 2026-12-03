@@ -28,26 +28,29 @@ test('one official project package; legacy demo presets remain installed and unc
  assert.equal(w.map.sites.length,15);
  assert.ok(w.map.regions.filter(r=>r.lat<-60||r.lat>66).every(r=>w.scenario.initialOwners[r.id]==='yuri'));
  assert.ok(w.map.regions.filter(r=>r.domain==='land'&&r.lon>=-125&&r.lon<=-67&&r.lat>=25&&r.lat<=49).every(r=>w.scenario.initialOwners[r.id]==='yuri'));
- assert.equal(w.scenario.players.length,1);
+ assert.equal(w.scenario.players.filter(p=>p.actorKind==='human').length,1);
+ assert.equal(w.scenario.players.filter(p=>p.actorKind==='virtual').length,4);
  assert.equal(w.scenario.players[0].factionId,'allied');
  assert.equal(w.map.regions,lib.worlds.earth.map.regions);
 });
 test('YR chapter opens with defense, then unlocks the adjacent psychic relay; eight-win default path is authoritative',()=>{
  const e=make();
- const [first,second]=pkg.fronts;
- const prevSoviet=Object.values(e.state.regions).filter(r=>r.ownerFactionId==='soviet').map(r=>r.regionId);
+ const second=pkg.fronts.find(f=>f.id==='psychic-relay');
+ const eastern=pkg.fronts.find(f=>f.id==='eastern-relay');
+ assert.equal(e.state.forces.relations['allied:soviet'],'ceasefire');
  assert.ok(w.map.regions.find(r=>r.id===second.regionId).neighbors.some(n=>w.scenario.initialOwners[n]==='allied'));
  assert.deepEqual(projectEventNotices(e.state.events,w.eventNotices,'allied').map(n=>n.definitionId),['opening']);
  for(let i=0;i<8;i++){
   const {m,r}=play(e,i,'win');
   assert.equal(m.id,i<3?'defend-command':'strike-relay');
   assert.equal(r.contribution,10);
-  if(i===2)assert.equal(e.state.flags.phase,2);
+  if(i===2){assert.equal(e.state.flags.phase,2);assert.equal(e.state.forces.relations['allied:soviet'],'cooperative')}
  }
  assert.equal(e.state.status,'finished');
  assert.equal(e.state.outcome,'victory');
  assert.equal(e.state.regions[second.regionId].ownerFactionId,'allied');
- assert.deepEqual(Object.values(e.state.regions).filter(r=>r.ownerFactionId==='soviet').map(r=>r.regionId),prevSoviet);
+ assert.ok(['soviet','yuri'].includes(e.state.regions[eastern.regionId].ownerFactionId));
+ assert.ok(Object.values(e.state.battles).some(b=>b.settlement?.trustClass==='simulated'));
  assert.equal(e.state.players['black-crab'].stats.wins,8);
  assert.deepEqual(projectEventNotices(e.state.events,w.eventNotices,'allied').map(n=>n.definitionId),['opening','contact','victory']);
  assert.ok(projectNews(e.state.events,w.newsArticles).some(n=>n.article?.id==='victory'));

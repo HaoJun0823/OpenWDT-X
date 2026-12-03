@@ -86,3 +86,11 @@ Horizontal scenario shelf and development-content filter. Single first-party
 fan scenario Yuri's Revenge with three factions, fifteen nodes, two playable
 fronts, five notices and five corresponding articles. No new simulation engine
 or adapter behavior. See YURIS_REVENGE.md.
+
+
+## v0.0.15
+
+Optional core forces module, faction relation transitions, shared transactional
+battle helpers, bounded deterministic solo virtual scheduling, YR eastern front,
+read-only faction intelligence and revision-aware saves. External adapters and
+atlas unchanged. See FORCES.md.

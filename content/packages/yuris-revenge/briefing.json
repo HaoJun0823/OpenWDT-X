@@ -1,11 +1,11 @@
 {
   "tagKey": "scenario.yuris-revenge.briefing.tag",
-  "summaryKey": "scenario.yuris-revenge.briefing.summary",
-  "backgroundKey": "scenario.yuris-revenge.briefing.background",
+  "summaryKey": "scenario.yuris-revenge.briefing.v2.summary",
+  "backgroundKey": "scenario.yuris-revenge.briefing.v2.background",
   "completionKey": "scenario.yuris-revenge.briefing.completion",
   "factionDescriptionKeys": {
     "allied": "scenario.yuris-revenge.briefing.faction.allied",
-    "soviet": "scenario.yuris-revenge.briefing.faction.soviet",
-    "yuri": "scenario.yuris-revenge.briefing.faction.yuri"
+    "soviet": "scenario.yuris-revenge.briefing.v2.faction.soviet",
+    "yuri": "scenario.yuris-revenge.briefing.v2.faction.yuri"
   }
 }

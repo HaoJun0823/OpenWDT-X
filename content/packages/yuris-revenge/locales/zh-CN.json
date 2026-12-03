@@ -55,5 +55,19 @@
   "scenario.yuris-revenge.article.defeat-relay.title": "反攻未能继续",
   "scenario.yuris-revenge.article.defeat-relay.summary": "抵抗行动未达到目标。",
   "scenario.yuris-revenge.article.defeat-relay.author": "抵抗军通讯处",
-  "scenario.yuris-revenge.article.defeat-relay.p1": "行动已经结束，但没有达成目标。本次结算没有自动救援或追溯胜利。"
+  "scenario.yuris-revenge.article.defeat-relay.p1": "行动已经结束，但没有达成目标。本次结算没有自动救援或追溯胜利。",
+  "scenario.yuris-revenge.actor.iron-wolf": "铁狼",
+  "scenario.yuris-revenge.actor.red-bear": "红熊",
+  "scenario.yuris-revenge.actor.violet-mantis": "紫色螳螂",
+  "scenario.yuris-revenge.actor.silver-viper": "银蛇",
+  "scenario.yuris-revenge.command.allied-resistance": "抵抗军指挥部",
+  "scenario.yuris-revenge.command.eastern-command": "东方司令部",
+  "scenario.yuris-revenge.command.psychic-network": "心灵控制网络",
+  "scenario.yuris-revenge.mission.eastern-offensive": "进攻东部中继",
+  "scenario.yuris-revenge.mission.eastern-defense": "防御东部中继",
+  "scenario.yuris-revenge.news.eastern-captured": "前线通讯 // 苏军夺回了东部中继。",
+  "scenario.yuris-revenge.briefing.v2.background": "尤里控制了世界绝大多数战区。卡维利与维拉迪摩分别领导残存指挥部。盟军与苏军开局停战；盟军完成首个防御命令后建立合作关系。苏军与尤里的虚拟指挥官随世界周期推进争夺东部中继。本章仍从盟军指挥官视角展开。",
+  "scenario.yuris-revenge.briefing.v2.faction.soviet": "维拉迪摩领导东方司令部，所属虚拟指挥官执行独立反攻行动。",
+  "scenario.yuris-revenge.briefing.v2.faction.yuri": "心灵网络向盟军防线施加剧本压力，并由虚拟指挥官守卫东部中继。",
+  "scenario.yuris-revenge.briefing.v2.summary": "三大阵营、独立战线，从脆弱的停战走向合作。"
 }

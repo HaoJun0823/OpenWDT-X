@@ -151,3 +151,10 @@ LLM。请参考三个包的可运行规则与 `docs/PROTOCOL.md`，不要将任�
 这是项目内容分类而非外部权利方认证。剧本库默认隐藏开发包，可显式
 显示；旧存档、地图、预设仍有效。目录描述增加 edition 和从真实
 initialOwners 统计的 initialControl。当前唯一 official 为 yuris-revenge。
+
+
+## v0.0.15 阵营模块与修订
+
+可选 files.forces 定义阵营关系、指挥组织、虚拟行动分配。
+可选 manifest.revisions 保留同地图版本的完整旧剧本规则快照。
+当前 YR 0.2.0 使用世界版本1.1.0，并保留1.0.0。见 FORCES.md。

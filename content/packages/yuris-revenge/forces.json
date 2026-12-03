@@ -1,0 +1,84 @@
+{
+  "schemaVersion": 1,
+  "relations": [
+    {
+      "a": "allied",
+      "b": "soviet",
+      "status": "ceasefire"
+    },
+    {
+      "a": "allied",
+      "b": "yuri",
+      "status": "hostile"
+    },
+    {
+      "a": "soviet",
+      "b": "yuri",
+      "status": "hostile"
+    }
+  ],
+  "commands": [
+    {
+      "id": "allied-resistance",
+      "name": "Resistance Command",
+      "nameZh": "抵抗军指挥部",
+      "nameKey": "scenario.yuris-revenge.command.allied-resistance",
+      "factionId": "allied",
+      "memberIds": [
+        "black-crab"
+      ]
+    },
+    {
+      "id": "eastern-command",
+      "name": "Eastern Command",
+      "nameZh": "东方司令部",
+      "nameKey": "scenario.yuris-revenge.command.eastern-command",
+      "factionId": "soviet",
+      "memberIds": [
+        "iron-wolf",
+        "red-bear"
+      ]
+    },
+    {
+      "id": "psychic-network",
+      "name": "Psychic Network",
+      "nameZh": "心灵控制网络",
+      "nameKey": "scenario.yuris-revenge.command.psychic-network",
+      "factionId": "yuri",
+      "memberIds": [
+        "violet-mantis",
+        "silver-viper"
+      ]
+    }
+  ],
+  "simulation": {
+    "everyTicks": 1,
+    "maxActionsPerTick": 4,
+    "assignments": [
+      {
+        "actorId": "iron-wolf",
+        "offerIds": [
+          "eastern-offensive"
+        ]
+      },
+      {
+        "actorId": "red-bear",
+        "offerIds": [
+          "eastern-offensive"
+        ]
+      },
+      {
+        "actorId": "violet-mantis",
+        "offerIds": [
+          "eastern-defense"
+        ]
+      },
+      {
+        "actorId": "silver-viper",
+        "offerIds": [
+          "eastern-defense"
+        ]
+      }
+    ]
+  }
+}

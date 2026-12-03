@@ -86,8 +86,17 @@ export function loadScenarioPackages(contentRoot){
    ensure(object(nodes)&&Array.isArray(nodes.sites)&&object(nodes.bonuses),'Invalid strategic nodes');
    if(!sharedMaps.has(m.map))sharedMaps.set(m.map,jsonInside(root,m.map));
    const map={...sharedMaps.get(m.map),sites:nodes.sites};
-   const scenario={...world,factions:actors.factions,players:actors.players,templates:jsonInside(dir,m.files.missions),rules:jsonInside(dir,m.files.rules),siteBonuses:nodes.bonuses};
+   const scenario={...world,factions:actors.factions,players:actors.players,templates:jsonInside(dir,m.files.missions),rules:jsonInside(dir,m.files.rules),siteBonuses:nodes.bonuses,...(m.files.forces?{forces:jsonInside(dir,m.files.forces)}:{})};
    const briefing=jsonInside(dir,m.files.briefing);
+   const revisions=Object.create(null);
+   for(const [version,relative] of Object.entries(m.revisions??{})){
+    ensure(/^\d+\.\d+\.\d+$/.test(version)&&version!==scenario.version,'Invalid scenario revision');
+    const previous=jsonInside(dir,relative);
+    ensure(previous.version===version&&previous.id===scenario.id&&previous.mapId===scenario.mapId,'Scenario revision identity mismatch');
+    checkMessageKeys(previous,catalogs.en);validateContent(map,previous);
+    if(previous.legacyBriefing){const b=previous.legacyBriefing;for(const k of [b.tagKey,b.summaryKey,b.backgroundKey,b.completionKey,...Object.values(b.factionDescriptionKeys??{})])ensure(Object.hasOwn(local.en,k),'Missing revision briefing key');}
+    revisions[version]=previous;
+   }
    const setup=validateSetup(m.files.setup===undefined?DEFAULT_SETUP:jsonInside(dir,m.files.setup));
    const mods=resolveModReferences(m.modRefs??[],modCatalog);
    const eventNotices=validateEventNotices(m.files.events===undefined?[]:jsonInside(dir,m.files.events),scenario,local.en);
@@ -104,10 +113,10 @@ export function loadScenarioPackages(contentRoot){
     ensure(v.default===undefined||typeof v.default==='boolean','Invalid default preset flag');
     const variant={...scenario,campaignMode:v.mode,clock:{...scenario.clock,...(v.mode==='solo'?{}:{mode:'manual-window'})}};
     validateContent(map,variant);
-    worlds[v.id]={map,scenario:variant,packageId:m.id,packageVersion:m.packageVersion,edition:m.edition??'community',eventNotices,mods,newsArticles,setup};
+    worlds[v.id]={map,scenario:variant,packageId:m.id,packageVersion:m.packageVersion,edition:m.edition??'community',eventNotices,mods,newsArticles,setup,revisions};
     if(v.default)defaults.push(v.id);
    }
-   packages.push({...briefingFor(scenario,map,m,briefing),mods,eventNoticeCount:eventNotices.length,newsArticleCount:newsArticles.length,setup});
+   packages.push({...briefingFor(scenario,map,m,briefing),mods,eventNoticeCount:eventNotices.length,newsArticleCount:newsArticles.length,setup,forceModule:scenario.forces??null,scenarioVersion:scenario.version,previousPlans:Object.fromEntries(Object.entries(revisions).map(([version,old])=>[version,briefingFor(old,map,m,old.legacyBriefing??briefing)]))});
   }catch(e){throw Error(`Scenario package ${directory}: ${e.message}`,{cause:e})}
  }
  ensure(defaults.length===1,'Exactly one installed preset must be the default');

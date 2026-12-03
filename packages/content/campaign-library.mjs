@@ -3,7 +3,7 @@ import {readFileSync,writeFileSync,renameSync,mkdirSync,existsSync,readdirSync,s
 import {resolve} from 'node:path';
 import {randomUUID} from 'node:crypto';
 import {CampaignEngine,DomainError} from '../core/engine.mjs';
-import {createParameters,scenarioForParameters} from './campaign-setup.mjs';
+import {createParameters,scenarioForParameters,worldForSavedRevision} from './campaign-setup.mjs';
 const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 const own=(o,k)=>Object.hasOwn(o,k);
 const ensure=(ok,msg,code='INVALID_ARGUMENT')=>{if(!ok)throw new DomainError(code,msg)};
@@ -32,8 +32,8 @@ export class CampaignLibrary{
   return raw;
  }
  compatible(record){
-  const w=this.worlds[record.presetId],s=record.state;
-  if(!w||!s||s.schemaVersion!==1||s.scenarioId!==w.scenario.id||s.scenarioVersion!==w.scenario.version||s.mapVersion!==w.map.version||s.campaignMode!==w.scenario.campaignMode)return false;
+  const s=record.state,w=worldForSavedRevision(this.worlds[record.presetId],s);
+  if(!w||!s||s.schemaVersion!==1||s.campaignMode!==w.scenario.campaignMode)return false;
   try{
    const scenario=record.legacy?w.scenario:scenarioForParameters(w,record.parameters);
    const expected=scenario.campaignMode==='solo'?(scenario.soloContributionMultiplier??10):1;
@@ -47,10 +47,10 @@ export class CampaignLibrary{
   const player=Object.values(s.players??{}).find(p=>(p.actorKind??'human')==='human');
   return {id:record.id,presetId:record.presetId,name:record.name,nameZh:record.nameZh,legacy:!!record.legacy,parameters:record.parameters,packageVersion:record.packageVersion,
    scenarioName:w?.scenario.name??s.scenarioId,scenarioNameZh:w?.scenario.nameZh??s.scenarioId,
-   campaignId:s.campaignId,mode:s.campaignMode,status:s.status,outcome:s.outcome,tick:s.tick,phase:s.flags?.phase??1,
+   campaignId:s.campaignId,scenarioVersion:s.scenarioVersion,mode:s.campaignMode,status:s.status,outcome:s.outcome,tick:s.tick,phase:s.flags?.phase??1,
    createdAt:record.createdAt,updatedAt:record.updatedAt,compatible:this.compatible(record),
    player:player?{id:player.id,name:player.name,nameZh:player.nameZh,factionId:player.factionId,stats:player.stats,supply:player.supply,actionCycle:player.actionCycle}:null,
-   battles:Object.values(s.battles??{}).filter(b=>b.status==='settled').length};
+   battles:Object.values(s.battles??{}).filter(b=>b.status==='settled').length,simulatedBattles:Object.values(s.battles??{}).filter(b=>b.status==='settled'&&b.settlement?.trustClass==='simulated').length};
  }
  list(){
   const ids=[...Object.keys(this.worlds).map(k=>'legacy:'+k).filter(id=>existsSync(this.file(id))),...readdirSync(this.dir,{withFileTypes:true}).filter(e=>e.isFile()&&e.name.endsWith('.json')&&uuid.test(e.name.slice(0,-5))).map(e=>e.name.slice(0,-5))];
@@ -58,7 +58,7 @@ export class CampaignLibrary{
  }
  instantiate(record){
   ensure(this.compatible(record),'Save content or policy version mismatch','INVALID_STATE');
-  const w=this.worlds[record.presetId],scenario=record.legacy?w.scenario:scenarioForParameters(w,record.parameters),file=this.file(record.id);
+  const w=worldForSavedRevision(this.worlds[record.presetId],record.state),scenario=record.legacy?w.scenario:scenarioForParameters(w,record.parameters),file=this.file(record.id);
   const persist=s=>{if(record.legacy)atomic(file,s);else atomic(file,{...record,updatedAt:now(),state:s})};
   const engine=new CampaignEngine({map:w.map,scenario,persist,saved:record.state});
   return {engine,map:w.map,scenario,persist,file,id:record.id,presetId:record.presetId,name:record.name,nameZh:record.nameZh,parameters:record.parameters};
@@ -82,7 +82,7 @@ export class CampaignLibrary{
   for(const r of Object.values(s.regions??{}))counts[r.ownerFactionId]=(counts[r.ownerFactionId]??0)+1;
   const nodeCounts=Object.create(null);
   if(this.compatible(rec))for(const site of w.map.sites??[]){const owner=s.regions[site.regionId]?.ownerFactionId;if(owner)nodeCounts[owner]=(nodeCounts[owner]??0)+1}
-  const interesting=new Set(['campaign.started','campaign.finished','battle.settled','region.captured','region.owner_changed','contest.opened','contest.closed','order.completed','news.published','site.control_changed']);
+  const interesting=new Set(['campaign.started','campaign.finished','battle.settled','region.captured','region.owner_changed','contest.opened','contest.closed','order.completed','news.published','site.control_changed','faction.relation_changed']);
   const selected=[];
   for(let i=(s.events?.length??0)-1;i>=0;i--){
    const event=s.events[i];if(event.sequence>=before||!interesting.has(event.type))continue;

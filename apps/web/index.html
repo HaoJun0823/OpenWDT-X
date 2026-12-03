@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>OpenWDT-X — Strategic Command</title>
-<link rel="stylesheet" href="/style.css?v=014">
+<link rel="stylesheet" href="/style.css?v=015">
 </head>
 <body>
 <main id="frontScreen" class="front-screen" aria-label="Main menu">
   <div class="front-grid" aria-hidden="true"></div>
-  <header class="front-header"><div class="brand"><span class="signal"></span> OPENWDT-X</div><span class="micro dim">V 0.0.14 / COMMAND NETWORK</span><select id="frontLanguage" aria-label="Language"><option value="en">English</option><option value="zh">简体中文</option></select></header>
+  <header class="front-header"><div class="brand"><span class="signal"></span> OPENWDT-X</div><span class="micro dim">V 0.0.15 / COMMAND NETWORK</span><select id="frontLanguage" aria-label="Language"><option value="en">English</option><option value="zh">简体中文</option></select></header>
   <div class="front-layout">
     <aside class="front-nav">
       <div class="front-kicker micro accent">WORLD DOMINATION TOUR / X</div>
@@ -107,7 +107,7 @@
 <div id="shell" hidden>
   <div class="ambient" aria-hidden="true"></div>
   <section class="panel player" aria-label="Player">
-    <div class="panel-top"><span class="brand"><span class="signal"></span> OPENWDT-X</span><span class="micro">V 0.0.14</span></div>
+    <div class="panel-top"><span class="brand"><span class="signal"></span> OPENWDT-X</span><span class="micro">V 0.0.15</span></div>
     <div class="profile">
       <svg viewBox="0 0 48 48" class="emblem" aria-hidden="true"><path d="M24 3 43 14v20L24 45 5 34V14Z M15 20l-5-7-3 8 7 6m19-7 5-7 3 8-7 6M15 24q9-9 18 0v7H15zM15 31l-5 5m11-5v7m6-7v7m6-7 5 5" fill="none" stroke="currentColor" stroke-width="1.35"/></svg>
       <div><strong id="callsign">CONNECTING</strong><small id="faction">—</small></div>
@@ -115,6 +115,7 @@
     <div class="commander-details">
       <div><span data-t="warCycle">WAR CYCLE</span><strong id="commanderTime">000</strong></div>
       <div><span data-t="factionLabel">FACTION</span><strong id="commanderFaction">—</strong></div>
+      <div id="commanderCommandRow" hidden><span data-t="commandGroup">COMMAND</span><strong id="commanderCommand">—</strong></div>
       <div><span data-t="alliance">ALLIANCE</span><strong id="commanderAlliance">—</strong></div>
       <div><span data-t="squad">SQUAD</span><strong id="commanderSquad">—</strong></div>
     </div>
@@ -154,6 +155,7 @@
 
   <section class="panel command" aria-label="Command center">
     <div class="panel-top"><span class="eyebrow" data-t="command">COMMAND CENTER</span><span class="micro dim">01</span></div>
+    <button class="nav-item" id="forcesButton"><span><span class="nav-icon">⌖</span> <span data-t="forcesOverview">FACTION NETWORK</span></span><span>›</span></button>
     <button class="nav-item" id="historyButton"><span><span class="nav-icon">▤</span> <span data-t="history">PERSONAL HISTORY</span></span><span>›</span></button>
     <div class="nav-item future"><span><span class="nav-icon">◇</span> <span data-t="squad">SQUAD</span></span><span data-t="planned">PLANNED</span></div>
     <div class="nav-item future"><span><span class="nav-icon">⌘</span> <span data-t="alliance">ALLIANCE</span></span><span data-t="planned">PLANNED</span></div>
@@ -255,6 +257,10 @@
   <div class="modal-head"><span class="eyebrow" data-t="briefing">OPERATION BRIEFING</span><button class="plain close" data-close="missionDialog" aria-label="Close">×</button></div>
   <div class="modal-body" id="missionDetail"></div>
 </dialog>
+<dialog id="forcesDialog" class="modal forces-modal" aria-labelledby="forcesTitle">
+  <div class="modal-head"><div><div class="micro dim">WDT / COMMAND NETWORK</div><span id="forcesTitle" data-t="forcesOverview">FACTION NETWORK</span></div><button class="plain close" data-close="forcesDialog" aria-label="Close">×</button></div>
+  <div class="modal-body" id="forcesBody"></div>
+</dialog>
 <dialog id="historyDialog" class="modal wide">
   <div class="modal-head"><span class="eyebrow" data-t="history">PERSONAL HISTORY</span><button class="plain close" data-close="historyDialog" aria-label="Close">×</button></div>
   <div class="modal-body" id="historyList"></div>
@@ -286,6 +292,6 @@
     <button id="executeCommand" data-t="execute">EXECUTE COMMAND</button><pre id="commandOutput"></pre>
   </div>
 </dialog>
-<script type="module" src="/app.mjs?v=014"></script>
+<script type="module" src="/app.mjs?v=015"></script>
 </body>
 </html>

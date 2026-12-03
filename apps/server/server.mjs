@@ -14,6 +14,7 @@ import {loadScenarioPackages} from '../../packages/content/scenario-packages.mjs
 import {projectEventNotices} from '../../packages/content/event-notices.mjs';
 import {projectNews,pageNews} from '../../packages/content/news-articles.mjs';
 import {CampaignLibrary} from '../../packages/content/campaign-library.mjs';
+import {worldForSavedRevision} from '../../packages/content/campaign-setup.mjs';
 
 const root=fileURLToPath(new URL('../../',import.meta.url));
 const readJson=p=>JSON.parse(readFileSync(resolve(root,p),'utf8'));
@@ -35,8 +36,11 @@ function loadWorld(key){
   const item=worlds[key];if(!Object.hasOwn(worlds,key)||!item)throw new DomainError('NOT_FOUND','Planet not found');
   const file=resolve(dataDir,`${key}-v007-campaign.json`);
   const save=s=>{const temp=file+'.tmp';writeFileSync(temp,JSON.stringify(s),'utf8');renameSync(temp,file)};
-  const next=new CampaignEngine({map:item.map,scenario:item.scenario,persist:save,saved:existsSync(file)?JSON.parse(readFileSync(file,'utf8')):null});
-  activeKey=key;map=item.map;scenario=item.scenario;savePath=file;persist=save;engine=next;activeSaveId='legacy:'+key;activeParameters=null;activeSaveName=item.scenario.name;
+  const saved=existsSync(file)?JSON.parse(readFileSync(file,'utf8')):null;
+  const version=saved?worldForSavedRevision(item,saved):item;
+  if(!version)throw new DomainError('INVALID_STATE','Save version mismatch');
+  const next=new CampaignEngine({map:version.map,scenario:version.scenario,persist:save,saved});
+  activeKey=key;map=version.map;scenario=version.scenario;savePath=file;persist=save;engine=next;activeSaveId='legacy:'+key;activeParameters=null;activeSaveName=item.scenario.name;
 }
 loadWorld(defaultId);
 const sessionToken=randomBytes(32).toString('hex'),inFlight=new Map(),veraJobs=new Map();
@@ -177,7 +181,7 @@ const server=http.createServer(async(req,res)=>{
         mission.briefing={objectives:t.objectives,reward:{...t.reward,win:t.reward.win+bonus},siteRewardBonus:bonus,contribution:t.contribution};
       }
 
-      return send(res,200,{...dashboard,eventNotices:campaignEventProjection(dashboard.player.factionId),saveId:activeSaveId,saveName:activeSaveName,campaignParameters:activeParameters,presetId:activeKey,executionBackend:engine.campaignMode==='solo'&&map.planet==='earth'?(localSettings.battleBackend??'mock'):'mock',runtimeBattle:job&&inFlight.has(job.battleId)?{id:job.battleId,status:job.status}:null});
+      return send(res,200,{...dashboard,eventNotices:campaignEventProjection(dashboard.player.factionId),scenarioVersion:scenario.version,saveId:activeSaveId,saveName:activeSaveName,campaignParameters:activeParameters,presetId:activeKey,executionBackend:engine.campaignMode==='solo'&&map.planet==='earth'?(localSettings.battleBackend??'mock'):'mock',runtimeBattle:job&&inFlight.has(job.battleId)?{id:job.battleId,status:job.status}:null});
     }
     if(req.method==='GET'&&path==='/api/news'){
       const snapshot=engine.state;

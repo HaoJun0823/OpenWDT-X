@@ -32,3 +32,11 @@ export function scenarioForParameters(world,p){
  ensure(object(p.factionStrengths)&&Object.keys(p.factionStrengths).length===world.scenario.factions.length&&world.scenario.factions.every(f=>Object.hasOwn(p.factionStrengths,f.id)&&Number.isSafeInteger(p.factionStrengths[f.id])&&p.factionStrengths[f.id]>=50&&p.factionStrengths[f.id]<=200),'Invalid saved strengths');
  return {...world.scenario,soloContributionMultiplier:p.soloMultiplier,factionStrengths:structuredClone(p.factionStrengths)};
 }
+
+export function worldForSavedRevision(world,state){
+ if(!world||!state||state.scenarioId!==world.scenario.id||state.mapVersion!==world.map.version)return null;
+ if(state.scenarioVersion===world.scenario.version)return world;
+ const previous=world.revisions?.[state.scenarioVersion];
+ if(!previous||previous.id!==state.scenarioId)return null;
+ return {...world,scenario:{...previous,campaignMode:world.scenario.campaignMode,clock:{...previous.clock,...(world.scenario.campaignMode==='solo'?{}:{mode:'manual-window'})}}};
+}

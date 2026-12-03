@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "id": "yuris-revenge",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "name": "Yuri's Revenge",
   "nameZh": "尤里的复仇",
   "mapId": "earth-sphere",
@@ -4150,6 +4150,10 @@
     "geo-g37-034-l": {
       "name": "Psychic relay",
       "nameZh": "心灵中继"
+    },
+    "geo-g33-065-l": {
+      "name": "Eastern relay",
+      "nameZh": "东部中继"
     }
   },
   "nameKey": "scenario.yuris-revenge.name",

@@ -158,3 +158,16 @@
   Yuri pressure is scripted. No fake virtual battles, no diplomacy or
   command hierarchy implemented. See YURIS_REVENGE.md for proposed layers.
 - Keep core and adapters unchanged; no actual YR assets or Mod payload shipped.
+
+
+## v0.0.15 superseding decisions
+
+- Optional forces.json: complete symmetric faction relations, static command
+  membership and bounded solo virtual actor assignments. No political entities.
+- Virtual actions occur inside the same cycle transaction, use assigned offers,
+  deterministic outcomes, existing battle settlement and simulated trustClass.
+  Never expose virtual result submission or invoke external games for them.
+- Non-hostile factions cannot contest each other; explicit front resolution
+  required before changing active enemies to non-hostile.
+- Preserve exact old YR scenario revision; do not retrofit new rules into old
+  saves. New scenarios use the current revision. See FORCES.md.

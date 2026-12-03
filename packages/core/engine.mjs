@@ -1,4 +1,5 @@
 import {randomUUID} from 'node:crypto';
+import {validateForces,initialForces,assertForceState,relation,setRelation,virtualOutcome,forceView} from './forces.mjs';
 
 export class DomainError extends Error {
   constructor(code,message){super(message);this.code=code;}
@@ -15,7 +16,7 @@ const messageKey=v=>typeof v==='string'&&v.length<=180&&/^[a-zA-Z0-9][a-zA-Z0-9_
 const canonical=v=>Array.isArray(v)?`[${v.map(canonical).join(',')}]`:v&&typeof v==='object'?`{${Object.keys(v).sort().map(k=>JSON.stringify(k)+':'+canonical(v[k])).join(',')}}`:JSON.stringify(v);
 const iso=()=>new Date().toISOString();
 const terminal=new Set(['settled','aborted','expired','rejected']);
-const operators=new Set(['world.pause','world.resume','world.advance','contest.open','contest.adjust','contest.close','region.set_owner','mission.publish','mission.expire','order.publish','order.expire','news.publish','flag.set','campaign.finish']);
+const operators=new Set(['world.pause','world.resume','world.advance','contest.open','contest.adjust','contest.close','region.set_owner','mission.publish','mission.expire','order.publish','order.expire','news.publish','flag.set','campaign.finish','faction.set_relation']);
 export function validateContent(map,scenario){
   ensure(map?.schemaVersion===1&&scenario?.schemaVersion===1,'Unsupported schema');
   ensure(validId(map.id)&&validId(scenario.id)&&map.id===scenario.mapId,'Map reference mismatch');
@@ -96,6 +97,7 @@ export function validateContent(map,scenario){
   }
   ensure(templates.size>0,'Missing mission template');
   for(const p of scenario.players??[]){ensure(validId(p.id)&&!players.has(p.id)&&factions.has(p.factionId),'Invalid player');players.add(p.id)}
+  validateForces(scenario,ensure);
   ensure(players.size>0,'No demo players');
   ensure(scenario.players.some(p=>(p.actorKind??'human')==='human'),'No human commander');
   for(const p of scenario.players)ensure(['human','virtual'].includes(p.actorKind??'human'),'Invalid actor kind');
@@ -136,7 +138,7 @@ export class CampaignEngine{
         campaignMode:this.campaignMode,humanContributionMultiplier:this.humanContributionMultiplier,...(scenario.factionStrengths?{factionStrengths:clone(scenario.factionStrengths)}:{}),status:'active',paused:false,tick:0,revision:0,sequence:0,flags:clone(scenario.initialFlags??{}),
         regions:Object.fromEntries(map.regions.map(r=>[r.id,{regionId:r.id,ownerFactionId:scenario.initialOwners[r.id],contest:null}])),
         players:Object.fromEntries(scenario.players.map(p=>[p.id,{...p,actorKind:p.actorKind??'human',actionCycle:0,supply:0,stats:{wins:0,losses:0,draws:0}}])),
-        offers:{},battles:{},orders:{},contestIds:{},ruleRuns:{},commands:{},claimKeys:{},events:[],ledger:[],outcome:null
+        offers:{},battles:{},orders:{},contestIds:{},ruleRuns:{},commands:{},claimKeys:{},events:[],ledger:[],outcome:null,...(scenario.forces?{forces:initialForces(scenario.forces)}:{})
       };
       this.tx(ctx=>ctx.emit('campaign.started',{campaignId:ctx.s.campaignId}));
     }
@@ -204,6 +206,7 @@ export class CampaignEngine{
     }
     for(const p of Object.values(s.players)){ensure(integer(p.supply,0,Number.MAX_SAFE_INTEGER),'Invalid supply','INVALID_STATE');ensure(integer(p.actionCycle??0,0,Number.MAX_SAFE_INTEGER),'Invalid personal action cycle','INVALID_STATE');}
     for(const o of Object.values(s.orders))ensure(integer(o.progress,0,o.target),'Invalid order progress','INVALID_STATE');
+    assertForceState(s,this.scenario,ensure);
   }
   command(command,role='operator'){
     ensure(role==='operator'||role==='local-owner','Command forbidden','FORBIDDEN');
@@ -231,6 +234,33 @@ export class CampaignEngine{
     for(const o of Object.values(s.orders))if(o.status==='active'&&o.expiresAtTick<=s.tick){o.status='expired';emit('order.expired',{orderId:o.id,regionId:o.criteria.regionIds?.[0]})}
     for(const b of Object.values(s.battles))if(b.status==='issued'&&b.leaseExpiresAt<=this.clock()){b.status='expired';emit('battle.expired',{battleId:b.id,playerId:b.playerId})}
     emit('world.ticked',{tick:s.tick});
+    // Drain rule-generated changes before choosing virtual operations. Their
+    // issued battles and settlements share this same persisted transaction.
+    if(this.campaignMode==='solo'&&this.scenario.forces?.simulation){
+      ctx.drain();
+      this.simulateVirtualCycle(ctx);
+    }
+  }
+  simulateVirtualCycle(ctx){
+    const {s}=ctx,sim=this.scenario.forces.simulation;
+    if(s.status!=='active'||s.tick%sim.everyTicks!==0||s.forces.lastSimulationTick>=s.tick)return;
+    s.forces.lastSimulationTick=s.tick;
+    const list=sim.assignments,n=list.length,start=s.forces.cursor;
+    let acted=0,visited=0;
+    while(visited<n&&acted<sim.maxActionsPerTick&&s.status==='active'){
+      const a=list[(start+visited++)%n],p=s.players[a.actorId];
+      if(!p||p.actorKind!=='virtual'||Object.values(s.battles).some(b=>b.playerId===p.id&&b.status==='issued'))continue;
+      const m=a.offerIds.map(id=>s.offers[id]).find(m=>m?.status==='open'&&m.expiresAtTick>s.tick&&m.factionId===p.factionId&&s.regions[m.regionId]?.contest?.id===m.contestId);
+      if(!m)continue;
+      const r=s.regions[m.regionId],opponent=p.factionId===r.ownerFactionId?r.contest.attackerFactionId:r.ownerFactionId;
+      if(relation(s,p.factionId,opponent)!=='hostile')continue;
+      const outcome=virtualOutcome(s.campaignId,s.tick,p.id,m.id,this.strength(p.factionId),this.strength(opponent));
+      const b=this.issueBattle(ctx,p.id,m.id,`virtual-${s.tick}`,null);
+      const result={battleId:b.id,outcome,trustClass:'simulated'};
+      this.settleBattle(ctx,p.id,b.id,result,canonical(result));
+      acted++;ctx.drain();
+    }
+    s.forces.cursor=(start+(visited===n?1:Math.max(1,visited)))%n;
   }
   activeContest(s,regionId,contestId){
     const r=lookup(s.regions,regionId,'Region');
@@ -281,7 +311,7 @@ export class CampaignEngine{
       case 'contest.open':{
         const r=lookup(s.regions,a.regionId,'Region');lookup(this.factions,a.attackerFactionId,'Faction');
         ensure(!r.contest&&validId(a.contestId)&&!own(s.contestIds,a.contestId),'Contest already active or ID reused','CONFLICT');
-        ensure(r.ownerFactionId!==a.attackerFactionId&&integer(a.target,1,1e6)&&integer(a.initialProgress??0,0,a.target-1),'Invalid contest');
+        ensure(relation(s,r.ownerFactionId,a.attackerFactionId)==='hostile'&&r.ownerFactionId!==a.attackerFactionId&&integer(a.target,1,1e6)&&integer(a.initialProgress??0,0,a.target-1),'Invalid contest');
         r.contest={id:a.contestId,attackerFactionId:a.attackerFactionId,progress:a.initialProgress??0,target:a.target};
         s.contestIds[a.contestId]=true;emit('contest.opened',{regionId:r.regionId,contestId:a.contestId});break;
       }
@@ -325,6 +355,7 @@ export class CampaignEngine{
         if(a.messageKey!==undefined)ensure(messageKey(a.messageKey),'Invalid news message key');
         if(a.params!==undefined)ensure(a.params&&typeof a.params==='object'&&!Array.isArray(a.params)&&Object.entries(a.params).length<=16&&Object.entries(a.params).every(([k,v])=>/^[a-zA-Z][a-zA-Z0-9_]{0,63}$/.test(k)&&(typeof v==='boolean'||typeof v==='number'&&Number.isFinite(v)||typeof v==='string'&&v.length<=200)),'Invalid message parameters');
         emit('news.published',{text:a.text,textZh:a.textZh??a.text,...(a.messageKey?{messageKey:a.messageKey}:{}),params:clone(a.params??{}),regionId:a.regionId??null,priority:a.priority??'normal'});break;
+      case 'faction.set_relation':setRelation(ctx,a.a,a.b,a.status,this.factions,ensure);break;
       case 'flag.set':
         ensure(validId(a.key)&&own(s.flags,a.key)&&typeof a.value===typeof s.flags[a.key]&&['boolean','number','string'].includes(typeof a.value),'Invalid flag');
         if(typeof a.value==='number')ensure(Number.isFinite(a.value),'Invalid number');
@@ -346,7 +377,10 @@ export class CampaignEngine{
       const b=lookup(this.state.battles,this.state.claimKeys[key],'Battle');
       ensure(b.offerId===offerId,'Claim ID reused','CONFLICT');return clone(b);
     }
-    return this.tx(ctx=>{
+    return this.tx(ctx=>this.issueBattle(ctx,playerId,offerId,requestId,executionAdapter));
+  }
+  issueBattle(ctx,playerId,offerId,requestId,executionAdapter=null){
+      const key=`${playerId}:${requestId}`;
       const {s,emit}=ctx,p=lookup(s.players,playerId,'Player'),m=lookup(s.offers,offerId,'Offer');
       ensure(s.status==='active'&&m.status==='open'&&m.expiresAtTick>s.tick&&p.factionId===m.factionId,'Offer unavailable','INVALID_STATE');
       const r=this.activeContest(s,m.regionId,m.contestId);
@@ -362,7 +396,6 @@ export class CampaignEngine{
         status:'issued',issuedAt:new Date(this.clock()).toISOString(),leaseExpiresAt:this.clock()+this.scenario.leaseSeconds*1000,
         seed:parseInt(id.slice(0,8),16),adapterId:executionAdapter??t.adapterId,orderIds,configSnapshot:{reward:clone(t.reward),siteRewardBonus:this.siteStatus(s).factionBonuses[p.factionId]['battle.rewardFlat'],contribution:clone(t.contribution),contributionMultiplier:this.contributionFor(p,r),direction:p.factionId===r.ownerFactionId?-1:1,scenarioVersion:this.scenario.version}};
       s.battles[id]=b;s.claimKeys[key]=id;emit('battle.issued',{battleId:id,playerId,regionId:m.regionId});return b;
-    });
   }
   settle(playerId,battleId,result){
     ensure(lookup(this.state.battles,battleId,'Battle').adapterId==='mock','Wrong battle adapter','FORBIDDEN');
@@ -385,6 +418,13 @@ export class CampaignEngine{
     if(b0.status==='settled'){ensure(b0.resultFingerprint===fp,'Conflicting result','CONFLICT');return clone(b0.settlement)}
     ensure(b0.status==='issued'&&b0.leaseExpiresAt>this.clock(),'Battle no longer valid','INVALID_STATE');
     return this.tx(ctx=>{
+      const settlement=this.settleBattle(ctx,playerId,battleId,result,fp);
+      ctx.drain();
+      if(actorKind==='human'&&this.clockMode==='action-driven'&&ctx.s.status==='active'&&!ctx.s.paused)this.advanceOne(ctx);
+      return settlement;
+    });
+  }
+  settleBattle(ctx,playerId,battleId,result,fp){
       const {s,emit}=ctx,b=s.battles[battleId],p=s.players[playerId],r=s.regions[b.regionId],outcome=result.outcome;
       ensure(b.status==='issued'&&b.leaseExpiresAt>this.clock(),'Battle no longer valid','INVALID_STATE');
       const siteRewardBonus=outcome==='win'?(b.configSnapshot.siteRewardBonus??0):0,reward=b.configSnapshot.reward[outcome]+siteRewardBonus,baseContribution=b.configSnapshot.contribution[outcome],contributionMultiplier=b.configSnapshot.contributionMultiplier??1,contribution=baseContribution*contributionMultiplier;
@@ -403,13 +443,7 @@ export class CampaignEngine{
       b.status='settled';b.resultFingerprint=fp;
       b.settlement={battleId,outcome,reward,siteRewardBonus,baseContribution,contributionMultiplier,contribution,appliedContestDelta,actorKind:p.actorKind,actionCycle:p.actionCycle,trustClass:result.trustClass,settledAt:new Date(this.clock()).toISOString(),tick:s.tick};
       emit('battle.settled',{...b.settlement,playerId,playerName:p.name,playerNameZh:p.nameZh,...(p.nameKey?{playerNameKey:p.nameKey}:{}),factionId:p.factionId,regionId:b.regionId,templateId:b.templateId});
-      // Process the result's terminal rules before deciding whether the world advances.
-      ctx.drain();
-      if(actorKind==='human'&&this.clockMode==='action-driven'&&s.status==='active'&&!s.paused){
-        this.advanceOne(ctx);
-      }
       return b.settlement;
-    });
   }
   abort(playerId,battleId){
     const b=lookup(this.state.battles,battleId,'Battle');ensure(b.playerId===playerId,'Battle owner mismatch','FORBIDDEN');
@@ -437,7 +471,7 @@ export class CampaignEngine{
     const sites=this.siteStatus(s);
     return clone({campaignId:s.campaignId,mapId:this.map.id,revision:s.revision,status:s.status,paused:s.paused,tick:s.tick,clockMode:this.clockMode,campaignMode:this.campaignMode,contributionMultiplier:p.actorKind==='human'?this.humanContributionMultiplier:1,phase:s.flags.phase??1,outcome:s.outcome,
       scenario:{id:this.scenario.id,name:this.scenario.name,nameZh:this.scenario.nameZh,nameKey:this.scenario.nameKey,tickSeconds:this.scenario.clock.tickSeconds,regionAliases:this.scenario.regionAliases??{}},
-      ...sites,factions:this.scenario.factions,regions:s.regions,player:p,players:Object.values(s.players).filter(p=>p.actorKind!=='virtual').map(({id,name,nameZh,nameKey,factionId})=>({id,name,nameZh,nameKey,factionId})),
+      ...sites,factions:this.scenario.factions,...(this.scenario.forces?{forces:forceView(s,this.scenario)}:{}),regions:s.regions,player:p,players:Object.values(s.players).filter(p=>p.actorKind!=='virtual').map(({id,name,nameZh,nameKey,factionId})=>({id,name,nameZh,nameKey,factionId})),
       missions:Object.values(s.offers).filter(m=>m.factionId===p.factionId&&m.status==='open').map(m=>({...m,reward:this.templates[m.templateId].reward.win+sites.factionBonuses[p.factionId]['battle.rewardFlat'],baseContribution:this.templates[m.templateId].contribution.win,contributionMultiplier:this.contributionFor(p,s.regions[m.regionId]),contribution:this.templates[m.templateId].contribution.win*this.contributionFor(p,s.regions[m.regionId]),difficulty:this.templates[m.templateId].difficulty})),
       orders:Object.values(s.orders).filter(o=>o.status==='active'&&visible(o)).sort((a,b)=>b.priority-a.priority||a.id.localeCompare(b.id)),
       news:s.events.filter(e=>e.type==='news.published').slice(-10).reverse(),
@@ -449,7 +483,7 @@ export class CampaignEngine{
   }
   activity({before=Infinity,limit=50,regionId=null,type=null,playerId=null}={}){
     ensure(integer(limit,1,100),'Invalid page size');
-    const allowed=new Set(['battle.settled','region.captured','region.owner_changed','site.control_changed','contest.opened','contest.closed','mission.published','order.published','order.completed','campaign.finished']);
+    const allowed=new Set(['battle.settled','region.captured','region.owner_changed','site.control_changed','contest.opened','contest.closed','mission.published','order.published','order.completed','campaign.finished','faction.relation_changed']);
     const items=this.state.events.filter(e=>allowed.has(e.type)&&e.sequence<before&&(!regionId||e.payload.regionId===regionId)&&(!type||e.type===type)&&(!playerId||e.payload.playerId===playerId)).reverse().slice(0,limit+1);
     const more=items.length>limit;const page=items.slice(0,limit);
     return clone({items:page,next:more?page.at(-1).sequence:null});

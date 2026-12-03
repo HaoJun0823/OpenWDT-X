@@ -33,6 +33,38 @@
       "nameKey": "scenario.yuris-revenge.actor.black-crab",
       "factionId": "allied",
       "actorKind": "human"
+    },
+    {
+      "id": "iron-wolf",
+      "name": "Iron Wolf",
+      "nameZh": "铁狼",
+      "nameKey": "scenario.yuris-revenge.actor.iron-wolf",
+      "factionId": "soviet",
+      "actorKind": "virtual"
+    },
+    {
+      "id": "red-bear",
+      "name": "Red Bear",
+      "nameZh": "红熊",
+      "nameKey": "scenario.yuris-revenge.actor.red-bear",
+      "factionId": "soviet",
+      "actorKind": "virtual"
+    },
+    {
+      "id": "violet-mantis",
+      "name": "Violet Mantis",
+      "nameZh": "紫色螳螂",
+      "nameKey": "scenario.yuris-revenge.actor.violet-mantis",
+      "factionId": "yuri",
+      "actorKind": "virtual"
+    },
+    {
+      "id": "silver-viper",
+      "name": "Silver Viper",
+      "nameZh": "银蛇",
+      "nameKey": "scenario.yuris-revenge.actor.silver-viper",
+      "factionId": "yuri",
+      "actorKind": "virtual"
     }
   ]
 }

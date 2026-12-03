@@ -175,3 +175,15 @@ and derived initialControl counts. All old API routes, preset IDs and legacy
 save compatibility remain. New yr-solo uses the same campaign creation and
 battle settlement protocol. No new relationship, command hierarchy or tactical
 execution API.
+
+
+## v0.0.15
+
+Optional forces module and faction.set_relation command. Existing world
+transactions now optionally settle bounded solo virtual actions after the
+cycle's rules. Virtual records use simulated trustClass; no public simulated
+result submission. Dashboard includes optional forces, scenarioVersion;
+scenario descriptors include forceModule and previousPlans. Campaign history
+includes simulatedBattles and relation changes. Exact installed scenario
+revision selection preserves previous saves with unchanged map/site geometry.
+See FORCES.md.

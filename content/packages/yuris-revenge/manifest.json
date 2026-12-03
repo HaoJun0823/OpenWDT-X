@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "id": "yuris-revenge",
-  "packageVersion": "0.1.0",
+  "packageVersion": "0.2.0",
   "map": "maps/earth/planet.json",
   "themeId": "yuri-violet",
   "sortOrder": 0,
@@ -26,8 +26,12 @@
     },
     "events": "events.json",
     "news": "news.json",
-    "setup": "setup.json"
+    "setup": "setup.json",
+    "forces": "forces.json"
   },
   "modRefs": [],
-  "edition": "official"
+  "edition": "official",
+  "revisions": {
+    "1.0.0": "revisions/1.0.0.json"
+  }
 }
