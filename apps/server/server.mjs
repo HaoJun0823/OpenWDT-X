@@ -70,9 +70,21 @@ const payloadCache=new Map();
 for(const w of Object.values(worlds)){
   if(!payloadCache.has(w.map)){
     const bytes=JSON.stringify(w.map);
-    payloadCache.set(w.map,{bytes,gzip:gzipSync(bytes),etag:'"'+createHash('sha256').update(bytes).digest('hex').slice(0,24)+'"'});
+    payloadCache.set(w.map,{bytes,gzip:null,etag:'"'+createHash('sha256').update(bytes).digest('hex').slice(0,24)+'"'});
   }
   Object.assign(w,payloadCache.get(w.map));
+}
+
+const renderRoot='content/maps/earth/render-v008';
+const renderAtlas=readJson(renderRoot+'/overview.json');
+const sourceEarth=readFileSync(resolve(root,'content/maps/earth/planet.json'));
+if(renderAtlas.renderVersion!=='svg-tiles-v1'||renderAtlas.sourceHash!==createHash('sha256').update(sourceEarth).digest('hex'))throw Error('Stale display atlas: rebuild render-v008');
+const renderTileIds=new Set(renderAtlas.tiles.map(t=>t.id)),renderTileCache=new Map();
+const renderBytes=JSON.stringify(renderAtlas),renderGzip=gzipSync(renderBytes,{level:5});
+function sendStaticJson(req,res,bytes,gzip,cacheControl='no-store'){
+ const gz=/\bgzip\b/i.test(req.headers['accept-encoding']??'');
+ res.writeHead(200,{...defaultHeaders,'Content-Type':'application/json; charset=utf-8','Cache-Control':cacheControl,Vary:'Accept-Encoding',...(gz?{'Content-Encoding':'gzip'}:{})});
+ return res.end(gz?gzip:bytes);
 }
 const statusFor={PROVIDER_DISABLED:501,INVALID_ARGUMENT:400,FORBIDDEN:403,NOT_FOUND:404,CONFLICT:409,INVALID_STATE:409,RULE_LIMIT:422};
 const server=http.createServer(async(req,res)=>{
@@ -94,14 +106,25 @@ const server=http.createServer(async(req,res)=>{
       if(!Object.hasOwn(catalogs,locale))error('NOT_FOUND','Locale not found');
       return send(res,200,catalogs[locale]);
     }
-    if(req.method==='GET'&&path==='/api/planets')return send(res,200,{active:activeKey,items:Object.entries(worlds).map(([id,w])=>({id,mapId:w.map.id,name:w.map.name,nameZh:w.map.nameZh,scenarioName:w.scenario.name,scenarioNameZh:w.scenario.nameZh,campaignMode:w.scenario.campaignMode,contributionMultiplier:w.scenario.campaignMode==='solo'?(w.scenario.soloContributionMultiplier??10):1,regions:w.map.regions.length,defaultPlayerId:w.scenario.players.find(p=>(p.actorKind??'human')==='human')?.id,hasSave:existsSync(resolve(dataDir,`${id}-v007-campaign.json`))}))});
+    if(req.method==='GET'&&path==='/api/planets')return send(res,200,{active:activeKey,items:Object.entries(worlds).map(([id,w])=>({id,mapId:w.map.id,mapVersion:w.map.version,name:w.map.name,nameZh:w.map.nameZh,scenarioName:w.scenario.name,scenarioNameZh:w.scenario.nameZh,campaignMode:w.scenario.campaignMode,contributionMultiplier:w.scenario.campaignMode==='solo'?(w.scenario.soloContributionMultiplier??10):1,regions:w.map.regions.length,defaultPlayerId:w.scenario.players.find(p=>(p.actorKind??'human')==='human')?.id,hasSave:existsSync(resolve(dataDir,`${id}-v007-campaign.json`))}))});
+
+    if(req.method==='GET'&&path.startsWith(renderAtlas.tileBase)){
+      const file=path.slice(renderAtlas.tileBase.length),id=file.endsWith('.json')?file.slice(0,-5):'';
+      if(!renderTileIds.has(id))error('NOT_FOUND','Unknown display tile');
+      let item=renderTileCache.get(id);
+      if(!item){const bytes=readFileSync(resolve(root,renderRoot,'tiles',id+'.json'));item={bytes,gzip:gzipSync(bytes,{level:3})}}
+      renderTileCache.delete(id);renderTileCache.set(id,item);
+      if(renderTileCache.size>48)renderTileCache.delete(renderTileCache.keys().next().value);
+      return sendStaticJson(req,res,item.bytes,item.gzip,'private, max-age=31536000, immutable');
+    }
     if(req.method==='GET'&&path==='/api/map'){
       const key=url.searchParams.get('planet')??activeKey;
       if(!Object.hasOwn(worlds,key))error('NOT_FOUND','Planet not found');
       const w=worlds[key];
+      if(url.searchParams.get('atlas')==='008'&&w.map.id===renderAtlas.id&&w.map.version===renderAtlas.version)return sendStaticJson(req,res,renderBytes,renderGzip);
       if(req.headers['if-none-match']===w.etag){res.writeHead(304,{...defaultHeaders,ETag:w.etag});return res.end()}
       const gz=/\bgzip\b/i.test(req.headers['accept-encoding']??'');
-      res.writeHead(200,{...defaultHeaders,'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store',ETag:w.etag,Vary:'Accept-Encoding',...(gz?{'Content-Encoding':'gzip'}:{})});return res.end(gz?w.gzip:w.bytes);
+      res.writeHead(200,{...defaultHeaders,'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store',ETag:w.etag,Vary:'Accept-Encoding',...(gz?{'Content-Encoding':'gzip'}:{})});if(gz&&!w.gzip)w.gzip=gzipSync(w.bytes,{level:5});return res.end(gz?w.gzip:w.bytes);
     }
     if(req.method==='GET'&&path==='/api/settings')return send(res,200,settingsStatus(localSettings));
     if(req.method==='GET'&&path==='/api/themes')return send(res,200,themes);

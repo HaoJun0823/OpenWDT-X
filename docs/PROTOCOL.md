@@ -101,3 +101,15 @@ references and site binding follow the new pack. New map URL includes an
 atlas version query and no-store cache policy. Gzip is negotiated through
 Accept-Encoding, sharing payloads by map. No arbitrary SVG markup is accepted.
 v007 saves are independent. See PHYSICAL_ATLAS.md.
+
+
+## v0.0.8 display protocol
+
+`GET /api/map?atlas=008&planet=...` returns the compact Earth display atlas
+with `renderVersion`, `sourceHash`, tile bounds, overview paths, region
+metadata and hash-scoped `tileBase`. Exact geometry remains accessible
+through the previous full map API and per-tile detail JSON. Each detail
+record contains medium and exact vector paths; no mutable game state is
+embedded in these tiles. Tile IDs are allowlisted. Gzip and immutable
+versioned tile caching are supported. `/api/planets` adds mapVersion.
+The existing v007 save format and filenames do not change.

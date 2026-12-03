@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.0.8 — Tiled SVG
+
+- Viewport-culling, three-level vector atlas, lazy detail tiles and bounded requests.
+- Compact static overview and hash-scoped tile delivery; no runtime GIS dependencies.
+- Remove live HUD blur and repeated region selector construction; skip unchanged UI revisions.
+- Preserve all v007 map/scenario data and saves; compatibility verified.
+- 44 tests, 271 translation keys, controlled renderer A/B benchmark.
+
 ## 0.0.7 — Physical Atlas
 
 - Real SVG viewBox camera for Earth and Moon; no active bitmap fallback.

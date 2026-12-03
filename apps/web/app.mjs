@@ -1,5 +1,5 @@
-import {Geoscape} from './geoscape.mjs?v=007';
-import {translate,localizedRecord} from './i18n.mjs?v=007';
+import {Geoscape} from './geoscape.mjs?v=008';
+import {translate,localizedRecord} from './i18n.mjs?v=008';
 const $=id=>document.getElementById(id);
 const NS='http://www.w3.org/2000/svg';
 let dict={en:{},zh:{}};
@@ -7,7 +7,8 @@ let dict={en:{},zh:{}};
 let lang=localStorage.getItem('owdt-language')??(navigator.language?.startsWith('zh')?'zh':'en'),themeId=localStorage.getItem('owdt-theme')||'command-default';
 let playerId='black-crab',token='',map,themes=[],state,selected=null,filterRegion=null,busy=false,archiveNext=null,toastTimer,newsPaused=false;
 let geoscape=null,planets=[],activePlanet='earth';
-const defs=new Map();
+const defs=new Map(),displayMaps=new Map();
+let selectorMap=null,selectorLang=null,sectorOptions=[],archiveSelectorMap=null,archiveSelectorLang=null,lastMapStatus=null;
 let viewEpoch=0;
 let frontTab='solo',selectedPreset=null,localSettings=null,ready=false,entering=false;
 const catalogs=()=>({en:dict.en,'zh-CN':dict.zh});
@@ -44,7 +45,7 @@ function applyLang(){
  document.querySelectorAll('[data-t]').forEach(e=>e.textContent=t(e.dataset.t));
  $('languageSelect').value=lang;$('frontLanguage').value=lang;$('hudToggle').textContent=t($('shell').classList.contains('atlas-only')?'showHud':'hideHud');
  $('tickerPause').title=t(newsPaused?'newsResume':'newsPause');
- if(state)render();if(ready)renderFront();
+ if(state)render();if(lastMapStatus)renderMapStatus(lastMapStatus);if(ready)renderFront();
 }
 function applyTheme(){
  const theme=themes.find(x=>x.id===themeId)??themes[0];if(!theme)return;
@@ -54,13 +55,37 @@ function applyTheme(){
 }
 function buildMap(){
  defs.clear();for(const r of map.regions)defs.set(r.id,r);
- if(!geoscape)geoscape=new Geoscape($('geoscapeHost'),{onSelect:id=>selectRegion(id,true),onZoom:z=>setText('zoomLabel',`${Math.round(z*100)}%`),getLabel:(r,kind)=>{if(kind==='priority'){const site=map.sites?.find(s=>s.regionId===r.id);if(site)return loc(site);const mission=state?.missions?.find(m=>m.regionId===r.id);if(mission)return loc(mission)}return loc(r)},getSiteLabel:r=>loc(r)});
- geoscape.setMap(map);
+ if(!geoscape)geoscape=new Geoscape($('geoscapeHost'),{onSelect:id=>selectRegion(id,true),onZoom:z=>setText('zoomLabel',`${Math.round(z*100)}%`),getLabel:(r,kind)=>{if(kind==='priority'){const site=map.sites?.find(s=>s.regionId===r.id);if(site)return loc(site);const mission=state?.missions?.find(m=>m.regionId===r.id);if(mission)return loc(mission)}return loc(r)},getSiteLabel:r=>loc(r),onStatus:renderMapStatus,onError:reportError});
+ geoscape.setMap(map);lastMapStatus=null;
  $('mapLoading').hidden=true;
 }
 function refreshMapSelectors(){
- const sites=(map.sites??[]).slice().sort((a,b)=>loc(a).localeCompare(loc(b),lang));
- fillSelect('regionSelect',[{value:'',label:t('locateRegion')},...sites.map(s=>({value:'site:'+s.id,label:loc(s)})),...map.regions.map(r=>({value:r.id,label:sectorLabel(r)})).sort((a,b)=>a.label.localeCompare(b.label,lang))],selected??'');
+ const dropdown=$('regionSelect');
+ if(selectorMap!==map||selectorLang!==lang){
+  selectorMap=map;selectorLang=lang;
+  sectorOptions=map.regions.map(r=>({value:r.id,label:sectorLabel(r)})).sort((a,b)=>a.label.localeCompare(b.label,lang));
+  const sites=(map.sites??[]).slice().sort((a,b)=>loc(a).localeCompare(loc(b),lang));
+  fillSelect('regionSelect',[{value:'',label:t('locateRegion')},...sites.map(s=>({value:'site:'+s.id,label:loc(s)})),...sectorOptions],selected??'');
+ }else{
+  const current=dropdown.value;
+  const site=current.startsWith('site:')?map.sites?.find(s=>s.id===current.slice(5)):null;
+  if(!site||site.regionId!==selected){const value=selected??'';if(current!==value)dropdown.value=value}
+ }
+}
+function renderMapStatus(status){
+ lastMapStatus=status;
+ const label=$('mapDetailStatus');if(!label)return;
+ const message=status.failed?t('mapDetailFailed'):status.pending?t('mapDetailLoading',{count:status.pending}):t('mapLod.'+status.level);
+ if(label.textContent!==message)label.textContent=message;
+ label.classList.toggle('accent',!!status.pending||!!status.failed);
+}
+async function loadDisplayMap(key){
+ const preset=planets.find(p=>p.id===key);
+ const cacheKey=preset?`${preset.mapId}:${preset.mapVersion??''}`:key;
+ if(displayMaps.has(cacheKey))return displayMaps.get(cacheKey);
+ const value=await api('/api/map?atlas=008&planet='+encodeURIComponent(key));
+ // Do not retain multiple copies of the same static atlas for solo/co-op.
+ displayMaps.set(cacheKey,value);return value;
 }
 function renderMap(){
  if(!map||!state||!geoscape)return;
@@ -178,9 +203,11 @@ async function refresh(){
  if($('shell').hidden||epoch!==viewEpoch)return;
  if(next.mapId!==map?.id||next.presetId!==activePlanet){
   const list=await api('/api/planets');planets=list.items;activePlanet=next.presetId??list.active;
-  const nextMap=await api('/api/map?atlas=007&planet='+encodeURIComponent(activePlanet));if(epoch!==viewEpoch||$('shell').hidden)return;map=nextMap;selected=filterRegion=null;buildMap();
+  const nextMap=await loadDisplayMap(activePlanet);if(epoch!==viewEpoch||$('shell').hidden)return;map=nextMap;selected=filterRegion=null;buildMap();
  }
- if($('shell').hidden||epoch!==viewEpoch)return;state=next;render();
+ if($('shell').hidden||epoch!==viewEpoch)return;
+ if(state?.campaignId===next.campaignId&&state?.revision===next.revision&&state?.presetId===next.presetId)return;
+ state=next;render();
 }
 async function openMission(id){
  const m=state.missions.find(x=>x.id===id);if(!m)return toast(t('notAvailable'),true);
@@ -225,7 +252,7 @@ function history(){
 }
 const eventTypes=[['battle.settled','victory'],['region.captured','capture'],['region.owner_changed','adminChange'],['site.control_changed','siteControlChanged'],['contest.opened','open'],['contest.closed','close'],['mission.published','published'],['order.published','orderPublished'],['order.completed','orderDone'],['campaign.finished','campaignDone']];
 async function openArchive(){
- fillSelect('archiveRegion',[{value:'',label:t('allRegions')},...map.regions.map(r=>({value:r.id,label:sectorLabel(r)})).sort((a,b)=>a.label.localeCompare(b.label,lang))],filterRegion??'');
+ if(archiveSelectorMap!==map||archiveSelectorLang!==lang){archiveSelectorMap=map;archiveSelectorLang=lang;fillSelect('archiveRegion',[{value:'',label:t('allRegions')},...sectorOptions],filterRegion??'')}else $('archiveRegion').value=filterRegion??'';
  fillSelect('archiveType',[{value:'',label:t('allEvents')},...eventTypes.map(([v,k])=>({value:v,label:v==='battle.settled'?(lang==='zh'?'对局结算':'Battle settled'):t(k)}))],'');
  fillSelect('archivePlayer',[{value:'',label:t('allPlayers')},...state.players.map(p=>({value:p.id,label:loc(p)}))],'');
  show('archiveDialog');await loadArchive(false);
@@ -307,7 +334,7 @@ async function enterPreset(key,reset=false){
   activePlanet=response.active;playerId=preset.defaultPlayerId??'black-crab';
   if(reset)await api('/api/reset',{method:'POST',body:{campaignId:response.campaignId}});
   // Load the authoritative dashboard and map after preset selection.
-  [map,state]=await Promise.all([api('/api/map?atlas=007&planet='+encodeURIComponent(key)),api('/api/dashboard?player='+encodeURIComponent(playerId))]);
+  [map,state]=await Promise.all([loadDisplayMap(key),api('/api/dashboard?player='+encodeURIComponent(playerId))]);
   if(state.presetId!==key)throw Error(t('error.CONFLICT'));
   selected=filterRegion=null;$('shell').classList.remove('atlas-only');$('hudToggle').setAttribute('aria-pressed','false');
   $('frontScreen').hidden=true;$('shell').hidden=false;
@@ -317,7 +344,7 @@ async function enterPreset(key,reset=false){
 }
 async function returnMain(){
  if(busy||entering)return;
- viewEpoch++;close('menuDialog');$('shell').hidden=true;$('frontScreen').hidden=false;state=null;selected=filterRegion=null;
+ viewEpoch++;geoscape?.suspend();close('menuDialog');$('shell').hidden=true;$('frontScreen').hidden=false;state=null;selected=filterRegion=null;
  showFrontTab('solo');try{const list=await api('/api/planets');planets=list.items;if(planets.some(p=>p.id===activePlanet&&p.campaignMode==='solo'))selectedPreset=activePlanet;renderFront()}catch(e){reportError(e)}
 }
 document.querySelectorAll('[data-front-tab]').forEach(b=>b.addEventListener('click',()=>showFrontTab(b.dataset.frontTab)));

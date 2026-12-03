@@ -74,3 +74,15 @@
 - Preserve the independent main-island geometry, city-core relationships,
   separate land/water hit tests and existing campaign settlement policy.
 - See docs/PHYSICAL_ATLAS.md. Historical fixtures are not active packs.
+
+
+## v0.0.8 superseding decisions
+- Keep authoritative v007 map/scenario files and save versions unchanged
+  for renderer-only performance updates.
+- SVG LOD tile packs are display artifacts; exact full detail is preserved
+  and picking uses original geometry. Do not make display simplification
+  authoritative for gameplay.
+- Cull geometry to the viewport, bound detail requests, reuse stable
+  tile paths and region selectors, and never add live HUD backdrop blur.
+- Benchmark comparable render paths rather than asserting device FPS.
+- See docs/PERFORMANCE.md for measured results and limits.

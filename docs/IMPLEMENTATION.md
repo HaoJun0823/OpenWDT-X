@@ -48,3 +48,8 @@ See LAUNCHER.md. Outer main menu, vector Earth, local settings and geographic re
 ## v0.0.7 superseding baseline
 
 See PHYSICAL_ATLAS.md. Active SVG renderer and geographic-planar Earth replace the v006 display and legacy named sphere sectors. Moon geometry remains spherical but its active renderer is SVG.
+
+
+## v0.0.8 superseding renderer
+
+See PERFORMANCE.md. The active map uses SVG tile culling and progressive vector detail; v007 authoritative maps and saves remain unchanged.

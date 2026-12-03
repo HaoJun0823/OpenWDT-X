@@ -48,6 +48,15 @@ test('HTTP local runtime: shared missions, subprocess results, phase progression
   const dashboard=async player=>(await fetch(base+'/api/dashboard?player='+player)).json();
   for(const path of ['/','/style.css','/app.mjs','/i18n.mjs','/geoscape.mjs'])assert.equal((await fetch(base+path)).status,200);
   const m=await fetch(base+'/api/map');const atlas=await m.json();assert.equal(atlas.regions.length,4123);assert.equal(atlas.type,'geographic-planar');assert.equal(m.headers.get('cache-control'),'no-store');assert.equal(atlas.surface,undefined);
+  const optimized=await fetch(base+'/api/map?atlas=008&planet=earth');
+  const display=await optimized.json();assert.equal(display.renderVersion,'svg-tiles-v1');
+  assert.equal(display.regions.length,atlas.regions.length);assert.ok(!display.regions[0].path);
+  const tile=display.tiles[0],tileResponse=await fetch(base+display.tileBase+tile.id+'.json');
+  assert.ok(tileResponse.headers.get('cache-control').includes('immutable'));
+  const detail=await tileResponse.json();
+  assert.equal(detail.id,tile.id);assert.equal(detail.regions[0][2],atlas.regions.find(r=>r.id===detail.regions[0][0]).path);
+  assert.equal((await fetch(base+display.tileBase+'unknown.json')).status,404);
+
   const compressed=await fetch(base+'/api/map',{headers:{'Accept-Encoding':'gzip'}});
   assert.equal(compressed.headers.get('content-encoding'),'gzip');
   assert.equal((await compressed.json()).regions.length,4123);
