@@ -1,5 +1,5 @@
-import {Geoscape} from './geoscape.mjs?v=011';
-import {translate,localizedRecord} from './i18n.mjs?v=011';
+import {Geoscape} from './geoscape.mjs?v=012';
+import {translate,localizedRecord} from './i18n.mjs?v=012';
 const $=id=>document.getElementById(id);
 const NS='http://www.w3.org/2000/svg';
 let dict={en:{},zh:{}};
@@ -96,12 +96,114 @@ function renderEventArchive(){
  }
  if(!list.children.length)list.append(el('p','dim',t('noCampaignEvents')));
 }
+let newsRecords=[],newsNext=null,newsSelected=null,newsReadKey='',newsRead=new Set(),newsRequest=0,newsLoading=false,newsError='',newsQuery={category:'',cycle:''};
+let receipt=null,receiptFromHistory=false;
+const newsTitle=n=>n.article?t(n.article.titleKey,n.params):newsMessage(n);
+const newsMessage=n=>n.messageKey&&Object.hasOwn(dict.en,n.messageKey)?t(n.messageKey,n.params):loc(n,'text');
+function syncNewsReads(){
+ const key=state?`owdt-news-read:${state.campaignId}:${state.player.id}`:'';
+ if(key===newsReadKey)return;newsReadKey=key;newsRead=new Set();
+ if(key)try{const v=JSON.parse(localStorage.getItem(key)??'[]');if(Array.isArray(v))newsRead=new Set(v.filter(x=>typeof x==='string'))}catch{}
+}
+function renderNewsReader(){
+ if(!state)return;syncNewsReads();
+ setText('newsCampaign',`${loc(state.scenario)} / ${t('warCycle')} ${state.tick}`);
+ const sel=$('newsCategory'),category=sel.value||newsQuery.category;
+ fillSelect('newsCategory',[{value:'',label:t('all')},...['headquarters','frontline','correspondence','brief'].map(k=>({value:k,label:t('newsCategory.'+k)}))],category);
+ const list=$('newsList');list.replaceChildren();
+ const shown=newsRecords.filter(n=>!$('newsUnreadOnly').checked||!newsRead.has(n.id));
+ for(const n of shown){
+  const b=el('button','news-entry'+(newsSelected?.id===n.id?' current':''));
+  b.type='button';b.setAttribute('aria-pressed',String(newsSelected?.id===n.id));
+  const meta=el('div','news-entry-meta');meta.append(el('span','',`${t('newsCategory.'+n.category)} · ${t('tick')} ${n.tick}`),el('span',newsRead.has(n.id)?'dim':'accent',newsRead.has(n.id)?t('eventRead'):t('eventUnread')));
+  b.append(meta,el('strong','',newsTitle(n)));
+  if(n.article)b.append(el('small','dim',t(n.article.summaryKey,n.params)));
+  b.addEventListener('click',()=>{newsSelected=n;newsRead.add(n.id);try{localStorage.setItem(newsReadKey,JSON.stringify([...newsRead]))}catch{}renderNewsReader();$('newsArticle').scrollTop=0});
+  list.append(b);
+ }
+ if(!list.children.length)list.append(el('p','empty',newsLoading?t('newsLoading'):t('newsNoRecords')));
+ setText('newsLoadStatus',newsError|| (newsLoading?t('newsLoading'):t('newsLoaded',{count:newsRecords.length})));
+ $('newsMore').hidden=newsNext===null;$('newsMore').disabled=newsLoading;
+ $('newsReload').disabled=newsLoading;$('newsFilter').disabled=newsLoading;
+ const body=$('newsArticle'),n=newsSelected;body.replaceChildren();
+ if(!n){
+  body.append(el('div','news-reader-empty',t('newsChooseArticle')));return;
+ }
+ body.append(el('div','micro accent',`${t('newsCategory.'+n.category)} / ${n.id}`),
+  el('h2','news-title',newsTitle(n)),
+  el('div','news-byline',`${t('warCycle')} ${n.tick} · ${n.article?t(n.article.authorKey,n.params):t('broadcast')}`));
+ if(n.article){
+  body.append(el('p','news-summary',t(n.article.summaryKey,n.params)));
+  const rule=el('div','news-rule');body.append(rule);
+  for(const key of n.article.paragraphKeys)body.append(el('p','news-paragraph',t(key,n.params)));
+  const source=el('div','news-source');source.append(el('span','micro accent',t('newsSource')),el('p','',newsMessage(n)));body.append(source);
+ }else body.append(el('p','news-paragraph',newsMessage(n)));
+ if(n.regionId)body.append(button(`${t('locate')} · ${regionName(n.regionId)}`,()=>{close('newsDialog');selectRegion(n.regionId,true,true)},'news-locate'));
+ body.append(el('div','news-disclaimer tiny dim',t('newsFictionNote')));
+}
+async function fetchNews(reset=false){
+ if(!state)return;
+ if(reset){newsRecords=[];newsNext=null;newsSelected=null}
+ else if(newsLoading||newsNext===null)return;
+ const serial=++newsRequest,epoch=viewEpoch,campaign=state.campaignId;
+ const query=new URLSearchParams({campaignId:campaign,limit:'20'});
+ if(newsQuery.category)query.set('category',newsQuery.category);
+ if(newsQuery.cycle!=='')query.set('cycle',newsQuery.cycle);
+ if(!reset)query.set('before',String(newsNext));
+ newsLoading=true;newsError='';renderNewsReader();
+ try{
+  const data=await api('/api/news?'+query.toString());
+  if(serial!==newsRequest||epoch!==viewEpoch||state?.campaignId!==campaign||!$('newsDialog').open)return;
+  const byId=new Map(newsRecords.map(n=>[n.id,n]));
+  for(const n of data.items)byId.set(n.id,n);
+  newsRecords=[...byId.values()];newsNext=data.next;
+ }catch(e){if(serial===newsRequest)newsError=`${t('failed')}: ${e.message}`}
+ finally{if(serial===newsRequest){newsLoading=false;if($('newsDialog').open)renderNewsReader()}}
+}
+function openNewsReader(){
+ if(!state)return;
+ newsQuery={category:'',cycle:''};$('newsCycle').value='';$('newsCategory').value='';$('newsUnreadOnly').checked=false;
+ newsRecords=[];newsNext=null;newsSelected=null;newsLoading=false;newsError='';
+ show('newsDialog');fetchNews(true);
+}
+function applyNewsFilter(){
+ if(!$('newsCycle').checkValidity()){$('newsCycle').reportValidity();return}
+ newsQuery={category:$('newsCategory').value,cycle:$('newsCycle').value};fetchNews(true);
+}
+const signed=v=>`${v>0?'+':v<0?'−':''}${fmt(Math.abs(v))}`;
+function receiptLine(host,label,value){
+ const row=el('div','detail-line');row.append(el('span','dim',label),el('strong','mono',value));host.append(row);
+}
+function renderReceipt(){
+ if(!receipt)return;
+ const {battle:b,result:r,currentTick}=receipt,d=$('receiptBody');d.replaceChildren();
+ const head=el('div','receipt-heading');head.dataset.outcome=r.outcome;
+ head.append(el('div','micro accent',`${t(b.adapterId==='vera20k'?'backendVera':'mock')} / ${regionName(b.regionId)}`),el('h2','',outLabel(r.outcome)),el('p','',loc(b,'missionName')));
+ head.querySelector('h2').id='receiptTitle';d.append(head);
+ const metrics=el('div','receipt-metrics');
+ for(const [label,value] of [[t('receiptFunds'),signed(r.reward)],[t('receiptContribution'),fmt(r.contribution)],[t('receiptApplied'),signed(r.appliedContestDelta)]]){
+  const item=el('div','receipt-metric');item.append(el('strong','mono',value),el('small','dim',label));metrics.append(item);
+ }
+ d.append(metrics);
+ receiptLine(d,t('baseWarContribution'),`${fmt(r.baseContribution)} × ${r.contributionMultiplier}`);
+ receiptLine(d,t('receiptNodeBonus'),signed(r.siteRewardBonus??0));
+ receiptLine(d,t('receiptActionCycle'),fmt(r.actionCycle));
+ receiptLine(d,t('receiptSettledCycle'),fmt(r.tick));
+ if(currentTick!==undefined)receiptLine(d,t('receiptWorldCycle'),fmt(currentTick));
+ d.append(el('p','tiny dim',t('receiptDirectionNote')),el('p','tiny dim',t('receiptSource')+': '+r.trustClass));
+ const actions=el('div','button-row');
+ actions.append(button(t(receiptFromHistory?'receiptBackHistory':'receiptContinue'),()=>close('battleReceiptDialog')));
+ d.append(actions);
+}
+function openReceipt(b,r,fromHistory=false,currentTick){
+ if(!b||!r)return;receipt={battle:b,result:r,currentTick};receiptFromHistory=fromHistory;renderReceipt();show('battleReceiptDialog');
+}
 function applyLang(){
  document.documentElement.lang=lang==='zh'?'zh-CN':'en';
  document.querySelectorAll('[data-t]').forEach(e=>e.textContent=t(e.dataset.t));
  $('languageSelect').value=lang;$('frontLanguage').value=lang;$('hudToggle').textContent=t($('shell').classList.contains('atlas-only')?'showHud':'hideHud');
  $('tickerPause').title=t(newsPaused?'newsResume':'newsPause');
- if(state){render();if($('campaignEventDialog').open)renderCampaignEvent();if($('eventArchiveDialog').open)renderEventArchive();if($('campaignBriefingDialog').open)packageBriefing($('campaignBriefingBody'),planets.find(p=>p.id===activePlanet),{live:true})}if(lastMapStatus)renderMapStatus(lastMapStatus);if(ready)renderFront();
+ if(state){render();if($('newsDialog').open)renderNewsReader();if($('battleReceiptDialog').open)renderReceipt();if($('campaignEventDialog').open)renderCampaignEvent();if($('eventArchiveDialog').open)renderEventArchive();if($('campaignBriefingDialog').open)packageBriefing($('campaignBriefingBody'),planets.find(p=>p.id===activePlanet),{live:true})}if(lastMapStatus)renderMapStatus(lastMapStatus);if(ready)renderFront();
 }
 function applyTheme(){
  const theme=themes.find(x=>x.id===themeId)??themes[0];if(!theme)return;
@@ -274,13 +376,34 @@ async function refresh(){
 async function openMission(id){
  const m=state.missions.find(x=>x.id===id);if(!m)return toast(t('notAvailable'),true);
  const r=state.regions[m.regionId],d=$('missionDetail');d.replaceChildren();
- d.append(el('div','micro accent',`${regionName(m.regionId)} / ${t(state.executionBackend==='vera20k'?'backendVera':'mock')}`),el('h2','',loc(m)),el('p','dim',`${regionName(m.regionId)} · ${r.ownerFactionId===state.player.factionId?t('defense'):t('assault')}`));
- const lines=[[t('objective'),t('victory')],[t('reward'),`+${fmt(m.reward)}`],[t('baseWarContribution'),fmt(m.baseContribution)],[t('warMultiplier'),`×${m.contributionMultiplier}`],[t('effect'),`${r.ownerFactionId===state.player.factionId?'−':'+'}${fmt(m.contribution)} ${t('warPoints')}`],[t('deadline'),`${t('tick')} ${m.expiresAtTick}`]];
- for(const [k,v] of lines){const row=el('div','detail-line');row.append(el('span','dim',k),el('strong','',v));d.append(row)}
- d.append(el('p','tiny dim',t('contributionNote')),el('p','tiny dim',t(state.executionBackend==='vera20k'?'veraCampaignNote':'testOnly')));
+ const defending=r.ownerFactionId===state.player.factionId,contest=r.contest;
+ d.append(el('div','micro accent',`${regionName(m.regionId)} / ${t(state.executionBackend==='vera20k'?'backendVera':'mock')}`),el('h2','',loc(m)),el('p','dim',`${t(defending?'defense':'assault')} · ${fac(state.player.factionId)} / ${fac(defending?contest?.attackerFactionId:r.ownerFactionId)}`));
+ if(contest){
+  const panel=el('div','mission-front-preview'),heading=el('div','detail-line');
+  heading.append(el('span','dim',t('receiptAttackerProgress')),el('strong','mono',`${fmt(contest.progress)} / ${fmt(contest.target)} WP`));
+  const track=el('div','mission-front-track'),bar=el('span');bar.style.width=`${Math.min(100,100*contest.progress/contest.target)}%`;track.append(bar);
+  panel.append(heading,track);d.append(panel);
+ }
+ const brief=m.briefing;
+ const objectives=brief?.objectives??['victory'];
+ receiptLine(d,t('objective'),objectives.map(x=>Object.hasOwn(dict.en,'objectiveId.'+x)?t('objectiveId.'+x):x).join(' / '));
+ receiptLine(d,t('missionDifficulty'),Object.hasOwn(dict.en,m.difficulty)?t(m.difficulty):m.difficulty);
+ receiptLine(d,t('deadline'),`${t('tick')} ${m.expiresAtTick} · ${fmt(Math.max(0,m.expiresAtTick-state.tick))} ${t('timeRemaining')}`);
+ if(brief){
+  const table=el('table','outcome-table'),head=el('thead'),row=el('tr');
+  for(const k of ['receiptOutcome','receiptFunds','receiptExpectedDelta'])row.append(el('th','',t(k)));head.append(row);table.append(head);
+  const body=el('tbody');
+  for(const outcome of ['win','loss','draw']){
+   const tr=el('tr');tr.append(el('td','',outLabel(outcome)),el('td','mono',signed(brief.reward[outcome])),el('td','mono',signed(brief.contribution[outcome]*m.contributionMultiplier*(defending?-1:1))));body.append(tr);
+  }
+  table.append(body);d.append(table);
+  receiptLine(d,t('warMultiplier'),`×${m.contributionMultiplier}`);
+  if(brief.siteRewardBonus)receiptLine(d,t('receiptNodeBonus'),signed(brief.siteRewardBonus));
+ }else receiptLine(d,t('reward'),`+${fmt(m.reward)}`);
+ d.append(el('p','tiny dim',t('receiptDirectionNote')),el('p','tiny dim',t('contributionNote')),el('p','tiny dim',t(state.executionBackend==='vera20k'?'veraCampaignNote':'testOnly')));
  const accept=button(t('deploy'),()=>claim(m.id));accept.disabled=!!state.activeBattle||busy;
  if(state.activeBattle)d.append(el('p','tiny accent',t('activeExists')));
- d.append(accept,button(t('locate'),()=>{close('missionDialog');selectRegion(m.regionId,true,true)}));
+ const actions=el('div','mission-footer button-row');actions.append(accept,button(t('locate'),()=>{close('missionDialog');selectRegion(m.regionId,true,true)}));d.append(actions);
  show('missionDialog');
 }
 async function claim(offerId){
@@ -289,18 +412,18 @@ async function claim(offerId){
  catch(e){reportError(e)}finally{busy=false;renderBattle();queueEventPump()}
 }
 async function runBattle(id,outcome){
- if(busy)return;busy=true;renderBattle();
- try{const result=await api(`/api/battles/${id}/mock-run`,{method:'POST',body:{playerId,outcome}});await refresh();toast(`${t('battleDone')}: ${outLabel(result.outcome)} · +${fmt(result.reward)} · ${t('appliedWarPoints')}: ${fmt(Math.abs(result.appliedContestDelta))}`)}
+ if(busy)return;const battle=state.activeBattle;busy=true;renderBattle();
+ try{const result=await api(`/api/battles/${id}/mock-run`,{method:'POST',body:{playerId,outcome}});await refresh();openReceipt(battle,result,false,state.tick)}
  catch(e){reportError(e);try{await refresh()}catch{}}finally{busy=false;renderBattle();queueEventPump()}
 }
 async function runVera(id,trackOnly=false){
- if(busy)return;busy=true;renderBattle();
+ if(busy)return;const battle=state.activeBattle;busy=true;renderBattle();
  try{
   if(!trackOnly)await api(`/api/battles/${id}/vera-run`,{method:'POST',body:{playerId}});
   for(;;){
    const job=await api(`/api/battles/${id}/vera-status`);
    if(job.status==='settled'){
-    await refresh();const result=job.result;toast(`${t('battleDone')}: ${outLabel(result.outcome)} · +${fmt(result.reward)} · ${t('appliedWarPoints')}: ${fmt(Math.abs(result.appliedContestDelta))}`);break;
+    await refresh();openReceipt(battle,job.result,false,state.tick);break;
    }
    if(job.status==='error'||job.status==='aborted'){
     await refresh();toast(`${t('veraNoSettlement')}: ${job.message??job.status}`,true);break;
@@ -326,7 +449,7 @@ function history(){
    const row=el('div','detail-line'),left=el('div'),right=el('div','mono');
    left.append(el('strong','',loc(b,'missionName')),el('div','tiny dim',`${regionName(b.regionId)} · ${shortTime(b.issuedAt)} · ${t(b.status)}`));
    right.textContent=b.settlement?`${outLabel(b.settlement.outcome)} / +${fmt(b.settlement.reward)}`:t(b.status);
-   row.append(left,right);d.append(row);
+   row.append(left,right);if(b.settlement)row.append(button(t('battleReceipt'),()=>{close('historyDialog');openReceipt(b,b.settlement,true)}));d.append(row);
  }
  show('historyDialog');
 }
@@ -350,6 +473,15 @@ async function loadArchive(older){
  }catch(e){reportError(e)}
 }
 document.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',()=>close(b.dataset.close)));
+$('newsOpen').addEventListener('click',openNewsReader);
+$('newsReload').addEventListener('click',()=>fetchNews(true));
+$('newsFilter').addEventListener('click',applyNewsFilter);
+$('newsCategory').addEventListener('change',applyNewsFilter);
+$('newsUnreadOnly').addEventListener('change',renderNewsReader);
+$('newsMore').addEventListener('click',()=>fetchNews());
+$('newsDialog').addEventListener('close',()=>{newsRequest++;newsLoading=false});
+$('battleReceiptDialog').addEventListener('close',()=>{const back=receiptFromHistory;receipt=null;receiptFromHistory=false;if(back&&state&&!$('shell').hidden)history()});
+
 document.querySelectorAll('dialog').forEach(d=>d.addEventListener('close',queueEventPump));
 $('eventAcknowledge').addEventListener('click',acknowledgeCampaignEvent);
 $('campaignEventDialog').addEventListener('cancel',e=>{e.preventDefault();acknowledgeCampaignEvent()});
@@ -498,7 +630,7 @@ async function enterPreset(key,reset=false){
 }
 async function returnMain(){
  if(busy||entering)return;
- viewEpoch++;displayedEvent=null;replayingEvent=false;close('campaignEventDialog');close('eventArchiveDialog');geoscape?.suspend();close('menuDialog');$('shell').hidden=true;$('frontScreen').hidden=false;state=null;selected=filterRegion=null;
+ viewEpoch++;newsRequest++;newsLoading=false;receiptFromHistory=false;close('newsDialog');close('battleReceiptDialog');displayedEvent=null;replayingEvent=false;close('campaignEventDialog');close('eventArchiveDialog');geoscape?.suspend();close('menuDialog');$('shell').hidden=true;$('frontScreen').hidden=false;state=null;selected=filterRegion=null;
  showFrontTab('solo');try{const list=await api('/api/planets');planets=list.items;if(planets.some(p=>p.id===activePlanet&&p.campaignMode==='solo'))selectedPreset=activePlanet;renderFront()}catch(e){reportError(e)}
 }
 document.querySelectorAll('[data-front-tab]').forEach(b=>b.addEventListener('click',()=>showFrontTab(b.dataset.frontTab)));

@@ -133,3 +133,8 @@ LLM。请参考三个包的可运行规则与 `docs/PROTOCOL.md`，不要将任�
 事件绑定既有 `news.publish` 的消息键，文本属于本包 locales；
 规则和真实效果仍由 rules.json 决定。参见 CAMPAIGN_EVENTS.md。
 三个现有包增加 events.json；包发布版本升为 1.1.0，原世界版本不变。
+
+
+## v0.0.12 可选扩展
+
+`manifest.files.news` 指向可选的 `news.json`，绑定本包实际规则发布的消息键。标题、导语、作者、正文为本包语言键。见 NEWS_READER.md。三个包发布版本为1.2.0，世界规则与地图/存档版本不变。

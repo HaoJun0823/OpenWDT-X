@@ -1,0 +1,62 @@
+[
+  {
+    "id": "opening",
+    "messageKey": "scenario.signal-relay.initial-fronts.15.news",
+    "category": "headquarters",
+    "titleKey": "scenario.signal-relay.article.opening.title",
+    "summaryKey": "scenario.signal-relay.article.opening.summary",
+    "authorKey": "scenario.signal-relay.article.opening.author",
+    "paragraphKeys": [
+      "scenario.signal-relay.article.opening.p1",
+      "scenario.signal-relay.article.opening.p2"
+    ]
+  },
+  {
+    "id": "core-transfer",
+    "messageKey": "scenario.signal-relay.capture-east.0.news",
+    "category": "frontline",
+    "titleKey": "scenario.signal-relay.article.core-transfer.title",
+    "summaryKey": "scenario.signal-relay.article.core-transfer.summary",
+    "authorKey": "scenario.signal-relay.article.core-transfer.author",
+    "paragraphKeys": [
+      "scenario.signal-relay.article.core-transfer.p1",
+      "scenario.signal-relay.article.core-transfer.p2"
+    ]
+  },
+  {
+    "id": "reserve",
+    "messageKey": "scenario.signal-relay.activate-reserve.5.news",
+    "category": "frontline",
+    "titleKey": "scenario.signal-relay.article.reserve.title",
+    "summaryKey": "scenario.signal-relay.article.reserve.summary",
+    "authorKey": "scenario.signal-relay.article.reserve.author",
+    "paragraphKeys": [
+      "scenario.signal-relay.article.reserve.p1",
+      "scenario.signal-relay.article.reserve.p2"
+    ]
+  },
+  {
+    "id": "crisis",
+    "messageKey": "scenario.signal-relay.relay-crisis.news",
+    "category": "correspondence",
+    "titleKey": "scenario.signal-relay.article.crisis.title",
+    "summaryKey": "scenario.signal-relay.article.crisis.summary",
+    "authorKey": "scenario.signal-relay.article.crisis.author",
+    "paragraphKeys": [
+      "scenario.signal-relay.article.crisis.p1",
+      "scenario.signal-relay.article.crisis.p2"
+    ]
+  },
+  {
+    "id": "conclusion",
+    "messageKey": "scenario.signal-relay.campaign-end.0.news",
+    "category": "headquarters",
+    "titleKey": "scenario.signal-relay.article.conclusion.title",
+    "summaryKey": "scenario.signal-relay.article.conclusion.summary",
+    "authorKey": "scenario.signal-relay.article.conclusion.author",
+    "paragraphKeys": [
+      "scenario.signal-relay.article.conclusion.p1",
+      "scenario.signal-relay.article.conclusion.p2"
+    ]
+  }
+]

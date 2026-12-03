@@ -156,3 +156,8 @@ messages. Dashboard adds `eventNotices`, projected from the committed
 event journal with optional presentation faction filtering. Acknowledgement
 is browser-local and never applies a world command. No battle protocol
 changes. See CAMPAIGN_EVENTS.md and BACKLOG.md.
+
+
+## v0.0.12 additions
+
+Optional package news.json binds long-form localized articles to existing news.publish message keys. GET /api/news requires the current campaignId and accepts before, limit, category, cycle; returns campaignId/items/next. Ordinary committed broadcasts remain readable. Dashboard missions add a read-only briefing object with objectives, reward, siteRewardBonus and contribution. No battle protocol change. See NEWS_READER.md and BATTLE_BRIEFING.md.

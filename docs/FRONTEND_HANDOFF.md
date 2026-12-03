@@ -56,3 +56,8 @@
 `GET /api/scenarios` 增加 mods 与 eventNoticeCount；
 `GET /api/dashboard` 增加 eventNotices（只读）。
 不改变 /api/battles、VERA20K 调用、模拟结果或核心规则引擎。
+
+
+## v0.0.12
+
+`GET /api/news` 提供只读新闻分页。dashboard 的任务增加 briefing 字段（真实模板与当前节点加成）。Web 根据既有 settlement 展示回执，实际启动、结果协议、核心结算不变。后续战术配置仍待双方约定。

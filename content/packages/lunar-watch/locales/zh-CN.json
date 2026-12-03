@@ -42,5 +42,14 @@
   "scenario.lunar-watch.event.reserve-activation.acknowledge": "返回指挥中心",
   "scenario.lunar-watch.event.campaign-conclusion.title": "最后的战报",
   "scenario.lunar-watch.event.campaign-conclusion.body": "本剧本所有战线已经结算，指挥网络已归档本次战役。请查看最终战报：战役结束并不意味着所属阵营赢得了每一条战线。",
-  "scenario.lunar-watch.event.campaign-conclusion.acknowledge": "确认战报"
+  "scenario.lunar-watch.event.campaign-conclusion.acknowledge": "确认战报",
+  "scenario.lunar-watch.article.opening.title": "来自月面的通讯",
+  "scenario.lunar-watch.article.opening.summary": "月面前哨网络进入新的作战周期。",
+  "scenario.lunar-watch.article.opening.author": "战地通讯编辑部",
+  "scenario.lunar-watch.article.opening.p1": "月面战役从三条初始战线开始。总部已批准月面行动，预备中继仍等待激活条件。",
+  "scenario.lunar-watch.article.opening.p2": "每一份新通讯都属于这场虚构战役。真实游戏结算记录另见战报档案。",
+  "scenario.lunar-watch.article.reserve.title": "预备中继",
+  "scenario.lunar-watch.article.reserve.summary": "新的月面行动已经获准。",
+  "scenario.lunar-watch.article.reserve.author": "战地通讯编辑部",
+  "scenario.lunar-watch.article.reserve.p1": "主战线已经结算。预备中继成为当前行动目标，行动中心已下达新指示。"
 }

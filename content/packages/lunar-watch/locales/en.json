@@ -42,5 +42,14 @@
   "scenario.lunar-watch.event.reserve-activation.acknowledge": "Return to command",
   "scenario.lunar-watch.event.campaign-conclusion.title": "The final dispatch",
   "scenario.lunar-watch.event.campaign-conclusion.body": "Every scripted front has been resolved. The command network has archived the campaign. Read the final record: resolution alone does not mean that your faction has won every front.",
-  "scenario.lunar-watch.event.campaign-conclusion.acknowledge": "Archive the dispatch"
+  "scenario.lunar-watch.event.campaign-conclusion.acknowledge": "Archive the dispatch",
+  "scenario.lunar-watch.article.opening.title": "A dispatch from the surface",
+  "scenario.lunar-watch.article.opening.summary": "The outpost network enters a new operational cycle.",
+  "scenario.lunar-watch.article.opening.author": "WDT Correspondence Desk",
+  "scenario.lunar-watch.article.opening.p1": "The lunar campaign begins with three active fronts. Headquarters has authorized surface operations while the reserve relay waits for its activation condition.",
+  "scenario.lunar-watch.article.opening.p2": "Every new report belongs to this fictional campaign. Its operational results are recorded separately in the battle archive.",
+  "scenario.lunar-watch.article.reserve.title": "The reserve relay",
+  "scenario.lunar-watch.article.reserve.summary": "A new lunar surface operation is authorized.",
+  "scenario.lunar-watch.article.reserve.author": "WDT Correspondence Desk",
+  "scenario.lunar-watch.article.reserve.p1": "The primary front is resolved. The reserve relay has become an active objective, and the operations center has issued new instructions."
 }

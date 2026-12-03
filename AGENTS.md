@@ -130,3 +130,10 @@
 - The long-form bottom news reader is explicitly a backlog item. Preserve
   existing ticker. Do not require LLM or fabricate world state from prose.
 - See CAMPAIGN_EVENTS.md and BACKLOG.md.
+
+
+## v0.0.12 superseding decisions
+
+- Long-form news is optional scenario content bound to committed rule broadcasts. Read-only news API, cursor pages, local read state. Never interpret article prose as world commands. No runtime LLM.
+- Strategic briefing and receipts must use actual template/settlement values. Preserve signed attacker progress, contribution multiplier, reward and tick distinctions. Do not invent tactical options.
+- Keep core, rules, map renderer and game adapters unchanged for frontend-only revisions. Real VERA20K compatibility remains the local integration owner's acceptance gate.

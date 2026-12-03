@@ -46,6 +46,22 @@ test('HTTP local runtime: shared missions, subprocess results, phase progression
   const settings=await json('/api/settings',{vera20kPath:dir});
   assert.equal(settings.pathStatus,'directory');assert.equal(settings.adapterStatus,'experimental');
   const dashboard=async player=>(await fetch(base+'/api/dashboard?player='+player)).json();
+  const opening=await dashboard('black-crab');
+  assert.ok(opening.missions.every(m=>Array.isArray(m.briefing.objectives)));
+  assert.ok(opening.missions.every(m=>m.briefing.reward.win===m.reward));
+  const newsURL=base+'/api/news?campaignId='+encodeURIComponent(opening.campaignId);
+  const recent=await (await fetch(newsURL+'&limit=1')).json();
+  assert.equal(recent.campaignId,opening.campaignId);
+  assert.equal(recent.items.length,1);
+  assert.ok(recent.next>0);
+  const older=await (await fetch(newsURL+'&before='+recent.next)).json();
+  assert.ok(older.items.every(n=>n.sequence<recent.next));
+  assert.equal((await fetch(newsURL+'&category=unknown')).status,400);
+  assert.equal((await fetch(base+'/api/news?campaignId=wrong')).status,409);
+  const article=await (await fetch(newsURL+'&category=headquarters')).json();
+  assert.equal(article.items.length,1);
+  assert.equal(article.items[0].article.id,'opening');
+
   for(const path of ['/','/style.css','/app.mjs','/i18n.mjs','/geoscape.mjs'])assert.equal((await fetch(base+path)).status,200);
   const m=await fetch(base+'/api/map');const atlas=await m.json();assert.equal(atlas.regions.length,4123);assert.equal(atlas.type,'geographic-planar');assert.equal(m.headers.get('cache-control'),'no-store');assert.equal(atlas.surface,undefined);
   const library=await (await fetch(base+'/api/scenarios')).json();

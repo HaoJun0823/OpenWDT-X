@@ -65,7 +65,7 @@ test('a new data-only scenario folder is discovered without editing a central ca
    const file=join(newDir,p),data=readFileSync(file,'utf8').replaceAll('signal-relay','test-relay');
    writeFileSync(file,data);
   };
-  for(const p of ['manifest.json','world.json','actors.json','rules.json','briefing.json','events.json','locales/en.json','locales/zh-CN.json'])change(p);
+  for(const p of ['manifest.json','world.json','actors.json','rules.json','briefing.json','events.json','news.json','locales/en.json','locales/zh-CN.json'])change(p);
   const fresh=loadScenarioPackages(temp);
   assert.equal(fresh.packages.length,4);assert.ok(fresh.worlds['test-relay-solo']);
   const manifest=JSON.parse(readFileSync(join(newDir,'manifest.json'),'utf8'));

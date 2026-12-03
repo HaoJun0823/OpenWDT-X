@@ -5,6 +5,7 @@ import {validateContent} from '../core/engine.mjs';
 import {validateCatalogs} from '../i18n/catalog.mjs';
 import {loadModCatalog,resolveModReferences} from './mod-catalog.mjs';
 import {validateEventNotices} from './event-notices.mjs';
+import {validateNewsArticles} from './news-articles.mjs';
 
 const ID=/^[a-z0-9][a-z0-9-]{0,63}$/;
 const LANGS=['en','zh-CN'];
@@ -85,6 +86,7 @@ export function loadScenarioPackages(contentRoot){
    const briefing=jsonInside(dir,m.files.briefing);
    const mods=resolveModReferences(m.modRefs??[],modCatalog);
    const eventNotices=validateEventNotices(m.files.events===undefined?[]:jsonInside(dir,m.files.events),scenario,local.en);
+   const newsArticles=validateNewsArticles(m.files.news===undefined?[]:jsonInside(dir,m.files.news),scenario,local.en);
    ensure(object(briefing)&&object(briefing.factionDescriptionKeys),'Invalid briefing');
    for(const key of [briefing.tagKey,briefing.summaryKey,briefing.backgroundKey,briefing.completionKey,...Object.values(briefing.factionDescriptionKeys)])
     ensure(typeof key==='string'&&Object.hasOwn(local.en,key),'Missing package briefing translation: '+key);
@@ -97,10 +99,10 @@ export function loadScenarioPackages(contentRoot){
     ensure(v.default===undefined||typeof v.default==='boolean','Invalid default preset flag');
     const variant={...scenario,campaignMode:v.mode,clock:{...scenario.clock,...(v.mode==='solo'?{}:{mode:'manual-window'})}};
     validateContent(map,variant);
-    worlds[v.id]={map,scenario:variant,packageId:m.id,packageVersion:m.packageVersion,eventNotices,mods};
+    worlds[v.id]={map,scenario:variant,packageId:m.id,packageVersion:m.packageVersion,eventNotices,mods,newsArticles};
     if(v.default)defaults.push(v.id);
    }
-   packages.push({...briefingFor(scenario,map,m,briefing),mods,eventNoticeCount:eventNotices.length});
+   packages.push({...briefingFor(scenario,map,m,briefing),mods,eventNoticeCount:eventNotices.length,newsArticleCount:newsArticles.length});
   }catch(e){throw Error(`Scenario package ${directory}: ${e.message}`,{cause:e})}
  }
  ensure(defaults.length===1,'Exactly one installed preset must be the default');

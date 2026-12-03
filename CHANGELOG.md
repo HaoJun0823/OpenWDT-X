@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.0.12 — War Correspondence
+
+- Bottom news drawer, nine bilingual rule-published articles, paginated journal projection and local reading state.
+- Strategic mission outcome preview, authoritative signed settlement receipts and history replay.
+- Preserve core engine, gameplay rules, map geometry/renderer and tactical adapters. 58 tests, 459 localized keys; Chromium UI acceptance.
+
 ## 0.0.11 — Strategic Dispatch
 
 - Shared external-game mod resource registry and scenario reference status; no activation.

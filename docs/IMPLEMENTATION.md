@@ -68,3 +68,8 @@ See SCENARIO_PACKAGES.md and FRONTEND_HANDOFF.md. Package discovery replaces the
 ## v0.0.11
 
 Shared mod resource descriptors and optional scenario event presentation. No actual mod loading, new battle mechanism, long-form reader, or event-choice effects. See CAMPAIGN_EVENTS.md and BACKLOG.md.
+
+
+## v0.0.12
+
+Bottom broadcast reader, rule-bound bilingual articles, paged committed news projection, strategic mission preview and authoritative settlement receipts. No new world rules, external adapter changes, or LLM. See NEWS_READER.md and BATTLE_BRIEFING.md.

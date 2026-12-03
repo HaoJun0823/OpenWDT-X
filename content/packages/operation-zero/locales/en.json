@@ -42,5 +42,15 @@
   "scenario.operation-zero.event.reserve-activation.acknowledge": "Return to command",
   "scenario.operation-zero.event.campaign-conclusion.title": "The final dispatch",
   "scenario.operation-zero.event.campaign-conclusion.body": "Every scripted front has been resolved. The command network has archived the campaign. Read the final record: resolution alone does not mean that your faction has won every front.",
-  "scenario.operation-zero.event.campaign-conclusion.acknowledge": "Archive the dispatch"
+  "scenario.operation-zero.event.campaign-conclusion.acknowledge": "Archive the dispatch",
+  "scenario.operation-zero.article.opening.title": "A world on alert",
+  "scenario.operation-zero.article.opening.summary": "Three fronts open under the global command network.",
+  "scenario.operation-zero.article.opening.author": "WDT Correspondence Desk",
+  "scenario.operation-zero.article.opening.p1": "Headquarters has authorized the initial operations. The Western Shield, Eastern Core and Southern Watch are separate fronts, each with its own objectives.",
+  "scenario.operation-zero.article.opening.p2": "The reserve operation will be released after the primary front is resolved. The strategic map and issued orders remain the authoritative source of the current situation.",
+  "scenario.operation-zero.article.reserve.title": "A new front opens",
+  "scenario.operation-zero.article.reserve.summary": "The reserve operation has been activated.",
+  "scenario.operation-zero.article.reserve.author": "WDT Correspondence Desk",
+  "scenario.operation-zero.article.reserve.p1": "With the primary front resolved, the command network has authorized an operation at the reserve relay. Its outcome remains undecided.",
+  "scenario.operation-zero.article.reserve.p2": "Commanders can inspect the newly issued mission and defense order before committing their forces."
 }

@@ -1,0 +1,25 @@
+[
+  {
+    "id": "opening",
+    "messageKey": "scenario.lunar-watch.initial-fronts.15.news",
+    "category": "correspondence",
+    "titleKey": "scenario.lunar-watch.article.opening.title",
+    "summaryKey": "scenario.lunar-watch.article.opening.summary",
+    "authorKey": "scenario.lunar-watch.article.opening.author",
+    "paragraphKeys": [
+      "scenario.lunar-watch.article.opening.p1",
+      "scenario.lunar-watch.article.opening.p2"
+    ]
+  },
+  {
+    "id": "reserve",
+    "messageKey": "scenario.lunar-watch.activate-reserve.5.news",
+    "category": "frontline",
+    "titleKey": "scenario.lunar-watch.article.reserve.title",
+    "summaryKey": "scenario.lunar-watch.article.reserve.summary",
+    "authorKey": "scenario.lunar-watch.article.reserve.author",
+    "paragraphKeys": [
+      "scenario.lunar-watch.article.reserve.p1"
+    ]
+  }
+]

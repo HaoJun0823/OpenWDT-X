@@ -1,0 +1,26 @@
+[
+  {
+    "id": "opening",
+    "messageKey": "scenario.operation-zero.initial-fronts.15.news",
+    "category": "headquarters",
+    "titleKey": "scenario.operation-zero.article.opening.title",
+    "summaryKey": "scenario.operation-zero.article.opening.summary",
+    "authorKey": "scenario.operation-zero.article.opening.author",
+    "paragraphKeys": [
+      "scenario.operation-zero.article.opening.p1",
+      "scenario.operation-zero.article.opening.p2"
+    ]
+  },
+  {
+    "id": "reserve",
+    "messageKey": "scenario.operation-zero.activate-reserve.5.news",
+    "category": "frontline",
+    "titleKey": "scenario.operation-zero.article.reserve.title",
+    "summaryKey": "scenario.operation-zero.article.reserve.summary",
+    "authorKey": "scenario.operation-zero.article.reserve.author",
+    "paragraphKeys": [
+      "scenario.operation-zero.article.reserve.p1",
+      "scenario.operation-zero.article.reserve.p2"
+    ]
+  }
+]

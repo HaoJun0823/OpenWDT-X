@@ -42,5 +42,15 @@
   "scenario.operation-zero.event.reserve-activation.acknowledge": "返回指挥中心",
   "scenario.operation-zero.event.campaign-conclusion.title": "最后的战报",
   "scenario.operation-zero.event.campaign-conclusion.body": "本剧本所有战线已经结算，指挥网络已归档本次战役。请查看最终战报：战役结束并不意味着所属阵营赢得了每一条战线。",
-  "scenario.operation-zero.event.campaign-conclusion.acknowledge": "确认战报"
+  "scenario.operation-zero.event.campaign-conclusion.acknowledge": "确认战报",
+  "scenario.operation-zero.article.opening.title": "进入战备的世界",
+  "scenario.operation-zero.article.opening.summary": "全球指挥网络开启三条初始战线。",
+  "scenario.operation-zero.article.opening.author": "战地通讯编辑部",
+  "scenario.operation-zero.article.opening.p1": "总部已经批准初始行动。西部屏障、东部核心与南部警戒是独立战线，各有自己的作战目标。",
+  "scenario.operation-zero.article.opening.p2": "主战线结算后，预备行动将开启。战略沙盘与已发布命令是当前局势的依据。",
+  "scenario.operation-zero.article.reserve.title": "新的战线",
+  "scenario.operation-zero.article.reserve.summary": "预备行动已经激活。",
+  "scenario.operation-zero.article.reserve.author": "战地通讯编辑部",
+  "scenario.operation-zero.article.reserve.p1": "随着主战线结算，指挥网络已授权预备中继作战。该行动结果仍未确定。",
+  "scenario.operation-zero.article.reserve.p2": "指挥官可在投入兵力之前查看新发布的任务和防御命令。"
 }
