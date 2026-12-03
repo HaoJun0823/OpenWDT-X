@@ -63,3 +63,8 @@ See ROADMAP.md and VERA20K_ADAPTER.md for anonymous war-zone presentation and ex
 ## v0.0.10 superseding content architecture
 
 See SCENARIO_PACKAGES.md and FRONTEND_HANDOFF.md. Package discovery replaces the central runtime catalog; package-owned nodes overlay shared geometry. Web library/briefings and the short two-phase exercise are implemented. VERA20K adapter/core settlement code is unchanged.
+
+
+## v0.0.11
+
+Shared mod resource descriptors and optional scenario event presentation. No actual mod loading, new battle mechanism, long-form reader, or event-choice effects. See CAMPAIGN_EVENTS.md and BACKLOG.md.

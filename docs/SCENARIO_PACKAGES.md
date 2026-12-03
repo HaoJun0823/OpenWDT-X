@@ -120,3 +120,16 @@ LLM。请参考三个包的可运行规则与 `docs/PROTOCOL.md`，不要将任�
 
 原 `content/scenarios/` 与 `content/campaigns.json` 保留为历史
 生成器/回归测试参考，不是 v0.0.10 运行时剧本入口。
+
+
+## v0.0.11 可选扩展
+
+`manifest.modRefs` 为外部游戏资源版本引用数组；共享资源目录是
+`content/mods/<backend-id>/<mod-id>/`，参见 `content/mods/README.md`。
+引用缺失、版本不一致或资源缺失会在简报展示，不阻塞模拟演练。
+这不是 Mod 启动能力，当前包没有绑定实际 Mod。
+
+`manifest.files.events` 可指向本包事件表现定义数组（JSON）。
+事件绑定既有 `news.publish` 的消息键，文本属于本包 locales；
+规则和真实效果仍由 rules.json 决定。参见 CAMPAIGN_EVENTS.md。
+三个现有包增加 events.json；包发布版本升为 1.1.0，原世界版本不变。

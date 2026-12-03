@@ -1,0 +1,18 @@
+[
+  {
+    "id": "reserve-activation",
+    "messageKey": "scenario.operation-zero.activate-reserve.5.news",
+    "kind": "turning-point",
+    "titleKey": "scenario.operation-zero.event.reserve-activation.title",
+    "bodyKey": "scenario.operation-zero.event.reserve-activation.body",
+    "acknowledgeKey": "scenario.operation-zero.event.reserve-activation.acknowledge"
+  },
+  {
+    "id": "campaign-conclusion",
+    "messageKey": "scenario.operation-zero.campaign-end.0.news",
+    "kind": "conclusion",
+    "titleKey": "scenario.operation-zero.event.campaign-conclusion.title",
+    "bodyKey": "scenario.operation-zero.event.campaign-conclusion.body",
+    "acknowledgeKey": "scenario.operation-zero.event.campaign-conclusion.acknowledge"
+  }
+]

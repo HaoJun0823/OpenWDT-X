@@ -3,6 +3,8 @@ import {readFileSync,readdirSync,realpathSync,statSync} from 'node:fs';
 import {resolve,sep} from 'node:path';
 import {validateContent} from '../core/engine.mjs';
 import {validateCatalogs} from '../i18n/catalog.mjs';
+import {loadModCatalog,resolveModReferences} from './mod-catalog.mjs';
+import {validateEventNotices} from './event-notices.mjs';
 
 const ID=/^[a-z0-9][a-z0-9-]{0,63}$/;
 const LANGS=['en','zh-CN'];
@@ -52,7 +54,7 @@ export function loadScenarioPackages(contentRoot){
  const root=resolve(contentRoot),packagesRoot=resolve(root,'packages'),themes=jsonInside(root,'themes/themes.json');
  const catalogs=Object.fromEntries(LANGS.map(l=>[l,jsonInside(root,`locales/${l}.json`)]));
  validateCatalogs(catalogs);
- const sharedMaps=new Map(),worlds=Object.create(null),packages=[],defaults=[];
+ const sharedMaps=new Map(),worlds=Object.create(null),packages=[],defaults=[],modCatalog=loadModCatalog(root);
  const directories=readdirSync(packagesRoot,{withFileTypes:true}).filter(e=>e.isDirectory()&&!e.name.startsWith('.')).map(e=>e.name).sort();
  ensure(directories.length>0,'No installed scenario packages');
  for(const directory of directories){
@@ -81,6 +83,8 @@ export function loadScenarioPackages(contentRoot){
    const map={...sharedMaps.get(m.map),sites:nodes.sites};
    const scenario={...world,factions:actors.factions,players:actors.players,templates:jsonInside(dir,m.files.missions),rules:jsonInside(dir,m.files.rules),siteBonuses:nodes.bonuses};
    const briefing=jsonInside(dir,m.files.briefing);
+   const mods=resolveModReferences(m.modRefs??[],modCatalog);
+   const eventNotices=validateEventNotices(m.files.events===undefined?[]:jsonInside(dir,m.files.events),scenario,local.en);
    ensure(object(briefing)&&object(briefing.factionDescriptionKeys),'Invalid briefing');
    for(const key of [briefing.tagKey,briefing.summaryKey,briefing.backgroundKey,briefing.completionKey,...Object.values(briefing.factionDescriptionKeys)])
     ensure(typeof key==='string'&&Object.hasOwn(local.en,key),'Missing package briefing translation: '+key);
@@ -93,10 +97,10 @@ export function loadScenarioPackages(contentRoot){
     ensure(v.default===undefined||typeof v.default==='boolean','Invalid default preset flag');
     const variant={...scenario,campaignMode:v.mode,clock:{...scenario.clock,...(v.mode==='solo'?{}:{mode:'manual-window'})}};
     validateContent(map,variant);
-    worlds[v.id]={map,scenario:variant,packageId:m.id,packageVersion:m.packageVersion};
+    worlds[v.id]={map,scenario:variant,packageId:m.id,packageVersion:m.packageVersion,eventNotices,mods};
     if(v.default)defaults.push(v.id);
    }
-   packages.push(briefingFor(scenario,map,m,briefing));
+   packages.push({...briefingFor(scenario,map,m,briefing),mods,eventNoticeCount:eventNotices.length});
   }catch(e){throw Error(`Scenario package ${directory}: ${e.message}`,{cause:e})}
  }
  ensure(defaults.length===1,'Exactly one installed preset must be the default');

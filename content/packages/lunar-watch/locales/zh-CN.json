@@ -36,5 +36,11 @@
   "scenario.lunar-watch.briefing.background": "虚构月面前哨网络分裂为两个相互竞争的指挥联盟。稳定月面战线，保卫预备中继。本剧本当前使用模拟战斗，不包含 RA2/YR 月面资源。",
   "scenario.lunar-watch.briefing.completion": "结算三条初始月面战线与随后开启的预备战线。月面同样使用行动驱动的战役规则。",
   "scenario.lunar-watch.briefing.faction.aegis": "维持月面前哨网络运行。",
-  "scenario.lunar-watch.briefing.faction.vanguard": "争夺月面节点控制权的对手联盟。"
+  "scenario.lunar-watch.briefing.faction.vanguard": "争夺月面节点控制权的对手联盟。",
+  "scenario.lunar-watch.event.reserve-activation.title": "月面回响",
+  "scenario.lunar-watch.event.reserve-activation.body": "月面主战线已经结算，预备中继进入交战状态。新的作战命令已在行动中心发布。",
+  "scenario.lunar-watch.event.reserve-activation.acknowledge": "返回指挥中心",
+  "scenario.lunar-watch.event.campaign-conclusion.title": "最后的战报",
+  "scenario.lunar-watch.event.campaign-conclusion.body": "本剧本所有战线已经结算，指挥网络已归档本次战役。请查看最终战报：战役结束并不意味着所属阵营赢得了每一条战线。",
+  "scenario.lunar-watch.event.campaign-conclusion.acknowledge": "确认战报"
 }

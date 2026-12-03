@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>OpenWDT-X — Strategic Command</title>
-<link rel="stylesheet" href="/style.css?v=010">
+<link rel="stylesheet" href="/style.css?v=011">
 </head>
 <body>
 <main id="frontScreen" class="front-screen" aria-label="Main menu">
   <div class="front-grid" aria-hidden="true"></div>
-  <header class="front-header"><div class="brand"><span class="signal"></span> OPENWDT-X</div><span class="micro dim">V 0.0.10 / COMMAND NETWORK</span><select id="frontLanguage" aria-label="Language"><option value="en">English</option><option value="zh">简体中文</option></select></header>
+  <header class="front-header"><div class="brand"><span class="signal"></span> OPENWDT-X</div><span class="micro dim">V 0.0.11 / COMMAND NETWORK</span><select id="frontLanguage" aria-label="Language"><option value="en">English</option><option value="zh">简体中文</option></select></header>
   <div class="front-layout">
     <aside class="front-nav">
       <div class="front-kicker micro accent">WORLD DOMINATION TOUR / X</div>
@@ -60,7 +60,7 @@
 <div id="shell" hidden>
   <div class="ambient" aria-hidden="true"></div>
   <section class="panel player" aria-label="Player">
-    <div class="panel-top"><span class="brand"><span class="signal"></span> OPENWDT-X</span><span class="micro">V 0.0.10</span></div>
+    <div class="panel-top"><span class="brand"><span class="signal"></span> OPENWDT-X</span><span class="micro">V 0.0.11</span></div>
     <div class="profile">
       <svg viewBox="0 0 48 48" class="emblem" aria-hidden="true"><path d="M24 3 43 14v20L24 45 5 34V14Z M15 20l-5-7-3 8 7 6m19-7 5-7 3 8-7 6M15 24q9-9 18 0v7H15zM15 31l-5 5m11-5v7m6-7v7m6-7 5 5" fill="none" stroke="currentColor" stroke-width="1.35"/></svg>
       <div><strong id="callsign">CONNECTING</strong><small id="faction">—</small></div>
@@ -135,11 +135,43 @@
     <label class="form-label" for="languageSelect" data-t="language">LANGUAGE</label><select id="languageSelect"><option value="en">English</option><option value="zh">简体中文</option></select>
     <div class="form-label" data-t="clockControl">WORLD CLOCK · LOCAL OWNER</div>
     <div class="button-row"><button id="pauseButton" data-t="pause">PAUSE</button><button id="resumeButton" data-t="resume">RESUME</button><button id="advanceButton" data-t="advance">+ 1 TICK</button></div>
+    <button id="eventArchiveButton" data-t="eventArchive">CAMPAIGN EVENTS</button>
     <button id="campaignBriefingButton" data-t="campaignBriefing">CAMPAIGN BRIEFING</button><button id="refreshButton" data-t="refresh">REFRESH WORLD</button>
     <button id="consoleButton" data-t="console">WORLD COMMAND CONSOLE</button>
     <button id="returnFront" data-t="returnMain">RETURN TO MAIN MENU</button>
     <p class="tiny dim" data-t="demoNote">Local prototype. Simulated battles only. No LLM, no public authentication, no real-game integration yet.</p>
   </div>
+</dialog>
+<dialog id="campaignEventDialog" class="modal campaign-event-modal" aria-labelledby="eventTitle">
+  <div class="modal-head"><span class="eyebrow" data-t="campaignEvent">CAMPAIGN EVENT</span><span id="eventSequence" class="micro mono">—</span></div>
+  <div class="event-art" aria-hidden="true">
+    <svg viewBox="0 0 640 146" preserveAspectRatio="xMidYMid slice">
+      <defs><pattern id="eventGrid" width="32" height="32" patternUnits="userSpaceOnUse"><path d="M32 0H0V32" fill="none" stroke="currentColor" stroke-width=".5" opacity=".2"/></pattern></defs>
+      <rect width="640" height="146" fill="url(#eventGrid)"/>
+      <g transform="translate(320 73)" fill="none" stroke="currentColor">
+        <circle r="61" opacity=".2"/><circle r="44" opacity=".6" stroke-dasharray="2 5"/><circle r="30" opacity=".8"/>
+        <path d="M-110 0H-45M45 0H110M0-70V-48M0 48V70M-26 0H-15L-6-17L8 19L17 0H26" stroke-width="1.5"/>
+        <path d="M-4-60H4M-4 60H4M-60-4V4M60-4V4M-14-14L14 14M14-14L-14 14" opacity=".25"/>
+      </g>
+      <g fill="none" stroke="currentColor" opacity=".65" stroke-width=".8">
+        <path d="M25 34H118L158 74H209M431 74H480L519 114H615M44 22H91M551 126H600"/>
+        <circle cx="25" cy="34" r="3"/><circle cx="615" cy="114" r="3"/>
+        <path d="M20 132V116M20 132H44M620 14H596M620 14V30"/>
+      </g>
+    </svg>
+    <span id="eventKind" class="event-kind"></span><span class="event-art-code">WDT / SIGNAL INTELLIGENCE</span>
+  </div>
+  <div class="modal-body event-body">
+    <div id="eventMeta" class="tiny dim"></div>
+    <h2 id="eventTitle"></h2>
+    <p id="eventText"></p>
+    <div id="eventRegion" class="event-region tiny" hidden></div>
+    <div class="event-actions"><span id="eventQueueCount" class="tiny dim"></span><button id="eventAcknowledge" class="primary-action"></button></div>
+  </div>
+</dialog>
+<dialog id="eventArchiveDialog" class="modal wide">
+  <div class="modal-head"><span class="eyebrow" data-t="eventArchive">CAMPAIGN EVENTS</span><button class="plain close" data-close="eventArchiveDialog" aria-label="Close">×</button></div>
+  <div id="eventArchiveList" class="modal-body"></div>
 </dialog>
 <dialog id="campaignBriefingDialog" class="modal wide">
   <div class="modal-head"><span class="eyebrow" data-t="campaignBriefing">CAMPAIGN BRIEFING</span><button class="plain close" data-close="campaignBriefingDialog" aria-label="Close">×</button></div>
@@ -180,6 +212,6 @@
     <button id="executeCommand" data-t="execute">EXECUTE COMMAND</button><pre id="commandOutput"></pre>
   </div>
 </dialog>
-<script type="module" src="/app.mjs?v=010"></script>
+<script type="module" src="/app.mjs?v=011"></script>
 </body>
 </html>

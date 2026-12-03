@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "id": "operation-zero",
-  "packageVersion": "1.0.0",
+  "packageVersion": "1.1.0",
   "map": "maps/earth/planet.json",
   "themeId": "command-default",
   "sortOrder": 10,
@@ -28,6 +28,8 @@
     "locales": {
       "en": "locales/en.json",
       "zh-CN": "locales/zh-CN.json"
-    }
-  }
+    },
+    "events": "events.json"
+  },
+  "modRefs": []
 }

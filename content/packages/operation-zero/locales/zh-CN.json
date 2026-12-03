@@ -36,5 +36,11 @@
   "scenario.operation-zero.briefing.background": "两支虚构指挥联盟正在争夺全球战略设施。作为守望者的指挥官，你可以选择增援防线或打击敌方核心。战争由完成的作战行动推动，而不是由复杂的战略军团 AI 推演。",
   "scenario.operation-zero.briefing.completion": "解决全部四条战线。主战线结算后，预备战线激活。战役结束不等于所属阵营必然胜利。",
   "scenario.operation-zero.briefing.faction.aegis": "防御型指挥网络，守住当前防线并夺回战略节点。",
-  "scenario.operation-zero.briefing.faction.vanguard": "争夺同一战略网络的对手联盟。"
+  "scenario.operation-zero.briefing.faction.vanguard": "争夺同一战略网络的对手联盟。",
+  "scenario.operation-zero.event.reserve-activation.title": "预备战线",
+  "scenario.operation-zero.event.reserve-activation.body": "主战线已经结算。总部已批准开启预备行动。请确认新的战区态势与命令，再决定下一次作战。",
+  "scenario.operation-zero.event.reserve-activation.acknowledge": "返回指挥中心",
+  "scenario.operation-zero.event.campaign-conclusion.title": "最后的战报",
+  "scenario.operation-zero.event.campaign-conclusion.body": "本剧本所有战线已经结算，指挥网络已归档本次战役。请查看最终战报：战役结束并不意味着所属阵营赢得了每一条战线。",
+  "scenario.operation-zero.event.campaign-conclusion.acknowledge": "确认战报"
 }

@@ -1,0 +1,18 @@
+[
+  {
+    "id": "reserve-activation",
+    "messageKey": "scenario.lunar-watch.activate-reserve.5.news",
+    "kind": "turning-point",
+    "titleKey": "scenario.lunar-watch.event.reserve-activation.title",
+    "bodyKey": "scenario.lunar-watch.event.reserve-activation.body",
+    "acknowledgeKey": "scenario.lunar-watch.event.reserve-activation.acknowledge"
+  },
+  {
+    "id": "campaign-conclusion",
+    "messageKey": "scenario.lunar-watch.campaign-end.0.news",
+    "kind": "conclusion",
+    "titleKey": "scenario.lunar-watch.event.campaign-conclusion.title",
+    "bodyKey": "scenario.lunar-watch.event.campaign-conclusion.body",
+    "acknowledgeKey": "scenario.lunar-watch.event.campaign-conclusion.acknowledge"
+  }
+]

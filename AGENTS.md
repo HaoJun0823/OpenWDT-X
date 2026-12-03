@@ -116,3 +116,17 @@
 - Do not imply support for arbitrary custom maps/assets or public online
   mode until their contracts are implemented.
 - See docs/SCENARIO_PACKAGES.md and docs/FRONTEND_HANDOFF.md.
+
+
+## v0.0.11 superseding decisions
+
+- Keep shared external-game mods under content/mods, separate from scenario
+  packages. Manifest references describe resource/version; no raw command
+  strings, no implicit mod activation. Actual tactical integration belongs
+  to the local adapter owner. Do not bundle unlicensed payloads.
+- Rules issue authoritative events and effects. Optional events.json maps
+  committed news events to UI-only notices, localized and replayable.
+  Acknowledging a popup is not a gameplay command.
+- The long-form bottom news reader is explicitly a backlog item. Preserve
+  existing ticker. Do not require LLM or fabricate world state from prose.
+- See CAMPAIGN_EVENTS.md and BACKLOG.md.

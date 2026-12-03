@@ -1,0 +1,34 @@
+[
+  {
+    "id": "opening",
+    "messageKey": "scenario.signal-relay.initial-fronts.15.news",
+    "kind": "dispatch",
+    "titleKey": "scenario.signal-relay.event.opening.title",
+    "bodyKey": "scenario.signal-relay.event.opening.body",
+    "acknowledgeKey": "scenario.signal-relay.event.opening.acknowledge"
+  },
+  {
+    "id": "reserve-activation",
+    "messageKey": "scenario.signal-relay.activate-reserve.5.news",
+    "kind": "turning-point",
+    "titleKey": "scenario.signal-relay.event.reserve-activation.title",
+    "bodyKey": "scenario.signal-relay.event.reserve-activation.body",
+    "acknowledgeKey": "scenario.signal-relay.event.reserve-activation.acknowledge"
+  },
+  {
+    "id": "relay-crisis",
+    "messageKey": "scenario.signal-relay.relay-crisis.news",
+    "kind": "crisis",
+    "titleKey": "scenario.signal-relay.event.relay-crisis.title",
+    "bodyKey": "scenario.signal-relay.event.relay-crisis.body",
+    "acknowledgeKey": "scenario.signal-relay.event.relay-crisis.acknowledge"
+  },
+  {
+    "id": "campaign-conclusion",
+    "messageKey": "scenario.signal-relay.campaign-end.0.news",
+    "kind": "conclusion",
+    "titleKey": "scenario.signal-relay.event.campaign-conclusion.title",
+    "bodyKey": "scenario.signal-relay.event.campaign-conclusion.body",
+    "acknowledgeKey": "scenario.signal-relay.event.campaign-conclusion.acknowledge"
+  }
+]

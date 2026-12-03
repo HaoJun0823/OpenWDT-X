@@ -1,5 +1,5 @@
-import {Geoscape} from './geoscape.mjs?v=010';
-import {translate,localizedRecord} from './i18n.mjs?v=010';
+import {Geoscape} from './geoscape.mjs?v=011';
+import {translate,localizedRecord} from './i18n.mjs?v=011';
 const $=id=>document.getElementById(id);
 const NS='http://www.w3.org/2000/svg';
 let dict={en:{},zh:{}};
@@ -10,6 +10,7 @@ let geoscape=null,planets=[],scenarioPackages=[],activePlanet=null,selectedCoop=
 const defs=new Map(),displayMaps=new Map();
 let selectorMap=null,selectorLang=null,sectorOptions=[],archiveSelectorMap=null,archiveSelectorLang=null,lastMapStatus=null;
 let viewEpoch=0;
+let eventReadKey='',eventRead=new Set(),displayedEvent=null,replayingEvent=false,eventPumpQueued=false;
 let frontTab='solo',selectedPreset=null,localSettings=null,ready=false,entering=false,settingsBusy=false,probeReport=null;
 const catalogs=()=>({en:dict.en,'zh-CN':dict.zh});
 const locale=()=>lang==='zh'?'zh-CN':'en';
@@ -42,12 +43,65 @@ function fillSelect(id,options,value){
 function button(text,handler,cls=''){const b=el('button',cls,text);b.type='button';b.addEventListener('click',handler);return b}
 function show(id){const d=$(id);if(!d.open)d.showModal()}
 function close(id){if($(id).open)$(id).close()}
+function syncEventReads(){
+ const key=state?`owdt-events-read:${state.campaignId}:${state.player.id}`:'';
+ if(key===eventReadKey)return;
+ eventReadKey=key;eventRead=new Set();
+ if(key)try{const saved=JSON.parse(localStorage.getItem(key)??'[]');if(Array.isArray(saved))eventRead=new Set(saved.filter(x=>typeof x==='string'))}catch{}
+}
+function eventItems(){return state?.eventNotices??[]}
+function unreadEvents(){syncEventReads();return eventItems().filter(e=>!eventRead.has(e.id))}
+function queueEventPump(){
+ if(eventPumpQueued)return;eventPumpQueued=true;
+ queueMicrotask(()=>{
+  eventPumpQueued=false;
+  if(!state||entering||busy||$('shell').hidden||document.querySelector('dialog[open]'))return;
+  const item=unreadEvents()[0];if(item)openCampaignEvent(item);
+ });
+}
+function renderCampaignEvent(){
+ const item=displayedEvent;if(!item)return;
+ const dialog=$('campaignEventDialog');
+ dialog.dataset.kind=item.kind;
+ setText('eventSequence',item.id);
+ setText('eventKind',t('eventKind.'+item.kind));
+ setText('eventMeta',`${loc(state?.scenario)} · ${t('warCycle')} ${String(item.tick).padStart(3,'0')}`);
+ setText('eventTitle',t(item.titleKey,item.params));
+ setText('eventText',t(item.bodyKey,item.params));
+ const region=$('eventRegion');region.hidden=!item.regionId;
+ if(item.regionId)region.textContent=`${t('eventRelatedZone')}: ${regionName(item.regionId)}`;
+ setText('eventQueueCount',replayingEvent?t('eventFromArchive'):t('eventUnreadCount',{count:unreadEvents().length}));
+ setText('eventAcknowledge',replayingEvent?t('eventBackToArchive'):t(item.acknowledgeKey,item.params));
+}
+function openCampaignEvent(item,replay=false){
+ if(!state)return;
+ displayedEvent=item;replayingEvent=replay;renderCampaignEvent();show('campaignEventDialog');
+}
+function acknowledgeCampaignEvent(){
+ const item=displayedEvent,replay=replayingEvent;if(!item)return;
+ if(!replay){
+  syncEventReads();eventRead.add(item.id);
+  try{localStorage.setItem(eventReadKey,JSON.stringify([...eventRead]))}catch{}
+ }
+ displayedEvent=null;replayingEvent=false;close('campaignEventDialog');
+ if(replay){renderEventArchive();show('eventArchiveDialog')}else queueEventPump();
+}
+function renderEventArchive(){
+ syncEventReads();const list=$('eventArchiveList');list.replaceChildren();
+ for(const item of [...eventItems()].reverse()){
+  const b=el('button','event-archive-row');b.type='button';
+  const info=el('div','');info.append(el('strong','',t(item.titleKey,item.params)),el('small','dim',`${t('eventKind.'+item.kind)} · ${t('warCycle')} ${item.tick}${item.regionId?' · '+regionName(item.regionId):''}`));
+  b.append(info,el('span','micro accent',eventRead.has(item.id)?t('eventRead'):t('eventUnread')));
+  b.addEventListener('click',()=>{close('eventArchiveDialog');openCampaignEvent(item,true)});list.append(b);
+ }
+ if(!list.children.length)list.append(el('p','dim',t('noCampaignEvents')));
+}
 function applyLang(){
  document.documentElement.lang=lang==='zh'?'zh-CN':'en';
  document.querySelectorAll('[data-t]').forEach(e=>e.textContent=t(e.dataset.t));
  $('languageSelect').value=lang;$('frontLanguage').value=lang;$('hudToggle').textContent=t($('shell').classList.contains('atlas-only')?'showHud':'hideHud');
  $('tickerPause').title=t(newsPaused?'newsResume':'newsPause');
- if(state){render();if($('campaignBriefingDialog').open)packageBriefing($('campaignBriefingBody'),planets.find(p=>p.id===activePlanet),{live:true})}if(lastMapStatus)renderMapStatus(lastMapStatus);if(ready)renderFront();
+ if(state){render();if($('campaignEventDialog').open)renderCampaignEvent();if($('eventArchiveDialog').open)renderEventArchive();if($('campaignBriefingDialog').open)packageBriefing($('campaignBriefingBody'),planets.find(p=>p.id===activePlanet),{live:true})}if(lastMapStatus)renderMapStatus(lastMapStatus);if(ready)renderFront();
 }
 function applyTheme(){
  const theme=themes.find(x=>x.id===themeId)??themes[0];if(!theme)return;
@@ -122,7 +176,7 @@ function renderMap(){
 function selectRegion(id,filter=false,locate=false){
  if(!defs.has(id))return;selected=id;if(filter)filterRegion=id;
  if(locate)geoscape?.focus(id);
- renderMap();renderMissions();
+ renderMap();renderMissions();queueEventPump();
 }
 function formatEvent(e){
  const p=e.payload,where=p.regionId?regionName(p.regionId):'';
@@ -203,7 +257,7 @@ function render(){
  const news=state.news.map(e=>{const p=e.payload;return p.messageKey&&Object.hasOwn(dict.en,p.messageKey)?t(p.messageKey,p.params??{}):loc(p,'text')}).filter(Boolean);
  setText('tickerText',news.length?news.slice(0,3).join('    ///    '):t('newsNone'));
  fillSelect('themeSelect',themes.map(x=>({value:x.id,label:loc(x)})),themeId);
- renderMap();renderMissions();
+ renderMap();renderMissions();queueEventPump();
 }
 async function refresh(){
  const epoch=viewEpoch;
@@ -232,12 +286,12 @@ async function openMission(id){
 async function claim(offerId){
  if(busy)return;busy=true;
  try{await api('/api/battles',{method:'POST',body:{playerId,offerId,requestId:requestId()}});close('missionDialog');await refresh();toast(t('claimed'))}
- catch(e){reportError(e)}finally{busy=false;renderBattle()}
+ catch(e){reportError(e)}finally{busy=false;renderBattle();queueEventPump()}
 }
 async function runBattle(id,outcome){
  if(busy)return;busy=true;renderBattle();
  try{const result=await api(`/api/battles/${id}/mock-run`,{method:'POST',body:{playerId,outcome}});await refresh();toast(`${t('battleDone')}: ${outLabel(result.outcome)} · +${fmt(result.reward)} · ${t('appliedWarPoints')}: ${fmt(Math.abs(result.appliedContestDelta))}`)}
- catch(e){reportError(e);try{await refresh()}catch{}}finally{busy=false;renderBattle()}
+ catch(e){reportError(e);try{await refresh()}catch{}}finally{busy=false;renderBattle();queueEventPump()}
 }
 async function runVera(id,trackOnly=false){
  if(busy)return;busy=true;renderBattle();
@@ -255,12 +309,12 @@ async function runVera(id,trackOnly=false){
    await new Promise(r=>setTimeout(r,1500));
   }
  }catch(e){reportError(e);try{await refresh()}catch{}}
- finally{busy=false;renderBattle()}
+ finally{busy=false;renderBattle();queueEventPump()}
 }
 async function abortBattle(id){
  if(busy)return;busy=true;
  try{await api(`/api/battles/${id}/abort`,{method:'POST',body:{playerId}});await refresh();toast(t('cancelled'))}
- catch(e){reportError(e)}finally{busy=false;renderBattle()}
+ catch(e){reportError(e)}finally{busy=false;renderBattle();queueEventPump()}
 }
 async function command(type,args={}){
  const result=await api('/api/commands',{method:'POST',body:{commandId:requestId(),type,args}});await refresh();return result;
@@ -296,6 +350,11 @@ async function loadArchive(older){
  }catch(e){reportError(e)}
 }
 document.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',()=>close(b.dataset.close)));
+document.querySelectorAll('dialog').forEach(d=>d.addEventListener('close',queueEventPump));
+$('eventAcknowledge').addEventListener('click',acknowledgeCampaignEvent);
+$('campaignEventDialog').addEventListener('cancel',e=>{e.preventDefault();acknowledgeCampaignEvent()});
+$('eventArchiveButton').addEventListener('click',()=>{close('menuDialog');renderEventArchive();show('eventArchiveDialog')});
+
 $('menuButton').addEventListener('click',()=>show('menuDialog'));
 $('themeSelect').addEventListener('change',()=>{themeId=$('themeSelect').value;applyTheme()});
 $('languageSelect').addEventListener('change',()=>{lang=$('languageSelect').value;localStorage.setItem('owdt-language',lang);applyLang()});
@@ -369,6 +428,14 @@ function packageBriefing(host,preset,{live=false}={}){
   fronts.append(row);
  }
  host.append(fronts,el('div','briefing-completion',t(b.completionKey)));
+ const mods=el('div','briefing-mods');
+ mods.append(el('span','micro accent',t('scenarioMods')));
+ if(pkg.mods?.length)for(const mod of pkg.mods){
+  const row=el('div','mod-reference');
+  row.append(el('span','',`${loc(mod)} · ${mod.backendId} / ${mod.version}`),el('span','tiny dim',t('modStatus.'+mod.status)));mods.append(row);
+ }else mods.append(el('span','tiny dim',t('noModReferences')));
+ mods.append(el('small','tiny dim',t('modExecutionPending')));host.append(mods);
+
  if(!live){
   const note=el('div','briefing-footer');
   note.append(el('span','tiny dim',`${t(preset.executionBackend==='vera20k'?'veraCampaignNote':'mockCampaignNote')} · ${t(preset.hasSave?'saveAvailable':'noSave')}`));
@@ -427,11 +494,11 @@ async function enterPreset(key,reset=false){
   $('frontScreen').hidden=true;$('shell').hidden=false;
   buildMap();applyTheme();applyLang();setText('frontMessage','');
  }catch(e){state=null;$('shell').hidden=true;$('frontScreen').hidden=false;reportError(e)}
- finally{entering=false;renderFront()}
+ finally{entering=false;renderFront();queueEventPump()}
 }
 async function returnMain(){
  if(busy||entering)return;
- viewEpoch++;geoscape?.suspend();close('menuDialog');$('shell').hidden=true;$('frontScreen').hidden=false;state=null;selected=filterRegion=null;
+ viewEpoch++;displayedEvent=null;replayingEvent=false;close('campaignEventDialog');close('eventArchiveDialog');geoscape?.suspend();close('menuDialog');$('shell').hidden=true;$('frontScreen').hidden=false;state=null;selected=filterRegion=null;
  showFrontTab('solo');try{const list=await api('/api/planets');planets=list.items;if(planets.some(p=>p.id===activePlanet&&p.campaignMode==='solo'))selectedPreset=activePlanet;renderFront()}catch(e){reportError(e)}
 }
 document.querySelectorAll('[data-front-tab]').forEach(b=>b.addEventListener('click',()=>showFrontTab(b.dataset.frontTab)));

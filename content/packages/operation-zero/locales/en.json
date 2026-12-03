@@ -36,5 +36,11 @@
   "scenario.operation-zero.briefing.background": "Two fictional command coalitions contest strategic infrastructure across the globe. As a commander of Aegis, choose where to reinforce the defense or strike an opposing core. The conflict develops through completed operations, not through a simulated tactical army.",
   "scenario.operation-zero.briefing.completion": "Resolve all four fronts. The reserve front activates when the primary front is resolved. Completing the campaign is not necessarily a faction victory.",
   "scenario.operation-zero.briefing.faction.aegis": "Defensive command network; secure the active shields and recover strategic nodes.",
-  "scenario.operation-zero.briefing.faction.vanguard": "Rival expeditionary coalition contesting the same network."
+  "scenario.operation-zero.briefing.faction.vanguard": "Rival expeditionary coalition contesting the same network.",
+  "scenario.operation-zero.event.reserve-activation.title": "The reserve line",
+  "scenario.operation-zero.event.reserve-activation.body": "The primary front has been resolved. Headquarters has authorized a reserve operation. Review the new orders before committing your next operation.",
+  "scenario.operation-zero.event.reserve-activation.acknowledge": "Return to command",
+  "scenario.operation-zero.event.campaign-conclusion.title": "The final dispatch",
+  "scenario.operation-zero.event.campaign-conclusion.body": "Every scripted front has been resolved. The command network has archived the campaign. Read the final record: resolution alone does not mean that your faction has won every front.",
+  "scenario.operation-zero.event.campaign-conclusion.acknowledge": "Archive the dispatch"
 }

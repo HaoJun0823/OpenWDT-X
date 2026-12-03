@@ -246,3 +246,25 @@ button.plain{background:none;border:0;padding:2px;color:var(--text-muted)}button
  .front-actions{flex-shrink:0}
  #frontMessage{flex-shrink:0;margin-top:7px}
 }
+
+/* Strategic event cards use the current theme and a reusable vector signal
+   illustration. No additional image, animation or live background blur. */
+.campaign-event-modal{width:min(640px,calc(100vw - 32px));max-height:90dvh}
+.event-art{position:relative;height:146px;overflow:hidden;background:color-mix(in srgb,var(--background) 76%,var(--panel));color:var(--glow);border-bottom:1px solid var(--line)}
+.event-art svg{display:block;width:100%;height:100%}
+.event-kind,.event-art-code{position:absolute;top:12px;font-size:10px;letter-spacing:.12em;color:var(--text-muted)}
+.event-kind{left:18px;color:var(--accent);font-weight:650}
+.event-art-code{right:18px;font-size:8px}
+.campaign-event-modal[data-kind=crisis]{border-color:#d5a365}
+.campaign-event-modal[data-kind=crisis] .event-art{color:#d5a365}
+.event-body{gap:13px;max-height:calc(90dvh - 195px)}
+.event-body h2{font-size:30px;line-height:1.2;margin:0;color:var(--text)}
+.event-body #eventText{font-size:14px;line-height:1.85;white-space:pre-wrap}
+.event-region{border-left:2px solid var(--glow);background:color-mix(in srgb,var(--background) 45%,transparent);padding:8px 11px}
+.event-actions{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:7px;border-top:1px solid var(--line);padding-top:13px}
+.event-actions button{min-width:160px}
+.event-archive-row{display:flex;width:100%;text-align:left;align-items:center;justify-content:space-between;gap:12px;padding:12px 13px}
+.event-archive-row div{display:grid;gap:5px}.event-archive-row small{font-size:11px}
+.briefing-mods{display:grid;gap:5px;border-top:1px solid var(--line);padding-top:10px}
+.mod-reference{display:flex;justify-content:space-between;gap:10px;font-size:11px}
+@media(max-width:500px){.event-body h2{font-size:23px}.event-art{height:115px}.event-art-code{display:none}.event-actions{flex-wrap:wrap}.event-actions button{width:100%}}

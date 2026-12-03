@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "id": "lunar-watch",
-  "packageVersion": "1.0.0",
+  "packageVersion": "1.1.0",
   "map": "maps/moon/planet.json",
   "themeId": "command-default",
   "sortOrder": 20,
@@ -23,6 +23,8 @@
     "locales": {
       "en": "locales/en.json",
       "zh-CN": "locales/zh-CN.json"
-    }
-  }
+    },
+    "events": "events.json"
+  },
+  "modRefs": []
 }

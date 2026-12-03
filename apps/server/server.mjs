@@ -11,6 +11,7 @@ import {mockAdapter} from '../../packages/adapters/mock/index.mjs';
 import {createLocalGuest,validateLocalGuest,IdentityProviders} from '../../packages/identity/identity.mjs';
 import {loadSettings,saveSettings,settingsStatus} from '../../packages/identity/local-settings.mjs';
 import {loadScenarioPackages} from '../../packages/content/scenario-packages.mjs';
+import {projectEventNotices} from '../../packages/content/event-notices.mjs';
 
 const root=fileURLToPath(new URL('../../',import.meta.url));
 const readJson=p=>JSON.parse(readFileSync(resolve(root,p),'utf8'));
@@ -93,6 +94,14 @@ function sendStaticJson(req,res,bytes,gzip,cacheControl='no-store'){
  res.writeHead(200,{...defaultHeaders,'Content-Type':'application/json; charset=utf-8','Cache-Control':cacheControl,Vary:'Accept-Encoding',...(gz?{'Content-Encoding':'gzip'}:{})});
  return res.end(gz?gzip:bytes);
 }
+const eventProjectionCache=new WeakMap();
+function campaignEventProjection(factionId){
+ const snapshot=engine.state;
+ let cache=eventProjectionCache.get(snapshot);
+ if(!cache){cache=new Map();eventProjectionCache.set(snapshot,cache)}
+ if(!cache.has(factionId))cache.set(factionId,projectEventNotices(snapshot.events,worlds[activeKey].eventNotices,factionId));
+ return cache.get(factionId);
+}
 const statusFor={PROVIDER_DISABLED:501,INVALID_ARGUMENT:400,FORBIDDEN:403,NOT_FOUND:404,CONFLICT:409,INVALID_STATE:409,RULE_LIMIT:422};
 const server=http.createServer(async(req,res)=>{
   try{
@@ -153,7 +162,7 @@ const server=http.createServer(async(req,res)=>{
       const id=url.searchParams.get('player')??scenario.players.find(p=>(p.actorKind??'human')==='human')?.id;
       if(!Object.hasOwn(engine.state.players,id)||engine.state.players[id].actorKind==='virtual')error('FORBIDDEN','Not a selectable local human commander');
       const dashboard=engine.dashboard(id),job=dashboard.activeBattle?veraJobs.get(dashboard.activeBattle.id):null;
-      return send(res,200,{...dashboard,presetId:activeKey,executionBackend:engine.campaignMode==='solo'&&map.planet==='earth'?(localSettings.battleBackend??'mock'):'mock',runtimeBattle:job&&inFlight.has(job.battleId)?{id:job.battleId,status:job.status}:null});
+      return send(res,200,{...dashboard,eventNotices:campaignEventProjection(dashboard.player.factionId),presetId:activeKey,executionBackend:engine.campaignMode==='solo'&&map.planet==='earth'?(localSettings.battleBackend??'mock'):'mock',runtimeBattle:job&&inFlight.has(job.battleId)?{id:job.battleId,status:job.status}:null});
     }
     if(req.method==='GET'&&path==='/api/activity'){
       const before=url.searchParams.has('before')?Number(url.searchParams.get('before')):Infinity,limit=Number(url.searchParams.get('limit')??50);

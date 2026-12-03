@@ -36,5 +36,11 @@
   "scenario.lunar-watch.briefing.background": "A fictional lunar outpost network has split between two competing command coalitions. Stabilize the surface fronts and protect the reserve relay. Tactical battles currently use the mock backend; this package does not contain lunar RA2/YR assets.",
   "scenario.lunar-watch.briefing.completion": "Resolve the three initial surface fronts and the subsequent reserve front. The same action-driven campaign rules apply on the Moon.",
   "scenario.lunar-watch.briefing.faction.aegis": "Keep the surface outpost network operational.",
-  "scenario.lunar-watch.briefing.faction.vanguard": "Competing coalition seeking control of surface nodes."
+  "scenario.lunar-watch.briefing.faction.vanguard": "Competing coalition seeking control of surface nodes.",
+  "scenario.lunar-watch.event.reserve-activation.title": "A signal on the surface",
+  "scenario.lunar-watch.event.reserve-activation.body": "The primary surface front has been resolved. A reserve relay now requires attention. The new orders are available in the operations center.",
+  "scenario.lunar-watch.event.reserve-activation.acknowledge": "Return to command",
+  "scenario.lunar-watch.event.campaign-conclusion.title": "The final dispatch",
+  "scenario.lunar-watch.event.campaign-conclusion.body": "Every scripted front has been resolved. The command network has archived the campaign. Read the final record: resolution alone does not mean that your faction has won every front.",
+  "scenario.lunar-watch.event.campaign-conclusion.acknowledge": "Archive the dispatch"
 }

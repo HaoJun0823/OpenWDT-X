@@ -143,3 +143,16 @@ definitions while retaining common tile geometry and URLs. Global locale
 responses merge strictly namespaced package catalogs. Full-map tooling payloads
 are lazy and bounded. Existing preset IDs, map versions and save filenames
 remain unchanged. See SCENARIO_PACKAGES.md and FRONTEND_HANDOFF.md.
+
+
+## v0.0.11 additions
+
+Optional package `modRefs` references registered external-game resource
+manifests under `content/mods/<backend-id>/<mod-id>/`. Mod availability
+is descriptive; it does not activate or validate external assets.
+Scenario descriptors add `mods` and `eventNoticeCount`. Optional
+`files.events` defines event presentation keyed to actual news.publish
+messages. Dashboard adds `eventNotices`, projected from the committed
+event journal with optional presentation faction filtering. Acknowledgement
+is browser-local and never applies a world command. No battle protocol
+changes. See CAMPAIGN_EVENTS.md and BACKLOG.md.

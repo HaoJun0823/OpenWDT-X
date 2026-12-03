@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.0.11 — Strategic Dispatch
+
+- Shared external-game mod resource registry and scenario reference status; no activation.
+- Optional package-owned event notices linked to committed rule news, localized modal queue and event archive.
+- Signal Relay opening/phase/crisis/conclusion demonstrations; narrative-only threshold warning.
+- Add long-form news reader and choice-event backlog; maintain no LLM runtime dependency.
+- Core engine and adapters unchanged. 55 tests, 384 localized keys; browser scenario/event acceptance.
+
 ## 0.0.10 — Scenario Packages
 
 - Auto-discovered independent JSON scenario packages, namespaced locales, package-owned nodes and shared geometry.

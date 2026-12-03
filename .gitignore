@@ -4,3 +4,6 @@ data/
 *.log
 .DS_Store
 __pycache__/
+
+# Locally installed external-game mod payloads
+content/mods/**/payload/

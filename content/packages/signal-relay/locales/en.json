@@ -24,5 +24,18 @@
   "scenario.signal-relay.briefing.faction.aegis": "Recover the signal core and defend the relay.",
   "scenario.signal-relay.activate-reserve.4.name": "Hold Relay Guard",
   "scenario.signal-relay.briefing.tag": "SHORT CAMPAIGN",
-  "scenario.signal-relay.initial-fronts.6.name": "Defend Signal Core"
+  "scenario.signal-relay.initial-fronts.6.name": "Defend Signal Core",
+  "scenario.signal-relay.event.opening.title": "The silent network",
+  "scenario.signal-relay.event.opening.body": "Commander, the signal core is no longer under our control. Reconnect the command network by securing the active front. The next operation will be released when that front is resolved.",
+  "scenario.signal-relay.event.opening.acknowledge": "Understood",
+  "scenario.signal-relay.event.reserve-activation.title": "The relay answers",
+  "scenario.signal-relay.event.reserve-activation.body": "The first front is resolved. A new defensive operation is now active at the reserve relay. Hold the line and review the current defense order.",
+  "scenario.signal-relay.event.reserve-activation.acknowledge": "Return to command",
+  "scenario.signal-relay.event.relay-crisis.title": "The last transmission",
+  "scenario.signal-relay.event.relay-crisis.body": "Commander, the reserve relay is approaching its capture threshold. Hostile pressure has reached at least 40 of 50 war points. This is a real warning from the current campaign, not a reinforcement or a new battle result. Review the defense mission while the front is still active.",
+  "scenario.signal-relay.event.relay-crisis.acknowledge": "Review the situation",
+  "scenario.signal-relay.relay-crisis.news": "PRIORITY // The reserve relay is nearing its capture threshold.",
+  "scenario.signal-relay.event.campaign-conclusion.title": "The final dispatch",
+  "scenario.signal-relay.event.campaign-conclusion.body": "Every scripted front has been resolved. The command network has archived the campaign. Read the final record: resolution alone does not mean that your faction has won every front.",
+  "scenario.signal-relay.event.campaign-conclusion.acknowledge": "Archive the dispatch"
 }

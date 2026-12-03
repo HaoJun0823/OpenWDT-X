@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "backendId": "vera20k",
+  "id": "example-mod",
+  "version": "1.0.0",
+  "name": "Example VERA20K mod",
+  "nameZh": "VERA20K 模组示例",
+  "payload": "payload"
+}

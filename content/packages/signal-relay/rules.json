@@ -523,5 +523,44 @@
         }
       }
     ]
+  },
+  {
+    "id": "relay-crisis-notice",
+    "trigger": {
+      "event": "contest.adjusted"
+    },
+    "policy": "once",
+    "priority": 0,
+    "when": {
+      "all": [
+        {
+          "path": "event.contestId",
+          "op": "eq",
+          "value": "front-reserve"
+        },
+        {
+          "path": "state.regions.geo-g16-077-l.contest.id",
+          "op": "eq",
+          "value": "front-reserve"
+        },
+        {
+          "path": "state.regions.geo-g16-077-l.contest.progress",
+          "op": "gte",
+          "value": 40
+        }
+      ]
+    },
+    "commands": [
+      {
+        "type": "news.publish",
+        "args": {
+          "text": "PRIORITY // The reserve relay is nearing its capture threshold.",
+          "textZh": "紧急通报 // 中继防线接近失守。",
+          "priority": "high",
+          "regionId": "geo-g16-077-l",
+          "messageKey": "scenario.signal-relay.relay-crisis.news"
+        }
+      }
+    ]
   }
 ]

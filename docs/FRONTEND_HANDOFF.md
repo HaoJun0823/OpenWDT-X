@@ -45,3 +45,14 @@
   目前实验 VERA 适配仍受 v009 的范围限制，未增加真实对局测试。
 - 如果更改接口字段，更新此文档与前端测试；保留已发行预设 ID、
   地图版本和存档兼容性，避免另一侧协作时不必要的破坏。
+
+
+## v0.0.11
+
+共享 Mod 资源存放在 `content/mods/<backend-id>/<mod-id>/payload/`；
+同目录 manifest.json 注册名称与版本，剧本以 modRefs 引用。
+包加载器仅报告资源存在性/版本状态，不验证内容或运行 Mod。
+实际 -mod 参数与安全启动方式仍由本机适配侧实现。
+`GET /api/scenarios` 增加 mods 与 eventNoticeCount；
+`GET /api/dashboard` 增加 eventNotices（只读）。
+不改变 /api/battles、VERA20K 调用、模拟结果或核心规则引擎。
