@@ -1,3 +1,4 @@
+import {facilityCommands,runFacilities,inheritFacilityStock} from './facilities.mjs';
 import {economyCommands,spendFunds,inheritFunds,beforeFactionTerminate,reconcileEconomy} from './economy.mjs';
 import {directorCommands,reconcileDirector,runDirector} from './director.mjs';
 import {warCommands,reconcileWar,beforeAdvance,grantRecoveryGrace} from './war.mjs';
@@ -68,6 +69,8 @@ export function advance(ctx,n){
   for(const a of Object.values(ctx.s.actors))if(a.kind==='human'&&a.status==='awaiting'&&a.recoveryUntil<=ctx.s.tick)out(ctx,a,'recovery_deadline');
   reconcileWar(ctx);reconcileDirector(ctx);reconcileEconomy(ctx);
   ctx.emit('world.ticked',{tick:ctx.s.tick});ctx.drain();
+  runFacilities(ctx);
+  reconcileWar(ctx);reconcileDirector(ctx);reconcileEconomy(ctx);ctx.drain();
   runDirector(ctx)
  }
 }
@@ -75,6 +78,7 @@ const registry={
  ...warCommands,
  ...directorCommands,
  ...economyCommands,
+ ...facilityCommands,
  'contract.publish':{
   validate:a=>{
    shape(a,['contractId','planId','payer','mission']);
@@ -106,7 +110,7 @@ const registry={
    check(ctx.c.creation.enabled&&h.experience>=ctx.c.creation.minExperience,'Faction founding unavailable','FORBIDDEN');
    check(h.funds>=ctx.c.creation.cost,'Insufficient personal funds','CONFLICT');
    newCamp(ctx,a.campId,a.campName,a.color);spendFunds(ctx,'actor',h.id,ctx.c.creation.cost,'faction_creation',a.factionId);
-   ctx.s.factions[a.factionId]={id:a.factionId,name:a.name,campId:a.campId,arsenalId:a.arsenalId,funds:0,status:'normal'};
+   ctx.s.factions[a.factionId]={id:a.factionId,name:a.name,campId:a.campId,arsenalId:a.arsenalId,funds:0,status:'normal',...(ctx.f?{stock:{}}:{})};
    ctx.emit('faction.created',{factionId:a.factionId,campId:a.campId,actorId:h.id,cost:ctx.c.creation.cost});
    setFaction(ctx,h,a.factionId);closeOffers(ctx,h.id,'joined')
   }
@@ -142,7 +146,7 @@ const registry={
    // Otherwise it remains frozen on the archived record; no personal payout.
    beforeFactionTerminate(ctx,f.id);
    const funds=f.funds;
-   if(successor)inheritFunds(ctx,f.id,successor.id,funds);
+   if(successor){inheritFunds(ctx,f.id,successor.id,funds);inheritFacilityStock(ctx,f.id,successor.id)}
    const changed=[];
    for(const [regionId,r] of Object.entries(s.regions))if(r.ownerFactionId===f.id){r.ownerFactionId=successor?.id??null;changed.push(regionId)}
    if(changed.length)ctx.emit('region.ownership_batch_changed',{regionIds:changed.sort(),fromFactionId:f.id,factionId:successor?.id??null,reason:'faction_terminated'});

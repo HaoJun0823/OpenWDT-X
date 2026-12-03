@@ -291,7 +291,7 @@ export function assertEconomy(s,def,map,factionEligible){
   accounts.set(ref,{funds:row.funds,...(withStock?{stock:normalized(row.stock)}:{})})
  }
  for(const a of Object.values(s.actors))if(a.kind==='human')add(A(a.id),a,true);
- for(const f of Object.values(s.factions))add(F(f.id),f,false);
+ for(const f of Object.values(s.factions))add(F(f.id),f,!!def.facilities);
  check(Object.keys(x.pools).length===e.pools.length&&e.pools.every(p=>own(x.pools,p.id)),'Invalid pool coverage','INVALID_STATE');
  for(const [k,p] of Object.entries(x.pools)){shape(p,['funds','stock']);add(P(k),p,true)}
  shape(x.sink,['funds','stock']);add('sink',x.sink,true);

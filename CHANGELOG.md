@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.0.20 — Strategic Facilities V2
+
+- Optional JSON-driven facilities, unique zone occupancy, construction/acceleration, maintenance, finite production, capture/disable/destroy and paid restoration.
+- Audited public stock, durable construction permits, explicit bounded use-only sharing, mock/simulated frozen capability IDs and invalidation. Typed radar/command/relay queries and charged target-event primitives.
+- 37 new tests, 144 V2 and 217 total. Neutral lab. Full strategic special effects, public governance, intelligence visibility and V2 Web pending; no official content or tactical bridge changes.
+
 ## 0.0.19 — Economy V2
 
 - Optional finite economic pools, audited money/stock transfers, authored bounty and investment contracts, explicit executor payouts and unused-budget refunds.

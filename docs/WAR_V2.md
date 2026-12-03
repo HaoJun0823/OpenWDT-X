@@ -1,5 +1,8 @@
 # War Kernel V2 — 战线、任务、执行与结算
 
+> v0.0.20：启用可选设施模块后的建设、维护、公共库存、持续军备能力、共享授权及充能原语见 [FACILITIES_V2.md](FACILITIES_V2.md)。本页保留此前阶段的机制契约。
+
+
 > v0.0.19补充：启用可选 economy 模块后，任务奖励、代理收益、MCV预留与消耗、资产流水见 [ECONOMY_V2.md](ECONOMY_V2.md)。本页保留上一阶段机制契约。
 
 > v0.0.18补充：启用可选director模块后，自动生成/调度及代理授权已实现，受信手动模拟仅供未启用director的实验包。新现状见 [DIRECTOR_V2.md](DIRECTOR_V2.md)。本页保留0.0.17战斗契约。

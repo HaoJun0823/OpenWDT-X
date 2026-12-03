@@ -1,5 +1,8 @@
 # Economy V2 · 经济与军备
 
+> v0.0.20：启用可选设施模块后的建设、维护、公共库存、持续军备能力、共享授权及充能原语见 [FACILITIES_V2.md](FACILITIES_V2.md)。本页保留此前阶段的机制契约。
+
+
 OpenWDT-X v0.0.19
 依赖：`KERNEL_V2.md`、`WAR_V2.md`、`DIRECTOR_V2.md`。
 本轮仍只开发通用引擎，不制作正式剧本，不修改 VERA20K 或旧版 Web 运行路径。

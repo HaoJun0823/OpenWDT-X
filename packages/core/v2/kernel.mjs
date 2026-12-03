@@ -1,3 +1,4 @@
+import {facilityEvents,validateFacilities,initialFacilities,assertFacilities,facilityView,strategicFacilityEffects} from './facilities.mjs';
 import {economyEvents,validateEconomy,initialEconomy,assertEconomy,economyView,ledgerPage} from './economy.mjs';
 import {directorEvents,validateDirector,initialDirector,initializeDirector,assertDirector,directorView,notePlayerIntent} from './director.mjs';
 import {warEvents,validateWar,initialWar,assertWar,warView,factionEligible} from './war.mjs';
@@ -5,7 +6,7 @@ import {randomUUID} from 'node:crypto';
 import {requireThat as check,shape,id,int,text,record,scalar,own,clone,digest,canonical,rankFor,topology,validateConfig,initialState,assertState} from './model.mjs';
 import {validateAction,execute,campRelation,advance} from './commands.mjs';
 
-const eventTypes=new Set([...warEvents,...directorEvents,...economyEvents,'campaign.started','campaign.finished','world.ticked','camp.created','camp.relation_changed','faction.created','faction.camp_changed','faction.status_changed','faction.terminated','region.owner_changed','region.ownership_batch_changed','actor.joined','actor.left','actor.unassigned','actor.renamed','actor.experience_awarded','actor.promoted','actor.recovery_started','actor.recovered','actor.out','squad.recruited','squad.released','invitation.issued','invitation.unlocked','invitation.closed','invitation.expired','invitation.accepted','flag.changed']);
+const eventTypes=new Set([...warEvents,...directorEvents,...economyEvents,...facilityEvents,'campaign.started','campaign.finished','world.ticked','camp.created','camp.relation_changed','faction.created','faction.camp_changed','faction.status_changed','faction.terminated','region.owner_changed','region.ownership_batch_changed','actor.joined','actor.left','actor.unassigned','actor.renamed','actor.experience_awarded','actor.promoted','actor.recovery_started','actor.recovered','actor.out','squad.recruited','squad.released','invitation.issued','invitation.unlocked','invitation.closed','invitation.expired','invitation.accepted','flag.changed']);
 const ops=['eq','neq','gt','gte','lt','lte','in','exists'];
 const pathOk=p=>typeof p==='string'&&p.length<=240&&/^(state|event)(\.[A-Za-z0-9_-]+)+$/.test(p)&&!p.split('.').some(k=>['__proto__','prototype','constructor'].includes(k));
 function validateRules(rules){
@@ -48,17 +49,19 @@ export class WorldKernel{
  #s;#def;#map;#rules;#persist;#clock;#busy=false;
  constructor({definition,map,saved=null,persist=()=>{},clock=()=>Date.now(),campaignId=randomUUID()}){
   this.#def=clone(definition);this.#map=topology(map);this.#persist=persist;this.#clock=clock;
-  shape(this.#def,['config','initial','rules'],['war','director','economy']);validateConfig(this.#def.config);validateRules(this.#def.rules);
+  shape(this.#def,['config','initial','rules'],['war','director','economy','facilities']);validateConfig(this.#def.config);validateRules(this.#def.rules);
   if(own(this.#def,'war'))validateWar(this.#def.war,this.#map);
   if(own(this.#def,'economy'))validateEconomy(this.#def.economy,this.#def.war,this.#def.config,this.#def.initial);
   if(own(this.#def,'director'))validateDirector(this.#def.director,this.#def.war,this.#def.initial);
+  if(own(this.#def,'facilities'))validateFacilities(this.#def.facilities,this.#def.economy,this.#def.war,this.#def.config,this.#def.initial,this.#map);
   this.#rules=[...this.#def.rules].sort((a,b)=>b.priority-a.priority||(a.id<b.id?-1:a.id>b.id?1:0));
   // Validate the authored initial state even when loading a save.
   check(id(campaignId),'Invalid campaign ID');const initial=initialState(this.#def,this.#map,campaignId);
   if(this.#def.war)initial.war=initialWar(initial);
   if(this.#def.director)initial.director=initialDirector();
   if(this.#def.economy)initial.economy=initialEconomy(this.#def.economy);
-  if(saved!==null){assertState(saved,this.#def,this.#map);assertWar(saved,this.#def.war,this.#map);assertDirector(saved,this.#def.director,this.#def.war,this.#map);assertEconomy(saved,this.#def,this.#map,factionEligible);this.#s=clone(saved)}
+  if(this.#def.facilities)initialFacilities(this.#def.facilities,initial);
+  if(saved!==null){assertState(saved,this.#def,this.#map);assertWar(saved,this.#def.war,this.#map);assertDirector(saved,this.#def.director,this.#def.war,this.#map);assertEconomy(saved,this.#def,this.#map,factionEligible);assertFacilities(saved,this.#def,this.#map);this.#s=clone(saved)}
   else{this.#s=initial;this.#transaction(ctx=>{ctx.emit('campaign.started',{campaignId});ctx.drain();initializeDirector(ctx)})}
  }
  snapshot(){return clone(this.#s)}
@@ -66,7 +69,7 @@ export class WorldKernel{
   check(!this.#busy,'Reentrant transaction','CONFLICT');this.#busy=true;
   try{
    const s=clone(this.#s),c=this.#def.config,queue=[];let eventCount=0,ruleCount=0,cursor=0;
-   const ctx={s,c,w:this.#def.war,d:this.#def.director,e:this.#def.economy,map:this.#map,factionEligible:(m,f)=>factionEligible(ctx,m,f),advance:n=>advance(ctx,n),perform:action=>execute(ctx,action,{kind:'operator'}),notePlayerIntent:(a,m)=>notePlayerIntent(ctx,a,m),emit:(type,payload)=>{
+   const ctx={s,c,w:this.#def.war,d:this.#def.director,e:this.#def.economy,f:this.#def.facilities,map:this.#map,factionEligible:(m,f)=>factionEligible(ctx,m,f),advance:n=>advance(ctx,n),perform:action=>execute(ctx,action,{kind:'operator'}),notePlayerIntent:(a,m)=>notePlayerIntent(ctx,a,m),emit:(type,payload)=>{
     check(eventTypes.has(type)&&++eventCount<=c.limits.eventsPerTransaction,'Event budget exceeded','BUDGET_EXCEEDED');
     const event={sequence:++s.sequence,tick:s.tick,occurredAt:new Date(this.#clock()).toISOString(),type,payload:clone(payload)};
     s.history.push(event);queue.push(event)
@@ -86,7 +89,7 @@ export class WorldKernel{
    const value=fn(ctx);ctx.drain();s.revision++;
    const result={revision:s.revision,tick:s.tick,status:s.status,events:clone(queue),...(value===undefined?{}:{value:clone(value)})};
    if(receipt)s.receipts[receipt.id]={fingerprint:receipt.fingerprint,result:clone(result)};
-   assertState(s,this.#def,this.#map);assertWar(s,this.#def.war,this.#map);assertDirector(s,this.#def.director,this.#def.war,this.#map);assertEconomy(s,this.#def,this.#map,factionEligible);
+   assertState(s,this.#def,this.#map);assertWar(s,this.#def.war,this.#map);assertDirector(s,this.#def.director,this.#def.war,this.#map);assertEconomy(s,this.#def,this.#map,factionEligible);assertFacilities(s,this.#def,this.#map);
    const persisted=this.#persist(clone(s));
    check(!persisted||typeof persisted.then!=='function','Persistence must be synchronous','INVALID_STATE');
    this.#s=s;return result
@@ -124,7 +127,11 @@ export class WorldKernel{
    const rank=rankFor(config,a.experience);
    commander={...a,rankId:rank.id,proxyCapacity:a.kind==='human'?rank.proxySlots:0,proxies:Object.values(s.actors).filter(b=>b.proxyOf===actorId),invitations:Object.values(s.invitations).filter(o=>o.actorId===actorId&&o.status==='open')}
   }
-  return clone({campaignId:s.campaignId,tick:s.tick,revision:s.revision,status:s.status,outcome:s.outcome,camps,factions,unowned,commander,relations:s.relations,...(this.#def.war?{war:warView({s,w:this.#def.war,map:this.#map},actorId)}:{}),...(this.#def.director?{director:directorView(s,actorId)}:{}),...(this.#def.economy?{economy:economyView(s,actorId)}:{})})
+  return clone({campaignId:s.campaignId,tick:s.tick,revision:s.revision,status:s.status,outcome:s.outcome,camps,factions,unowned,commander,relations:s.relations,...(this.#def.war?{war:warView({s,w:this.#def.war,map:this.#map},actorId)}:{}),...(this.#def.director?{director:directorView(s,actorId)}:{}),...(this.#def.economy?{economy:economyView(s,actorId)}:{}),...(this.#def.facilities?{facilities:facilityView(s,this.#def.facilities,this.#map,actorId)}:{})})
+ }
+ facilityEffects(factionId){
+  check(this.#def.facilities&&id(factionId)&&own(this.#s.factions,factionId),'Facility effects unavailable','NOT_FOUND');
+  return clone(strategicFacilityEffects(this.#s,this.#def.facilities,this.#map,factionId))
  }
  ledger(query={}){check(this.#def.economy,'Economy not enabled','CONFLICT');return clone(ledgerPage(this.#s,query))}
  battle(battleId){

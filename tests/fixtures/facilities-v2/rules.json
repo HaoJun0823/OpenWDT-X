@@ -1,0 +1,94 @@
+[
+  {
+    "id": "opening",
+    "trigger": {
+      "event": "campaign.started"
+    },
+    "policy": "once",
+    "priority": 0,
+    "when": {
+      "all": []
+    },
+    "commands": [
+      {
+        "type": "flag.set",
+        "args": {
+          "key": "initialized",
+          "value": true
+        }
+      },
+      {
+        "type": "contest.open",
+        "args": {
+          "contestId": "front-c",
+          "regionId": "zone-c",
+          "attackerFactionId": "blue-one",
+          "target": 200,
+          "progress": 0,
+          "ttl": 120
+        }
+      },
+      {
+        "type": "mission.publish",
+        "args": {
+          "missionId": "attack-c",
+          "templateId": "standard",
+          "target": {
+            "kind": "contest",
+            "contestId": "front-c",
+            "side": "attack"
+          },
+          "factionIds": [
+            "blue-one",
+            "blue-two"
+          ],
+          "ttl": 120,
+          "maxCompletions": 100
+        }
+      },
+      {
+        "type": "mission.publish",
+        "args": {
+          "missionId": "defend-c",
+          "templateId": "standard",
+          "target": {
+            "kind": "contest",
+            "contestId": "front-c",
+            "side": "defense"
+          },
+          "factionIds": [
+            "red-one"
+          ],
+          "ttl": 120,
+          "maxCompletions": 100
+        }
+      }
+    ]
+  },
+  {
+    "id": "after-promotion",
+    "trigger": {
+      "event": "actor.promoted"
+    },
+    "policy": "per_event",
+    "priority": 0,
+    "when": {
+      "all": [
+        {
+          "path": "event.payload.actorId",
+          "op": "eq",
+          "value": "pilot"
+        }
+      ]
+    },
+    "commands": [
+      {
+        "type": "flag.set",
+        "args": {
+          "key": "promotion-observed",
+          "value": true
+        }
+      }
+    ]
+  }
+]

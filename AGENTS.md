@@ -254,3 +254,27 @@
   ownership in the same atomic save transaction.
 - Next: generic facility construction, maintenance, finite production, factories
   and capabilities; then governance, intelligence and V2 UI; official content last.
+
+
+## v0.0.20 — facilities
+
+- Optional `definition.facilities` / manifest.files.facilities requires
+  war and economy; see docs/FACILITIES_V2.md. No official scenario IDs.
+- Region.ownerFactionId is authoritative. One non-destroyed installation per
+  region, controlled construction, bounded acceleration, maintenance-first
+  production, capture disables/destroys, no refund for spent construction.
+- Facility-enabled factions have audited public stock, not a second wallet;
+  income and stock production use finite authored pools and transferAsset.
+  Public inheritance is explicit; personal inventory remains independent.
+- Build permits, operational capabilities and use-only time-limited sharing
+  are separate. Loss of factory does not erase acquired permits. Sharing
+  grants no construction rights or output.
+- Freeze compatible capability IDs only in mock/simulated battle requests.
+  Invalidate issued attempts when capability access is lost; preserve already
+  started frozen requests. External capability list stays empty.
+- Radar/command/relay expose typed strategic effects. Charged ability activation
+  validates range and target, emits a declarative rule event; no implicit
+  teleport, capture or mind control. Do not claim real tactical integration.
+- Public facility writes remain trusted until governance; no actor self-grant.
+  Next: diplomacy, governance, intelligence; then complete strategic effects
+  and V2 UI. Official content and VERA20K bridge remain untouched.

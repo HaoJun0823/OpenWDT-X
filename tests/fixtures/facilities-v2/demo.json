@@ -1,0 +1,110 @@
+{
+  "inspectActor": "pilot",
+  "steps": [
+    {
+      "command": {
+        "id": "share",
+        "type": "facility.share",
+        "args": {
+          "shareId": "initial-use",
+          "facilityId": "original-factory",
+          "recipientFactionId": "blue-one",
+          "ttl": 8
+        }
+      },
+      "principal": {
+        "kind": "operator"
+      }
+    },
+    {
+      "command": {
+        "id": "advance",
+        "type": "world.advance",
+        "args": {
+          "ticks": 2
+        }
+      },
+      "principal": {
+        "kind": "operator"
+      }
+    },
+    {
+      "command": {
+        "id": "control",
+        "type": "region.set_owner",
+        "args": {
+          "regionId": "zone-b",
+          "factionId": "blue-one",
+          "reason": "lab_capture"
+        }
+      },
+      "principal": {
+        "kind": "operator"
+      }
+    },
+    {
+      "command": {
+        "id": "restore",
+        "type": "facility.restore",
+        "args": {
+          "facilityId": "original-factory"
+        }
+      },
+      "principal": {
+        "kind": "operator"
+      }
+    },
+    {
+      "command": {
+        "id": "destroy",
+        "type": "facility.destroy",
+        "args": {
+          "facilityId": "oil-base"
+        }
+      },
+      "principal": {
+        "kind": "operator"
+      }
+    },
+    {
+      "command": {
+        "id": "build",
+        "type": "facility.build",
+        "args": {
+          "facilityId": "second-factory",
+          "regionId": "zone-a",
+          "templateId": "special-factory",
+          "factionId": "blue-one"
+        }
+      },
+      "principal": {
+        "kind": "operator"
+      }
+    },
+    {
+      "command": {
+        "id": "accelerate",
+        "type": "facility.accelerate",
+        "args": {
+          "facilityId": "second-factory",
+          "ticks": 1
+        }
+      },
+      "principal": {
+        "kind": "operator"
+      }
+    },
+    {
+      "command": {
+        "id": "wait",
+        "type": "world.advance",
+        "args": {
+          "ticks": 3
+        }
+      },
+      "principal": {
+        "kind": "operator"
+      }
+    }
+  ]
+}

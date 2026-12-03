@@ -1,5 +1,8 @@
 # World Director V2 · 动态世界与指挥官调度
 
+> v0.0.20：启用可选设施模块后的建设、维护、公共库存、持续军备能力、共享授权及充能原语见 [FACILITIES_V2.md](FACILITIES_V2.md)。本页保留此前阶段的机制契约。
+
+
 > v0.0.19补充：启用可选 economy 模块后，任务奖励、代理收益、MCV预留与消耗、资产流水见 [ECONOMY_V2.md](ECONOMY_V2.md)。本页保留上一阶段机制契约。
 
 OpenWDT-X v0.0.18

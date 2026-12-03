@@ -1,3 +1,4 @@
+import {reconcileFacilities,freezeFacilityLoadout,facilityLoadoutValid} from './facilities.mjs';
 import {prepareBattleEconomy,consumeBattleGear,cancelBattleEconomy,settleBattleEconomy,spendFunds} from './economy.mjs';
 // Generic war mechanics. All values and identifiers come from content.
 // No tactical executable, faction lore, scenario name or UI dependency.
@@ -104,7 +105,7 @@ function eligible(ctx,m,a){
 }
 function attemptValid(ctx,b){
  const a=ctx.s.actors[b.actorId],m=ctx.s.war.missions[b.missionId];
- return eligible(ctx,m,a)&&a.factionId===b.factionId&&(a.factionId===null?null:ctx.s.factions[a.factionId].campId)===b.campId&&a.proxyOf===b.proxyOf&&a.status===b.actorStatus&&b.teammates.every(k=>{
+ return facilityLoadoutValid(ctx,b)&&eligible(ctx,m,a)&&a.factionId===b.factionId&&(a.factionId===null?null:ctx.s.factions[a.factionId].campId)===b.campId&&a.proxyOf===b.proxyOf&&a.status===b.actorStatus&&b.teammates.every(k=>{
   const x=ctx.s.actors[k];return x?.kind==='bot'&&x.proxyOf===a.id&&x.status===a.status&&x.factionId===a.factionId
  })
 }
@@ -124,6 +125,7 @@ function cancel(ctx,b,status,reason){
  ctx.emit('battle.canceled',{battleId:b.id,missionId:b.missionId,actorId:b.actorId,status,reason})
 }
 export function reconcileWar(ctx){
+ reconcileFacilities(ctx);
  if(!ctx.w)return;
  const {s}=ctx;
  for(const c of ordered(s.war.contests))if(c.status==='open'){
@@ -181,6 +183,7 @@ function issue(ctx,{battleId,missionId,actorId,teammates,mcvId,orderId},source){
  const campId=a.factionId===null?null:faction.campId;
  const request={schemaVersion:1,campaignId:s.campaignId,scenarioId:s.scenarioId,scenarioVersion:s.scenarioVersion,contentDigest:s.contentDigest,battleId,missionId,templateId:t.id,regionId:m.regionId,target:clone(m.target),actorId,actorName:a.name,callsign:a.callsign,teammates:[...teammates],proxyOf:a.proxyOf,factionId:a.factionId,campId,arsenalId:faction.arsenalId,profile:clone(p),settlementPolicy:{reward:clone(t.reward),contribution:clone(t.contribution),experience:clone(t.experience),multiplier:a.kind==='human'&&s.mode==='solo'?w.soloMultiplier:1},seed:parseInt(digest([s.campaignId,battleId]).slice(0,8),16),source};
  prepareBattleEconomy(ctx,request,a,m,{mcvId,orderId});
+ freezeFacilityLoadout(ctx,request,m);
  const b={id:battleId,missionId,actorId,proxyOf:a.proxyOf,actorStatus:a.status,factionId:a.factionId,campId,teammates:[...teammates],request,requestDigest:digest(request),source,status:'issued',issuedTick:s.tick,startedTick:null,worldEligible:true,reason:null,result:null,settlement:null};
  s.war.battles[b.id]=b;
  ctx.emit('battle.issued',{battleId,missionId,actorId,source,proxyOf:a.proxyOf});return b
