@@ -1,6 +1,6 @@
 {
   "name": "openwdt-x",
-  "version": "0.0.20",
+  "version": "0.0.21",
   "private": true,
   "type": "module",
   "description": "A lightweight, data-driven shared campaign engine.",
@@ -11,12 +11,13 @@
     "start": "node apps/server/server.mjs",
     "dev": "node --watch apps/server/server.mjs",
     "test": "node --test",
-    "check": "node scripts/check-content.mjs && node scripts/kernel-lab.mjs --check && node scripts/kernel-lab.mjs tests/fixtures/war-v2 --check && node scripts/kernel-lab.mjs tests/fixtures/director-v2 --check && node scripts/kernel-lab.mjs tests/fixtures/economy-v2 --check && node scripts/kernel-lab.mjs tests/fixtures/facilities-v2 --check",
-    "test:kernel": "node --test tests/kernel-v2.test.mjs tests/war-v2.test.mjs tests/director-v2.test.mjs tests/economy-v2.test.mjs tests/facilities-v2.test.mjs",
+    "check": "node scripts/check-content.mjs && node scripts/kernel-lab.mjs --check && node scripts/kernel-lab.mjs tests/fixtures/war-v2 --check && node scripts/kernel-lab.mjs tests/fixtures/director-v2 --check && node scripts/kernel-lab.mjs tests/fixtures/economy-v2 --check && node scripts/kernel-lab.mjs tests/fixtures/facilities-v2 --check && node scripts/kernel-lab.mjs tests/fixtures/governance-v2 --check",
+    "test:kernel": "node --test tests/kernel-v2.test.mjs tests/war-v2.test.mjs tests/director-v2.test.mjs tests/economy-v2.test.mjs tests/facilities-v2.test.mjs tests/governance-v2.test.mjs",
     "kernel:demo": "node scripts/kernel-lab.mjs",
     "war:demo": "node scripts/war-lab.mjs",
     "director:demo": "node scripts/kernel-lab.mjs tests/fixtures/director-v2",
     "economy:demo": "node scripts/war-lab.mjs tests/fixtures/economy-v2",
-    "facilities:demo": "node scripts/kernel-lab.mjs tests/fixtures/facilities-v2"
+    "facilities:demo": "node scripts/kernel-lab.mjs tests/fixtures/facilities-v2",
+    "governance:demo": "node scripts/kernel-lab.mjs tests/fixtures/governance-v2"
   }
 }

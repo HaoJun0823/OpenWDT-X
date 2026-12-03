@@ -1,5 +1,7 @@
 # Strategic Facilities V2 · 通用设施系统
 
+> v0.0.21：新增可选外交、治理与情报模块，见 [GOVERNANCE_V2.md](GOVERNANCE_V2.md)。本页保留此前机制契约。
+
 OpenWDT-X v0.0.20
 上位设计：`docs/design/v2.3/M04-Economy-Arsenal-and-Facilities.md`
 依赖：`KERNEL_V2.md`、`WAR_V2.md`、`DIRECTOR_V2.md`、`ECONOMY_V2.md`。

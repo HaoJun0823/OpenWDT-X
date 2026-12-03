@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.0.21 — Diplomacy & Governance V2
+
+- Optional JSON-driven political offices, rank-weighted frozen electorates, one-seat-per-faction camp decisions, scoped bilateral approvals, bounded daily authorization and savepoint execution.
+- Explicit camp relations/ceasefire expiry, faction relations, joint operations, resource and construction-permit approval, limited autonomous ballots and safe-reception invitations.
+- Observer-specific intelligence, radar coverage, expiring reconnaissance snapshots, nonrecursive sharing and a restricted local player projection. Full remote authentication and secret-event/receipt filtering remain pending.
+- 46 new tests, 190 V2 and 263 total. No new runtime dependency or changes to official scenario, old Web or tactical adapters.
+
 ## 0.0.20 — Strategic Facilities V2
 
 - Optional JSON-driven facilities, unique zone occupancy, construction/acceleration, maintenance, finite production, capture/disable/destroy and paid restoration.

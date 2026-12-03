@@ -1,5 +1,7 @@
 # War Kernel V2 — 战线、任务、执行与结算
 
+> v0.0.21：新增可选外交、治理与情报模块，见 [GOVERNANCE_V2.md](GOVERNANCE_V2.md)。本页保留此前机制契约。
+
 > v0.0.20：启用可选设施模块后的建设、维护、公共库存、持续军备能力、共享授权及充能原语见 [FACILITIES_V2.md](FACILITIES_V2.md)。本页保留此前阶段的机制契约。
 
 

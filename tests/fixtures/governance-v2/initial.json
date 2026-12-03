@@ -1,0 +1,127 @@
+{
+  "camps": [
+    {
+      "id": "blue",
+      "name": "Blue camp",
+      "color": "#467da9"
+    },
+    {
+      "id": "red",
+      "name": "Red camp",
+      "color": "#a65c54"
+    }
+  ],
+  "factions": [
+    {
+      "id": "blue-one",
+      "name": "Blue One",
+      "campId": "blue",
+      "arsenalId": "blue-kit",
+      "funds": 300
+    },
+    {
+      "id": "blue-two",
+      "name": "Blue Two",
+      "campId": "blue",
+      "arsenalId": "red-kit",
+      "funds": 200
+    },
+    {
+      "id": "red-one",
+      "name": "Red One",
+      "campId": "red",
+      "arsenalId": "red-kit",
+      "funds": 400
+    }
+  ],
+  "actors": [
+    {
+      "id": "pilot",
+      "kind": "human",
+      "name": "Pilot",
+      "callsign": "Pilot",
+      "factionId": "blue-one",
+      "experience": 0,
+      "funds": 120,
+      "stock": {
+        "red-mcv": 2
+      }
+    },
+    {
+      "id": "deputy",
+      "kind": "bot",
+      "name": "Deputy",
+      "callsign": "Deputy",
+      "factionId": "blue-one",
+      "experience": 0,
+      "funds": 0,
+      "stock": {},
+      "proxyOf": "pilot"
+    },
+    {
+      "id": "scout",
+      "kind": "bot",
+      "name": "Scout",
+      "callsign": "Scout",
+      "factionId": "blue-one",
+      "experience": 0,
+      "funds": 0,
+      "stock": {}
+    },
+    {
+      "id": "locked",
+      "kind": "bot",
+      "name": "Director",
+      "callsign": "Director",
+      "factionId": "blue-one",
+      "experience": 0,
+      "funds": 0,
+      "stock": {},
+      "locked": true
+    },
+    {
+      "id": "helper",
+      "kind": "human",
+      "name": "Helper",
+      "callsign": "Helper",
+      "factionId": "blue-two",
+      "experience": 0,
+      "funds": 60,
+      "stock": {}
+    },
+    {
+      "id": "free",
+      "kind": "human",
+      "name": "Free",
+      "callsign": "Free",
+      "factionId": null,
+      "experience": 0,
+      "funds": 100,
+      "stock": {}
+    },
+    {
+      "id": "opposition",
+      "kind": "bot",
+      "name": "Opposition",
+      "callsign": "Opposition",
+      "factionId": "red-one",
+      "experience": 0,
+      "funds": 0,
+      "stock": {}
+    }
+  ],
+  "owners": {
+    "zone-a": "blue-one",
+    "zone-b": "blue-two",
+    "zone-c": "red-one",
+    "zone-d": null
+  },
+  "relations": [
+    {
+      "a": "blue",
+      "b": "red",
+      "status": "hostile"
+    }
+  ],
+  "flags": {}
+}

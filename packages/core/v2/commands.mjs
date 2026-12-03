@@ -1,3 +1,5 @@
+import {intelligenceCommands} from './intelligence.mjs';
+import {governanceCommands,reconcileGovernance,runGovernance,canRecruitOfficial} from './governance.mjs';
 import {facilityCommands,runFacilities,inheritFacilityStock} from './facilities.mjs';
 import {economyCommands,spendFunds,inheritFunds,beforeFactionTerminate,reconcileEconomy} from './economy.mjs';
 import {directorCommands,reconcileDirector,runDirector} from './director.mjs';
@@ -67,11 +69,13 @@ export function advance(ctx,n){
   ctx.s.tick++;
   for(const o of Object.values(ctx.s.invitations))if(o.status==='open'&&o.expiresAt<=ctx.s.tick){o.status='expired';ctx.emit('invitation.expired',{invitationId:o.id,actorId:o.actorId})}
   for(const a of Object.values(ctx.s.actors))if(a.kind==='human'&&a.status==='awaiting'&&a.recoveryUntil<=ctx.s.tick)out(ctx,a,'recovery_deadline');
-  reconcileWar(ctx);reconcileDirector(ctx);reconcileEconomy(ctx);
+  reconcileWar(ctx);reconcileDirector(ctx);reconcileEconomy(ctx);reconcileGovernance(ctx);
   ctx.emit('world.ticked',{tick:ctx.s.tick});ctx.drain();
+  runGovernance(ctx);
   runFacilities(ctx);
-  reconcileWar(ctx);reconcileDirector(ctx);reconcileEconomy(ctx);ctx.drain();
-  runDirector(ctx)
+  reconcileWar(ctx);reconcileDirector(ctx);reconcileEconomy(ctx);reconcileGovernance(ctx);ctx.drain();
+  runDirector(ctx);
+  ctx.observeCycle?.()
  }
 }
 const registry={
@@ -79,6 +83,8 @@ const registry={
  ...directorCommands,
  ...economyCommands,
  ...facilityCommands,
+ ...governanceCommands,
+ ...intelligenceCommands,
  'contract.publish':{
   validate:a=>{
    shape(a,['contractId','planId','payer','mission']);
@@ -192,6 +198,7 @@ const registry={
    const h=normal(ctx.s,a.actorId),b=get(ctx.s.actors,a.botId,'BOT');
    check(h.factionId!==null&&b.kind==='bot'&&b.status==='normal'&&b.factionId===h.factionId&&b.proxyOf===null&&!b.locked,'BOT unavailable','CONFLICT');
    check(Object.values(ctx.s.actors).filter(x=>x.proxyOf===h.id).length<rankFor(ctx.c,h.experience).proxySlots,'Rank capacity reached','CONFLICT');
+   check(canRecruitOfficial(ctx,b.id),'Official must relinquish office before recruitment','CONFLICT');
    b.proxyOf=h.id;b.formerFactionId=h.formerFactionId;ctx.emit('squad.recruited',{actorId:h.id,botId:b.id})
   }
  },
@@ -279,6 +286,6 @@ export function execute(ctx,action,principal){
  for(const o of Object.values(ctx.s.invitations))if(o.status==='open'&&!eligible(ctx,ctx.s.actors[o.actorId],ctx.s.factions[o.factionId])){
   o.status='closed';ctx.emit('invitation.closed',{invitationId:o.id,actorId:o.actorId,reason:'eligibility_changed'})
  }
- reconcileWar(ctx);reconcileDirector(ctx);reconcileEconomy(ctx);
+ reconcileWar(ctx);reconcileDirector(ctx);reconcileEconomy(ctx);reconcileGovernance(ctx);
  return value
 }

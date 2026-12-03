@@ -1,0 +1,134 @@
+{
+  "inspectActor": "pilot",
+  "steps": [
+    {
+      "command": {
+        "id": "promote",
+        "type": "actor.award_experience",
+        "args": {
+          "actorId": "pilot",
+          "amount": 8
+        }
+      },
+      "principal": {
+        "kind": "operator"
+      }
+    },
+    {
+      "command": {
+        "id": "propose",
+        "type": "proposal.create",
+        "args": {
+          "actorId": "pilot",
+          "proposalId": "trade",
+          "action": {
+            "type": "economy.transfer",
+            "args": {
+              "from": "faction:blue-one",
+              "to": "faction:blue-two",
+              "asset": "funds",
+              "amount": 30,
+              "reason": "lab_trade"
+            }
+          }
+        }
+      },
+      "principal": {
+        "kind": "actor",
+        "actorId": "pilot"
+      }
+    },
+    {
+      "command": {
+        "id": "vote-local",
+        "type": "proposal.vote",
+        "args": {
+          "actorId": "pilot",
+          "proposalId": "trade",
+          "chamberKind": "faction",
+          "chamberId": "blue-one",
+          "choice": "yes"
+        }
+      },
+      "principal": {
+        "kind": "actor",
+        "actorId": "pilot"
+      }
+    },
+    {
+      "command": {
+        "id": "vote-partner",
+        "type": "proposal.vote",
+        "args": {
+          "actorId": "helper",
+          "proposalId": "trade",
+          "chamberKind": "faction",
+          "chamberId": "blue-two",
+          "choice": "yes"
+        }
+      },
+      "principal": {
+        "kind": "actor",
+        "actorId": "helper"
+      }
+    },
+    {
+      "command": {
+        "id": "execute",
+        "type": "proposal.execute",
+        "args": {
+          "actorId": "pilot",
+          "proposalId": "trade"
+        }
+      },
+      "principal": {
+        "kind": "actor",
+        "actorId": "pilot"
+      }
+    },
+    {
+      "command": {
+        "id": "share",
+        "type": "diplomacy.intel_share",
+        "args": {
+          "shareId": "lab-intel",
+          "fromFactionId": "blue-two",
+          "toFactionId": "blue-one",
+          "regionIds": [
+            "zone-c"
+          ],
+          "ttl": 3
+        }
+      },
+      "principal": {
+        "kind": "operator"
+      }
+    },
+    {
+      "command": {
+        "id": "scout",
+        "type": "intelligence.observe",
+        "args": {
+          "factionId": "blue-one",
+          "regionId": "zone-d",
+          "level": 2
+        }
+      },
+      "principal": {
+        "kind": "operator"
+      }
+    },
+    {
+      "command": {
+        "id": "advance",
+        "type": "world.advance",
+        "args": {
+          "ticks": 1
+        }
+      },
+      "principal": {
+        "kind": "operator"
+      }
+    }
+  ]
+}

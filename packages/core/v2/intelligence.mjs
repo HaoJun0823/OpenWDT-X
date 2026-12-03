@@ -1,0 +1,139 @@
+// Observation belongs to a faction, never to the region itself. Direct
+// observations are kept separate from received shares (no recursive relay).
+import {requireThat as check,shape,id,int,record,own,get,clone,digest} from './model.mjs';
+import {strategicFacilityEffects} from './facilities.mjs';
+import {missionEligible} from './war.mjs';
+import {governanceView} from './governance.mjs';
+
+const at=(o,k,v)=>own(o,k)?o[k]:v;
+const live=(s,k)=>id(k)&&own(s.factions,k)&&s.factions[k].status!=='terminated';
+const activeFactions=s=>Object.values(s.factions).filter(f=>f.status!=='terminated');
+export const intelligenceEvents=['intelligence.observed'];
+export function initialIntelligence(){return {observations:{},reports:{}}}
+function visibility(s,def,map,factionId){
+ const policy=def.governance.intel,score={},radar=strategicFacilityEffects(s,def.facilities,map,factionId).radar;
+ for(const r of map.regions)if(s.regions[r.id].ownerFactionId===factionId){
+  score[r.id]=100;
+  for(const n of r.neighbors)score[n]=Math.max(at(score,n,0),policy.adjacentScore)
+ }
+ for(const [k,n] of Object.entries(radar))score[k]=Math.min(100,at(score,k,0)+n);
+ return Object.fromEntries(Object.entries(score).filter(([,n])=>n>0).map(([k,n])=>[k,n>=policy.confirmScore?2:1]))
+}
+function index(s){
+ const facilities={},contests={};
+ for(const x of Object.values(s.facilities.instances))if(x.status!=='destroyed'){
+  facilities[x.regionId]={id:x.id,templateId:x.templateId,status:x.status}
+ }
+ for(const c of Object.values(s.war.contests))if(c.status==='open'){
+  contests[c.regionId]={id:c.id,attackerFactionId:c.attackerFactionId,defenderFactionId:c.defenderFactionId,progress:c.progress,target:c.target,expiresAt:c.expiresAt}
+ }
+ return {facilities,contests}
+}
+function observation(s,i,k,level){
+ return {level,observedAt:s.tick,observedRevision:s.revision,ownerFactionId:s.regions[k].ownerFactionId,...(level===2?{facility:at(i.facilities,k,null),contest:at(i.contests,k,null)}:{})}
+}
+export function refreshIntelligence(s,def,map){
+ if(!def.governance)return;
+ const {observations:rows,reports}=s.intelligence,i=index(s);
+ for(const k of Object.keys(rows))if(!live(s,k))delete rows[k];
+ for(const k of Object.keys(reports))if(!live(s,k))delete reports[k];
+ for(const f of activeFactions(s)){
+  if(!own(rows,f.id))rows[f.id]={};
+  if(!own(reports,f.id))reports[f.id]={};
+  for(const [k,r] of Object.entries(reports[f.id]))if(s.tick-r.observedAt>def.governance.intel.maxAge)delete reports[f.id][k];
+  const visible=visibility(s,def,map,f.id);
+  for(const [k,level] of Object.entries(visible))rows[f.id][k]=observation(s,i,k,level);
+  // Per-faction bound. All presently observable regions fit by definition.
+  const old=Object.entries(rows[f.id]).filter(([k,r])=>!own(visible,k)&&s.tick-r.observedAt>def.governance.intel.maxAge);
+  for(const [k] of old)delete rows[f.id][k]
+ }
+}
+function freshest(a,b){
+ if(!a)return b;if(!b)return a;
+ return b.observedAt>a.observedAt||b.observedAt===a.observedAt&&(b.observedRevision>a.observedRevision||b.observedRevision===a.observedRevision&&b.level>a.level)?b:a
+}
+export const intelligenceCommands={
+ 'intelligence.observe':{validate:a=>{
+  shape(a,['factionId','regionId','level']);check(id(a.factionId)&&id(a.regionId)&&[1,2].includes(a.level),'Invalid observation request')
+ },execute:(ctx,a)=>{
+  check(ctx.g&&live(ctx.s,a.factionId)&&own(ctx.s.regions,a.regionId),'Intelligence observation unavailable','CONFLICT');
+  const s=ctx.s,rows=s.intelligence.reports;
+  if(!own(rows,a.factionId))rows[a.factionId]={};
+  const o=observation(s,index(s),a.regionId,a.level);
+  // Tag with the pending committed revision. A report is always marked
+  // non-live, even when obtained during the current cycle.
+  o.observedRevision=s.revision+1;rows[a.factionId][a.regionId]=o;
+  ctx.emit('intelligence.observed',{factionId:a.factionId,regionId:a.regionId,level:a.level})
+ }}
+};
+export function visibleRegions(s,def,map,factionId){
+ const result={},rows=s.intelligence.observations,reports=s.intelligence.reports,ttl=def.governance.intel.maxAge;
+ function source(f,k){
+  const d=at(at(rows,f,{}),k,null),r=at(at(reports,f,{}),k,null);
+  return freshest(d?{...d,sourceFactionId:f,sourceKind:'direct'}:null,r?{...r,sourceFactionId:f,sourceKind:'report'}:null)
+ }
+ if(live(s,factionId)){
+  const keys=new Set([...Object.keys(at(rows,factionId,{})),...Object.keys(at(reports,factionId,{}))]);
+  for(const k of keys)result[k]=source(factionId,k)
+ }
+ const incoming=live(s,factionId)?Object.values(s.governance.intelShares).filter(g=>g.status==='open'&&g.toFactionId===factionId):[];
+ // A donor may share its own live observations and its own scout reports,
+ // never data obtained from another donor.
+ for(const g of incoming)for(const k of g.regionIds){
+  const r=source(g.fromFactionId,k);
+  if(r)result[k]=freshest(result[k],r)
+ }
+ return map.regions.map(r=>{
+  const v=at(result,r.id,null);
+  if(!v||s.tick-v.observedAt>ttl)return {regionId:r.id,domain:r.domain,level:0};
+  return {regionId:r.id,domain:r.domain,...v,stale:v.sourceKind==='report'||v.observedRevision!==s.revision}
+ })
+}
+export function playerProjection(s,def,map,actorId){
+ const a=get(s.actors,actorId,'Actor');check(a.kind==='human','Human actor required','FORBIDDEN');
+ const factionId=a.status==='normal'?a.factionId:null,f=live(s,factionId)?s.factions[factionId]:null;
+ const regions=visibleRegions(s,def,map,factionId);
+ // An entitled task can disclose its own objective, not the entire enemy
+ // state. Awaiting actors only receive their eligible recovery tasks.
+ const ctx={s,w:def.war,map};
+ const missions=Object.values(s.war.missions).filter(m=>missionEligible(ctx,m.id,a.id)).map(m=>({id:m.id,templateId:m.templateId,regionId:m.regionId,target:clone(m.target),expiresAt:m.expiresAt,beneficiaryFactionId:m.beneficiaryFactionId,completed:m.completed,maxCompletions:m.maxCompletions}));
+ const personalBattles=Object.values(s.war.battles).filter(b=>b.actorId===a.id||b.proxyOf===a.id).filter(b=>b.settlement!==null).map(b=>clone(b.settlement));
+ const proxies=Object.values(s.actors).filter(b=>b.proxyOf===a.id).map(b=>({id:b.id,name:b.name,callsign:b.callsign,status:b.status}));
+ const invitations=Object.values(s.invitations).filter(o=>o.actorId===a.id&&o.status==='open');
+ return clone({campaignId:s.campaignId,tick:s.tick,revision:s.revision,status:s.status,
+  commander:{...a,proxies,invitations},faction:f?{id:f.id,name:f.name,campId:f.campId,arsenalId:f.arsenalId,funds:f.funds,stock:f.stock}:null,
+  regions,missions,personalBattles,governance:governanceView(s,actorId)})
+}
+
+function assertObservation(s,def,k,r){
+ check(own(s.regions,k)&&record(r)&&[1,2].includes(r.level)&&int(r.observedAt,0,s.tick)&&s.tick-r.observedAt<=def.governance.intel.maxAge&&int(r.observedRevision,0,s.revision)&&(r.ownerFactionId===null||own(s.factions,r.ownerFactionId)),'Invalid observation','INVALID_STATE');
+ shape(r,['level','observedAt','observedRevision','ownerFactionId'],r.level===2?['facility','contest']:[]);
+ if(r.level===2){
+  check(own(r,'facility')&&own(r,'contest'),'Incomplete confirmed observation','INVALID_STATE');
+  if(r.facility!==null){
+   shape(r.facility,['id','templateId','status']);
+   check(own(s.facilities.instances,r.facility.id)&&s.facilities.instances[r.facility.id].regionId===k&&def.facilities.templates.some(t=>t.id===r.facility.templateId)&&['building','active','disabled'].includes(r.facility.status),'Invalid observed facility','INVALID_STATE')
+  }
+  if(r.contest!==null){
+   const c=r.contest;shape(c,['id','attackerFactionId','defenderFactionId','progress','target','expiresAt']);
+   check(own(s.war.contests,c.id)&&s.war.contests[c.id].regionId===k&&own(s.factions,c.attackerFactionId)&&own(s.factions,c.defenderFactionId)&&int(c.target,1)&&int(c.progress,0,c.target)&&int(c.expiresAt,1),'Invalid observed contest','INVALID_STATE')
+  }
+ }
+}
+export function assertIntelligence(s,def,map){
+ if(!def.governance){check(!own(s,'intelligence'),'Unexpected intelligence state','INVALID_STATE');return}
+ const x=s.intelligence;shape(x,['observations','reports']);check(record(x.observations)&&record(x.reports),'Invalid observations','INVALID_STATE');
+ const factions=activeFactions(s),i=index(s);
+ check(Object.keys(x.observations).length===factions.length&&Object.keys(x.reports).length===factions.length,'Observation faction coverage mismatch','INVALID_STATE');
+ for(const f of factions){
+  const rows=x.observations[f.id],reports=x.reports[f.id],visible=visibility(s,def,map,f.id);
+  check(record(rows)&&record(reports)&&Object.keys(rows).length<=def.governance.intel.maxObservations&&Object.keys(reports).length<=def.governance.intel.maxObservations,'Observation capacity exceeded','INVALID_STATE');
+  for(const [k,r] of Object.entries(rows)){
+   assertObservation(s,def,k,r);
+   if(own(visible,k))check(digest(r)===digest(observation(s,i,k,visible[k])),'Stale direct observation','INVALID_STATE');
+   else check(r.observedRevision<s.revision,'Hidden region has current observation','INVALID_STATE')
+  }
+  for(const [k,r] of Object.entries(reports))assertObservation(s,def,k,r);
+  check(Object.keys(visible).every(k=>own(rows,k)),'Missing direct observation','INVALID_STATE')
+ }
+}

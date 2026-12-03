@@ -278,3 +278,31 @@
 - Public facility writes remain trusted until governance; no actor self-grant.
   Next: diplomacy, governance, intelligence; then complete strategic effects
   and V2 UI. Official content and VERA20K bridge remain untouched.
+
+
+## v0.0.21 — diplomacy, governance and intelligence
+
+- Optional `definition.governance` / manifest.files.governance requires war,
+  economy and facilities. See docs/GOVERNANCE_V2.md and M05.
+- Ordinary players propose only whitelisted scoped actions; derive approval
+  chambers from current authoritative action targets. No caller-supplied
+  operator privilege or arbitrary rule injection.
+- Freeze rank-weighted faction seats and one-vote-per-faction camp seats;
+  no personal proxy votes or offices. Appointed BOTs relinquish office
+  before recruitment. Daily officer spending is a faction-wide cycle cap.
+- Revalidate approved actions and use a transaction savepoint for expected
+  domain failures; do not leave partial missions, assets or journal entries.
+  Real system and persistence failures roll back the whole outer transaction.
+- Explicit bilateral agreements, nonhostile transfer, cooperative joint
+  missions, fixed beneficiary and scoped termination. Permit sharing is
+  distinct from facility use and must satisfy the authored allowlist.
+- Bounded deterministic autonomous ballots and optional safe recruitment.
+  Never auto-accept membership or invent a rescue victory.
+- Store observer-faction direct observations and point-in-time reports
+  separately; shared observations are not relayed. Unknown omits ownership.
+  `playerView` is a limited projection, not a complete network privacy API.
+  Never expose raw snapshot/overview/history/ledger/full dispatch receipts
+  directly to remote clients. Full secret-event/news filtering is pending.
+- Next: close remaining strategic capability and permission/visibility
+  gaps, then connect V2 UI and saved campaigns, then official narrative.
+  All existing legacy runtime/content and VERA20K remain untouched.

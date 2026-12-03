@@ -1,3 +1,20 @@
+# v0.0.21 · Diplomacy & Governance V2
+
+通用引擎优先，正式剧本最后制作；旧Web及VERA20K保持不变。
+- 可选 `governance.json`：派系职务、预算、冻结权重的提案、阵营席位。
+- 双方审批的外交/资源交易/联合任务/军备和情报共享，执行时复核及保存点。
+- 有界自主BOT投票、离线危机/恢复安全接收邀请。
+- 三档地区观察、雷达加成、时效、侦察报告、非递归共享和 `playerView` 投影。
+- `npm run governance:demo`：中立测试世界的双边资金交易审批和情报演示。
+- `npm run test:kernel`：190项V2测试；`npm test`：263项总回归。
+- [治理与情报规范](docs/GOVERNANCE_V2.md) · [设施规范](docs/FACILITIES_V2.md)。
+
+`npm start` 仍运行旧版Web，V2独立测试。现有完整开发接口仅可信本机使用；
+正式账户/网络认证、秘密新闻及回执过滤、新版UI、实际特殊战略效果、
+正式战术军备映射尚未完成。本轮不修改正式剧本或VERA20K桥接器。
+
+---
+
 # v0.0.20 · Strategic Facilities V2 — 通用设施系统
 
 通用引擎优先，正式剧本最后制作。旧Web及VERA20K保持不变。

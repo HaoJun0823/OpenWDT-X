@@ -22,4 +22,8 @@ if(checkOnly){
  }
  const view=kernel.overview(script.inspectActor??null);
  console.log(JSON.stringify(view,null,2));
+ if(pack.definition.governance&&script.inspectActor){
+  console.log('PLAYER INTELLIGENCE PROJECTION');
+  console.log(JSON.stringify(kernel.playerView(script.inspectActor),null,2))
+ }
 }
