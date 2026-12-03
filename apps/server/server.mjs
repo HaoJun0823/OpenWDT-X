@@ -1,7 +1,9 @@
 import http from 'node:http';
 import {gzipSync} from 'node:zlib';
 import {readFileSync,writeFileSync,renameSync,mkdirSync,existsSync} from 'node:fs';
-import {resolve,dirname} from 'node:path';
+import {resolve,dirname,join} from 'node:path';
+import {mkdtemp,rm,mkdir} from 'node:fs/promises';
+import {probeInstallation,prepareBattle,executePrepared} from '../../packages/adapters/vera20k/index.mjs';
 import {fileURLToPath} from 'node:url';
 import {randomBytes,createHash} from 'node:crypto';
 import {CampaignEngine,DomainError} from '../../packages/core/engine.mjs';
@@ -48,7 +50,9 @@ function loadWorld(key){
   activeKey=key;map=item.map;scenario=item.scenario;savePath=file;persist=save;engine=next;
 }
 loadWorld(manifest.defaultId);
-const sessionToken=randomBytes(32).toString('hex'),inFlight=new Map();
+const sessionToken=randomBytes(32).toString('hex'),inFlight=new Map(),veraJobs=new Map();
+let probing=false,shuttingDown=false;
+const jobsDir=resolve(dataDir,'vera20k-battles');mkdirSync(jobsDir,{recursive:true});
 const assets=new Map([
   ['/','apps/web/index.html'],['/index.html','apps/web/index.html'],['/app.mjs','apps/web/app.mjs'],['/i18n.mjs','packages/i18n/catalog.mjs'],['/geoscape.mjs','apps/web/geoscape.mjs'],['/style.css','apps/web/style.css'],
 ]);
@@ -81,6 +85,21 @@ const sourceEarth=readFileSync(resolve(root,'content/maps/earth/planet.json'));
 if(renderAtlas.renderVersion!=='svg-tiles-v1'||renderAtlas.sourceHash!==createHash('sha256').update(sourceEarth).digest('hex'))throw Error('Stale display atlas: rebuild render-v008');
 const renderTileIds=new Set(renderAtlas.tiles.map(t=>t.id)),renderTileCache=new Map();
 const renderBytes=JSON.stringify(renderAtlas),renderGzip=gzipSync(renderBytes,{level:5});
+function anonymizeDisplay(map){
+ const {theaters,features,...rest}=map;
+ return {...rest,presentationVersion:'war-zones-v1',
+  regions:map.regions.map(r=>({...r,name:r.domain==='water'?'Maritime zone':map.planet==='moon'?'Surface zone':'Land zone',nameZh:r.domain==='water'?'海上战区':map.planet==='moon'?'地表战区':'陆上战区'})),
+  sites:(map.sites??[]).map((site,i)=>({...site,name:`Strategic node ${String(i+1).padStart(2,'0')}`,nameZh:`战略节点 ${String(i+1).padStart(2,'0')}`}))
+ };
+}
+const displayPayloads=new Map();
+function warZonePayload(map){
+ if(!displayPayloads.has(map)){
+  const bytes=JSON.stringify(anonymizeDisplay(map));
+  displayPayloads.set(map,{bytes,gzip:gzipSync(bytes,{level:5})});
+ }
+ return displayPayloads.get(map);
+}
 function sendStaticJson(req,res,bytes,gzip,cacheControl='no-store'){
  const gz=/\bgzip\b/i.test(req.headers['accept-encoding']??'');
  res.writeHead(200,{...defaultHeaders,'Content-Type':'application/json; charset=utf-8','Cache-Control':cacheControl,Vary:'Accept-Encoding',...(gz?{'Content-Encoding':'gzip'}:{})});
@@ -122,6 +141,10 @@ const server=http.createServer(async(req,res)=>{
       if(!Object.hasOwn(worlds,key))error('NOT_FOUND','Planet not found');
       const w=worlds[key];
       if(url.searchParams.get('atlas')==='008'&&w.map.id===renderAtlas.id&&w.map.version===renderAtlas.version)return sendStaticJson(req,res,renderBytes,renderGzip);
+      if(url.searchParams.get('atlas')==='009'){
+        const display=warZonePayload(w.map.id===renderAtlas.id&&w.map.version===renderAtlas.version?renderAtlas:w.map);
+        return sendStaticJson(req,res,display.bytes,display.gzip);
+      }
       if(req.headers['if-none-match']===w.etag){res.writeHead(304,{...defaultHeaders,ETag:w.etag});return res.end()}
       const gz=/\bgzip\b/i.test(req.headers['accept-encoding']??'');
       res.writeHead(200,{...defaultHeaders,'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store',ETag:w.etag,Vary:'Accept-Encoding',...(gz?{'Content-Encoding':'gzip'}:{})});if(gz&&!w.gzip)w.gzip=gzipSync(w.bytes,{level:5});return res.end(gz?w.gzip:w.bytes);
@@ -129,10 +152,17 @@ const server=http.createServer(async(req,res)=>{
     if(req.method==='GET'&&path==='/api/settings')return send(res,200,settingsStatus(localSettings));
     if(req.method==='GET'&&path==='/api/themes')return send(res,200,themes);
     
+    const veraStatusMatch=path.match(/^\/api\/battles\/([A-Za-z0-9-]+)\/vera-status$/);
+    if(req.method==='GET'&&veraStatusMatch){
+      const job=veraJobs.get(veraStatusMatch[1]);
+      if(!job||job.campaignId!==engine.state.campaignId)error('NOT_FOUND','No active runtime job; inspect the local battle directory');
+      const {child,controller,...publicJob}=job;return send(res,200,publicJob);
+    }
     if(req.method==='GET'&&path==='/api/dashboard'){
       const id=url.searchParams.get('player')??scenario.players.find(p=>(p.actorKind??'human')==='human')?.id;
       if(!Object.hasOwn(engine.state.players,id)||engine.state.players[id].actorKind==='virtual')error('FORBIDDEN','Not a selectable local human commander');
-      return send(res,200,{...engine.dashboard(id),presetId:activeKey});
+      const dashboard=engine.dashboard(id),job=dashboard.activeBattle?veraJobs.get(dashboard.activeBattle.id):null;
+      return send(res,200,{...dashboard,presetId:activeKey,executionBackend:engine.campaignMode==='solo'&&map.planet==='earth'?(localSettings.battleBackend??'mock'):'mock',runtimeBattle:job&&inFlight.has(job.battleId)?{id:job.battleId,status:job.status}:null});
     }
     if(req.method==='GET'&&path==='/api/activity'){
       const before=url.searchParams.has('before')?Number(url.searchParams.get('before')):Infinity,limit=Number(url.searchParams.get('limit')??50);
@@ -144,12 +174,20 @@ const server=http.createServer(async(req,res)=>{
     if(req.headers['x-owdt-token']!==sessionToken)error('FORBIDDEN','Missing local session token');
     const body=await readBody(req);
     if(path==='/api/settings'){
+      if(inFlight.size||probing)error('CONFLICT','Local game operation running');
       try{localSettings=saveSettings(settingsPath,body)}catch(e){error('INVALID_ARGUMENT',e.message)}
       return send(res,200,settingsStatus(localSettings));
     }
+    if(path==='/api/vera/probe'){
+      if(inFlight.size||probing)error('CONFLICT','Local game operation running');
+      probing=true;let dir;
+      try{dir=await mkdtemp(join(jobsDir,'probe-'));return send(res,200,await probeInstallation(localSettings,dir))}
+      catch(e){error('INVALID_ARGUMENT',String(e.message).slice(0,400))}
+      finally{probing=false;if(dir)await rm(dir,{recursive:true,force:true})}
+    }
     if(body.campaignId!==undefined&&body.campaignId!==engine.state.campaignId)error('CONFLICT','Active campaign changed; refresh before retrying');
     if(path==='/api/planet'){
-      if(inFlight.size)error('CONFLICT','Wait for mock processes to finish');
+      if(inFlight.size)error('CONFLICT','Wait for local game processes to finish');
       if(body.planet!==activeKey)loadWorld(body.planet);
       return send(res,200,{ok:true,active:activeKey,mapId:map.id,campaignId:engine.state.campaignId});
     }
@@ -157,18 +195,58 @@ const server=http.createServer(async(req,res)=>{
     
     if(path==='/api/battles'){
       if(engine.state.players[body.playerId]?.actorKind==='virtual')error('FORBIDDEN','Virtual actors are internal');
-      return send(res,201,engine.claim(body.playerId,body.offerId,body.requestId));
+      const real=localSettings.battleBackend==='vera20k'&&engine.campaignMode==='solo'&&map.planet==='earth';
+      if(real&&(!localSettings.vera20kPath||!localSettings.ra2Path))error('INVALID_ARGUMENT','Configure both game paths first');
+      return send(res,201,engine.claim(body.playerId,body.offerId,body.requestId,real?'vera20k':null));
     }
-    const match=path.match(/^\/api\/battles\/([A-Za-z0-9-]+)\/(mock-run|abort)$/);
+    const match=path.match(/^\/api\/battles\/([A-Za-z0-9-]+)\/(mock-run|vera-run|abort)$/);
     if(match){
       const [,id,action]=match;
       const battle=engine.state.battles[id];
       if(!Object.hasOwn(engine.state.battles,id)||!battle)error('NOT_FOUND','Battle not found');
       if(battle.playerId!==body.playerId||engine.state.players[battle.playerId]?.actorKind==='virtual')error('FORBIDDEN','Battle owner mismatch');
       if(action==='abort'){
-        if(inFlight.has(id))error('CONFLICT','Mock process running');
+        if(inFlight.has(id))error('CONFLICT','Local game process running');
         return send(res,200,engine.abort(body.playerId,id));
       }
+      if(action==='vera-run'){
+        if(battle.adapterId!=='vera20k'||engine.campaignMode!=='solo'||map.planet!=='earth')error('FORBIDDEN','Wrong battle backend');
+        if(inFlight.has(id))return send(res,202,{battleId:id,status:veraJobs.get(id)?.status??'running'});
+        if(battle.status!=='issued'||battle.leaseExpiresAt<=Date.now())error('INVALID_STATE','Battle no longer active');
+        if(inFlight.size||probing)error('CONFLICT','Another local operation is running');
+        const currentEngine=engine,settings={...localSettings},dir=join(jobsDir,id);
+        if(existsSync(dir))error('CONFLICT','Battle work directory already exists; abort this battle and inspect the directory');
+        const job={battleId:id,campaignId:engine.state.campaignId,status:'preparing',result:null,message:null,child:null,controller:new AbortController()};
+        veraJobs.set(id,job);inFlight.set(id,job);
+        // The local game process is long-lived; return a job receipt instead
+        // of holding a browser HTTP request open for the entire match.
+        (async()=>{
+          try{
+            const prepared=await prepareBattle(settings,battle,dir,{signal:job.controller.signal});
+            if(shuttingDown)throw Error('Local runtime shutting down');
+            if(battle.leaseExpiresAt<=Date.now())throw Error('Battle lease expired before launch');
+            job.status='running';
+            const result=await executePrepared(prepared,{timeout:battle.leaseExpiresAt-Date.now(),onChild:child=>{job.child=child}});
+            if(engine!==currentEngine)throw Error('Campaign changed');
+            if(result.outcome){
+              job.result=currentEngine.settleVera(body.playerId,id,{battleId:id,outcome:result.outcome,trustClass:'vera20k-local',frames:result.frames,durationSeconds:result.durationSeconds});
+              job.status='settled';
+            }else{
+              currentEngine.abort(body.playerId,id);job.status='aborted';job.message=result.status+(result.reason?': '+result.reason:'');
+            }
+          }catch(e){
+            job.status='error';job.message=String(e.message).slice(0,500);
+            if(engine===currentEngine&&currentEngine.state.battles[id]?.status==='issued'){
+              try{currentEngine.abort(body.playerId,id)}catch{}
+            }
+          }finally{
+            job.child=null;inFlight.delete(id);
+            for(const [key,item] of veraJobs)if(veraJobs.size>64&&!inFlight.has(key))veraJobs.delete(key);
+          }
+        })();
+        return send(res,202,{battleId:id,status:job.status});
+      }
+      if(battle.adapterId!=='mock')error('FORBIDDEN','Mock results disabled for real-game battles');
       if(!['win','loss','draw'].includes(body.outcome))error('INVALID_ARGUMENT','Invalid mock outcome');
       if(battle.status==='settled')return send(res,200,engine.settle(body.playerId,id,{battleId:id,outcome:body.outcome,trustClass:'mock-local'}));
       if(battle.status!=='issued')error('INVALID_STATE','Battle no longer active');
@@ -182,7 +260,7 @@ const server=http.createServer(async(req,res)=>{
       }finally{inFlight.delete(id)}
     }
     if(path==='/api/reset'){
-      if(inFlight.size)error('CONFLICT','Wait for mock processes to finish');
+      if(inFlight.size)error('CONFLICT','Wait for local game processes to finish');
       engine=new CampaignEngine({map,scenario,persist});
       return send(res,200,{ok:true,campaignId:engine.state.campaignId});
     }
@@ -208,4 +286,9 @@ const timer=setInterval(()=>{
 },1000);
 timer.unref();
 server.on('error',err=>{console.error(err);process.exitCode=1;clearInterval(timer)});
-server.listen(PORT,HOST,()=>{console.log(`OpenWDT-X · Operation Zero\nhttp://${HOST}:${PORT}\nLocal development only. Mock battle results; not a public multiplayer server.\nSave: ${savePath}`)});
+for(const signal of ['SIGINT','SIGTERM'])process.once(signal,()=>{
+  shuttingDown=true;
+  for(const job of veraJobs.values()){job.controller?.abort();if(job.child)job.child.kill()}
+  server.close(()=>process.exit(0));setTimeout(()=>process.exit(0),1500).unref();
+});
+server.listen(PORT,HOST,()=>{console.log(`OpenWDT-X · Operation Zero\nhttp://${HOST}:${PORT}\nLocal development only. Mock / experimental VERA20K battles; not a public multiplayer server.\nSave: ${savePath}`)});

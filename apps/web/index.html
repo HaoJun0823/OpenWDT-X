@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>OpenWDT-X — Strategic Command</title>
-<link rel="stylesheet" href="/style.css?v=008">
+<link rel="stylesheet" href="/style.css?v=009">
 </head>
 <body>
 <main id="frontScreen" class="front-screen" aria-label="Main menu">
   <div class="front-grid" aria-hidden="true"></div>
-  <header class="front-header"><div class="brand"><span class="signal"></span> OPENWDT-X</div><span class="micro dim">V 0.0.8 / COMMAND NETWORK</span><select id="frontLanguage" aria-label="Language"><option value="en">English</option><option value="zh">简体中文</option></select></header>
+  <header class="front-header"><div class="brand"><span class="signal"></span> OPENWDT-X</div><span class="micro dim">V 0.0.9 / COMMAND NETWORK</span><select id="frontLanguage" aria-label="Language"><option value="en">English</option><option value="zh">简体中文</option></select></header>
   <div class="front-layout">
     <aside class="front-nav">
       <div class="front-kicker micro accent">WORLD DOMINATION TOUR / X</div>
@@ -43,8 +43,12 @@
         <label class="form-label" for="veraPath" data-t="veraPathLabel">VERA20K INSTALLATION PATH</label>
         <input id="veraPath" type="text" autocomplete="off" spellcheck="false" maxlength="2048" placeholder="C:\Games\VERA20K">
         <p class="dim tiny" data-t="veraPathHelp">Enter an absolute path to the installation directory or executable on this computer. Leave blank to clear.</p>
-        <div id="veraPathStatus" class="front-notice tiny"></div>
-        <button id="saveSettings" data-t="saveSettings">SAVE SETTINGS</button>
+        <label class="form-label" for="ra2Path" data-t="retailPathLabel">RETAIL GAME DATA</label>
+        <input id="ra2Path" type="text" autocomplete="off" spellcheck="false" maxlength="2048" placeholder="C:\Games\YurisRevenge">
+        <label class="form-label" for="battleBackend" data-t="battleBackendLabel">BATTLE BACKEND</label>
+        <select id="battleBackend"><option value="mock" data-t="backendMock">Mock test</option><option value="vera20k" data-t="backendVera">VERA20K (experimental)</option></select>
+        <div id="veraPathStatus" class="front-notice tiny"></div><div id="veraProbeStatus" class="tiny dim" role="status"></div>
+        <button id="saveSettings" data-t="saveSettings">SAVE SETTINGS</button> <button id="probeVera" data-t="probeVera">TEST VERA20K</button>
         <label class="form-label" for="frontTheme" data-t="theme">INTERFACE THEME</label><select id="frontTheme"></select>
         <div class="front-notice tiny dim" data-t="adapterPending">The path can be saved and checked. Actual VERA20K launch and result integration are not implemented.</div>
       </div>
@@ -56,7 +60,7 @@
 <div id="shell" hidden>
   <div class="ambient" aria-hidden="true"></div>
   <section class="panel player" aria-label="Player">
-    <div class="panel-top"><span class="brand"><span class="signal"></span> OPENWDT-X</span><span class="micro">V 0.0.8</span></div>
+    <div class="panel-top"><span class="brand"><span class="signal"></span> OPENWDT-X</span><span class="micro">V 0.0.9</span></div>
     <div class="profile">
       <svg viewBox="0 0 48 48" class="emblem" aria-hidden="true"><path d="M24 3 43 14v20L24 45 5 34V14Z M15 20l-5-7-3 8 7 6m19-7 5-7 3 8-7 6M15 24q9-9 18 0v7H15zM15 31l-5 5m11-5v7m6-7v7m6-7 5 5" fill="none" stroke="currentColor" stroke-width="1.35"/></svg>
       <div><strong id="callsign">CONNECTING</strong><small id="faction">—</small></div>
@@ -172,6 +176,6 @@
     <button id="executeCommand" data-t="execute">EXECUTE COMMAND</button><pre id="commandOutput"></pre>
   </div>
 </dialog>
-<script type="module" src="/app.mjs?v=008"></script>
+<script type="module" src="/app.mjs?v=009"></script>
 </body>
 </html>

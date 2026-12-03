@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.0.9 — War Zones & Tactical Bridge
+
+- Anonymous strategic map symbols, generic war-zone/node labels and independent land/water layers.
+- Experimental VERA20K 0.4.4 local adapter, compatibility probe, generated map, isolated spawn, result validation and server job status.
+- Preserve Mock test mode, campaign save and map geometry; no LLM dependency.
+- 48 tests passed with explicit executable contract double; real-game acceptance pending.
+- Add implementation roadmap and user-supplied CLI contract snapshot.
+
 ## 0.0.8 — Tiled SVG
 
 - Viewport-culling, three-level vector atlas, lazy detail tiles and bounded requests.

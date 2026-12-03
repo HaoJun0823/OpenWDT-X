@@ -44,7 +44,7 @@ test('HTTP local runtime: shared missions, subprocess results, phase progression
   assert.equal((await post('/api/settings',{vera20kPath:dir},{'X-OWDT-Token':'wrong'})).status,403);
   assert.equal((await post('/api/settings',{vera20kPath:'relative/path'})).status,400);
   const settings=await json('/api/settings',{vera20kPath:dir});
-  assert.equal(settings.pathStatus,'directory');assert.equal(settings.adapterStatus,'not-integrated');
+  assert.equal(settings.pathStatus,'directory');assert.equal(settings.adapterStatus,'experimental');
   const dashboard=async player=>(await fetch(base+'/api/dashboard?player='+player)).json();
   for(const path of ['/','/style.css','/app.mjs','/i18n.mjs','/geoscape.mjs'])assert.equal((await fetch(base+path)).status,200);
   const m=await fetch(base+'/api/map');const atlas=await m.json();assert.equal(atlas.regions.length,4123);assert.equal(atlas.type,'geographic-planar');assert.equal(m.headers.get('cache-control'),'no-store');assert.equal(atlas.surface,undefined);

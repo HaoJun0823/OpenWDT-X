@@ -86,3 +86,17 @@
   tile paths and region selectors, and never add live HUD backdrop blur.
 - Benchmark comparable render paths rather than asserting device FPS.
 - See docs/PERFORMANCE.md for measured results and limits.
+
+
+## v0.0.9 superseding decisions
+- UI shows war zones and nameless strategic node symbols, not real city or
+  geography names. Preserve original geometry and identifiers for data/save
+  compatibility. Land and water draw on separate SVG layers.
+- Experimental VERA20K 0.4.4 contract comes from user-supplied CLI reference.
+  Do not claim that a contract double proves compatibility with a real build.
+- Keep local executable settings separate from scenario content. No arbitrary
+  command strings, no client-submitted VERA outcomes, no public networking.
+- Preserve issued backend and idempotent settlement; abnormal/missing results
+  do not count as lost battles. Never reuse an existing battle directory.
+- Next priority is actual game acceptance, then data-driven battle profiles.
+  See docs/ROADMAP.md and docs/VERA20K_ADAPTER.md.

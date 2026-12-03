@@ -19,7 +19,7 @@ test('launcher path saves and reloads, detects files/directories/missing, never 
   assert.equal(settingsStatus(value).pathStatus,'directory');
   assert.equal(settingsStatus({vera20kPath:file}).pathStatus,'file');
   assert.equal(settingsStatus({vera20kPath:join(dir,'absent')}).pathStatus,'missing');
-  assert.equal(settingsStatus(value).adapterStatus,'not-integrated');
+  assert.equal(settingsStatus(value).adapterStatus,'experimental');
   assert.throws(()=>normalizeSettings({vera20kPath:'relative/path'}));
   assert.throws(()=>normalizeSettings({vera20kPath:dir,command:'execute'}));
   assert.throws(()=>normalizeSettings({vera20kPath:'x\0y'}));

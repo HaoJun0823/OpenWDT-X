@@ -113,3 +113,20 @@ record contains medium and exact vector paths; no mutable game state is
 embedded in these tiles. Tile IDs are allowlisted. Gzip and immutable
 versioned tile caching are supported. `/api/planets` adds mapVersion.
 The existing v007 save format and filenames do not change.
+
+
+## v0.0.9 additions
+
+`GET /api/map?atlas=009&planet=...` returns the existing tiled display
+geometry with presentationVersion=war-zones-v1, generic zone/site names
+and no geographic annotation arrays. Original map/tooling responses and
+static detail URLs remain compatible. No campaign geometry migration.
+
+Local settings additionally accept optional ra2Path and battleBackend.
+`POST /api/vera/probe` explicitly tests the configured local executable.
+`POST /api/battles/:id/vera-run` starts an experimental local runtime job
+for a VERA-issued Earth solo land battle; the supplied player must own the
+battle. `GET /api/battles/:id/vera-status` reports preparation, running,
+settled, aborted or error. The authoritative result is read from the game
+directory, never from request-body outcome fields. Dashboard adds
+executionBackend and runtimeBattle. Local-only trust; no public auth.

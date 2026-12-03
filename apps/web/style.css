@@ -166,3 +166,13 @@ button.plain{background:none;border:0;padding:2px;color:var(--text-muted)}button
 
 /* v008: inexpensive floating HUD; never blur a moving atlas. */
 #mapDetailStatus{font-size:9px;line-height:1.3}
+
+/* War zones: independent water palette; strategic node marker, no place names. */
+:root{--sea-surface:#102b3c;--sea-line:#4b829e;--coast-line:#a6c5c5}
+.legend-dot.sea-zone{background:var(--sea-surface);border:1px solid var(--sea-line)}
+.legend-dot.strategic-node{background:transparent;border:1px solid var(--glow);border-radius:1px;position:relative}
+.legend-dot.strategic-node:after{content:"+";position:absolute;inset:-3px;text-align:center;font:9px monospace;color:var(--text)}
+
+#ra2Path{width:100%;border:1px solid var(--line);background:var(--background);color:var(--text);font:inherit;padding:12px;border-radius:0}
+#battleBackend{width:100%}
+#veraProbeStatus{overflow-wrap:anywhere;line-height:1.6;margin-bottom:10px}

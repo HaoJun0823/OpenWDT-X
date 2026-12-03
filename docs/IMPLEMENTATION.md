@@ -53,3 +53,8 @@ See PHYSICAL_ATLAS.md. Active SVG renderer and geographic-planar Earth replace t
 ## v0.0.8 superseding renderer
 
 See PERFORMANCE.md. The active map uses SVG tile culling and progressive vector detail; v007 authoritative maps and saves remain unchanged.
+
+
+## v0.0.9 superseding baseline
+
+See ROADMAP.md and VERA20K_ADAPTER.md for anonymous war-zone presentation and experimental real-game execution contract. All v007/v008 map/scenario/save versions remain compatible.

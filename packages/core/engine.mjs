@@ -321,7 +321,7 @@ export class CampaignEngine{
         emit('campaign.finished',{outcome:a.outcome,reason:a.reason});break;
     }
   }
-  claim(playerId,offerId,requestId){
+  claim(playerId,offerId,requestId,executionAdapter=null){
     ensure(validId(requestId),'Invalid request ID');
     const key=`${playerId}:${requestId}`;
     lookup(this.state.players,playerId,'Player');
@@ -339,15 +339,21 @@ export class CampaignEngine{
         else fail('CONFLICT','Player already has an active battle');
       }
       const t=lookup(this.templates,m.templateId,'Template'),id=randomUUID();
+      ensure(executionAdapter===null||executionAdapter==='vera20k'&&p.actorKind==='human'&&this.campaignMode==='solo'&&this.map.planet==='earth'&&this.map.regions.find(x=>x.id===m.regionId)?.domain==='land','Execution backend unavailable');
       const orderIds=Object.values(s.orders).filter(o=>o.status==='active'&&(!o.scope.factionId||o.scope.factionId===p.factionId)&&(!o.contestId||o.contestId===m.contestId)&&(!o.criteria.regionIds||o.criteria.regionIds.includes(m.regionId))&&(!o.criteria.templateIds||o.criteria.templateIds.includes(m.templateId))).map(o=>o.id);
       const b={id,offerId,playerId,factionId:p.factionId,regionId:m.regionId,contestId:m.contestId,templateId:t.id,missionName:m.name,missionNameZh:m.nameZh,...(m.nameKey?{missionNameKey:m.nameKey}:{}),
         status:'issued',issuedAt:new Date(this.clock()).toISOString(),leaseExpiresAt:this.clock()+this.scenario.leaseSeconds*1000,
-        seed:parseInt(id.slice(0,8),16),adapterId:t.adapterId,orderIds,configSnapshot:{reward:clone(t.reward),siteRewardBonus:this.siteStatus(s).factionBonuses[p.factionId]['battle.rewardFlat'],contribution:clone(t.contribution),contributionMultiplier:p.actorKind==='human'?this.humanContributionMultiplier:1,direction:p.factionId===r.ownerFactionId?-1:1,scenarioVersion:this.scenario.version}};
+        seed:parseInt(id.slice(0,8),16),adapterId:executionAdapter??t.adapterId,orderIds,configSnapshot:{reward:clone(t.reward),siteRewardBonus:this.siteStatus(s).factionBonuses[p.factionId]['battle.rewardFlat'],contribution:clone(t.contribution),contributionMultiplier:p.actorKind==='human'?this.humanContributionMultiplier:1,direction:p.factionId===r.ownerFactionId?-1:1,scenarioVersion:this.scenario.version}};
       s.battles[id]=b;s.claimKeys[key]=id;emit('battle.issued',{battleId:id,playerId,regionId:m.regionId});return b;
     });
   }
   settle(playerId,battleId,result){
+    ensure(lookup(this.state.battles,battleId,'Battle').adapterId==='mock','Wrong battle adapter','FORBIDDEN');
     return this._settle(playerId,battleId,result,'mock-local','human');
+  }
+  settleVera(playerId,battleId,result){
+    ensure(lookup(this.state.battles,battleId,'Battle').adapterId==='vera20k','Wrong battle adapter','FORBIDDEN');
+    return this._settle(playerId,battleId,result,'vera20k-local','human');
   }
   // Trusted internal simulator only. No HTTP result endpoint exposes this method.
   settleSimulated(actorId,battleId,outcome){

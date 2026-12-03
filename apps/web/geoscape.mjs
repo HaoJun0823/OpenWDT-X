@@ -208,7 +208,7 @@ export class Geoscape{
  }}={}){
   this.host=host;Object.assign(this,{onSelect,onZoom,getLabel,getSiteLabel,onStatus,onError,loadTile});
   this.zoom=1;this.center=[800,VIEW[3]/2];this.grid=false;this.frame=0;this.clickSerial=0;
-  this.svg=node('svg',{class:'geoscape-svg',role:'img','aria-label':'Tiled SVG strategic world atlas',tabindex:0,preserveAspectRatio:'none','data-renderer':'svg-tiles-v008'});
+  this.svg=node('svg',{class:'geoscape-svg',role:'img','aria-label':'Tiled SVG strategic world atlas',tabindex:0,preserveAspectRatio:'none','data-renderer':'svg-tiles-v009'});
   this.overlay=node('svg',{class:'geoscape-labels','aria-hidden':'true'});
   host.replaceChildren(this.svg,this.overlay);
   this.observer=new ResizeObserver(()=>this.resize());this.observer.observe(host);
@@ -246,8 +246,8 @@ export class Geoscape{
   for(const tile of this.tiles)for(const [id,d] of tile.regions){this.regionTiles.set(id,tile);this.previewPaths.set(id,d)}
   this.detailContext={alive:true,base:map.tileBase,cache:new Map(),jobs:new Map(),queue:[],active:0,needed:new Set(),failed:new Map()};
   this.tileNodes=new Map();this.copyKey=null;this.backgroundKey=null;this.focusKey=null;this.lastStatus=null;
-  this.svgDefs=node('defs');this.background=node('g');this.fills=node('g');this.lines=node('g');this.focusLayer=node('g');
-  this.svg.replaceChildren(this.svgDefs,this.background,this.fills,this.lines,this.focusLayer);
+  this.svgDefs=node('defs');this.background=node('g');this.waters=node('g');this.fills=node('g');this.lines=node('g');this.focusLayer=node('g');
+  this.svg.replaceChildren(this.svgDefs,this.background,this.waters,this.fills,this.lines,this.focusLayer);
   this.overlay.replaceChildren();this.onZoom(1);this.resize();
  }
  stopDetails(){
@@ -356,7 +356,7 @@ export class Geoscape{
   const owner=id=>state[id]?.ownerFactionId??'',domain=id=>this.defs.get(id)?.domain??'land';
   const signature=tile.regions.map(([id])=>owner(id)).join('|')+';'+tile.edges.map(([,a,b])=>owner(a)+'/'+owner(b)).join('|')+';'+JSON.stringify(colors);
   if(old&&old.level===actual&&old.grid===grid&&old.signature===signature){old.stateKey=stateKey;return old}
-  const fill=node('g',{id:`owdt-tile-${tile.id}-fill`}),lines=node('g',{id:`owdt-tile-${tile.id}-lines`}),groups=new Map(),borders={coast:[],land:[],water:[],front:[]};
+  const fill=node('g',{id:`owdt-tile-${tile.id}-fill`}),water=node('g',{id:`owdt-tile-${tile.id}-water`}),lines=node('g',{id:`owdt-tile-${tile.id}-lines`}),groups=new Map(),borders={coast:[],land:[],water:[],front:[]};
   for(const [id,preview] of tile.regions){
    const o=owner(id),d=domain(id),key=o+'|'+d,geometry=actual?detail.regions.get(id)[actual-1]:preview;
    if(!groups.has(key))groups.set(key,{o,d,paths:[]});groups.get(key).paths.push(geometry);
@@ -366,21 +366,21 @@ export class Geoscape{
    const color=colors[g.o]??'var(--line)',isWater=g.d==='water';
    // Opaque blends prevent double alpha at tile seams. All Earth exterior
    // rings share orientation; nonzero fill also avoids overlap cancellation.
-   fill.append(path(g.paths.join(''),{fill:`color-mix(in srgb, ${color} ${isWater?16:76}%, ${isWater?'var(--ocean)':'#78958b'})`,'fill-rule':this.map.planet==='earth'?'nonzero':'evenodd',stroke:'none'}));
+   (isWater?water:fill).append(path(g.paths.join(''),{fill:`color-mix(in srgb, ${color} ${isWater?7:62}%, ${isWater?'var(--sea-surface)':'#9cb4a0'})`,'fill-rule':this.map.planet==='earth'?'nonzero':'evenodd',stroke:'none'}));
   }
   for(const [id,a,b,preview] of tile.edges){
    const d=actual?detail.edges.get(id)[actual-1]:preview;if(!d)continue;
    const da=domain(a),db=domain(b);
-   if(owner(a)&&owner(b)&&owner(a)!==owner(b))borders.front.push(d);
-   else if(da!==db){if(grid||level>0)borders.coast.push(d)}
+   if(da!==db)borders.coast.push(d);
+   else if(owner(a)&&owner(b)&&owner(a)!==owner(b))borders.front.push(d);
    else if(da==='land'){if(grid)borders.land.push(d)}
    else if(grid===2)borders.water.push(d);
   }
-  for(const [key,opacity,width] of [['land',.26,.65],['water',.26,.65],['coast',.38,.75],['front',.76,1.05]]){
-   if(borders[key].length)lines.append(path(borders[key].join(''),{fill:'none',stroke:'var(--glow)','stroke-opacity':opacity,'stroke-width':width}));
+  for(const [key,opacity,width] of [['land',.26,.65],['water',.26,.65],['coast',.78,.9],['front',.76,1.05]]){
+   if(borders[key].length)lines.append(path(borders[key].join(''),{fill:'none',stroke:key==='coast'?'var(--coast-line)':key==='water'?'var(--sea-line)':'var(--glow)','stroke-opacity':opacity,'stroke-width':width}));
   }
-  if(old){old.fill.replaceWith(fill);old.lines.replaceWith(lines)}else this.svgDefs.append(fill,lines);
-  const next={fill,lines,level:actual,grid,stateKey,signature,chars:[...fill.children,...lines.children].reduce((n,p)=>n+p.getAttribute('d').length,0)};
+  if(old){old.fill.replaceWith(fill);old.water.replaceWith(water);old.lines.replaceWith(lines)}else this.svgDefs.append(water,fill,lines);
+  const next={fill,water,lines,level:actual,grid,stateKey,signature,chars:[...water.children,...fill.children,...lines.children].reduce((n,p)=>n+p.getAttribute('d').length,0)};
   this.tileNodes.set(tile.id,next);return next;
  }
  draw(){
@@ -394,9 +394,10 @@ export class Geoscape{
   const state=this.state?.regions??{},colors=Object.fromEntries((this.state?.factions??[]).map(f=>[f.id,f.color])),stateKey=`${this.state?.campaignId??''}:${this.state?.revision??0}`;
   for(const tile of unique)this.tileNodesFor(tile,level,grid,colors,state,stateKey);
   const wanted=new Set(unique.map(t=>t.id));
-  for(const [id,n] of this.tileNodes)if(!wanted.has(id)){n.fill.remove();n.lines.remove();this.tileNodes.delete(id)}
+  for(const [id,n] of this.tileNodes)if(!wanted.has(id)){n.water.remove();n.fill.remove();n.lines.remove();this.tileNodes.delete(id)}
   const copyKey=visible.map(v=>v.tile.id+':'+v.offset).join('|');
   if(copyKey!==this.copyKey){
+   this.waters.replaceChildren(...visible.map(({tile,offset})=>node('use',{href:`#owdt-tile-${tile.id}-water`,x:offset})));
    this.fills.replaceChildren(...visible.map(({tile,offset})=>node('use',{href:`#owdt-tile-${tile.id}-fill`,x:offset})));
    this.lines.replaceChildren(...visible.map(({tile,offset})=>node('use',{href:`#owdt-tile-${tile.id}-lines`,x:offset})));
    this.copyKey=copyKey;
@@ -423,37 +424,22 @@ export class Geoscape{
   this.drawLabels(box,unique,highlightIds,state,colors,offsets);
  }
  drawLabels(box,visible,highlightIds,state,colors,offsets){
-  const boxes=[],markers=[],labels=[],visiblePoint=(x,y)=>x>4&&x<this.w-4&&y>4&&y<this.h-4,W=this.view[2];
-  const pointCopies=pt=>offsets.map(n=>this.screenPoint([pt[0]+n,pt[1]])).filter(q=>visiblePoint(...q));
-  const put=(text,x,y,kind='normal')=>{
-   if(!text||labels.length>=180)return false;const fs=kind==='priority'?12:kind==='theater'?11:10;
-   const width=[...text].reduce((n,c)=>n+(c.charCodeAt(0)>255?fs:fs*.57),8),rect=[x-width/2,y-fs-3,x+width/2,y+2];
-   if(rect[0]<3||rect[2]>this.w-3||rect[1]<1||rect[3]>this.h-1||boxes.some(a=>a[0]<rect[2]&&a[2]>rect[0]&&a[1]<rect[3]&&a[3]>rect[1]))return false;
-   boxes.push(rect);labels.push(node('text',{x,y:y-2,'text-anchor':'middle','font-size':fs,'font-weight':kind==='priority'?600:400,fill:kind==='priority'?'var(--accent)':'var(--text-muted)',stroke:'var(--background)','stroke-width':2.5,'paint-order':'stroke',opacity:kind==='theater'?.75:1},text));return true;
-  };
+  const markers=[],labels=[];
+  const pointCopies=pt=>offsets.map(n=>this.screenPoint([pt[0]+n,pt[1]])).filter(([x,y])=>x>4&&x<this.w-4&&y>4&&y<this.h-4);
+  // Objective nodes, never geographic or city names. Node identity is shown
+  // in the region intelligence panel on selection, not on the map itself.
+  for(const site of this.map.sites??[])for(const [x,y] of pointCopies(project(site.lat,site.lon,this.projection))){
+   markers.push({x,y,regionId:site.regionId,siteId:site.id});
+   const color=colors[this.state?.siteControl?.[site.id]?.ownerFactionId]??'var(--background)';
+   labels.push(node('rect',{x:x-4.5,y:y-4.5,width:9,height:9,rx:1,fill:color,stroke:'var(--glow)','stroke-width':1.3}),
+    node('path',{d:`M${x-2.4} ${y}h4.8M${x} ${y-2.4}v4.8`,fill:'none',stroke:'var(--text)','stroke-width':1.1}));
+  }
   for(const id of highlightIds){
    const r=this.defs.get(id);if(!r)continue;
    for(const [x,y] of pointCopies(this.centerOf(r))){
     markers.push({x,y,regionId:r.id});
-    labels.push(node('circle',{cx:x,cy:y,r:9,fill:'none',stroke:'var(--accent)','stroke-width':1.25}),node('path',{d:`M${x} ${y-4}l4 4-4 4-4-4Z`,fill:'var(--background)',stroke:'var(--accent)'}));
-    put(this.getLabel(r,'priority'),x,y-14,'priority');
-   }
-  }
-  for(const site of this.map.sites??[])for(const [x,y] of pointCopies(project(site.lat,site.lon,this.projection))){
-   markers.push({x,y,regionId:site.regionId});labels.push(node('circle',{cx:x,cy:y,r:3.8,fill:colors[this.state?.siteControl?.[site.id]?.ownerFactionId]??'var(--background)',stroke:'var(--glow)','stroke-width':1.1}));
-   put(this.getSiteLabel(site),x,y-7);
-  }
-  if(this.zoom<2&&!this.grid)for(const t of this.map.theaters??[])for(const [x,y] of pointCopies(project(t.lat,t.lon,this.projection)))put(this.getSiteLabel(t).toUpperCase(),x,y,'theater');
-  if(this.zoom>=2)for(const t of this.map.features??[])for(const [x,y] of pointCopies(project(t.lat,t.lon,this.projection)))put(this.getSiteLabel(t),x,y,'theater');
-  if(this.grid){
-   const shown=[],ids=new Set(visible.flatMap(t=>t.regions.map(([id])=>id)));
-   for(const id of ids){
-    if(id===this.selected||state[id]?.contest)continue;
-    const r=this.defs.get(id),name=this.getLabel(r);
-    for(const [x,y] of pointCopies(this.centerOf(r))){
-     if(shown.some(q=>q.name===name&&Math.hypot(q.x-x,q.y-y)<220))continue;
-     if(put(name,x,y))shown.push({name,x,y});
-    }
+    labels.push(node('circle',{cx:x,cy:y,r:10,fill:'none',stroke:'var(--accent)','stroke-width':1.3}),
+      node('path',{d:`M${x} ${y-4}l4 4-4 4-4-4Z`,fill:'var(--background)',stroke:'var(--accent)'}));
    }
   }
   this.overlay.replaceChildren(...labels);this.markers=markers;
