@@ -137,3 +137,11 @@
 - Long-form news is optional scenario content bound to committed rule broadcasts. Read-only news API, cursor pages, local read state. Never interpret article prose as world commands. No runtime LLM.
 - Strategic briefing and receipts must use actual template/settlement values. Preserve signed attacker progress, contribution multiplier, reward and tick distinctions. Do not invent tactical options.
 - Keep core, rules, map renderer and game adapters unchanged for frontend-only revisions. Real VERA20K compatibility remains the local integration owner's acceptance gate.
+
+
+## v0.0.13 superseding decisions
+
+- Offline new games use independent UUID campaign envelopes; legacy saves remain intact. History is a read-only projection of a saved campaign, not activation or simulation.
+- Setup is package-defined, policy-v1 parameters are frozen in each named save. Strategic difficulty scales base solo contribution; relative faction strength scales battle contribution and rule-originated pressure. Keep reward/order/adapter behavior separate. No tactical AI setting without adapter contract.
+- Signal Relay deadline closure aligns with existing 24/48 mission/order deadlines; still absolute campaign cycles. Do not claim old stuck saves auto-recover.
+- See CAMPAIGN_MANAGEMENT.md for exact formulas, APIs and limitations.

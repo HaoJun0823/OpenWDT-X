@@ -475,7 +475,7 @@
         {
           "path": "event.tick",
           "op": "gte",
-          "value": 120
+          "value": 24
         }
       ]
     },
@@ -507,7 +507,7 @@
         {
           "path": "event.tick",
           "op": "gte",
-          "value": 240
+          "value": 48
         }
       ]
     },

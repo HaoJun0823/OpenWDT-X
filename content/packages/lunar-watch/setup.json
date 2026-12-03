@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "defaultDifficulty": "standard",
+  "difficulties": [
+    {
+      "id": "easy",
+      "percent": 150
+    },
+    {
+      "id": "standard",
+      "percent": 100
+    },
+    {
+      "id": "hard",
+      "percent": 50
+    }
+  ],
+  "strengthOptions": [
+    50,
+    75,
+    100,
+    125,
+    150,
+    200
+  ],
+  "defaultStrength": 100
+}

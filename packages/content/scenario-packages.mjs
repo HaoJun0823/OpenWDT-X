@@ -6,6 +6,7 @@ import {validateCatalogs} from '../i18n/catalog.mjs';
 import {loadModCatalog,resolveModReferences} from './mod-catalog.mjs';
 import {validateEventNotices} from './event-notices.mjs';
 import {validateNewsArticles} from './news-articles.mjs';
+import {DEFAULT_SETUP,validateSetup} from './campaign-setup.mjs';
 
 const ID=/^[a-z0-9][a-z0-9-]{0,63}$/;
 const LANGS=['en','zh-CN'];
@@ -84,6 +85,7 @@ export function loadScenarioPackages(contentRoot){
    const map={...sharedMaps.get(m.map),sites:nodes.sites};
    const scenario={...world,factions:actors.factions,players:actors.players,templates:jsonInside(dir,m.files.missions),rules:jsonInside(dir,m.files.rules),siteBonuses:nodes.bonuses};
    const briefing=jsonInside(dir,m.files.briefing);
+   const setup=validateSetup(m.files.setup===undefined?DEFAULT_SETUP:jsonInside(dir,m.files.setup));
    const mods=resolveModReferences(m.modRefs??[],modCatalog);
    const eventNotices=validateEventNotices(m.files.events===undefined?[]:jsonInside(dir,m.files.events),scenario,local.en);
    const newsArticles=validateNewsArticles(m.files.news===undefined?[]:jsonInside(dir,m.files.news),scenario,local.en);
@@ -99,10 +101,10 @@ export function loadScenarioPackages(contentRoot){
     ensure(v.default===undefined||typeof v.default==='boolean','Invalid default preset flag');
     const variant={...scenario,campaignMode:v.mode,clock:{...scenario.clock,...(v.mode==='solo'?{}:{mode:'manual-window'})}};
     validateContent(map,variant);
-    worlds[v.id]={map,scenario:variant,packageId:m.id,packageVersion:m.packageVersion,eventNotices,mods,newsArticles};
+    worlds[v.id]={map,scenario:variant,packageId:m.id,packageVersion:m.packageVersion,eventNotices,mods,newsArticles,setup};
     if(v.default)defaults.push(v.id);
    }
-   packages.push({...briefingFor(scenario,map,m,briefing),mods,eventNoticeCount:eventNotices.length,newsArticleCount:newsArticles.length});
+   packages.push({...briefingFor(scenario,map,m,briefing),mods,eventNoticeCount:eventNotices.length,newsArticleCount:newsArticles.length,setup});
   }catch(e){throw Error(`Scenario package ${directory}: ${e.message}`,{cause:e})}
  }
  ensure(defaults.length===1,'Exactly one installed preset must be the default');

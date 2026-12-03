@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "id": "signal-relay",
-  "packageVersion": "1.2.0",
+  "packageVersion": "1.3.0",
   "map": "maps/earth/planet.json",
   "themeId": "allied-blue",
   "sortOrder": 5,
@@ -25,7 +25,8 @@
       "zh-CN": "locales/zh-CN.json"
     },
     "events": "events.json",
-    "news": "news.json"
+    "news": "news.json",
+    "setup": "setup.json"
   },
   "modRefs": []
 }

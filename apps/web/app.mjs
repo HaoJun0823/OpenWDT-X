@@ -1,5 +1,5 @@
-import {Geoscape} from './geoscape.mjs?v=012';
-import {translate,localizedRecord} from './i18n.mjs?v=012';
+import {Geoscape} from './geoscape.mjs?v=013';
+import {translate,localizedRecord} from './i18n.mjs?v=013';
 const $=id=>document.getElementById(id);
 const NS='http://www.w3.org/2000/svg';
 let dict={en:{},zh:{}};
@@ -11,7 +11,8 @@ const defs=new Map(),displayMaps=new Map();
 let selectorMap=null,selectorLang=null,sectorOptions=[],archiveSelectorMap=null,archiveSelectorLang=null,lastMapStatus=null;
 let viewEpoch=0;
 let eventReadKey='',eventRead=new Set(),displayedEvent=null,replayingEvent=false,eventPumpQueued=false;
-let frontTab='solo',selectedPreset=null,localSettings=null,ready=false,entering=false,settingsBusy=false,probeReport=null;
+let frontTab='start',selectedPreset=null,localSettings=null,ready=false,entering=false,settingsBusy=false,probeReport=null;
+let campaignSaves=[],setupDraft=null,historySaveId=null,historyData=null,historySerial=0,historyLoading=false;
 const catalogs=()=>({en:dict.en,'zh-CN':dict.zh});
 const locale=()=>lang==='zh'?'zh-CN':'en';
 const t=(k,p)=>translate(catalogs(),locale(),k,p);
@@ -107,7 +108,7 @@ function syncNewsReads(){
 }
 function renderNewsReader(){
  if(!state)return;syncNewsReads();
- setText('newsCampaign',`${loc(state.scenario)} / ${t('warCycle')} ${state.tick}`);
+ setText('newsCampaign',`${state.campaignParameters?state.saveName:loc(state.scenario)} / ${t('warCycle')} ${state.tick}`);
  const sel=$('newsCategory'),category=sel.value||newsQuery.category;
  fillSelect('newsCategory',[{value:'',label:t('all')},...['headquarters','frontline','correspondence','brief'].map(k=>({value:k,label:t('newsCategory.'+k)}))],category);
  const list=$('newsList');list.replaceChildren();
@@ -341,7 +342,7 @@ function render(){
  setText('callsign',loc(p).toUpperCase());setText('faction',fac(p.factionId).toUpperCase());
  setText('commanderTime',String(state.tick).padStart(3,'0'));setText('commanderFaction',fac(p.factionId));
  setText('commanderAlliance',loc(p.alliance)||t('unassigned'));setText('commanderSquad',loc(p.squad)||t('unassigned'));
- setText('campaignName',loc(state.scenario).toUpperCase());setText('clock',`${t('warCycle')} ${String(state.tick).padStart(3,'0')}`);
+ setText('campaignName',state.campaignParameters?state.saveName:loc(state.scenario).toUpperCase());setText('clock',`${t('warCycle')} ${String(state.tick).padStart(3,'0')}`);
  setText('phase',`${t('phase')} ${pad(state.phase)}`);
  setText('orderTitle',o?loc(o):t('orderEmpty'));setText('orderCount',o?`${fmt(o.progress)} / ${fmt(o.target)}`:'—');
  $('orderProgress').style.width=o?`${o.progress/o.target*100}%`:'0%';
@@ -351,7 +352,7 @@ function render(){
  setText('supply',fmt(p.supply));setText('record',`${p.stats.wins} ${t('winsShort')} / ${p.stats.losses} ${t('lossesShort')} / ${p.stats.draws} ${t('drawsShort')}`);
  setText('personalCycle',`${t('actionCycle')}: ${p.actionCycle??0}`);
  setText('coreCapacity',`${t('capacity')}: ${fmt(state.factionBonuses?.[p.factionId]?.['strategic.capacity']??0)}`);
- setText('modeLabel',`${t('mode.'+state.campaignMode)} · ${t('warMultiplier')} ×${state.contributionMultiplier}`);
+ setText('modeLabel',`${t('mode.'+state.campaignMode)} · ${t(state.campaignParameters?'baseStrategicMultiplier':'warMultiplier')} ×${state.contributionMultiplier}`);
  $('gridToggle').textContent=t(geoscape?.grid?'hideGrid':'showGrid');
  $('gridToggle').setAttribute('aria-pressed',String(!!geoscape?.grid));
 
@@ -533,7 +534,7 @@ function packageBriefing(host,preset,{live=false}={}){
  header.append(title,el('span','package-version mono',`PKG ${pkg.packageVersion}`));host.append(header);
  host.append(el('p','briefing-summary',t(b.backgroundKey)));
  const metrics=el('div','briefing-metrics');
- for(const [value,label] of [[fmt(pkg.regions),t('sectors')],[fmt(pkg.strategicNodes),t('strategicNode')],[fmt(pkg.fronts.filter(f=>f.initial).length),t('initialFronts')],[`×${preset.contributionMultiplier}`,t('warMultiplier')]]){
+ for(const [value,label] of [[fmt(pkg.regions),t('sectors')],[fmt(pkg.strategicNodes),t('strategicNode')],[fmt(pkg.fronts.filter(f=>f.initial).length),t('initialFronts')],[`×${live?(state?.contributionMultiplier??preset.contributionMultiplier):preset.contributionMultiplier}`,t(live&&state?.campaignParameters?'baseStrategicMultiplier':'scenarioDefaultMultiplier')]]){
   const m=el('div','briefing-metric');m.append(el('strong','mono',value),el('small','dim',label));metrics.append(m);
  }
  host.append(metrics);
@@ -559,7 +560,7 @@ function packageBriefing(host,preset,{live=false}={}){
   row.append(flag,meta,el('div','mono front-strength',live&&!isLive?'—':`${fmt(progress)} / ${fmt(target)} WP`));
   fronts.append(row);
  }
- host.append(fronts,el('div','briefing-completion',t(b.completionKey)));
+ host.append(fronts,el('div','briefing-completion',t(b.completionKey)));if(!live||state?.campaignParameters)host.append(el('p','tiny dim',t('defaultPlanNote')));
  const mods=el('div','briefing-mods');
  mods.append(el('span','micro accent',t('scenarioMods')));
  if(pkg.mods?.length)for(const mod of pkg.mods){
@@ -570,11 +571,158 @@ function packageBriefing(host,preset,{live=false}={}){
 
  if(!live){
   const note=el('div','briefing-footer');
-  note.append(el('span','tiny dim',`${t(preset.executionBackend==='vera20k'?'veraCampaignNote':'mockCampaignNote')} · ${t(preset.hasSave?'saveAvailable':'noSave')}`));
+  note.append(el('span','tiny dim',`${t(preset.executionBackend==='vera20k'?'veraCampaignNote':'mockCampaignNote')} · ${t('newSaveNote')}`));
   const theme=themes.find(x=>x.id===pkg.themeId);
   if(theme)note.append(button(`${t('applyPackageTheme')} · ${loc(theme)}`,()=>{themeId=theme.id;applyTheme()}));
   host.append(note);
  }
+}
+const dateLabel=s=>s?new Date(s).toLocaleString(locale(),{year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'}):'—';
+const saveTitle=s=>lang==='zh'?(s.nameZh??s.name):s.name;
+const saveStatus=s=>!s.compatible?t('saveIncompatible'):s.status==='finished'?t('finished'):t('saveInProgress');
+const saveScenario=s=>lang==='zh'?s.scenarioNameZh:s.scenarioName;
+const difficultyLabel=id=>t('setupDifficulty.'+id);
+function makeDraft(p){
+ const pkg=packageFor(p),setup=pkg.setup;
+ return {presetId:p.id,name:loc(pkg),difficulty:setup.defaultDifficulty,factionStrengths:Object.fromEntries(pkg.factions.map(f=>[f.id,setup.defaultStrength]))};
+}
+function renderSetup(p){
+ if(!p)return;
+ const pkg=packageFor(p),cfg=pkg.setup;
+ if(setupDraft?.presetId!==p.id)setupDraft=makeDraft(p);
+ $('campaignSaveName').value=setupDraft.name;
+ fillSelect('campaignDifficulty',cfg.difficulties.map(d=>({value:d.id,label:difficultyLabel(d.id)})),setupDraft.difficulty);
+ const diff=cfg.difficulties.find(d=>d.id===setupDraft.difficulty),mult=Math.min(100,Math.max(1,Math.round(p.contributionMultiplier*diff.percent/100)));
+ setText('difficultyPreview',`${t('baseStrategicMultiplier')}: ×${mult} (${diff.percent}%)`);
+ const host=$('factionStrengths');host.replaceChildren();
+ for(const f of pkg.factions){
+  const row=el('label','strength-row'),dot=el('i','faction-swatch');dot.style.background=f.color;
+  const name=el('span','strength-name');name.append(dot,el('span','',loc(f)));
+  const select=el('select');select.setAttribute('aria-label',loc(f));select.dataset.faction=f.id;
+  for(const v of cfg.strengthOptions){const opt=el('option','',v+'%');opt.value=String(v);select.append(opt)}
+  select.value=String(setupDraft.factionStrengths[f.id]);
+  select.addEventListener('change',()=>{setupDraft.factionStrengths[f.id]=Number(select.value);renderSetupPreview(p)});
+  row.append(name,select);host.append(row);
+ }
+ renderSetupPreview(p);
+}
+function renderSetupPreview(p){
+ const pkg=packageFor(p),d=pkg.setup.difficulties.find(d=>d.id===setupDraft.difficulty);
+ const base=Math.min(100,Math.max(1,Math.round(p.contributionMultiplier*d.percent/100)));
+ const me=pkg.defaultCommander?.factionId,opponents=pkg.factions.filter(f=>f.id!==me);
+ setText('difficultyPreview',`${t('baseStrategicMultiplier')}: ×${base} · ${t('relativePreview')}: ${opponents.map(f=>`${loc(f)} ×${Math.max(1,Math.round(base*setupDraft.factionStrengths[me]/setupDraft.factionStrengths[f.id]))}`).join(' / ')}`);
+}
+function renderSaveLibrary(){
+ const host=$('saveList');host.replaceChildren();
+ setText('saveCount',t('saveCount',{count:campaignSaves.length}));
+ const resume=$('startResume');resume.replaceChildren();
+ const recent=campaignSaves.find(s=>s.compatible&&s.status!=='finished'&&(!s.legacy||s.tick>0||s.battles>0))??campaignSaves.find(s=>s.compatible&&s.status!=='finished');
+ if(recent){
+  const r=el('div','resume-info');r.append(el('div','micro accent',t('recentCampaign')),el('strong','',saveTitle(recent)),el('small','dim',`${saveScenario(recent)} · ${t('warCycle')} ${recent.tick} · ${dateLabel(recent.updatedAt)}`));
+  resume.append(r,button(t('continueCampaign'),()=>enterSaved(recent.id)));
+ }else resume.append(el('p','tiny dim',t('noSaves')));
+ for(const s of campaignSaves){
+  const row=el('div','save-row'),info=el('div','save-info'),meta=el('div','save-meta');
+  meta.append(el('span','micro accent',saveStatus(s)),el('span','tiny dim',s.legacy?t('legacySave'):dateLabel(s.updatedAt)));
+  info.append(meta,el('strong','save-title',saveTitle(s)));
+  info.append(el('small','dim',s.compatible?`${saveScenario(s)} · ${t('warCycle')} ${s.tick} · ${t('saveBattles',{count:s.battles})}${s.parameters?' · '+difficultyLabel(s.parameters.difficulty):''}`:(s.error??t('saveIncompatible'))));
+  if(s.player)info.append(el('small','dim',`${loc(s.player)} · ${s.player.stats.wins}W / ${s.player.stats.losses}L / ${s.player.stats.draws}D`));
+  const actions=el('div','save-actions'),load=button(t('loadGame'),()=>enterSaved(s.id));
+  load.disabled=!s.compatible||entering;const review=button(t('historyReview'),()=>{historySaveId=s.id;showFrontTab('history')});review.disabled=!!s.error;actions.append(load,review);
+  row.append(info,actions);host.append(row);
+ }
+ if(!campaignSaves.length)host.append(el('p','empty',t('noSaves')));
+}
+async function refreshSaveLibrary(){
+ const value=await api('/api/campaigns');campaignSaves=value.items;renderSaveLibrary();
+}
+function historyEventText(e,factions){
+ const p=e.payload??{},name=id=>loc(factions.find(f=>f.id===id))||id||'—';
+ const zone=p.regionId?' · '+p.regionId:'';
+ switch(e.type){
+  case 'battle.settled':return [t('battleReceipt')+' · '+outLabel(p.outcome),`${loc(p,'playerName')||p.playerId} · ${t('receiptFunds')} ${signed(p.reward)} · ${t('receiptApplied')} ${signed(p.appliedContestDelta)}${zone}`];
+  case 'news.published':return [t('broadcast'),newsMessage(p)];
+  case 'region.captured':case 'region.owner_changed':return [t('reviewControlChanged'),`${name(p.oldOwner)} → ${name(p.newOwner)}${zone}`];
+  case 'contest.opened':return [t('frontActive'),`${p.contestId}${zone}`];
+  case 'contest.closed':return [t('reviewFrontClosed'),`${p.contestId} · ${p.reason??''}${zone}`];
+  case 'order.completed':return [t('reviewOrderCompleted'),loc(p)||p.orderId];
+  case 'site.control_changed':return [t('strategicNode'),`${name(p.oldOwner)} → ${name(p.newOwner)}${zone}`];
+  case 'campaign.started':return [t('createCampaign'),t('reviewStart')];
+  case 'campaign.finished':return [t('finished'),t('campaignOutcome.'+p.outcome)];
+  default:return [e.type,zone];
+ }
+}
+function renderHistoryReview(){
+ const select=$('historySave'),body=$('historyReviewBody');body.replaceChildren();
+ if(!campaignSaves.some(s=>s.id===historySaveId&&!s.error))historySaveId=campaignSaves.find(s=>!s.error)?.id??null;
+ fillSelect('historySave',campaignSaves.filter(s=>!s.error).map(s=>({value:s.id,label:`${saveTitle(s)} · ${t('warCycle')} ${s.tick??'—'}`})),historySaveId??'');
+ $('historyReviewMore').hidden=true;
+ if(!historyData||historyData.summary.id!==historySaveId){body.append(el('p','empty',historyLoading?t('newsLoading'):t('noSaves')));return}
+ const data=historyData,s=data.summary,overview=el('div','chronicle-overview');
+ const header=el('div','chronicle-header');header.append(el('span','micro accent',`${saveStatus(s)} · ${dateLabel(s.updatedAt)}`),el('h3','',saveTitle(s)),el('small','dim',saveScenario(s)));overview.append(header);
+ const metrics=el('div','chronicle-metrics');
+ for(const [value,label] of [[s.tick,t('warCycle')],[s.battles,t('reviewBattleCount')],[s.player?.stats?.wins??0,t('victory')],[s.player?.supply??0,t('receiptFunds')]]){
+  const item=el('div','briefing-metric');item.append(el('strong','mono',fmt(value)),el('small','dim',label));metrics.append(item);
+ }
+ overview.append(metrics);
+ if(s.player)overview.append(el('p','tiny dim',`${t('victory')} ${fmt(s.player.stats.wins)} · ${t('defeat')} ${fmt(s.player.stats.losses)} · ${t('drawn')} ${fmt(s.player.stats.draws)}`));
+ if(!s.compatible)overview.append(el('p','tiny accent',t('reviewNoCompatibility')));
+ if(s.outcome)overview.append(el('p','briefing-completion',t('campaignOutcome.'+s.outcome)));
+ if(s.parameters){
+  const box=el('div','chronicle-config');
+  box.append(el('div','micro accent',t('campaignSetup')),el('p','tiny dim',`${difficultyLabel(s.parameters.difficulty)} · ${t('baseStrategicMultiplier')} ×${s.parameters.soloMultiplier}`));
+  for(const f of data.factions){const row=el('div','detail-line');row.append(el('span','',loc(f)),el('strong','mono',`${s.parameters.factionStrengths[f.id]}%`));box.append(row)}
+  overview.append(box);
+ }
+ const control=el('div','chronicle-control');control.append(el('div','micro accent',t('reviewControl')));
+ const total=Object.values(data.control).reduce((n,v)=>n+v,0),bar=el('div','control-bar');
+ for(const f of data.factions){
+  const v=data.control[f.id]??0,piece=el('span');piece.style.width=`${total?100*v/total:0}%`;piece.style.background=f.color;bar.append(piece)
+ }
+ control.append(bar);
+ for(const f of data.factions){const line=el('div','control-line'),dot=el('i','faction-swatch');dot.style.background=f.color;line.append(dot,el('span','',loc(f)),el('span','mono',`${fmt(data.control[f.id]??0)} ${t('sectors')}${s.compatible?' · '+fmt(data.nodeControl[f.id]??0)+' '+t('strategicNode'):''}`));control.append(line)}
+ overview.append(control);
+ const journal=el('div','chronicle-journal');journal.append(el('div','micro accent',t('reviewTimeline')));
+ for(const e of data.events){const [title,detail]=historyEventText(e,data.factions),row=el('div','chronicle-event');row.append(el('span','mono dim',pad(e.tick)),el('div',''));row.lastChild.append(el('strong','',title),el('small','dim',detail));journal.append(row)}
+ const columns=el('div','chronicle-columns');columns.append(overview,journal);body.append(columns);$('historyReviewMore').hidden=data.next===null;$('historyReviewMore').disabled=historyLoading;
+}
+async function fetchHistory(reset=true){
+ if(!historySaveId)return;
+ const id=historySaveId,serial=++historySerial;
+ if(reset)historyData=null;
+ historyLoading=true;renderHistoryReview();
+ try{
+  const params=new URLSearchParams({id,limit:'30'});if(!reset&&historyData?.next)params.set('before',String(historyData.next));
+  const data=await api('/api/campaigns/history?'+params);
+  if(serial!==historySerial||id!==historySaveId)return;
+  historyData=reset||!historyData?data:{...data,events:[...historyData.events,...data.events]};
+ }catch(e){if(serial===historySerial)reportError(e)}
+ finally{if(serial===historySerial){historyLoading=false;renderHistoryReview()}}
+}
+async function openSavedCampaign(response,preset){
+ activePlanet=response.active;playerId=preset.defaultPlayerId??'black-crab';
+ [map,state]=await Promise.all([loadDisplayMap(activePlanet),api('/api/dashboard?player='+encodeURIComponent(playerId))]);
+ if(state.presetId!==activePlanet||state.campaignId!==response.campaignId)throw Error(t('error.CONFLICT'));
+ selected=filterRegion=null;$('shell').classList.remove('atlas-only');$('hudToggle').setAttribute('aria-pressed','false');
+ $('frontScreen').hidden=true;$('shell').hidden=false;
+ buildMap();applyTheme();applyLang();setText('frontMessage','');
+}
+async function openCampaignRequest(path,body,preset){
+ if(entering||settingsBusy||!ready||!preset)return;
+ entering=true;viewEpoch++;setText('frontMessage',t('loadingCampaign'));renderFront();
+ try{state=null;const response=await api(path,{method:'POST',body});await openSavedCampaign(response,preset)}
+ catch(e){state=null;$('shell').hidden=true;$('frontScreen').hidden=false;reportError(e)}
+ finally{entering=false;renderFront();queueEventPump()}
+}
+async function enterSaved(id){
+ const save=campaignSaves.find(s=>s.id===id);
+ if(!save?.compatible)return;
+ return openCampaignRequest('/api/campaigns/load',{id},planets.find(p=>p.id===save.presetId));
+}
+async function createNewCampaign(){
+ const p=planets.find(p=>p.id===selectedPreset);if(!p||!setupDraft)return;
+ if(!setupDraft.name.trim()){$('campaignSaveName').focus();setText('frontMessage',t('nameRequired'));return}
+ return openCampaignRequest('/api/campaigns/create',{presetId:p.id,name:setupDraft.name,parameters:{difficulty:setupDraft.difficulty,factionStrengths:setupDraft.factionStrengths}},p);
 }
 function renderFront(){
  const solos=scenarioPackages.flatMap(pkg=>planets.filter(p=>p.packageId===pkg.id&&p.campaignMode==='solo'));
@@ -586,12 +734,13 @@ function renderFront(){
   const info=el('div','scenario-card-info');
   info.append(el('div','micro accent',t(pkg.briefing.tagKey)),el('strong','',loc(pkg)),el('small','',t(pkg.briefing.summaryKey)),el('small','package-card-meta',`${pkg.variants.map(v=>modeText(v.mode)).join(' / ')} · v${pkg.packageVersion}`));
   b.append(scenarioSymbol(pkg.icon),info);
-  b.addEventListener('click',()=>{selectedPreset=p.id;renderFront()});cards.append(b);
+  b.addEventListener('click',()=>{selectedPreset=p.id;setupDraft=null;renderFront()});cards.append(b);
  }
  const p=solos.find(p=>p.id===selectedPreset);
  packageBriefing($('frontSummary'),p);
- $('enterCampaign').textContent=t(p?.hasSave?'continueCampaign':'enterCampaign');
- $('enterCampaign').disabled=!p||entering||settingsBusy;$('newCampaign').disabled=!p||entering||settingsBusy||!p.hasSave;
+ renderSetup(p);
+ $('enterCampaign').textContent=t('createCampaign');$('enterCampaign').disabled=!p||entering||settingsBusy;
+ renderSaveLibrary();if(frontTab==='history')renderHistoryReview();
  const coops=scenarioPackages.flatMap(pkg=>planets.filter(p=>p.packageId===pkg.id&&p.campaignMode==='coop'));
  if(!coops.some(p=>p.id===selectedCoop))selectedCoop=coops[0]?.id??null;
  fillSelect('coopScenario',coops.map(p=>({value:p.id,label:loc(packageFor(p))})),selectedCoop??'');
@@ -605,20 +754,24 @@ function renderFront(){
  if(probeReport)setText('veraProbeStatus',`${t('probePassed')} · ${probeReport.version} · ${probeReport.countries} / ${probeReport.colors}`);
 }
 function showFrontTab(tab){
+ if(entering||settingsBusy)return;
  frontTab=tab;
- for(const [key,id] of [['solo','frontSolo'],['online','frontOnline'],['settings','frontSettings']])$(id).hidden=key!==tab;
- document.querySelectorAll('[data-front-tab]').forEach(b=>{const active=b.dataset.frontTab===tab;b.classList.toggle('active',active);b.setAttribute('aria-pressed',String(active))});
- setText('frontMessage','');
+ for(const [key,id] of [['start','frontStart'],['solo','frontSolo'],['online','frontOnline'],['load','frontLoad'],['history','frontHistory'],['settings','frontSettings']])$(id).hidden=key!==tab;
+ const rootTab=['solo','online'].includes(tab)?'start':tab;
+ document.querySelectorAll('[data-front-tab]').forEach(b=>{const active=b.dataset.frontTab===rootTab;b.classList.toggle('active',active);b.setAttribute('aria-pressed',String(active))});
+ setText('frontMessage','');renderFront();
+ if(tab==='load'||tab==='start')refreshSaveLibrary().catch(reportError);
+ if(tab==='history'){
+  refreshSaveLibrary().then(()=>{if(frontTab!=='history')return;if(!campaignSaves.some(s=>s.id===historySaveId&&!s.error))historySaveId=campaignSaves.find(s=>!s.error)?.id??null;fetchHistory(true)}).catch(reportError);
+ }
 }
-async function enterPreset(key,reset=false){
+async function enterPreset(key){
  if(entering||settingsBusy||!ready)return;
  const preset=planets.find(p=>p.id===key);if(!preset)return;
- if(reset&&!confirm(t('resetConfirm')))return;
  entering=true;viewEpoch++;setText('frontMessage',t('loadingCampaign'));renderFront();
  try{
   state=null;const response=await api('/api/planet',{method:'POST',body:{planet:key}});
   activePlanet=response.active;playerId=preset.defaultPlayerId??'black-crab';
-  if(reset)await api('/api/reset',{method:'POST',body:{campaignId:response.campaignId}});
   // Load the authoritative dashboard and map after preset selection.
   [map,state]=await Promise.all([loadDisplayMap(key),api('/api/dashboard?player='+encodeURIComponent(playerId))]);
   if(state.presetId!==key)throw Error(t('error.CONFLICT'));
@@ -631,13 +784,24 @@ async function enterPreset(key,reset=false){
 async function returnMain(){
  if(busy||entering)return;
  viewEpoch++;newsRequest++;newsLoading=false;receiptFromHistory=false;close('newsDialog');close('battleReceiptDialog');displayedEvent=null;replayingEvent=false;close('campaignEventDialog');close('eventArchiveDialog');geoscape?.suspend();close('menuDialog');$('shell').hidden=true;$('frontScreen').hidden=false;state=null;selected=filterRegion=null;
- showFrontTab('solo');try{const list=await api('/api/planets');planets=list.items;if(planets.some(p=>p.id===activePlanet&&p.campaignMode==='solo'))selectedPreset=activePlanet;renderFront()}catch(e){reportError(e)}
+ showFrontTab('start');try{const list=await api('/api/planets');planets=list.items;await refreshSaveLibrary();renderFront()}catch(e){reportError(e)}
 }
 document.querySelectorAll('[data-front-tab]').forEach(b=>b.addEventListener('click',()=>showFrontTab(b.dataset.frontTab)));
 $('frontLanguage').addEventListener('change',()=>{lang=$('frontLanguage').value;localStorage.setItem('owdt-language',lang);applyLang()});
 $('frontTheme').addEventListener('change',()=>{themeId=$('frontTheme').value;applyTheme()});
-$('enterCampaign').addEventListener('click',()=>enterPreset(selectedPreset));
-$('newCampaign').addEventListener('click',()=>enterPreset(selectedPreset,true));
+$('chooseOffline').addEventListener('click',()=>showFrontTab('solo'));
+$('chooseOnline').addEventListener('click',()=>showFrontTab('online'));
+$('backToStart').addEventListener('click',()=>showFrontTab('start'));
+$('backFromOnline').addEventListener('click',()=>showFrontTab('start'));
+$('enterCampaign').addEventListener('click',createNewCampaign);
+$('campaignSaveName').addEventListener('input',()=>{if(setupDraft)setupDraft.name=$('campaignSaveName').value});
+$('campaignDifficulty').addEventListener('change',()=>{if(setupDraft){setupDraft.difficulty=$('campaignDifficulty').value;renderSetupPreview(planets.find(p=>p.id===selectedPreset))}});
+$('resetSetup').addEventListener('click',()=>{const p=planets.find(p=>p.id===selectedPreset);if(p){const name=setupDraft.name;setupDraft=makeDraft(p);setupDraft.name=name;renderSetup(p)}});
+$('reloadSaves').addEventListener('click',()=>refreshSaveLibrary().catch(reportError));
+$('historySave').addEventListener('change',()=>{historySaveId=$('historySave').value;fetchHistory(true)});
+$('reloadHistory').addEventListener('click',()=>fetchHistory(true));
+$('historyReviewMore').addEventListener('click',()=>{if(!historyLoading&&historyData?.next)fetchHistory(false)});
+
 $('coopScenario').addEventListener('change',()=>{selectedCoop=$('coopScenario').value;renderFront()});
 $('enterCoop').addEventListener('click',()=>enterPreset(selectedCoop));
 $('returnFront').addEventListener('click',returnMain);
@@ -672,7 +836,7 @@ async function init(){
    const [list,themeList,settings,library]=await Promise.all([api('/api/planets'),api('/api/themes'),api('/api/settings'),api('/api/scenarios')]);
    scenarioPackages=library.packages;
    planets=list.items;activePlanet=list.active;themes=themeList;localSettings=settings;loadSettingsForm();
-   ready=true;applyTheme();showFrontTab('solo');applyLang();
+   ready=true;applyTheme();showFrontTab('start');applyLang();
    setInterval(()=>{if(!busy&&!entering&&!$('shell').hidden)refresh().catch(e=>reportError(e))},30000);
  }catch(e){reportError(e)}
 }

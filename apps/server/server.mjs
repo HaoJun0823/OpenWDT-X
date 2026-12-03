@@ -13,6 +13,7 @@ import {loadSettings,saveSettings,settingsStatus} from '../../packages/identity/
 import {loadScenarioPackages} from '../../packages/content/scenario-packages.mjs';
 import {projectEventNotices} from '../../packages/content/event-notices.mjs';
 import {projectNews,pageNews} from '../../packages/content/news-articles.mjs';
+import {CampaignLibrary} from '../../packages/content/campaign-library.mjs';
 
 const root=fileURLToPath(new URL('../../',import.meta.url));
 const readJson=p=>JSON.parse(readFileSync(resolve(root,p),'utf8'));
@@ -27,13 +28,15 @@ if(!existsSync(accountPath))writeFileSync(accountPath,JSON.stringify(createLocal
 const localAccount=validateLocalGuest(JSON.parse(readFileSync(accountPath,'utf8')));
 const identityProviders=new IdentityProviders();
 const settingsPath=resolve(dataDir,'local-settings.json');let localSettings=loadSettings(settingsPath);
-let savePath,persist,engine;
+let savePath,persist,engine,activeSaveId,activeParameters=null,activeSaveName=null;
+const campaignLibrary=new CampaignLibrary(dataDir,worlds);
+function activate(slot){activeKey=slot.presetId;map=slot.map;scenario=slot.scenario;savePath=slot.file;persist=slot.persist;engine=slot.engine;activeSaveId=slot.id;activeParameters=slot.parameters;activeSaveName=slot.name;}
 function loadWorld(key){
   const item=worlds[key];if(!Object.hasOwn(worlds,key)||!item)throw new DomainError('NOT_FOUND','Planet not found');
   const file=resolve(dataDir,`${key}-v007-campaign.json`);
   const save=s=>{const temp=file+'.tmp';writeFileSync(temp,JSON.stringify(s),'utf8');renameSync(temp,file)};
   const next=new CampaignEngine({map:item.map,scenario:item.scenario,persist:save,saved:existsSync(file)?JSON.parse(readFileSync(file,'utf8')):null});
-  activeKey=key;map=item.map;scenario=item.scenario;savePath=file;persist=save;engine=next;
+  activeKey=key;map=item.map;scenario=item.scenario;savePath=file;persist=save;engine=next;activeSaveId='legacy:'+key;activeParameters=null;activeSaveName=item.scenario.name;
 }
 loadWorld(defaultId);
 const sessionToken=randomBytes(32).toString('hex'),inFlight=new Map(),veraJobs=new Map();
@@ -123,6 +126,11 @@ const server=http.createServer(async(req,res)=>{
       if(!Object.hasOwn(catalogs,locale))error('NOT_FOUND','Locale not found');
       return send(res,200,catalogs[locale]);
     }
+    if(req.method==='GET'&&path==='/api/campaigns')return send(res,200,{activeSaveId,items:campaignLibrary.list()});
+    if(req.method==='GET'&&path==='/api/campaigns/history'){
+      const id=url.searchParams.get('id'),before=url.searchParams.has('before')?Number(url.searchParams.get('before')):Infinity,limit=Number(url.searchParams.get('limit')??30);
+      return send(res,200,campaignLibrary.history(id,{before,limit}));
+    }
     if(req.method==='GET'&&path==='/api/scenarios')return send(res,200,{schemaVersion:1,packages:scenarioPackages});
     if(req.method==='GET'&&path==='/api/planets')return send(res,200,{active:activeKey,items:Object.entries(worlds).map(([id,w])=>({id,packageId:w.packageId,packageVersion:w.packageVersion,scenarioVersion:w.scenario.version,themeId:w.scenario.themeId,executionBackend:w.scenario.campaignMode==='solo'&&w.map.planet==='earth'?(localSettings.battleBackend??'mock'):'mock',planet:w.map.planet,mapId:w.map.id,mapVersion:w.map.version,name:w.map.name,nameZh:w.map.nameZh,scenarioName:w.scenario.name,scenarioNameZh:w.scenario.nameZh,campaignMode:w.scenario.campaignMode,contributionMultiplier:w.scenario.campaignMode==='solo'?(w.scenario.soloContributionMultiplier??10):1,regions:w.map.regions.length,defaultPlayerId:w.scenario.players.find(p=>(p.actorKind??'human')==='human')?.id,hasSave:existsSync(resolve(dataDir,`${id}-v007-campaign.json`))}))});
 
@@ -169,7 +177,7 @@ const server=http.createServer(async(req,res)=>{
         mission.briefing={objectives:t.objectives,reward:{...t.reward,win:t.reward.win+bonus},siteRewardBonus:bonus,contribution:t.contribution};
       }
 
-      return send(res,200,{...dashboard,eventNotices:campaignEventProjection(dashboard.player.factionId),presetId:activeKey,executionBackend:engine.campaignMode==='solo'&&map.planet==='earth'?(localSettings.battleBackend??'mock'):'mock',runtimeBattle:job&&inFlight.has(job.battleId)?{id:job.battleId,status:job.status}:null});
+      return send(res,200,{...dashboard,eventNotices:campaignEventProjection(dashboard.player.factionId),saveId:activeSaveId,saveName:activeSaveName,campaignParameters:activeParameters,presetId:activeKey,executionBackend:engine.campaignMode==='solo'&&map.planet==='earth'?(localSettings.battleBackend??'mock'):'mock',runtimeBattle:job&&inFlight.has(job.battleId)?{id:job.battleId,status:job.status}:null});
     }
     if(req.method==='GET'&&path==='/api/news'){
       const snapshot=engine.state;
@@ -209,9 +217,15 @@ const server=http.createServer(async(req,res)=>{
       finally{probing=false;if(dir)await rm(dir,{recursive:true,force:true})}
     }
     if(body.campaignId!==undefined&&body.campaignId!==engine.state.campaignId)error('CONFLICT','Active campaign changed; refresh before retrying');
+    if(path==='/api/campaigns/create'||path==='/api/campaigns/load'){
+      if(inFlight.size||probing)error('CONFLICT','Wait for local game processes to finish');
+      const slot=path.endsWith('/create')?campaignLibrary.create(body.presetId,body.name,body.parameters):campaignLibrary.instantiate(campaignLibrary.read(body.id));
+      activate(slot);
+      return send(res,path.endsWith('/create')?201:200,{ok:true,active:activeKey,saveId:activeSaveId,campaignId:engine.state.campaignId});
+    }
     if(path==='/api/planet'){
       if(inFlight.size)error('CONFLICT','Wait for local game processes to finish');
-      if(body.planet!==activeKey)loadWorld(body.planet);
+      if(body.planet!==activeKey||activeSaveId!=='legacy:'+activeKey)loadWorld(body.planet);
       return send(res,200,{ok:true,active:activeKey,mapId:map.id,campaignId:engine.state.campaignId});
     }
     if(path==='/api/commands')return send(res,200,engine.command(body,'local-owner'));
@@ -283,6 +297,7 @@ const server=http.createServer(async(req,res)=>{
       }finally{inFlight.delete(id)}
     }
     if(path==='/api/reset'){
+      if(!activeSaveId.startsWith('legacy:'))error('FORBIDDEN','Create a separate campaign instead of resetting a named save');
       if(inFlight.size)error('CONFLICT','Wait for local game processes to finish');
       engine=new CampaignEngine({map,scenario,persist});
       return send(res,200,{ok:true,campaignId:engine.state.campaignId});

@@ -3,35 +3,77 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>OpenWDT-X — Strategic Command</title>
-<link rel="stylesheet" href="/style.css?v=012">
+<link rel="stylesheet" href="/style.css?v=013">
 </head>
 <body>
 <main id="frontScreen" class="front-screen" aria-label="Main menu">
   <div class="front-grid" aria-hidden="true"></div>
-  <header class="front-header"><div class="brand"><span class="signal"></span> OPENWDT-X</div><span class="micro dim">V 0.0.12 / COMMAND NETWORK</span><select id="frontLanguage" aria-label="Language"><option value="en">English</option><option value="zh">简体中文</option></select></header>
+  <header class="front-header"><div class="brand"><span class="signal"></span> OPENWDT-X</div><span class="micro dim">V 0.0.13 / COMMAND NETWORK</span><select id="frontLanguage" aria-label="Language"><option value="en">English</option><option value="zh">简体中文</option></select></header>
   <div class="front-layout">
     <aside class="front-nav">
       <div class="front-kicker micro accent">WORLD DOMINATION TOUR / X</div>
       <h1>OPENWDT<span>-X</span></h1>
       <p data-t="frontTagline" class="dim">One world. Countless battles. One shared history.</p>
-      <nav aria-label="Game modes">
-        <button class="front-tab active" data-front-tab="solo"><span class="nav-number">01</span><span data-t="singlePlayer">SINGLE PLAYER</span><span>›</span></button>
-        <button class="front-tab" data-front-tab="online"><span class="nav-number">02</span><span data-t="onlineMode">ONLINE CAMPAIGN</span><span>›</span></button>
-        <button class="front-tab" data-front-tab="settings"><span class="nav-number">03</span><span data-t="settings">SETTINGS</span><span>›</span></button>
+      <nav aria-label="Campaign navigation">
+        <button class="front-tab active" data-front-tab="start"><span class="nav-number">01</span><span data-t="startGame">START GAME</span><span>›</span></button>
+        <button class="front-tab" data-front-tab="load"><span class="nav-number">02</span><span data-t="loadGame">LOAD GAME</span><span>›</span></button>
+        <button class="front-tab" data-front-tab="history"><span class="nav-number">03</span><span data-t="historyReview">WAR CHRONICLE</span><span>›</span></button>
+        <button class="front-tab" data-front-tab="settings"><span class="nav-number">04</span><span data-t="settings">SETTINGS</span><span>›</span></button>
       </nav>
       <div class="front-account"><span class="signal"></span><div><strong data-t="guestAccount">LOCAL GUEST</strong><small class="dim" data-t="frontIdentityNote">Local identity · bridge and native accounts planned</small></div></div>
     </aside>
     <section class="front-content">
-      <div class="front-section" id="frontSolo">
-        <div class="micro accent">01 / <span data-t="singlePlayer">SINGLE PLAYER</span></div>
+      <div class="front-section start-section" id="frontStart">
+        <div class="micro accent">01 / <span data-t="startGame">START GAME</span></div>
+        <h2 data-t="chooseMode">CHOOSE CAMPAIGN MODE</h2>
+        <p class="dim" data-t="startIntro">Establish a new command network or join an existing campaign.</p>
+        <button class="mode-card" id="chooseOffline">
+          <svg viewBox="0 0 104 76" aria-hidden="true"><g fill="none" stroke="currentColor"><circle cx="52" cy="38" r="29"/><ellipse cx="52" cy="38" rx="14" ry="29"/><path d="M23 38H81M28 22Q52 33 76 22M28 54Q52 43 76 54M52 2V9M52 67V74M15 38H5M89 38H99"/></g><rect x="46" y="31" width="12" height="12" fill="currentColor" transform="rotate(45 52 37)"/></svg>
+          <span><small class="micro accent">01 / LOCAL</small><strong data-t="offlineGame">OFFLINE CAMPAIGN</strong><small data-t="offlineIntro">Select a scenario, configure the war, and begin a new independent campaign.</small></span><span class="mode-chevron">›</span>
+        </button>
+        <button class="mode-card" id="chooseOnline">
+          <svg viewBox="0 0 104 76" aria-hidden="true"><g fill="none" stroke="currentColor"><circle cx="52" cy="38" r="26" stroke-dasharray="3 4"/><path d="M20 19L52 38L84 19M20 57L52 38L84 57M20 19V57M84 19V57"/><circle cx="52" cy="38" r="8"/><circle cx="20" cy="19" r="5"/><circle cx="84" cy="19" r="5"/><circle cx="20" cy="57" r="5"/><circle cx="84" cy="57" r="5"/></g></svg>
+          <span><small class="micro accent">02 / NETWORK</small><strong data-t="onlineMode">ONLINE CAMPAIGN</strong><small data-t="onlineStartNote">Local cooperation test; public shared campaigns are not available yet.</small></span><span class="mode-chevron">›</span>
+        </button>
+        <div class="start-resume" id="startResume"></div>
+      </div>
+      <div class="front-section save-section" id="frontLoad" hidden>
+        <div class="micro accent">02 / <span data-t="loadGame">LOAD GAME</span></div>
+        <h2 data-t="saveLibrary">CAMPAIGN SAVE LIBRARY</h2>
+        <p class="dim" data-t="saveIntro">Continue an independent saved campaign with its original settings.</p>
+        <div class="save-toolbar"><span id="saveCount" class="tiny dim"></span><button id="reloadSaves" data-t="refresh">REFRESH</button></div>
+        <div id="saveList" class="save-list"></div>
+      </div>
+      <div class="front-section history-section" id="frontHistory" hidden>
+        <div class="micro accent">03 / <span data-t="historyReview">WAR CHRONICLE</span></div>
+        <h2 data-t="historyReview">WAR CHRONICLE</h2>
+        <p class="dim" data-t="historyIntro">Review previous wars without resuming or modifying their saved state.</p>
+        <div class="history-toolbar"><select id="historySave" aria-label="Campaign"></select><button id="reloadHistory" data-t="refresh">REFRESH</button></div>
+        <div id="historyReviewBody" class="history-review-body"></div>
+        <button id="historyReviewMore" data-t="older" hidden>OLDER EVENTS</button>
+      </div>
+      <div class="front-section" id="frontSolo" hidden>
+        <div class="setup-top"><span class="micro accent">01 / <span data-t="offlineGame">OFFLINE CAMPAIGN</span></span><button class="plain" id="backToStart" data-t="backToModes">BACK TO MODES</button></div>
         <h2 data-t="selectCampaign">SELECT CAMPAIGN</h2>
         <p class="dim" data-t="soloIntro">Choose a scenario. Your successful operations move the war forward.</p>
         <div id="scenarioCards" class="scenario-cards" aria-label="Installed scenario packages"></div>
-        <div class="front-summary" id="frontSummary" aria-live="polite"></div>
-        <div class="front-actions"><button id="enterCampaign" class="primary-action" disabled data-t="enterCampaign">ENTER CAMPAIGN</button><button id="newCampaign" disabled data-t="reset">START NEW CAMPAIGN</button></div>
+        <div class="setup-workspace">
+          <section class="setup-parameters">
+            <div class="micro accent" data-t="campaignSetup">CAMPAIGN PARAMETERS</div>
+            <label class="form-label" for="campaignSaveName" data-t="saveNameLabel">CAMPAIGN NAME</label><input id="campaignSaveName" maxlength="80" autocomplete="off">
+            <label class="form-label" for="campaignDifficulty" data-t="strategicDifficulty">STRATEGIC DIFFICULTY</label><select id="campaignDifficulty"></select>
+            <div id="difficultyPreview" class="tiny dim"></div>
+            <div class="micro accent" data-t="factionStrength">FACTION STRENGTH</div>
+            <div id="factionStrengths"></div>
+            <p class="tiny dim" data-t="strengthHelp">Strength affects relative war contribution and scripted pressure. Tactical AI difficulty is unchanged.</p>
+            <button id="resetSetup" data-t="defaultSetup">RESTORE DEFAULTS</button>
+          </section>
+          <div class="front-summary" id="frontSummary" aria-live="polite"></div>
+        </div>
+        <div class="front-actions"><button id="enterCampaign" class="primary-action" disabled data-t="createCampaign">CREATE CAMPAIGN</button><span class="tiny dim" data-t="newSaveNote">Creates a new save; existing wars are preserved.</span></div>
       </div>
       <div class="front-section" id="frontOnline" hidden>
-        <div class="micro accent">02 / <span data-t="onlineMode">ONLINE CAMPAIGN</span></div>
+        <div class="setup-top"><span class="micro accent">01 / <span data-t="onlineMode">ONLINE CAMPAIGN</span></span><button class="plain" id="backFromOnline" data-t="backToModes">BACK TO MODES</button></div>
         <h2 data-t="sharedWorld">SHARED WORLD</h2>
         <p class="dim" data-t="onlineIntro">Asynchronous faction warfare · PvE / PvP</p>
         <div class="front-notice"><div class="micro accent" data-t="notConnected">NOT CONNECTED</div><p data-t="onlineUnavailable">The public campaign service and online authentication are not implemented yet.</p><button disabled data-t="connectServer">CONNECT TO SERVER</button></div>
@@ -60,7 +102,7 @@
 <div id="shell" hidden>
   <div class="ambient" aria-hidden="true"></div>
   <section class="panel player" aria-label="Player">
-    <div class="panel-top"><span class="brand"><span class="signal"></span> OPENWDT-X</span><span class="micro">V 0.0.12</span></div>
+    <div class="panel-top"><span class="brand"><span class="signal"></span> OPENWDT-X</span><span class="micro">V 0.0.13</span></div>
     <div class="profile">
       <svg viewBox="0 0 48 48" class="emblem" aria-hidden="true"><path d="M24 3 43 14v20L24 45 5 34V14Z M15 20l-5-7-3 8 7 6m19-7 5-7 3 8-7 6M15 24q9-9 18 0v7H15zM15 31l-5 5m11-5v7m6-7v7m6-7 5 5" fill="none" stroke="currentColor" stroke-width="1.35"/></svg>
       <div><strong id="callsign">CONNECTING</strong><small id="faction">—</small></div>
@@ -239,6 +281,6 @@
     <button id="executeCommand" data-t="execute">EXECUTE COMMAND</button><pre id="commandOutput"></pre>
   </div>
 </dialog>
-<script type="module" src="/app.mjs?v=012"></script>
+<script type="module" src="/app.mjs?v=013"></script>
 </body>
 </html>

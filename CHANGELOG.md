@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.0.13 — Campaign Command
+
+- Start/mode selection, offline configuration, independent save library and read-only chronicle.
+- Optional package setup.json, frozen strategic difficulty and relative faction strengths; actual mission contribution and rule pressure scaling.
+- UUID named save envelopes, legacy save compatibility; align Signal Relay closure deadlines with 24/48 task expiration.
+- 62 tests, 506 localized keys; browser acceptance. Tactical adapters and atlas unchanged.
+
 ## 0.0.12 — War Correspondence
 
 - Bottom news drawer, nine bilingual rule-published articles, paginated journal projection and local reading state.

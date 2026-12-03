@@ -61,3 +61,8 @@
 ## v0.0.12
 
 `GET /api/news` 提供只读新闻分页。dashboard 的任务增加 briefing 字段（真实模板与当前节点加成）。Web 根据既有 settlement 展示回执，实际启动、结果协议、核心结算不变。后续战术配置仍待双方约定。
+
+
+## v0.0.13
+
+主菜单新增命名战役创建、载入、历史只读 API。dashboard 增加 saveId/saveName/campaignParameters；每场任务的贡献倍率可能因双方战略强度而不同。已有 battle configSnapshot 和 settlement 字段不改。外部 VERA20K 适配器及地图渲染均保持 v0.0.12。战略难度不等于战术 AIDifficulty。请勿把战略强度直接传成任意游戏参数。详见 CAMPAIGN_MANAGEMENT.md。

@@ -161,3 +161,8 @@ changes. See CAMPAIGN_EVENTS.md and BACKLOG.md.
 ## v0.0.12 additions
 
 Optional package news.json binds long-form localized articles to existing news.publish message keys. GET /api/news requires the current campaignId and accepts before, limit, category, cycle; returns campaignId/items/next. Ordinary committed broadcasts remain readable. Dashboard missions add a read-only briefing object with objectives, reward, siteRewardBonus and contribution. No battle protocol change. See NEWS_READER.md and BATTLE_BRIEFING.md.
+
+
+## v0.0.13 additions
+
+Named campaign library: GET /api/campaigns, POST /api/campaigns/create, POST /api/campaigns/load, and GET /api/campaigns/history. Independent UUID envelopes under data/campaigns contain frozen policy-v1 setup and engine state. Legacy files/routes remain. Dashboard adds saveId, saveName, campaignParameters. Optional solo faction strengths scale issued contribution and rule pressure; battle wire contracts remain unchanged. See CAMPAIGN_MANAGEMENT.md.

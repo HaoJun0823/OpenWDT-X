@@ -73,3 +73,8 @@ Shared mod resource descriptors and optional scenario event presentation. No act
 ## v0.0.12
 
 Bottom broadcast reader, rule-bound bilingual articles, paged committed news projection, strategic mission preview and authoritative settlement receipts. No new world rules, external adapter changes, or LLM. See NEWS_READER.md and BATTLE_BRIEFING.md.
+
+
+## v0.0.13
+
+Campaign management screens, package-owned setup choices, immutable saved strategic parameters, multiple named saves, read-only chronicle and bounded relative strength policy. Signal Relay deadlines corrected. See CAMPAIGN_MANAGEMENT.md.

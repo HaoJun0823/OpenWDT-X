@@ -82,6 +82,10 @@ export function validateContent(map,scenario){
   for(const r of map.regions) for(const n of r.neighbors) ensure(n!==r.id&&ids.has(n)&&regionById.get(n).neighbors.includes(r.id),'Invalid neighbor');
   for(const f of scenario.factions??[]){ensure(validId(f.id)&&!factions.has(f.id)&&/^#[0-9a-fA-F]{6}$/.test(f.color),'Invalid faction');factions.add(f.id)}
   ensure(factions.size>=2,'Need at least two factions');
+  if(scenario.factionStrengths!==undefined){
+    const strengths=scenario.factionStrengths;
+    ensure(scenario.campaignMode==='solo'&&strengths&&typeof strengths==='object'&&!Array.isArray(strengths)&&Object.keys(strengths).length===factions.size&&[...factions].every(id=>own(strengths,id)&&integer(strengths[id],50,200)),'Invalid solo faction strengths');
+  }
   ensure(Object.keys(scenario.initialOwners??{}).length===ids.size,'Initial owners incomplete');
   for(const id of ids) ensure(factions.has(scenario.initialOwners[id]),`Invalid owner ${id}`);
   for(const t of scenario.templates??[]){
@@ -123,12 +127,13 @@ export class CampaignEngine{
     if(saved){
       ensure(saved.schemaVersion===1&&saved.scenarioId===scenario.id&&saved.scenarioVersion===scenario.version&&saved.mapVersion===map.version,'Save version mismatch');
       ensure((saved.campaignMode??'coop')===this.campaignMode&&(saved.humanContributionMultiplier??1)===this.humanContributionMultiplier,'Save contribution policy mismatch','INVALID_STATE');
+      ensure(canonical(saved.factionStrengths??null)===canonical(scenario.factionStrengths??null),'Save faction strength policy mismatch','INVALID_STATE');
       this.state=saved;
       this.assertInvariants(saved);
     } else {
       this.state={
         schemaVersion:1,campaignId:randomUUID(),scenarioId:scenario.id,scenarioVersion:scenario.version,mapVersion:map.version,
-        campaignMode:this.campaignMode,humanContributionMultiplier:this.humanContributionMultiplier,status:'active',paused:false,tick:0,revision:0,sequence:0,flags:clone(scenario.initialFlags??{}),
+        campaignMode:this.campaignMode,humanContributionMultiplier:this.humanContributionMultiplier,...(scenario.factionStrengths?{factionStrengths:clone(scenario.factionStrengths)}:{}),status:'active',paused:false,tick:0,revision:0,sequence:0,flags:clone(scenario.initialFlags??{}),
         regions:Object.fromEntries(map.regions.map(r=>[r.id,{regionId:r.id,ownerFactionId:scenario.initialOwners[r.id],contest:null}])),
         players:Object.fromEntries(scenario.players.map(p=>[p.id,{...p,actorKind:p.actorKind??'human',actionCycle:0,supply:0,stats:{wins:0,losses:0,draws:0}}])),
         offers:{},battles:{},orders:{},contestIds:{},ruleRuns:{},commands:{},claimKeys:{},events:[],ledger:[],outcome:null
@@ -238,6 +243,18 @@ export class CampaignEngine{
     for(const o of Object.values(s.orders))if(o.contestId===c.id&&o.status==='active'){o.status='expired';emit('order.expired',{orderId:o.id,regionId:r.regionId})}
     emit('contest.closed',{regionId:r.regionId,contestId:c.id,reason});
   }
+  strength(id){return this.scenario.factionStrengths?.[id]??100}
+  contributionFor(player,region){
+    const base=player.actorKind==='human'?this.humanContributionMultiplier:1;
+    if(!this.scenario.factionStrengths||!region?.contest)return base;
+    const opponent=player.factionId===region.ownerFactionId?region.contest.attackerFactionId:region.ownerFactionId;
+    return Math.max(1,Math.round(base*this.strength(player.factionId)/this.strength(opponent)));
+  }
+  rulePressure(region,delta,source){
+    if(!this.scenario.factionStrengths||!source.startsWith('rule:')||delta===0)return delta;
+    const attacker=this.strength(region.contest.attackerFactionId),defender=this.strength(region.ownerFactionId);
+    return Math.sign(delta)*Math.min(1000000,Math.max(1,Math.round(Math.abs(delta)*(delta>0?attacker/defender:defender/attacker))));
+  }
   adjust(ctx,r,delta){
     const c=r.contest,old=c.progress;
     c.progress=Math.max(0,Math.min(c.target,c.progress+delta));
@@ -268,7 +285,7 @@ export class CampaignEngine{
         r.contest={id:a.contestId,attackerFactionId:a.attackerFactionId,progress:a.initialProgress??0,target:a.target};
         s.contestIds[a.contestId]=true;emit('contest.opened',{regionId:r.regionId,contestId:a.contestId});break;
       }
-      case 'contest.adjust':ensure(integer(a.delta,-1e6,1e6),'Invalid delta');this.adjust(ctx,this.activeContest(s,a.regionId,a.contestId),a.delta);break;
+      case 'contest.adjust':{ensure(integer(a.delta,-1e6,1e6),'Invalid delta');const r=this.activeContest(s,a.regionId,a.contestId);this.adjust(ctx,r,this.rulePressure(r,a.delta,source));break;}
       case 'contest.close':ensure(text(a.reason??'closed',100),'Invalid reason');this.closeContest(ctx,this.activeContest(s,a.regionId,a.contestId),a.reason??'closed');break;
       case 'region.set_owner':{
         const r=lookup(s.regions,a.regionId,'Region');lookup(this.factions,a.factionId,'Faction');ensure(text(a.reason,100),'Reason required');
@@ -343,7 +360,7 @@ export class CampaignEngine{
       const orderIds=Object.values(s.orders).filter(o=>o.status==='active'&&(!o.scope.factionId||o.scope.factionId===p.factionId)&&(!o.contestId||o.contestId===m.contestId)&&(!o.criteria.regionIds||o.criteria.regionIds.includes(m.regionId))&&(!o.criteria.templateIds||o.criteria.templateIds.includes(m.templateId))).map(o=>o.id);
       const b={id,offerId,playerId,factionId:p.factionId,regionId:m.regionId,contestId:m.contestId,templateId:t.id,missionName:m.name,missionNameZh:m.nameZh,...(m.nameKey?{missionNameKey:m.nameKey}:{}),
         status:'issued',issuedAt:new Date(this.clock()).toISOString(),leaseExpiresAt:this.clock()+this.scenario.leaseSeconds*1000,
-        seed:parseInt(id.slice(0,8),16),adapterId:executionAdapter??t.adapterId,orderIds,configSnapshot:{reward:clone(t.reward),siteRewardBonus:this.siteStatus(s).factionBonuses[p.factionId]['battle.rewardFlat'],contribution:clone(t.contribution),contributionMultiplier:p.actorKind==='human'?this.humanContributionMultiplier:1,direction:p.factionId===r.ownerFactionId?-1:1,scenarioVersion:this.scenario.version}};
+        seed:parseInt(id.slice(0,8),16),adapterId:executionAdapter??t.adapterId,orderIds,configSnapshot:{reward:clone(t.reward),siteRewardBonus:this.siteStatus(s).factionBonuses[p.factionId]['battle.rewardFlat'],contribution:clone(t.contribution),contributionMultiplier:this.contributionFor(p,r),direction:p.factionId===r.ownerFactionId?-1:1,scenarioVersion:this.scenario.version}};
       s.battles[id]=b;s.claimKeys[key]=id;emit('battle.issued',{battleId:id,playerId,regionId:m.regionId});return b;
     });
   }
@@ -421,7 +438,7 @@ export class CampaignEngine{
     return clone({campaignId:s.campaignId,mapId:this.map.id,revision:s.revision,status:s.status,paused:s.paused,tick:s.tick,clockMode:this.clockMode,campaignMode:this.campaignMode,contributionMultiplier:p.actorKind==='human'?this.humanContributionMultiplier:1,phase:s.flags.phase??1,outcome:s.outcome,
       scenario:{id:this.scenario.id,name:this.scenario.name,nameZh:this.scenario.nameZh,nameKey:this.scenario.nameKey,tickSeconds:this.scenario.clock.tickSeconds,regionAliases:this.scenario.regionAliases??{}},
       ...sites,factions:this.scenario.factions,regions:s.regions,player:p,players:Object.values(s.players).filter(p=>p.actorKind!=='virtual').map(({id,name,nameZh,nameKey,factionId})=>({id,name,nameZh,nameKey,factionId})),
-      missions:Object.values(s.offers).filter(m=>m.factionId===p.factionId&&m.status==='open').map(m=>({...m,reward:this.templates[m.templateId].reward.win+sites.factionBonuses[p.factionId]['battle.rewardFlat'],baseContribution:this.templates[m.templateId].contribution.win,contributionMultiplier:this.humanContributionMultiplier,contribution:this.templates[m.templateId].contribution.win*this.humanContributionMultiplier,difficulty:this.templates[m.templateId].difficulty})),
+      missions:Object.values(s.offers).filter(m=>m.factionId===p.factionId&&m.status==='open').map(m=>({...m,reward:this.templates[m.templateId].reward.win+sites.factionBonuses[p.factionId]['battle.rewardFlat'],baseContribution:this.templates[m.templateId].contribution.win,contributionMultiplier:this.contributionFor(p,s.regions[m.regionId]),contribution:this.templates[m.templateId].contribution.win*this.contributionFor(p,s.regions[m.regionId]),difficulty:this.templates[m.templateId].difficulty})),
       orders:Object.values(s.orders).filter(o=>o.status==='active'&&visible(o)).sort((a,b)=>b.priority-a.priority||a.id.localeCompare(b.id)),
       news:s.events.filter(e=>e.type==='news.published').slice(-10).reverse(),
       activity:this.activity({limit:12}).items,
