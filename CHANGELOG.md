@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.0.30 — VERA20K V2 local bridge
+
+- Add source-audited VERA20K 0.4.5 desktop 1v1 launch path for tutorial generated land contests, with explicit local setup and real battle controls.
+- Preserve autosaved issued/running state; persist validated process result before idempotent external settlement. Voluntary quit and unverified post-launch interruption count as defeat; confirmed pre-match technical errors do not settle.
+- Add local recovery and process shutdown handling; started Mock aborts also settle as loss. Legacy adapter, kernel rules and authored scenarios unchanged.
+- 12 new process-contract/HTTP/recovery tests, 400/400 total; content validation passed. Real VERA20K and Windows/browser acceptance remain pending.
+
 ## 0.0.29 — Basic Training
 
 - Add an independent two-camp, nine-sector guided tutorial, six real engine milestones and fixed training settings.

@@ -1,3 +1,4 @@
+import {supportsRequest} from '../adapters/vera20k/v2.mjs';
 import {visibleHistory,reviewPage,campaignReport} from './review.mjs';
 import {validateExperience,launchOptions,normalizeLaunch,effectivePackage,newExperience,validateExperienceSave,narrativeView,updateNarrativeFlags} from './experience.mjs';
 import {earthAtlas} from './atlas.mjs';
@@ -119,7 +120,7 @@ export class LocalSession{
  }
  #summary(e){const compatible=this.#compatible(e);return {id:e.id,name:e.name,packageId:e.packageId,packageVersion:e.packageVersion,userId:e.userId,createdAt:e.createdAt,updatedAt:e.updatedAt,tick:e.state.tick,status:e.state.status,outcome:e.state.outcome,launch:compatible?(e.experience?.launch??null):null,compatible}}
  #availableToSwitch(){
-  if(this.#active)check(!this.#active.kernel.playerView(this.#active.envelope.actorId).activeBattles.length,'Finish or abort active Mock deployment before switching','CONFLICT')
+  if(this.#active)check(!this.#active.kernel.playerView(this.#active.envelope.actorId).activeBattles.length,'Finish the active deployment before switching','CONFLICT')
  }
  #require(campaignId){check(this.#active&&this.#active.envelope.id===campaignId,'Campaign selection changed','CONFLICT');return this.#active}
  library(){
@@ -190,10 +191,54 @@ export class LocalSession{
   return tileId===null?pack.atlas.overview:pack.atlas.tile(tileId)
  }
  history(k,after=0,limit=100){const {kernel,envelope:e}=this.#require(k);return kernel.playerHistory(e.actorId,{after,limit})}
+ latestExternalBattle(campaignId){
+  const {envelope:e}=this.#require(campaignId);
+  const b=Object.values(e.state.war.battles).filter(b=>b.source==='external'&&b.actorId===e.actorId).at(-1);
+  return b?clone(b):null
+ }
+ externalMissionIds(campaignId,projection=null){
+  const {kernel,envelope:e,pack}=this.#require(campaignId),v=projection??kernel.playerView(e.actorId);
+  if(pack.manifest.id!=='tutorial'||!v.faction)return [];
+  return v.missions.filter(m=>supportsRequest({scenarioId:pack.manifest.id,profile:v.profiles.find(p=>p.id===v.templates.find(t=>t.id===m.templateId)?.profileId),target:m.target,arsenalId:v.faction.arsenalId,teammates:[]})).map(m=>m.id)
+ }
+ claimExternal(body){
+  shape(body,['campaignId','id','battleId','missionId']);
+  const {kernel,envelope:e}=this.#require(body.campaignId);
+  check(id(body.id)&&id(body.battleId)&&id(body.missionId),'Invalid deployment IDs');
+  // Use the same command receipt on HTTP retry, even if the mission changed.
+  const existing=own(e.state.war.battles,body.battleId)?e.state.war.battles[body.battleId]:null;
+  check(existing?existing.source==='external'&&existing.actorId===e.actorId&&existing.missionId===body.missionId:this.externalMissionIds(e.id).includes(body.missionId),'Unsupported real battle mission','FORBIDDEN');
+  kernel.playerDispatch({id:body.id,type:'battle.claim',args:{actorId:e.actorId,battleId:body.battleId,missionId:body.missionId,teammates:[],source:'external'}},e.actorId);
+  return this.view(e.id)
+ }
+ externalBattle(campaignId,battleId){
+  const {kernel,envelope:e}=this.#require(campaignId),b=kernel.battle(battleId);
+  check(b.source==='external'&&b.actorId===e.actorId,'External battle not owned by player','FORBIDDEN');return b
+ }
+ externalStart(campaignId,battleId,requestDigest){
+  const {kernel,envelope:e}=this.#require(campaignId),b=this.externalBattle(campaignId,battleId);
+  check(b.requestDigest===requestDigest,'Request digest mismatch','CONFLICT');
+  kernel.dispatch({id:'vera-start-'+requestDigest,type:'battle.start',args:{battleId,requestDigest}},{kind:'operator'});
+  return this.view(e.id)
+ }
+ externalResolve(campaignId,battleId,requestDigest,outcome){
+  const {kernel,envelope:e}=this.#require(campaignId),b=this.externalBattle(campaignId,battleId);
+  check(b.requestDigest===requestDigest,'Request digest mismatch','CONFLICT');
+  if(outcome===null){
+   if(['error','canceled','expired'].includes(b.status))return this.view(e.id);
+   kernel.playerDispatch({id:'vera-abort-'+requestDigest,type:'battle.abort',args:{actorId:e.actorId,battleId,reason:'error'}},e.actorId)
+  }else{
+   check(['win','loss','draw'].includes(outcome),'Invalid trusted result');
+   kernel.dispatch({id:'vera-settle-'+requestDigest,type:'battle.settle',args:{battleId,requestDigest,source:'external',outcome}},{kind:'operator'})
+  }
+  return this.view(e.id)
+ }
  action(body){
   shape(body,['campaignId','id','type','args'],['expectedRevision']);check(id(body.id)&&record(body.args)&&typeof body.type==='string','Invalid command');
   const {kernel,envelope:e,pack}=this.#require(body.campaignId),a=clone(body.args);
   check(!own(a,'actorId'),'Actor principal is assigned by local session','FORBIDDEN');
+  const external=Object.values(e.state.war.battles).find(b=>b.actorId===e.actorId&&b.source==='external'&&['issued','running'].includes(b.status));
+  if(external)check(['local.news_read','local.event_ack'].includes(body.type),'Use VERA20K deployment controls','CONFLICT');
   if(own(body,'expectedRevision')){
    check(body.type==='world.wait'&&int(body.expectedRevision),'Revision guard is only for cycle advance');
    const current=kernel.playerView(e.actorId);
@@ -205,6 +250,10 @@ export class LocalSession{
    if(digest(experience)!==digest(e.experience??null)){
     const next={...e,experience,updatedAt:now()};this.#store(e.id).persist(next);Object.assign(e,next)
    }
+  }else if(body.type==='battle.abort'&&kernel.battle(a.battleId).source==='mock'&&['running','settled'].includes(kernel.battle(a.battleId).status)){
+   shape(a,['battleId','reason']);check(['canceled','error'].includes(a.reason),'Invalid abort reason');
+   const b=kernel.battle(a.battleId);check(b.actorId===e.actorId,'Battle not owned','FORBIDDEN');
+   kernel.dispatch({id:body.id,type:'battle.settle',args:{battleId:b.id,requestDigest:b.requestDigest,source:'mock',outcome:'loss'}},{kind:'operator'})
   }else if(actors.has(body.type)){
    check(body.type!=='battle.claim'||a.source==='mock','Only Mock deployment is enabled','FORBIDDEN');
    kernel.playerDispatch({id:body.id,type:body.type,args:{...a,actorId:e.actorId}},e.actorId)

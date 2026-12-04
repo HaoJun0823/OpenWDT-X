@@ -6,7 +6,7 @@ const $=s=>document.querySelector(s),app=$('#app'),notice=$('#notice'),modal=$('
 let language='zh-CN';try{language=localStorage.getItem('owdt-v2-language')==='en'?'en':'zh-CN'}catch{}
 const L=(zh,en)=>language==='en'?en:zh;
 let library=null,data=null,tab='world',selectedMission=null,selectedRegion=null,busy=false,retry=null,noticeTimer,atlas=null,focusMap=false,launchDraft=null,showDevelopment=false,libraryPage='start';
-let rehearsalEnabled=false,rehearsalSeconds=8,rehearsalDue=0,flowDelta=null;
+let rehearsalEnabled=false,rehearsalSeconds=8,rehearsalDue=0,flowDelta=null,veraProbe=null;
 const uid=()=>crypto.randomUUID(),token=$('meta[name=owdt-token]').content;
 const fmt=n=>Number(n??0).toLocaleString(language),text=(v)=>String(v??'—');
 const titles={world:['世界战况','World'],squad:['代理小队','Squad'],facilities:['设施与军备','Facilities'],politics:['派系治理','Governance'],history:['战局档案','History']};
@@ -88,6 +88,7 @@ function toggleRehearsal(){
  render()
 }
 setInterval(updateClock,250);
+setInterval(()=>{if(data?.vera?.job?.live&&!busy&&!modal.open)refresh()},1800);
 app.addEventListener('pointerdown',e=>{if(rehearsalEnabled&&e.target.closest('input,select,textarea,.atlas-host,.map-area')){stopRehearsal();const b=$('#rehearsalButton');if(b){b.textContent=L('演习快进','Rehearsal');b.className='quiet'}updateClock()}});
 document.addEventListener('visibilitychange',()=>{rehearsalDue=0;updateClock()});
 function nameOf(k){return data?.view.governance.directory.find(f=>f.id===k)?.name??text(k)}
@@ -99,6 +100,19 @@ function openCampaign(r){stopRehearsal();flowDelta=null;disposeAtlas();launchDra
 function profileForm(){
  const name=input(''),callsign=input('');name.placeholder=L('玩家显示名称','Display name');callsign.placeholder=L('剧情代号','Callsign');
  showDialog(L('新建本地档案','Create local profile'),form([field(L('显示名称','Display name'),name),field(L('指挥官代号','Callsign'),callsign)],L('保存档案','Save profile'),()=>perform('/api/users',{id:uid(),name:name.value,callsign:callsign.value},async u=>{library=await api('/api/library');if(launchDraft)launchDraft.userId=u.id})))
+}
+function veraSettingsPanel(){
+ const cfg=library.veraSettings??{},exe=input(cfg.vera20kPath??'','text',2048),retail=input(cfg.ra2Path??'','text',2048);
+ exe.required=false;retail.required=false;
+ const settings=()=>({vera20kPath:exe.value.trim(),ra2Path:retail.value.trim()});
+ const saved=async r=>{library.veraSettings=r;veraProbe=null};
+ return stack(E('strong','',L('战术后端 · VERA20K 0.4.5','Tactical backend · VERA20K 0.4.5')),
+  small(L('初版仅支持教程中的普通陆战随机地图（基础军备1对1）；其他任务仍明确使用 Mock。','Initial bridge: tutorial land-random 1v1, base arsenal only. Other missions explicitly use Mock.')),
+  field(L('VERA20K 可执行程序绝对路径','VERA20K executable absolute path'),exe),
+  field(L('正版游戏资源目录绝对路径','Retail game data absolute path'),retail),
+  row(B(L('保存路径','Save paths'),()=>perform('/api/vera/settings',settings(),saved),'primary'),
+   B(L('保存并检查兼容性','Save & probe'),()=>perform('/api/vera/settings',settings(),async r=>{await saved(r);veraProbe=await api('/api/vera/probe',{})}))),
+  veraProbe?E('div','notice-block',E('strong','',L('兼容性探测通过（并非实机对局通过）','Compatibility probe passed (not a match test)')),small(veraProbe.version),small('RULES '+veraProbe.rulesDigest.slice(0,16))):null)
 }
 function renderLibrary(){
  if(!library){app.replaceChildren(E('section','loading',L('正在读取战役档案…','Loading campaigns…')));return}
@@ -143,11 +157,11 @@ function renderLibrary(){
  if(libraryPage==='settings'){
   const speed=select(REHEARSAL_SECONDS.map(n=>[String(n),n+' s / cycle']),String(rehearsalSeconds));
   speed.addEventListener('change',()=>{rehearsalSeconds=Number(speed.value);rehearsalDue=0});
-  content=panel(L('本机运行设置','Local runtime'),stack(field(L('演习快进间隔','Rehearsal interval'),speed),E('p','muted',L('新战役默认按任务或手动命令推进。快进必须在游戏内主动开启，不会在后台持续推进。','New campaigns start action-driven. Enable rehearsal in the game; no background catch-up.')),line(),E('strong','',L('战术后端：Mock','Tactical backend: Mock')),small(L('真实 VERA20K 路径和战术结果桥接尚未接入 V2。','Real VERA20K path and result bridging are not connected to V2.')),B(L('切换语言','Change language'),()=>$('#language').click(),'quiet')))
+  content=panel(L('本机运行设置','Local runtime'),stack(field(L('演习快进间隔','Rehearsal interval'),speed),E('p','muted',L('新战役默认按任务或手动命令推进。快进必须在游戏内主动开启，不会在后台持续推进。','New campaigns start action-driven. Enable rehearsal in the game; no background catch-up.')),line(),veraSettingsPanel(),B(L('切换语言','Change language'),()=>$('#language').click(),'quiet')))
  }else if(libraryPage==='load'||libraryPage==='history'){
   content=panel(libraryPage==='history'?L('历史回顾','War chronicle'):L('载入战役','Load campaign'),stack(small(libraryPage==='history'?L('只读回顾，不改变存档。','Read-only review; no save mutation.'):L('继续之前的独立战役。','Resume an independent saved campaign.')),saved.length?saved:empty(L('尚无存档','No saves yet')),B(L('刷新','Refresh'),refresh,'quiet')))
  }else{
-  content=E('section','front-content',E('div','eyebrow','01 / LOCAL CAMPAIGN'),E('h2','front-title',L('建立你的指挥网络','Establish your command network')),E('p','muted',L('选择离线剧本，调整战争参数。当前版本不会启动外部游戏。','Select an offline campaign and set its parameters. No external game launch.')),panel(L('离线战役','Offline campaign'),create),E('div','front-network',E('strong','',L('在线战役','Online campaign')),small(L('公共多人服务尚未开放','Public multiplayer is not available'))))
+  content=E('section','front-content',E('div','eyebrow','01 / LOCAL CAMPAIGN'),E('h2','front-title',L('建立你的指挥网络','Establish your command network')),E('p','muted',L('选择离线剧本。教程支持有限的 VERA20K 实战入口。','Select an offline campaign. Tutorial supports a limited VERA20K launch path.')),panel(L('离线战役','Offline campaign'),create),E('div','front-network',E('strong','',L('在线战役','Online campaign')),small(L('公共多人服务尚未开放','Public multiplayer is not available'))))
  }
  app.replaceChildren(E('div','front-layout',left,E('section','front-content',content)))
 
@@ -181,7 +195,7 @@ function worldBar(){
  const status=E('div','clock-status',clockLabel(clockBlock()));status.id='rehearsalStatus';
  const auto=B(rehearsalEnabled?L('停止快进','Stop rehearsal'):L('演习快进','Rehearsal'),toggleRehearsal,rehearsalEnabled?'rehearsal-on':'quiet',!rehearsalEnabled&&blocked);auto.id='rehearsalButton';
  return E('div','worldbar',E('div','clock-main',E('div','cycle mono',String(v.tick).padStart(3,'0')),E('div','fill',E('div','eyebrow',L('世界周期','WORLD CYCLE')),status)),
-  row(B(v.paused?L('恢复','Resume'):L('暂停','Pause'),()=>command(v.paused?'local.resume':'local.pause'),'quiet',isFinished()),
+  row(B(v.paused?L('恢复','Resume'):L('暂停','Pause'),()=>command(v.paused?'local.resume':'local.pause'),'quiet',isFinished()||v.activeBattles.some(b=>b.request.source==='external')),
    B(L('推进一周期','Advance one cycle'),()=>command('world.wait'),'primary',blocked),
    data.tutorial?null:auto,data.tutorial?null:rate))
 }
@@ -250,17 +264,44 @@ function gearSelect(m){
  for(const i of v.gearItems)if(i.arsenalId!==v.faction?.arsenalId&&i.profileIds.includes(t?.profileId)&&(v.commander.stock[i.id]??0)>0)opts.push([i.id,itemName(i.id)+' ×'+v.commander.stock[i.id]]);
  return select(opts)
 }
+function veraAction(path,args){
+ stopRehearsal();
+ return perform('/api/vera/'+path,{campaignId:data.save.id,...args},applySnapshot)
+}
+function veraBattlePanel(b){
+ const j=data.vera?.job,v=data.view;
+ const phases={preparing:L('检查资源、生成地图…','Checking assets and generating map…'),committing:L('自动保存部署…','Saving deployment…'),committed:L('启动游戏…','Launching game…'),running:L('战术对局进行中','Tactical match running'),decided:L('战果已记录，正在结算','Result recorded, settling'),done:L('已结算','Settled')};
+ const recover=()=>confirmAction(b.status==='running'?L('确认旧 VERA20K 进程已经退出。若没有已验证战果，本次对局将按失败结算。','Confirm the previous VERA20K process has closed. Without a verified result this match is a defeat.'):L('确认没有旧游戏正在运行，取消未启动的部署。','Confirm no previous game is running; cancel the unstarted deployment.'),()=>veraAction('recover',{battleId:b.id,confirmClosed:true}));
+ return panel(L('VERA20K 真实对局','VERA20K tactical match'),stack(
+  E('div','notice-block',E('strong','','VERA20K 0.4.5'),E('p','',L('战略进程自动保存。启动后退出、强制关闭或无法核实的中断按失败处理。启动前的技术故障不结算。','Strategy autosaves. Quit or unverified interruption after launch is defeat; pre-match technical refusal does not settle.'))),
+  E('h2','',regionName(b.request.regionId)),small(b.id.slice(0,8)+' · '+label(b.status)),
+  small(L('1 对 1 · 基础军备 · 随机地图','1v1 · Base arsenal · Random map')),
+  j?E('div','flow-summary',E('strong','',phases[j.phase]??j.phase),j.error?small(j.error):null,j.result?small(j.result.reason??j.result.status):null):null,
+  j?.live?stack(E('p','muted',L('请在 VERA20K 窗口进行游戏，结束后返回本页。刷新不影响对局。','Play in the VERA20K window. Return here after the match; refresh is safe.')),B(L('刷新状态','Refresh status'),refresh,'quiet')):
+   stack(b.status==='issued'&&!j?B(L('启动真实对局','Launch real match'),()=>veraAction('start',{battleId:b.id}),'primary',v.paused||isFinished()||!data.vera?.configured):null,
+    j?.processMayBeAlive?small(L('旧进程可能仍在运行，请先退出该游戏。','Previous game may still be running. Close it first.')):null,
+    B(b.status==='issued'?L('取消未启动部署','Cancel unstarted deployment'):L('恢复中断的结算','Recover interrupted match'),recover,'quiet',!!j?.processMayBeAlive),
+    B(L('刷新状态','Refresh status'),refresh,'quiet'))
+ ),chip('EXTERNAL'),'detail')
+}
+function veraLastResult(){
+ const r=data.vera?.lastResult?.result;
+ if(!r)return null;
+ return E('div','notice-block',E('strong','',L('上次真实对局','Last real match')+' · '+(r.outcome?label(r.outcome):L('未产生战果','No settlement'))),small(r.status),r.reason?small(r.reason):null)
+}
 function detailPanel(){
  const v=data.view,a=v.commander,b=v.activeBattles[0],m=v.missions.find(m=>m.id===selectedMission),r=v.regions.find(r=>r.regionId===selectedRegion);
  if(b){
+  if(b.request.source==='external')return veraBattlePanel(b);
   const req=b.request,policy=req.economy?.rewardFunds??req.settlementPolicy.reward;
-  return panel(L('战斗部署','Battle deployment'),stack(E('div','notice-block',E('h3','',L('MOCK 测试结果','MOCK TEST RESULT')),E('p','',L('此版本仅模拟结果，不会启动 VERA20K。启动后军备按引擎规则消费。','No VERA20K launch. Gear is consumed by the engine on start.'))),E('h2','',regionName(req.regionId)),small(label(b.status)+' · '+req.battleId.slice(0,8)),spread(small(L('基础/选定军备','Selected arsenal')),itemName(req.arsenalId)),spread(small(L('胜利奖励预留','Frozen win reward')),fmt(policy.win)),spread(small(L('战术配置','Battle profile')),req.profile.id),spread(small(L('随队 BOT','Proxy teammates')),req.teammates.length),b.status==='issued'?B(L('确认启动 Mock','Start Mock battle'),()=>command('local.mock_start',{battleId:b.id}),'primary',v.paused||isFinished()):stack(B(L('提交胜利','Submit victory'),()=>command('local.mock_result',{battleId:b.id,outcome:'win'}),'primary'),row(B(L('提交失败','Defeat'),()=>command('local.mock_result',{battleId:b.id,outcome:'loss'})),B(L('提交平局','Draw'),()=>command('local.mock_result',{battleId:b.id,outcome:'draw'})))),B(L('中止部署','Abort deployment'),()=>confirmAction(L('中止不产生战果。已启动所消耗军备不返还。','Abort without a result. Consumed gear is not refunded.'),()=>command('battle.abort',{battleId:b.id,reason:'canceled'})),'danger')),chip('MOCK'),'detail')
+  return panel(L('战斗部署','Battle deployment'),stack(E('div','notice-block',E('h3','',L('MOCK 测试结果','MOCK TEST RESULT')),E('p','',L('此版本仅模拟结果，不会启动 VERA20K。启动后军备按引擎规则消费。','No VERA20K launch. Gear is consumed by the engine on start.'))),E('h2','',regionName(req.regionId)),small(label(b.status)+' · '+req.battleId.slice(0,8)),spread(small(L('基础/选定军备','Selected arsenal')),itemName(req.arsenalId)),spread(small(L('胜利奖励预留','Frozen win reward')),fmt(policy.win)),spread(small(L('战术配置','Battle profile')),req.profile.id),spread(small(L('随队 BOT','Proxy teammates')),req.teammates.length),b.status==='issued'?B(L('确认启动 Mock','Start Mock battle'),()=>command('local.mock_start',{battleId:b.id}),'primary',v.paused||isFinished()):stack(B(L('提交胜利','Submit victory'),()=>command('local.mock_result',{battleId:b.id,outcome:'win'}),'primary'),row(B(L('提交失败','Defeat'),()=>command('local.mock_result',{battleId:b.id,outcome:'loss'})),B(L('提交平局','Draw'),()=>command('local.mock_result',{battleId:b.id,outcome:'draw'})))),B(b.status==='running'?L('放弃对局（失败）','Forfeit match (defeat)'):L('取消部署','Cancel deployment'),()=>confirmAction(b.status==='running'?L('已启动的离线战斗中止按失败结算，消耗军备不返还。','Aborting a started offline battle counts as defeat; spent gear is not refunded.'):L('取消尚未启动的部署，不产生战果。','Cancel the unstarted deployment without a result.'),()=>command('battle.abort',{battleId:b.id,reason:'canceled'})),'danger')),chip('MOCK'),'detail')
  }
  if(m){
   const t=v.templates.find(t=>t.id===m.templateId),gear=gearSelect(m),checks=a.proxies.map(p=>{const n=E('input');n.type='checkbox';n.value=p.id;n.disabled=v.orders.some(o=>o.botId===p.id&&o.status==='queued');return [n,E('label','check',n,p.name)]});
   const contest=m.contest??null;
   const usable=!v.paused&&!isFinished();
-  return panel(L('任务简报','Mission briefing'),stack(E('span','eyebrow',m.templateId.toUpperCase()),E('h2','',taskName(m)),small(m.id),spread(small(L('截止周期','Expires at')),E('span','mono',m.expiresAt)),spread(small(L('任务受益方','Beneficiary')),nameOf(m.beneficiaryFactionId)),contest?stack(spread(small(L('战争点','War points')),contest.progress+'/'+contest.target),E('progress','full')):null,t?E('div','metrics',metric(L('基础胜利奖励','Base win reward'),fmt(t.reward.win)),metric(L('胜利贡献','Win contribution'),m.target.kind==='contest'?t.contribution.win*v.policy.soloMultiplier:0)):null,field(L('战前军备','Loadout'),gear),checks.length?stack(small(L('随队 BOT（占用本周期行动）','Proxy teammates (cycle occupancy)')),checks.map(x=>x[1])):null,B(L('签发战斗请求','Issue battle request'),()=>command('battle.claim',{battleId:uid(),missionId:m.id,teammates:checks.filter(x=>x[0].checked).map(x=>x[0].value),source:'mock',...(gear.value?{mcvId:gear.value}:{})}),'primary',!usable),B(L('委派给代理','Delegate to proxy'),()=>delegateDialog(m), 'quiet',!usable||!a.proxies.some(p=>!v.orders.some(o=>o.botId===p.id&&o.status==='queued'))||!t?.allowBot),B(L('个人投资 / 悬赏','Personal contract'),()=>contractDialog(m),'quiet',isFinished())),chip('TASK'),'detail')
+  const realEligible=data.vera?.missionIds?.includes(m.id);
+  return panel(L('任务简报','Mission briefing'),stack(veraLastResult(),E('span','eyebrow',m.templateId.toUpperCase()),E('h2','',taskName(m)),small(m.id),spread(small(L('截止周期','Expires at')),E('span','mono',m.expiresAt)),spread(small(L('任务受益方','Beneficiary')),nameOf(m.beneficiaryFactionId)),contest?stack(spread(small(L('战争点','War points')),contest.progress+'/'+contest.target),E('progress','full')):null,t?E('div','metrics',metric(L('基础胜利奖励','Base win reward'),fmt(t.reward.win)),metric(L('胜利贡献','Win contribution'),m.target.kind==='contest'?t.contribution.win*v.policy.soloMultiplier:0)):null,field(L('战前军备','Loadout'),gear),checks.length?stack(small(L('随队 BOT（占用本周期行动）','Proxy teammates (cycle occupancy)')),checks.map(x=>x[1])):null,realEligible?stack(B(L('签发真实对局（VERA20K）','Issue real match (VERA20K)'),()=>confirmAction(L('本阶段真实战斗仅支持基础军备的1对1随机地图，不使用所选MCV或随队BOT。启动后退出按失败。继续签发？','This initial real bridge uses base arsenal 1v1 random maps, without selected MCV or proxy teammates. Quit after launch is defeat. Issue?'),()=>veraAction('claim',{id:uid(),battleId:uid(),missionId:m.id})),'primary',!usable||!data.vera?.configured),!data.vera?.configured?small(L('先在主菜单设置中配置 VERA20K。','Configure VERA20K in main menu Settings first.')):null):null,B(L('签发 Mock 战斗请求','Issue Mock battle request'),()=>command('battle.claim',{battleId:uid(),missionId:m.id,teammates:checks.filter(x=>x[0].checked).map(x=>x[0].value),source:'mock',...(gear.value?{mcvId:gear.value}:{})}),'primary',!usable),B(L('委派给代理','Delegate to proxy'),()=>delegateDialog(m), 'quiet',!usable||!a.proxies.some(p=>!v.orders.some(o=>o.botId===p.id&&o.status==='queued'))||!t?.allowBot),B(L('个人投资 / 悬赏','Personal contract'),()=>contractDialog(m),'quiet',isFinished())),chip('TASK'),'detail')
  }
  if(r)return panel(L('战区情报','Region intelligence'),stack(E('h2','',regionName(r.regionId)),chip(L('情报等级 ','Intel level ')+r.level),small(r.level===0?L('未知控制者，不等于无主。','Unknown owner is not unowned.'):r.stale?L('陈旧情报 · 周期 ','Last known · cycle ')+r.observedAt:L('当前情报','Current intel')),spread(small(L('控制方','Controller')),r.level===0?'?':r.ownerFactionId===null?L('无主','Unowned'):nameOf(r.ownerFactionId)),r.facility?spread(small(L('设施','Facility')),itemName(r.facility.templateId)+' / '+label(r.facility.status)):null,r.level>0&&r.ownerFactionId===null&&r.domain==='land'?B(L('占领无主区','Occupy unowned region')+' · '+v.policy.occupationCost,()=>command('region.occupy',{regionId:r.regionId}),'primary',isFinished()||v.paused||!v.faction):null),null,'detail')
  return panel(L('作战目标','Objectives'),stack(E('h2','',data.presentation.title[language]),E('p','muted',data.presentation.description[language]),...data.presentation.objectives.map(k=>spread(regionName(k),chip(v.regions.find(r=>r.regionId===k)?.ownerFactionId===v.faction?.id&&v.faction?L('控制','Controlled'):L('待完成','Pending')))),small(L('选择地图上的战区或任务查看行动。','Select a region or mission to inspect actions.'))),null,'detail')
@@ -443,7 +484,7 @@ function flowView(){
 }
 function historyView(short=false){
  const items=data.recentHistory??[];
- return panel(L(short?'最新战报':'战局历史',short?'Recent dispatches':'Campaign history'),stack(short?flowView():null,
+ return panel(L(short?'最新战报':'战局历史',short?'Recent dispatches':'Campaign history'),stack(short?veraLastResult():null,short?flowView():null,
   items.length?stack(items.slice(0,short?4:items.length).map(e=>E('div','event-row',E('time','',String(e.tick).padStart(3,'0')+' / '+e.sequence),E('div','',eventText(e))))):empty(L('暂无已知战报','No known dispatches')),
   B(L(short?'全部战报':'历史回顾与报告',short?'All dispatches':'Review & report'),()=>openReview(data.save.id),'quiet')),null,short?'hud-dispatch':'')
 }
@@ -561,8 +602,9 @@ function campaignHeader(){
   worldBar(),recoveryPanel())
 }
 function render(){
- document.documentElement.lang=language;$('#language').textContent=language==='en'?'中文':'EN';$('#libraryButton').textContent=L('主菜单','Main menu');$('#footerText').textContent=L('离线剧本测试 · 无外部游戏启动','Offline campaign test · No external game launch');
+ document.documentElement.lang=language;$('#language').textContent=language==='en'?'中文':'EN';$('#libraryButton').textContent=L('主菜单','Main menu');$('#footerText').textContent=L('离线战略战役 · Mock / VERA20K','Offline campaign · Mock / VERA20K');
  document.body.classList.toggle('in-campaign',!!data);
+ $('.mode-label').textContent=data?.view.activeBattles.some(b=>b.request.source==='external')?'LOCAL / VERA20K':data?.view.activeBattles.length?'LOCAL / MOCK':'LOCAL / V2';
  document.body.classList.toggle('map-mode',!!data&&tab==='world');
  document.body.classList.toggle('tutorial-mode',!!data?.tutorial&&tab==='world');
  if(!data){disposeAtlas();renderLibrary();updateNews();return}

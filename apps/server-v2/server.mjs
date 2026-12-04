@@ -4,6 +4,7 @@ import {readFileSync,mkdirSync,openSync,closeSync,unlinkSync} from 'node:fs';
 import {resolve,dirname,join} from 'node:path';
 import {fileURLToPath,pathToFileURL} from 'node:url';
 import {LocalSession} from '../../packages/local-v2/session.mjs';
+import {VeraJobs} from '../../packages/local-v2/vera-jobs.mjs';
 import {requireThat as check,shape,int} from '../../packages/core/v2/model.mjs';
 
 const root=fileURLToPath(new URL('../../',import.meta.url));
@@ -17,6 +18,7 @@ const body=async req=>{
 };
 export function createLocalServer({dataDir=resolve(root,'data/v2'),packageDir=resolve(root,'content/v2-packages'),atlasRoot}={}){
  const session=new LocalSession({dataDir,packageDir,atlasRoot}),token=randomBytes(32).toString('hex');
+ const vera=new VeraJobs({dataDir,session});
  const server=createServer(async(req,res)=>{
   res.setHeader('Cache-Control','no-store');res.setHeader('X-Content-Type-Options','nosniff');
   res.setHeader('Referrer-Policy','no-referrer');res.setHeader('X-Frame-Options','DENY');
@@ -48,17 +50,23 @@ export function createLocalServer({dataDir=resolve(root,'data/v2'),packageDir=re
      const num=k=>{const v=q.get(k);if(v===null)return null;check(/^(0|[1-9][0-9]*)$/.test(v),'Invalid review cursor');return Number(v)};
      return send(200,session.review(q.get('campaignId'),{before:num('before'),limit:num('limit')??50,category:q.get('category')??'all',search:q.get('search')??''},num('revision')))
     }
-    if(path==='/api/library')return send(200,session.library());
-    if(path==='/api/view')return send(200,session.view(u.searchParams.get('campaignId')));
+    if(path==='/api/library')return send(200,{...session.library(),veraSettings:vera.settings()});
+    if(path==='/api/vera/settings')return send(200,vera.settings());
+    if(path==='/api/view')return send(200,vera.view(session.view(u.searchParams.get('campaignId'))));
     if(path==='/api/history')return send(200,session.history(u.searchParams.get('campaignId'),Number(u.searchParams.get('after')??0),Number(u.searchParams.get('limit')??100)))
    }
    if(req.method==='POST'){
     check(req.headers['content-type']?.split(';')[0]==='application/json','JSON required');
     const a=await body(req);
     if(path==='/api/users')return send(200,session.createUser(a));
-    if(path==='/api/campaigns')return send(200,session.create(a));
-    if(path==='/api/load'){shape(a,['id']);return send(200,session.load(a.id))}
-    if(path==='/api/action')return send(200,session.action(a))
+    if(path==='/api/campaigns')return send(200,vera.view(session.create(a)));
+    if(path==='/api/load'){shape(a,['id']);return send(200,vera.view(session.load(a.id)))}
+    if(path==='/api/action')return send(200,vera.view(session.action(a)));
+    if(path==='/api/vera/settings')return send(200,vera.configure(a));
+    if(path==='/api/vera/probe'){shape(a,[]);return send(200,await vera.probe())}
+    if(path==='/api/vera/claim')return send(200,vera.claim(a));
+    if(path==='/api/vera/start')return send(200,vera.start(a));
+    if(path==='/api/vera/recover')return send(200,vera.recover(a))
    }
    send(404,{error:'NOT_FOUND',message:'Route unavailable'})
   }catch(e){
@@ -67,6 +75,7 @@ export function createLocalServer({dataDir=resolve(root,'data/v2'),packageDir=re
    if(!res.headersSent)send(status,{error:e.code??'INTERNAL',message:status===500?'Local service error':e.message});else res.end()
   }
  });
+ server.shutdownVera=()=>vera.shutdown();
  return server
 }
 if(process.argv[1]&&import.meta.url===pathToFileURL(resolve(process.argv[1])).href){
@@ -76,9 +85,18 @@ if(process.argv[1]&&import.meta.url===pathToFileURL(resolve(process.argv[1])).hr
  const lock=join(dataDir,'.writer-lock');
  let fd;try{fd=openSync(lock,'wx',0o600);closeSync(fd)}catch{console.error('V2 data directory is locked. Stop the other service; after a crash remove .writer-lock only after confirming no writer remains.');process.exit(1)}
  process.on('exit',()=>{try{unlinkSync(lock)}catch{}});
- process.on('SIGINT',()=>process.exit(0));process.on('SIGTERM',()=>process.exit(0));
+
  const port=Number(process.env.OWDT_V2_PORT??4790);
  check(int(port,1,65535),'Invalid port');
  const server=createLocalServer({dataDir});
- server.listen(port,'127.0.0.1',()=>console.log(`OpenWDT-X V2 Mock lab: http://127.0.0.1:${port}`))
+ let stopping=false;
+ const stop=async()=>{
+  if(stopping)return;
+  stopping=true;
+  server.close();
+  await server.shutdownVera();
+  process.exit(0)
+ };
+ process.on('SIGINT',stop);process.on('SIGTERM',stop);
+ server.listen(port,'127.0.0.1',()=>console.log(`OpenWDT-X V2: http://127.0.0.1:${port}`))
 }
