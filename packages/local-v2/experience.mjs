@@ -1,3 +1,4 @@
+import {visibleHistory} from './review.mjs';
 // Local V2 experience: authored configuration, restricted narrative projection,
  // and save metadata. Never applies a tactical result or changes world state.
 import {requireThat as check,shape,int,record,own,clone,digest} from '../core/v2/model.mjs';
@@ -210,25 +211,20 @@ export function renderRecord(record,definition,locale="en"){
 // Rebuild from all authorized pages, not only the newest batch. A previously
 // restricted historical result may become public later; a forward cursor
 // alone would miss it. The kernel's global sequence is sparse in this view.
-export function narrativeView(pack,kernel,envelope){
+export function narrativeView(pack,kernel,envelope,authorizedRows=null){
  if(!pack.experience)return null;
  const meta=envelope.experience??newExperience(pack);
  const def=pack.experience.narrative,scope={campaignId:envelope.id,actorId:envelope.actorId};
- let journal=createJournal(scope),after=0;
- for(;;){
-  const page=kernel.playerHistory(envelope.actorId,{after,limit:500});
-  const through=page.items.at(-1)?.sequence??after;
-  const events=page.items.filter(e=>own(projectedFields,e.type)).map(e=>({
-   seq:e.sequence,cycle:e.tick,type:e.type,
-   args:Object.fromEntries(Object.entries(e.payload).filter(([k,v])=>projectedFields[e.type].includes(k)&&(v===null||str(v)||Number.isSafeInteger(v))).map(([k,v])=>[k,v===null?'—':v]))
-  }));
-  // Ignore an event if its particular version lacks a rule's required fields.
-  // Validation of the authored definition still occurs before catalog use.
-  const compatibleEvents=events.filter(e=>def.rules.filter(r=>r.eventType===e.type).every(r=>r.fields.every(k=>own(e.args,k))));
-  journal=ingestNarrative(journal,def,{scope,after,through,events:compatibleEvents});
-  if(page.next===null)break;
-  check(page.next===through&&through>after,'Invalid history pagination','INVALID_STATE');after=through
- }
+ // The optional rows argument is a trusted local-session optimization;
+ // neither this argument nor the actor identity is accepted from HTTP.
+ const rows=authorizedRows??visibleHistory(kernel,envelope.actorId);
+ const through=rows.at(-1)?.sequence??0;
+ const events=rows.filter(e=>own(projectedFields,e.type)).map(e=>({
+  seq:e.sequence,cycle:e.tick,type:e.type,
+  args:Object.fromEntries(Object.entries(e.payload).filter(([k,v])=>projectedFields[e.type].includes(k)&&(v===null||str(v)||Number.isSafeInteger(v))).map(([k,v])=>[k,v===null?'—':v]))
+ }));
+ const compatibleEvents=events.filter(e=>def.rules.filter(r=>r.eventType===e.type).every(r=>r.fields.every(k=>own(e.args,k))));
+ const journal=ingestNarrative(createJournal(scope),def,{scope,after:0,through,events:compatibleEvents});
  const read=new Set(meta.readIds),ack=new Set(meta.acknowledgedIds);
  const records=journal.records.map(r=>({...r,read:read.has(r.id),acknowledged:r.channel==='dialog'&&ack.has(r.id),text:{'zh-CN':renderRecord(r,def,'zh-CN'),en:renderRecord(r,def,'en')}}));
  return {launch:clone(meta.launch),records,unread:records.filter(r=>!r.read).length}

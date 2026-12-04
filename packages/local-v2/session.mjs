@@ -1,3 +1,4 @@
+import {visibleHistory,reviewPage,campaignReport} from './review.mjs';
 import {validateExperience,launchOptions,normalizeLaunch,effectivePackage,newExperience,validateExperienceSave,narrativeView,updateNarrativeFlags} from './experience.mjs';
 import {earthAtlas} from './atlas.mjs';
 // Local-only campaign library. The transport never accepts an operator
@@ -121,7 +122,21 @@ export class LocalSession{
  }
  view(k){
   const {kernel,envelope:e,pack}=this.#require(k);
-  return {save:this.#summary(e),presentation:clone(pack.presentation),map:clone(pack.map),view:kernel.playerView(e.actorId),history:kernel.playerHistory(e.actorId,{limit:500}),experience:narrativeView(pack,kernel,e)}
+  const rows=visibleHistory(kernel,e.actorId);
+  return {save:this.#summary(e),presentation:clone(pack.presentation),map:clone(pack.map),view:kernel.playerView(e.actorId),history:{items:rows.slice(0,500),next:rows.length>500?rows[499].sequence:null},recentHistory:reviewPage(rows,{limit:6}).items,experience:narrativeView(pack,kernel,e,rows)}
+ }
+ // Inspect the saved snapshot without switching active campaigns, writing
+ // metadata, starting a battle, or relaxing the player history audience.
+ review(k,query={},expectedRevision=null){
+  const active=this.#active?.envelope.id===k?this.#active:null;
+  const e=active?.envelope??this.#read(k);check(this.#compatible(e),'Save package/version unavailable','CONFLICT');
+  const pack=this.#effective(e);
+  const kernel=active?this.#active.kernel:new WorldKernel({...pack,campaignId:k,saved:e.state});
+  const view=kernel.playerView(e.actorId);
+  check(expectedRevision===null||int(expectedRevision),'Invalid review revision');
+  check(expectedRevision===null||expectedRevision===view.revision,'Review snapshot changed; reload first','CONFLICT');
+  const rows=visibleHistory(kernel,e.actorId);
+  return {save:this.#summary(e),title:clone(pack.presentation.title),report:campaignReport(view,pack.presentation),history:reviewPage(rows,query)}
  }
  atlas(k,atlasId,tileId=null){
   const {pack}=this.#require(k);

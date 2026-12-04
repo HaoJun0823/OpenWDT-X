@@ -1,6 +1,6 @@
 {
   "name": "openwdt-x",
-  "version": "0.0.25",
+  "version": "0.0.26",
   "private": true,
   "type": "module",
   "description": "A lightweight, data-driven shared campaign engine.",
@@ -22,6 +22,6 @@
     "strategic:demo": "node scripts/war-lab.mjs tests/fixtures/strategic-v2",
     "start:v2": "node apps/server-v2/server.mjs",
     "dev:v2": "node --watch apps/server-v2/server.mjs",
-    "test:local": "node --test tests/local-v2.test.mjs tests/atlas-v2.test.mjs tests/experience-v2.test.mjs"
+    "test:local": "node --test tests/local-v2.test.mjs tests/atlas-v2.test.mjs tests/experience-v2.test.mjs tests/review-v2.test.mjs"
   }
 }

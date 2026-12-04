@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.0.26 — Campaign Lifecycle V2
+
+- Read-only campaign review without activating saves; scoped searchable reverse history with revision-aware paging.
+- Actual personal/proxy battle reports, distinct actor and campaign outcomes, and observation-only objective summaries.
+- Fix latest dispatches beyond 500 records; share authorized history scan with narrative generation.
+- Stabilize stochastic test fixtures, add 12 review/lifecycle tests. 365/365 full regression and content validation pass; 100-cycle isolated extension and configured Earth victory verified. Actual v0.0.25 save reload and review preserve bytes.
+- No production world-rule, map, official scenario, legacy runtime or VERA20K change. Browser navigation blocked; real interaction not verified.
+
 ## 0.0.25 — Campaign Experience V2
 
 - Optional per-package launch options mapped to real solo contribution and initial faction simulation strength; validated seed and effective-definition compatibility.

@@ -82,7 +82,7 @@ function renderLibrary(){
   perform('/api/campaigns',{id:uid(),name:saveName.value,userId:profile.value,packageId:pack.value,...(launch?{launch}:{})},openCampaign)
  });
  create.addEventListener('input',remember);create.addEventListener('change',remember);create.querySelector('button[type=submit]').disabled=!library.users.length||!library.packages.length||busy;
- const saved=library.saves.map(s=>E('div','save-row',spread(E('div','fill',E('h3','',s.name),small(s.compatible?L('周期 ','Cycle ')+s.tick+' · '+label(s.status):L('存档无法加载','Save unavailable'))),B(L('继续','Continue'),()=>perform('/api/load',{id:s.id},openCampaign),'',!s.compatible)),small(s.updatedAt?new Date(s.updatedAt).toLocaleString(language):''),s.launch?small(L('难度 ','Difficulty ')+(library.packages.find(p=>p.id===s.packageId)?.launchOptions?.difficulties?.[s.launch.difficultyId]?.title[language]??s.launch.difficultyId)+' · '+L('种子 ','Seed ')+s.launch.seed):null));
+ const saved=library.saves.map(s=>E('div','save-row',spread(E('div','fill',E('h3','',s.name),small(s.compatible?L('周期 ','Cycle ')+s.tick+' · '+label(s.status):L('存档无法加载','Save unavailable'))),row(B(L('历史回顾','Review'),()=>openReview(s.id),'quiet',!s.compatible),B(L('继续','Continue'),()=>perform('/api/load',{id:s.id},openCampaign),'',!s.compatible))),small(s.updatedAt?new Date(s.updatedAt).toLocaleString(language):''),s.launch?small(L('难度 ','Difficulty ')+(library.packages.find(p=>p.id===s.packageId)?.launchOptions?.difficulties?.[s.launch.difficultyId]?.title[language]??s.launch.difficultyId)+' · '+L('种子 ','Seed ')+s.launch.seed):null));
  app.replaceChildren(E('section','library-title',E('div','eyebrow','CAMPAIGN LIBRARY / V2'),E('h1','',L('选择你的战役','Choose your campaign')),E('p','muted',L('本地档案与战役状态独立保存。当前版本为中立 Mock 测试，不启动外部游戏。','Profiles and campaigns are saved locally. This neutral Mock lab does not launch an external game.'))),E('div','library-grid',panel(L('新建战役','New campaign'),create),panel(L('已有战役','Saved campaigns'),saved.length?stack(saved):empty(L('尚无存档，创建第一场战役。','No saves yet. Create your first campaign.')),B(L('刷新','Refresh'),refresh,'quiet'))))
 }
 function commanderPanel(){
@@ -336,20 +336,73 @@ function politicsView(){
  });
  return stack(panel(L('派系治理','Faction governance'),f?stack(spread(small(L('派系代表','Representative')),v.governance.office?.representative??'—'),spread(small(L('个人票权','Vote weight')),a.voteWeight),small(L('重大方案须获严格多数，BOT 随周期表决。','Major actions need a strict majority. BOTs vote during cycles.')),B(L('提出新方案','New proposal'),proposalDialog,'primary',isFinished()),props.length?props:empty(L('尚无提案','No proposals'))):empty(L('没有派系治理权限','No faction governance access'))),panel(L('外交关系','Diplomatic relations'),v.governance.directory.length?stack(v.governance.directory.map(g=>spread(E('div','',E('strong','',g.name),small(' · '+g.campName)),chip(label(g.campRelation))))):empty(L('没有当前外交权限','No current diplomatic access'))),panel(L('情报共享','Intel sharing'),v.governance.intelShares.length?stack(v.governance.intelShares.map(g=>E('div','chamber',spread(nameOf(g.fromFactionId)+' → '+nameOf(g.toFactionId),chip(label(g.status))),small(L('地区数量：','Regions: ')+g.regionIds.length+' · '+L('截止 ','Expires ')+g.expiresAt),g.status==='open'?B(L('提出结束共享','Propose end sharing'),()=>propose('diplomacy.close_intel',{shareId:g.id}),'quiet',isFinished()):null))):empty(L('无情报协议','No intel agreements'))),...agreementPanels(),fundingPanel())
 }
-function eventText(e){
+function eventText(e,archived=false){
+ const region=archived?(k=>text(k)):regionName, faction=archived?(k=>text(k)):nameOf;
  const p=e.payload;
- if(e.type==='battle.settled')return (p.callsign??p.actorId)+' · '+regionName(p.regionId)+' · '+label(p.outcome)+' · '+(p.source==='simulated'?'BOT':'MOCK')+(p.appliedWP?' · '+(p.appliedWP>0?'+':'')+p.appliedWP+' WP':'');
- if(e.type==='region.captured'||e.type==='region.owner_changed')return regionName(p.regionId)+' · '+nameOf(p.fromFactionId)+' → '+nameOf(p.factionId);
+ if(e.type==='battle.settled')return (p.callsign??p.actorId)+' · '+region(p.regionId)+' · '+label(p.outcome)+' · '+(p.source==='simulated'?'BOT':'MOCK')+(p.appliedWP?' · '+(p.appliedWP>0?'+':'')+p.appliedWP+' WP':'')+(p.worldApplied===false?' · '+L('未影响世界','No world effect'):'');
+ if(e.type==='region.captured'||e.type==='region.owner_changed')return region(p.regionId)+' · '+faction(p.fromFactionId)+' → '+faction(p.factionId);
  if(e.type==='actor.promoted')return L('指挥官晋升：','Promoted: ')+label(p.rankId);
  if(e.type==='strategic.disclosed')return L('隐秘行动已公开：','Restricted result disclosed: ')+p.missionId;
  if(e.type.startsWith('facility.'))return itemName(p.facilityId)+' · '+label(e.type.split('.')[1]);
  if(e.type==='campaign.finished')return L('战役结束：','Campaign ended: ')+p.outcome;
  if(e.type==='campaign.started')return L('战役开始','Campaign started');
- return e.type+' · '+(p.regionId?regionName(p.regionId):p.factionId?nameOf(p.factionId):p.actorId??p.operationId??'')
+ return e.type+' · '+(p.regionId?region(p.regionId):p.factionId?faction(p.factionId):p.actorId??p.operationId??'')
 }
 function historyView(short=false){
- const items=[...data.history.items].reverse().slice(0,short?6:data.history.items.length);
- return panel(L(short?'最新战报':'战局历史',short?'Recent dispatches':'Campaign history'),items.length?stack(items.map(e=>E('div','event-row',E('time','',String(e.tick).padStart(3,'0')+' / '+e.sequence),E('div','',eventText(e))))):empty(L('暂无已知战报','No known dispatches')),short?B(L('全部','All'),()=>{tab='history';render()},'quiet'):data.history.next!==null?B(L('加载更多','Load more'),async()=>{try{const r=await api('/api/history?campaignId='+data.save.id+'&after='+data.history.next+'&limit=500');data.history.items.push(...r.items);data.history.next=r.next;render()}catch(e){notify(e.message,true)}},'quiet'):null)
+ const items=data.recentHistory??[];
+ return panel(L(short?'最新战报':'战局历史',short?'Recent dispatches':'Campaign history'),
+  items.length?stack(items.map(e=>E('div','event-row',E('time','',String(e.tick).padStart(3,'0')+' / '+e.sequence),E('div','',eventText(e))))):empty(L('暂无已知战报','No known dispatches')),
+  B(L(short?'全部战报':'历史回顾与报告',short?'All dispatches':'Review & report'),()=>openReview(data.save.id),'quiet'))
+}
+const reviewKinds={all:['全部','All'],battle:['战斗','Battle'],territory:['领土与控制','Territory'],command:['指挥官与小队','Command'],diplomacy:['外交与组织','Diplomacy'],facility:['设施','Facilities'],campaign:['战役','Campaign'],other:['其他','Other']};
+function reportBlock(r){
+ const a=r.commander;
+ function resultGroup(title,x){
+  return E('section','chamber stack',E('h3','',title),E('div','metrics',metric(L('已结算','Settled'),fmt(x.settled)),metric(L('战争点绝对值累计','Absolute WP total'),fmt(x.absoluteWP))),
+   spread(small(L('胜 / 负 / 平','Win / Loss / Draw')),E('strong','mono',[x.win,x.loss,x.draw].join(' / '))),
+   spread(small(L('战果造成攻占','Captures credited')),fmt(x.captures)),
+   spread(small(L('未影响世界的结算','Settlements without world effect')),fmt(x.withoutWorldEffect)))
+ }
+ return stack(
+  E('div','review-status',spread(E('div','',E('div','eyebrow','CAMPAIGN REPORT'),E('h2','',a.callsign)),chip(L('周期 ','Cycle ')+r.tick)),
+   spread(small(L('战役状态','Campaign status')),E('strong','',r.campaignStatus==='finished'?L('已结束','Finished'):L('进行中','Active'))),
+   spread(small(L('战役结果代码','Outcome code')),text(r.outcome)),spread(small(L('角色状态','Actor status')),label(a.status)),
+   spread(small(L('军衔 / 经验','Rank / XP')),label(a.rankId)+' / '+fmt(a.experience)),
+   spread(small(L('个人资金 / 代理人数','Personal funds / Proxies')),fmt(a.funds)+' / '+a.proxyCount),
+   spread(small(L('未结束部署','Active deployments')),r.activeDeployments)),
+  E('div','review-grid',resultGroup(L('本人战斗','Personal battles'),r.personal),resultGroup(L('代理战斗','Proxy battles'),r.proxy)),
+  E('section','chamber stack',E('h3','',L('目标区末次可见情报','Last visible objective intelligence')),
+   small(L('只显示该角色可见的情报，不据此推断剧本胜败。','Only this actor’s observations; not an inferred campaign outcome.')),
+   ...r.objectives.map(o=>spread(E('span','mono',o.regionId),small(o.intel==='unknown'?L('未知','Unknown'):(o.ownerFactionId??L('无主','Unowned'))+' · '+(o.intel==='stale'?L('陈旧','Stale'):L('当前','Current'))+' / '+o.observedAt)))))
+}
+function openReview(campaignId){
+ if(busy)return;
+ const host=E('div','stack'),report=E('div','stack'),results=E('div','stack'),status=E('p','muted');
+ const kind=select(Object.entries(reviewKinds).map(([k,v])=>[k,L(...v)]),'all'),search=input('','text',120);
+ search.required=false;search.placeholder=L('事件类型、战区、代号或周期','Event type, zone, callsign or cycle');
+ let loading=false,revision=null,nextBefore=null,currentQuery={category:'all',search:''};
+ const submit=form([field(L('记录分类','Category'),kind),field(L('搜索可见战报','Search authorized dispatches'),search)],L('搜索 / 最新','Search / Latest'),()=>{if(!loading){currentQuery={category:kind.value,search:search.value};revision=null;load(null)}});
+ const older=B(L('更早记录','Older records'),()=>load(nextBefore),'quiet',true);
+ host.append(small(L('只读回顾 · 不切换战役、不推进周期、不修改阅读标记。','Read-only review · No campaign switch, cycle advance or read-marker changes.')),report,line(),submit,status,results,older);
+ showDialog(L('战役回顾','Campaign review'),host);
+ async function load(before){
+  if(loading)return;loading=true;older.disabled=true;submit.querySelector('button').disabled=true;
+  status.textContent=L('正在读取档案…','Reading archive…');
+  try{
+   const q=new URLSearchParams({campaignId,limit:'40',category:currentQuery.category,search:currentQuery.search});
+   if(before!==null)q.set('before',String(before));if(revision!==null)q.set('revision',String(revision));
+   const r=await api('/api/review?'+q);
+   if(!modal.open||!host.isConnected)return;
+   revision=r.report.revision;nextBefore=r.history.nextBefore;
+   report.replaceChildren(E('h2','',r.save.name),small(r.title[language]),reportBlock(r.report));
+   results.replaceChildren(...(r.history.items.length?r.history.items.map(e=>E('div','event-row',E('time','',String(e.tick).padStart(3,'0')+' / '+e.sequence),stack(eventText(e,true),small(e.type)))):[empty(L('没有匹配的可见记录','No matching authorized records'))]));
+   status.textContent=L('匹配记录：','Matching records: ')+fmt(r.history.total);
+  }catch(e){
+   if(host.isConnected)status.textContent=e.code==='CONFLICT'?L('档案已变化或不兼容，请重新搜索最新记录。','Archive changed or incompatible. Search latest again.'):e.message;
+   nextBefore=null;
+  }finally{loading=false;older.disabled=nextBefore===null;submit.querySelector('button').disabled=false}
+ }
+ load(null)
 }
 function newsArchive(){
  const records=data.experience?.records??[];
@@ -373,8 +426,8 @@ function updateNews(){
 }
 function recoveryPanel(){
  const v=data.view,a=v.commander;
- if(v.status!=='active')return E('div','notice-block',E('strong','',L('本场战役已结束','Campaign ended')),E('p','',v.outcome));
- if(a.status==='out')return E('div','notice-block',E('strong','',L('当前指挥官已出局','Commander out')),E('p','',L('本角色已结束，战役尚未被判定结束。','This actor is out; the campaign itself has not ended.')));
+ if(v.status!=='active')return E('div','notice-block',E('strong','',L('本场战役已结束','Campaign ended')),E('p','',v.outcome),B(L('查看终局报告','Final report'),()=>openReview(data.save.id),'quiet'));
+ if(a.status==='out')return E('div','notice-block',E('strong','',L('当前指挥官已出局','Commander out')),E('p','',L('本角色已结束，战役尚未被判定结束。','This actor is out; the campaign itself has not ended.')),B(L('查看角色战绩','Commander report'),()=>openReview(data.save.id),'quiet'));
  if(a.status==='awaiting'){
   const missions=v.missions.filter(m=>m.target.kind==='recovery');
   return E('div','notice-block recovery-panel',E('strong','',L('指挥官待援','Commander awaiting recovery')),E('p','',L('恢复期限：周期 ','Recovery deadline: cycle ')+a.recoveryUntil+' · '+L('当前周期 ','Current cycle ')+v.tick),

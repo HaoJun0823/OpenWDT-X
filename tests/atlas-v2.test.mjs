@@ -17,7 +17,7 @@ function setup(t,packageId='atlas-lab'){
  t.after(()=>rmSync(dir,{recursive:true,force:true}));
  const s=new LocalSession({dataDir:dir,packageDir});
  const u=s.createUser({id:randomUUID(),name:'Atlas Commander',callsign:'Cartographer'});
- const id=randomUUID(),body={id,name:'Earth test',userId:u.id,packageId};
+ const id='26000000-0000-4000-8000-000000000011',body={id,name:'Earth test',userId:u.id,packageId};
  const v=s.create(body);
  const act=(type,args={},cid=randomUUID())=>s.action({campaignId:id,id:cid,type,args});
  return {s,id,dir,v,act,body}

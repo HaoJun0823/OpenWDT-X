@@ -42,6 +42,12 @@ export function createLocalServer({dataDir=resolve(root,'data/v2'),packageDir=re
      if(Buffer.isBuffer(value)){res.writeHead(200,{'Content-Type':'application/json; charset=utf-8'});res.end(value);return}
      return send(200,value)
     }
+    if(path==='/api/review'){
+     const q=u.searchParams,allowed=new Set(['campaignId','before','limit','category','search','revision']);
+     check([...q.keys()].every(k=>allowed.has(k)&&q.getAll(k).length===1),'Invalid review query');
+     const num=k=>{const v=q.get(k);if(v===null)return null;check(/^(0|[1-9][0-9]*)$/.test(v),'Invalid review cursor');return Number(v)};
+     return send(200,session.review(q.get('campaignId'),{before:num('before'),limit:num('limit')??50,category:q.get('category')??'all',search:q.get('search')??''},num('revision')))
+    }
     if(path==='/api/library')return send(200,session.library());
     if(path==='/api/view')return send(200,session.view(u.searchParams.get('campaignId')));
     if(path==='/api/history')return send(200,session.history(u.searchParams.get('campaignId'),Number(u.searchParams.get('after')??0),Number(u.searchParams.get('limit')??100)))

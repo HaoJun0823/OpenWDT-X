@@ -37,3 +37,11 @@ progress{accent-color:var(--accent);height:9px}
 .news-entry p,.story-copy{line-height:1.75;overflow-wrap:anywhere}.news-list{display:grid;gap:12px}.recovery-panel{display:grid;gap:8px;margin-bottom:14px}
 @media(max-width:690px){.news-ticker{padding:9px 12px;gap:8px;flex-wrap:wrap}.ticker-label{flex:0 0 auto}.ticker-copy{min-width:100%;order:3}.news-ticker button{margin-left:auto}}
 @media(prefers-reduced-motion:reduce){.ticker-line{animation:none;text-overflow:ellipsis;overflow:hidden;max-width:100%}}
+
+/* Read-only campaign review. */
+.review-status{border:1px solid var(--line);background:#142128;border-radius:4px;padding:14px;display:grid;gap:8px}
+.review-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.review-grid .metric-box{padding:8px}.review-grid .metric{font-size:20px}
+#modal:has(.review-status){width:min(840px,94vw)}
+.save-row .spread{flex-wrap:wrap}
+@media(max-width:690px){.review-grid{grid-template-columns:1fr}}

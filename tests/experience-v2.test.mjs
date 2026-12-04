@@ -20,7 +20,7 @@ function setup(t,modify=null){
  const dataDir=join(dir,'data'),options={dataDir,packageDir};
  const s=new LocalSession(options);
  const u=s.createUser({id:randomUUID(),name:'Test commander',callsign:'Black Crab'});
- const body={id:randomUUID(),name:'Experience test',packageId:'frontier-lab',userId:u.id};
+ const body={id:'26000000-0000-4000-8000-000000000021',name:'Experience test',packageId:'frontier-lab',userId:u.id};
  return {s,body,options,file:join(dataDir,'campaigns',body.id+'.json')}
 }
 const selection={difficultyId:'challenging',seed:123,strengthByCamp:{blue:130,red:80}};
@@ -39,7 +39,7 @@ function addRule(folder,actions){
 }
 const terminate={type:'faction.terminate',args:{factionId:'blue-one',successorFactionId:null,reason:'test_recovery'}};
 const invite={type:'invitation.issue',args:{invitationId:'test-rescue',actorId:'pilot',factionId:'blue-two',requiresRescue:true}};
-const rescue={type:'mission.publish',args:{missionId:'test-rescue-task',templateId:'standard',target:{kind:'recovery',invitationId:'test-rescue',regionId:'zone-a'},factionIds:['blue-two'],ttl:3,maxCompletions:1}};
+const rescue={type:'mission.publish',args:{missionId:'test-rescue-task',templateId:'site-action',target:{kind:'recovery',invitationId:'test-rescue',regionId:'zone-a'},factionIds:['blue-two'],ttl:3,maxCompletions:1}};
 const recoveryFixture=folder=>addRule(folder,[terminate,invite,rescue]);
 test('catalog exposes only public configurable options for both neutral packages',t=>{
  const f=setup(t),l=f.s.library();
