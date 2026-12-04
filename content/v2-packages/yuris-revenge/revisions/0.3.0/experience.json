@@ -1,0 +1,239 @@
+{
+  "schema": 1,
+  "launch": {
+    "difficulties": {
+      "relaxed": {
+        "title": {
+          "zh-CN": "轻松",
+          "en": "Relaxed"
+        },
+        "humanContributionMultiplier": 15
+      },
+      "standard": {
+        "title": {
+          "zh-CN": "标准",
+          "en": "Standard"
+        },
+        "humanContributionMultiplier": 10
+      },
+      "challenging": {
+        "title": {
+          "zh-CN": "挑战",
+          "en": "Challenging"
+        },
+        "humanContributionMultiplier": 5
+      }
+    },
+    "strength": {
+      "min": 50,
+      "max": 200,
+      "default": 100,
+      "step": 10
+    },
+    "defaultDifficulty": "standard",
+    "defaultSeed": 42
+  },
+  "narrative": {
+    "schema": 1,
+    "rules": [
+      {
+        "id": "opening",
+        "eventType": "campaign.started",
+        "channel": "dialog",
+        "titleKey": "opening.title",
+        "bodyKey": "opening.body",
+        "fields": []
+      },
+      {
+        "id": "contact",
+        "eventType": "camp.relation_changed",
+        "channel": "dialog",
+        "titleKey": "contact.title",
+        "bodyKey": "contact.body",
+        "fields": [],
+        "when": {
+          "a": "allied",
+          "b": "soviet",
+          "status": "cooperative"
+        }
+      },
+      {
+        "id": "territory",
+        "eventType": "region.owner_changed",
+        "channel": "news",
+        "titleKey": "territory.title",
+        "bodyKey": "territory.body",
+        "fields": [
+          "regionId",
+          "fromFactionId",
+          "factionId"
+        ]
+      },
+      {
+        "id": "collapse",
+        "eventType": "actor.recovery_started",
+        "channel": "dialog",
+        "titleKey": "collapse.title",
+        "bodyKey": "collapse.body",
+        "fields": [
+          "expiresAt"
+        ]
+      },
+      {
+        "id": "dragon",
+        "eventType": "actor.recovered",
+        "channel": "dialog",
+        "titleKey": "dragon.title",
+        "bodyKey": "dragon.body",
+        "fields": [],
+        "when": {
+          "factionId": "soviet-command"
+        }
+      },
+      {
+        "id": "recovered",
+        "eventType": "actor.recovered",
+        "channel": "news",
+        "titleKey": "recovered.title",
+        "bodyKey": "recovered.body",
+        "fields": [
+          "factionId"
+        ]
+      },
+      {
+        "id": "promotion",
+        "eventType": "actor.promoted",
+        "channel": "news",
+        "titleKey": "promotion.title",
+        "bodyKey": "promotion.body",
+        "fields": [
+          "rankId",
+          "proxySlots"
+        ]
+      },
+      {
+        "id": "out",
+        "eventType": "actor.out",
+        "channel": "dialog",
+        "titleKey": "out.title",
+        "bodyKey": "out.body",
+        "fields": [
+          "reason"
+        ]
+      },
+      {
+        "id": "first-light",
+        "eventType": "campaign.finished",
+        "channel": "dialog",
+        "titleKey": "first-light.title",
+        "bodyKey": "first-light.body",
+        "fields": [],
+        "when": {
+          "outcome": "first-light"
+        }
+      },
+      {
+        "id": "eastern-refuge",
+        "eventType": "campaign.finished",
+        "channel": "dialog",
+        "titleKey": "eastern-refuge.title",
+        "bodyKey": "eastern-refuge.body",
+        "fields": [],
+        "when": {
+          "outcome": "eastern-refuge"
+        }
+      },
+      {
+        "id": "command-deadline",
+        "eventType": "campaign.finished",
+        "channel": "dialog",
+        "titleKey": "command-deadline.title",
+        "bodyKey": "command-deadline.body",
+        "fields": [],
+        "when": {
+          "outcome": "command-deadline"
+        }
+      },
+      {
+        "id": "relay-deadline",
+        "eventType": "campaign.finished",
+        "channel": "dialog",
+        "titleKey": "relay-deadline.title",
+        "bodyKey": "relay-deadline.body",
+        "fields": [],
+        "when": {
+          "outcome": "relay-deadline"
+        }
+      },
+      {
+        "id": "resistance-deadline",
+        "eventType": "campaign.finished",
+        "channel": "dialog",
+        "titleKey": "resistance-deadline.title",
+        "bodyKey": "resistance-deadline.body",
+        "fields": [],
+        "when": {
+          "outcome": "resistance-deadline"
+        }
+      }
+    ],
+    "strings": {
+      "zh-CN": {
+        "opening.title": "世界沉默之日",
+        "opening.body": "卡维利将军紧急通报：心灵网络接管了世界绝大多数战区。指挥官，保住最后的指挥部。在三次防御任务中取胜，才能打开反攻窗口。",
+        "contact.title": "来自东方的声音",
+        "contact.body": "盟军与苏军的合作关系已经建立。维拉迪摩的指挥网络尚存。共同敌人的存在，迫使我们重新考虑下一步。",
+        "territory.title": "战区通讯",
+        "territory.body": "已知战区 {regionId} 的控制权由 {fromFactionId} 转为 {factionId}。",
+        "collapse.title": "抵抗指挥网络失联",
+        "collapse.body": "原指挥部已无法维持。你和忠诚代理仍然存在；在周期 {expiresAt} 前寻找合法接收邀请。失去派系不等于整个抵抗战争结束。",
+        "dragon.title": "东方之龙",
+        "dragon.body": "来自东部抵抗组织的信号已经确认。维拉迪摩的东方司令部接收了我们的指挥官。现在以东部中继为新的行动目标，重建反击网络。",
+        "recovered.title": "指挥链恢复",
+        "recovered.body": "指挥官已加入 {factionId}，个人资产与忠诚代理随原角色保留。",
+        "promotion.title": "晋升令",
+        "promotion.body": "军衔更新：{rankId}，代理上限 {proxySlots}。",
+        "out.title": "最后的通讯",
+        "out.body": "恢复路线已结束：{reason}。当前指挥官退出战局，世界状态另行判定。",
+        "first-light.title": "第一束曙光",
+        "first-light.body": "西部心灵中继已被夺回。抵抗战争第一章告捷，但世界远未解放。",
+        "eastern-refuge.title": "东方的火种",
+        "eastern-refuge.body": "指挥官已在东方司令部恢复归属，东部中继也已控制在苏军手中。抵抗网络得以延续。",
+        "command-deadline.title": "防线未能稳固",
+        "command-deadline.body": "防御行动未能在期限内达成三次胜利。第一章以失败告终。",
+        "relay-deadline.title": "反击窗口关闭",
+        "relay-deadline.body": "反攻未能在第60周期之前夺回西部中继。",
+        "resistance-deadline.title": "未竟的抵抗",
+        "resistance-deadline.body": "东方恢复路线未能在本章期限内完成。"
+      },
+      "en": {
+        "opening.title": "The day the world fell silent",
+        "opening.body": "General Carville: the psychic network has taken most sectors. Commander, hold the last command post. Three defensive victories will open our counterattack window.",
+        "contact.title": "A voice from the East",
+        "contact.body": "Allied–Soviet cooperation is now confirmed. Vladimir’s command network survives. A common enemy forces us to reconsider the next move.",
+        "territory.title": "Sector dispatch",
+        "territory.body": "Known sector {regionId} has changed hands: {fromFactionId} → {factionId}.",
+        "collapse.title": "Command network lost",
+        "collapse.body": "The former command has fallen. You and your loyal proxies survive. Find a legal reception offer before cycle {expiresAt}. The war is not over.",
+        "dragon.title": "Dragon of the East",
+        "dragon.body": "The eastern resistance signal is confirmed. Vladimir’s Eastern Command has received our commander. Rebuild the counteroffensive around the eastern relay.",
+        "recovered.title": "Command restored",
+        "recovered.body": "The commander joined {factionId}, retaining personal assets and loyal proxies.",
+        "promotion.title": "Promotion order",
+        "promotion.body": "Rank: {rankId}; proxy slots: {proxySlots}.",
+        "out.title": "Final transmission",
+        "out.body": "Recovery route ended: {reason}. This commander is out; campaign status is separate.",
+        "first-light.title": "First light",
+        "first-light.body": "The western psychic relay is secured. Chapter I ends in victory, not global liberation.",
+        "eastern-refuge.title": "An eastern ember",
+        "eastern-refuge.body": "The commander has been received by Eastern Command and the eastern relay is under Soviet control. The resistance endures.",
+        "command-deadline.title": "The line fails to hold",
+        "command-deadline.body": "The three defensive victories were not achieved before the deadline. Chapter I ends in defeat.",
+        "relay-deadline.title": "Counterattack window closed",
+        "relay-deadline.body": "The western relay was not secured by the chapter deadline.",
+        "resistance-deadline.title": "Unfinished resistance",
+        "resistance-deadline.body": "The eastern recovery route was not completed before the chapter deadline."
+      }
+    }
+  }
+}

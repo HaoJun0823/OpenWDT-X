@@ -1,0 +1,129 @@
+{
+  "maxEntries": 100000,
+  "maxContracts": 1000,
+  "items": [
+    {
+      "id": "allied-mcv",
+      "arsenalId": "allied-kit",
+      "profileIds": [
+        "land-random"
+      ]
+    },
+    {
+      "id": "soviet-mcv",
+      "arsenalId": "soviet-kit",
+      "profileIds": [
+        "land-random"
+      ]
+    },
+    {
+      "id": "yuri-mcv",
+      "arsenalId": "yuri-kit",
+      "profileIds": [
+        "land-random"
+      ]
+    }
+  ],
+  "pools": [
+    {
+      "id": "mission-fund",
+      "funds": 2000000,
+      "stock": {
+        "allied-mcv": 100,
+        "soviet-mcv": 100,
+        "yuri-mcv": 100
+      }
+    },
+    {
+      "id": "investment-fund",
+      "funds": 5000000,
+      "stock": {
+        "allied-mcv": 100,
+        "soviet-mcv": 100,
+        "yuri-mcv": 100
+      }
+    },
+    {
+      "id": "production-fund",
+      "funds": 50000,
+      "stock": {
+        "allied-mcv": 100,
+        "soviet-mcv": 100,
+        "yuri-mcv": 100
+      }
+    }
+  ],
+  "rewardPoolId": "mission-fund",
+  "stockRewards": {
+    "site-action": {
+      "win": {
+        "soviet-mcv": 1
+      },
+      "loss": {},
+      "draw": {}
+    }
+  },
+  "plans": [
+    {
+      "id": "field-bounty",
+      "kind": "bounty",
+      "templateId": "standard",
+      "slots": 3,
+      "ttl": 10,
+      "cost": 0,
+      "investorFunds": 0,
+      "executorFunds": 25,
+      "executorStock": {},
+      "sourcePoolId": null,
+      "executors": [
+        "human",
+        "proxy",
+        "autonomous"
+      ],
+      "allowSelf": false,
+      "personal": true,
+      "minExperience": 3
+    },
+    {
+      "id": "field-investment",
+      "kind": "investment",
+      "templateId": "standard",
+      "slots": 12,
+      "ttl": 40,
+      "cost": 100000,
+      "investorFunds": 10000,
+      "executorFunds": 2000,
+      "executorStock": {},
+      "sourcePoolId": "investment-fund",
+      "executors": [
+        "human",
+        "proxy",
+        "autonomous"
+      ],
+      "allowSelf": false,
+      "personal": false,
+      "minExperience": 0
+    },
+    {
+      "id": "proxy-investment",
+      "kind": "investment",
+      "templateId": "standard",
+      "slots": 2,
+      "ttl": 8,
+      "cost": 50,
+      "investorFunds": 40,
+      "executorFunds": 20,
+      "executorStock": {
+        "soviet-mcv": 1
+      },
+      "sourcePoolId": "investment-fund",
+      "executors": [
+        "human",
+        "proxy"
+      ],
+      "allowSelf": true,
+      "personal": true,
+      "minExperience": 0
+    }
+  ]
+}

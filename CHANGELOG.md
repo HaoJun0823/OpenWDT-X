@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.0.28 — Strategic Command playtest revision
+
+- Restore original-style map-first command HUD, identity emblem, angular panels, and front-screen navigation on the real V2 service.
+- Explicit rehearsal clock uses revision-guarded `world.wait`, no simulated client state or background catch-up. Visible snapshot comparisons show changing fronts, offers and personal funds.
+- Add logistics, survey and follow-up supply missions in YR package 0.4.0, with actual rewards and narrative events. Archive 0.3.0 for existing saves.
+- `start.bat` now launches V2; `start-legacy.bat` preserves the original V1. No VERA20K changes or new runtime dependencies.
+- Direct Chromium navigation remains blocked in the test environment. Real device UI acceptance remains pending.
+
 ## 0.0.27 — Yuri’s Revenge V2: Resistance
 
 - Add the first project-official category V2 fan scenario, reusing all 4,123 Earth cells and the original V1 camp-level ownership.

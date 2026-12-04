@@ -22,7 +22,7 @@ const projectedFields={
  'actor.recovered':['actorId','factionId','invitationId'],
  'actor.out':['actorId','reason'],
  'actor.promoted':['actorId','rankId','proxySlots'],
- 'battle.settled':['callsign','regionId','outcome','source','appliedWP']
+ 'battle.settled':['missionId','callsign','regionId','outcome','source','appliedWP']
 };
 export function validateExperience(def,pack){
  shape(def,['schema','launch','narrative']);check(def.schema===1,'Experience schema');

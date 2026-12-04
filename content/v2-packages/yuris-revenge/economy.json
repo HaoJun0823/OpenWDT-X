@@ -61,6 +61,13 @@
       },
       "loss": {},
       "draw": {}
+    },
+    "field-logistics": {
+      "win": {
+        "soviet-mcv": 1
+      },
+      "loss": {},
+      "draw": {}
     }
   },
   "plans": [

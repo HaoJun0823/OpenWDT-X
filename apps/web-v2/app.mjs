@@ -1,10 +1,12 @@
 import {AtlasController} from './atlas.mjs';
+import {REHEARSAL_SECONDS,rehearsalBlock,visibleFlow} from './flow.mjs';
 // Data-driven local terminal: DOM text nodes only for content/user strings.
 // HTTP responses are restricted player projections, never raw kernel state.
 const $=s=>document.querySelector(s),app=$('#app'),notice=$('#notice'),modal=$('#modal'),modalBody=$('#modalBody');
 let language='zh-CN';try{language=localStorage.getItem('owdt-v2-language')==='en'?'en':'zh-CN'}catch{}
 const L=(zh,en)=>language==='en'?en:zh;
-let library=null,data=null,tab='world',selectedMission=null,selectedRegion=null,busy=false,retry=null,noticeTimer,atlas=null,focusMap=false,launchDraft=null,showDevelopment=false;
+let library=null,data=null,tab='world',selectedMission=null,selectedRegion=null,busy=false,retry=null,noticeTimer,atlas=null,focusMap=false,launchDraft=null,showDevelopment=false,libraryPage='start';
+let rehearsalEnabled=false,rehearsalSeconds=8,rehearsalDue=0,flowDelta=null;
 const uid=()=>crypto.randomUUID(),token=$('meta[name=owdt-token]').content;
 const fmt=n=>Number(n??0).toLocaleString(language),text=(v)=>String(v??'—');
 const titles={world:['世界战况','World'],squad:['代理小队','Squad'],facilities:['设施与军备','Facilities'],politics:['派系治理','Governance'],history:['战局档案','History']};
@@ -22,7 +24,7 @@ function input(value='',type='text',max=80){const n=E('input');n.type=type;n.val
 function select(options,value=null){const n=E('select');for(const [v,t] of options){const o=E('option','',t);o.value=v;n.append(o)}if(value!==null)n.value=value;return n}
 function numeric(value,min,max){const n=input(value,'number');n.min=min;n.max=max;n.step=1;n.required=true;return n}
 function notify(t,error=false){clearTimeout(noticeTimer);notice.replaceChildren(document.createTextNode(t));notice.className='show'+(error?' error':'');if(!error)noticeTimer=setTimeout(()=>notice.className='',4000)}
-function showDialog(title,content){modalBody.replaceChildren(heading(title),content);if(!modal.open)modal.showModal()}
+function showDialog(title,content){stopRehearsal();modalBody.replaceChildren(heading(title),content);if(!modal.open)modal.showModal()}
 function closeDialog(){if(modal.open)modal.close()}
 function form(fields,submitText,onSubmit){const f=E('form','form-grid',fields),b=E('button','primary',submitText);b.type='submit';f.append(b);f.addEventListener('submit',e=>{e.preventDefault();if(!busy)onSubmit()});return f}
 async function api(path,payload){
@@ -33,23 +35,67 @@ async function api(path,payload){
  return value
 }
 const errors={FORBIDDEN:['当前身份或授权不允许此操作。','Your current permissions do not allow this action.'],CONFLICT:['当前条件已变化，或资金、容量不足。请刷新后核对。','Conditions changed or funds/capacity are insufficient. Refresh and check.'],NOT_FOUND:['记录或战役不存在。','Record or campaign unavailable.'],INVALID_ARGUMENT:['输入参数无效。','Invalid input.'],INVALID_STATE:['数据或存档不兼容。','Data or save is incompatible.'],BUDGET_EXCEEDED:['当前引擎记录容量或事务预算已满。','Engine record or transaction budget exceeded.']};
-async function perform(path,payload,after){
+async function perform(path,payload,after,{automatic=false}={}){
  if(busy)return;
  busy=true;retry=null;
  // Disable existing controls while in flight, without resetting an open form.
  const buttons=[...document.querySelectorAll('button:not(:disabled)')];buttons.forEach(b=>b.disabled=true);
- try{const r=await api(path,payload);await after(r);closeDialog();notify(L('操作完成','Action completed'))}
- catch(e){if(e.network){retry=()=>perform(path,payload,after)}notify((errors[e.code]?L(...errors[e.code]):e.message),true);if(retry)notice.append(E('div','',B(L('重试相同请求','Retry same request'),()=>retry(),'',false)))}
+ try{const r=await api(path,payload);await after(r);if(!automatic){closeDialog();notify(L('操作完成','Action completed'))}}
+ catch(e){if(automatic)stopRehearsal();if(e.network&&!automatic){retry=()=>perform(path,payload,after)}notify((errors[e.code]?L(...errors[e.code]):e.message),true);if(retry)notice.append(E('div','',B(L('重试相同请求','Retry same request'),()=>retry(),'',false)))}
  finally{busy=false;buttons.forEach(b=>b.disabled=false);render();if(retry&&notice.querySelector('button'))notice.querySelector('button').disabled=false}
 }
-const command=(type,args={})=>perform('/api/action',{campaignId:data.save.id,id:uid(),type,args},r=>{data=r});
-async function refresh(){if(busy)return;try{if(data)data=await api('/api/view?campaignId='+encodeURIComponent(data.save.id));else library=await api('/api/library');render()}catch(e){notify(e.message,true)}}
+function stopRehearsal(){rehearsalEnabled=false;rehearsalDue=0}
+function applySnapshot(r){
+ flowDelta=visibleFlow(data,r)??flowDelta;
+ data=r;
+ if(rehearsalBlock({enabled:true,view:r.view,hasPendingEvent:!!r.experience?.records.some(x=>x.channel==='dialog'&&!x.acknowledged)})!==null)stopRehearsal();
+}
+const command=(type,args={})=>{stopRehearsal();return perform('/api/action',{campaignId:data.save.id,id:uid(),type,args},applySnapshot)};
+async function refresh(){
+ if(busy)return;
+ busy=true;rehearsalDue=0;
+ try{
+  if(data)applySnapshot(await api('/api/view?campaignId='+encodeURIComponent(data.save.id)));
+  else library=await api('/api/library')
+ }catch(e){stopRehearsal();notify(e.message,true)}
+ finally{busy=false;render()}
+}
+function clockBlock(){
+ return rehearsalBlock({enabled:rehearsalEnabled,view:data?.view,busy,modalOpen:modal.open,hidden:document.hidden,worldTab:tab==='world',hasPendingEvent:!!data?.experience?.records.some(r=>r.channel==='dialog'&&!r.acknowledged),retryPending:!!retry})
+}
+function clockLabel(reason){
+ const reasons={off:L('手动周期 · 等待命令','Manual cycle · awaiting orders'),ended:L('本次战役已停止','Campaign stopped'),paused:L('引擎暂停','Engine paused'),deployment:L('部署中 · 不自动推进','Deployment · no auto advance'),recovery:L('接收或待援 · 请手动处理','Recovery · manual decision'),dialog:L('等待事件确认','Awaiting dialog'),hidden:L('页面不可见 · 停止计时','Hidden · clock held'),workspace:L('管理面板 · 暂停快进','Workspace · clock held'),busy:L('同步真实战局…','Synchronizing…')};
+ return reason===null?L('下一周期 ','Next cycle in ')+Math.max(0,Math.ceil((rehearsalDue-Date.now())/1000))+'s':reasons[reason]??reason
+}
+function updateClock(){
+ const reason=clockBlock();
+ if(reason!==null)rehearsalDue=0;
+ else if(!rehearsalDue)rehearsalDue=Date.now()+rehearsalSeconds*1000;
+ const status=$('#rehearsalStatus');if(status)status.textContent=clockLabel(reason);
+ if(reason===null&&Date.now()>=rehearsalDue){
+  rehearsalDue=0;
+  const payload={campaignId:data.save.id,id:uid(),type:'world.wait',args:{},expectedRevision:data.view.revision};
+  perform('/api/action',payload,applySnapshot,{automatic:true});
+ }
+}
+function toggleRehearsal(){
+ if(rehearsalEnabled)stopRehearsal();
+ else{
+  const blocked=rehearsalBlock({enabled:true,view:data?.view,busy,modalOpen:modal.open,hasPendingEvent:!!data?.experience?.records.some(r=>r.channel==='dialog'&&!r.acknowledged)});
+  if(blocked){notify(clockLabel(blocked),true);return}
+  rehearsalEnabled=true;rehearsalDue=Date.now()+rehearsalSeconds*1000;
+ }
+ render()
+}
+setInterval(updateClock,250);
+app.addEventListener('pointerdown',e=>{if(rehearsalEnabled&&e.target.closest('input,select,textarea,.atlas-host,.map-area')){stopRehearsal();const b=$('#rehearsalButton');if(b){b.textContent=L('演习快进','Rehearsal');b.className='quiet'}updateClock()}});
+document.addEventListener('visibilitychange',()=>{rehearsalDue=0;updateClock()});
 function nameOf(k){return data?.view.governance.directory.find(f=>f.id===k)?.name??text(k)}
 function regionName(k){const r=atlas?.renderer.defs?.get(k);return r?.sectorCode??(k?.startsWith('zone-')?L('战区 ','Zone ')+k.slice(5).toUpperCase():text(k))}
 function taskName(m){const authored=data?.presentation.missionTitles?.[m.id]?.[language];if(authored)return authored+' · '+regionName(m.regionId);return m.target.kind==='contest'?L(m.target.side==='attack'?'进攻':'防御',m.target.side==='attack'?'Attack':'Defend')+' · '+regionName(m.regionId):m.target.kind==='recovery'?L('撤离与救援','Recovery')+' · '+regionName(m.regionId):m.templateId==='restricted-scout'?L('隐秘行动','Restricted operation'):L('关键地点行动','Site operation')+' · '+regionName(m.regionId)}
 const isFinished=()=>data.view.status!=='active'||data.view.commander.status==='out';
 function disposeAtlas(){atlas?.dispose();atlas=null}
-function openCampaign(r){disposeAtlas();launchDraft=null;data=r;tab='world';selectedMission=null;selectedRegion=null;focusMap=false}
+function openCampaign(r){stopRehearsal();flowDelta=null;disposeAtlas();launchDraft=null;data=r;tab='world';selectedMission=null;selectedRegion=null;focusMap=false}
 function profileForm(){
  const name=input(''),callsign=input('');name.placeholder=L('玩家显示名称','Display name');callsign.placeholder=L('剧情代号','Callsign');
  showDialog(L('新建本地档案','Create local profile'),form([field(L('显示名称','Display name'),name),field(L('指挥官代号','Callsign'),callsign)],L('保存档案','Save profile'),()=>perform('/api/users',{id:uid(),name:name.value,callsign:callsign.value},async u=>{library=await api('/api/library');if(launchDraft)launchDraft.userId=u.id})))
@@ -89,12 +135,30 @@ function renderLibrary(){
   perform('/api/campaigns',{id:uid(),name:saveName.value,userId:profile.value,packageId:pack.value,...(launch?{launch}:{})},openCampaign)
  });
  create.addEventListener('input',remember);create.addEventListener('change',remember);create.querySelector('button[type=submit]').disabled=!library.users.length||!choices.length||busy;
- const saved=library.saves.map(s=>E('div','save-row',spread(E('div','fill',E('h3','',s.name),small(s.compatible?L('周期 ','Cycle ')+s.tick+' · '+label(s.status):L('存档无法加载','Save unavailable'))),row(B(L('历史回顾','Review'),()=>openReview(s.id),'quiet',!s.compatible),B(L('继续','Continue'),()=>perform('/api/load',{id:s.id},openCampaign),'',!s.compatible))),small(s.updatedAt?new Date(s.updatedAt).toLocaleString(language):''),s.launch?small(L('难度 ','Difficulty ')+(library.packages.find(p=>p.id===s.packageId)?.launchOptions?.difficulties?.[s.launch.difficultyId]?.title[language]??s.launch.difficultyId)+' · '+L('种子 ','Seed ')+s.launch.seed):null));
- app.replaceChildren(E('section','library-title',E('div','eyebrow','CAMPAIGN LIBRARY / V2'),E('h1','',L('选择你的战役','Choose your campaign')),E('p','muted',L('本地档案与战役状态独立保存。正式剧本为项目内同人创作；当前战术结果仍为 Mock，不启动外部游戏。','Profiles and campaigns are saved locally. Project campaigns are unofficial fan works; tactical results are Mock only.'))),E('div','library-grid',panel(L('新建战役','New campaign'),create),panel(L('已有战役','Saved campaigns'),saved.length?stack(saved):empty(L('尚无存档，创建第一场战役。','No saves yet. Create your first campaign.')),B(L('刷新','Refresh'),refresh,'quiet'))))
+ const saved=library.saves.map(s=>E('div','save-row',spread(E('div','fill',E('h3','',s.name),small(s.compatible?L('周期 ','Cycle ')+s.tick+' · '+label(s.status):L('存档无法加载','Save unavailable'))),row(B(L('历史回顾','Review'),()=>openReview(s.id),'quiet',!s.compatible),libraryPage==='history'?null:B(L('继续','Continue'),()=>perform('/api/load',{id:s.id},openCampaign),'',!s.compatible))),small(s.updatedAt?new Date(s.updatedAt).toLocaleString(language):''),small('PACKAGE '+(s.packageVersion??'—')),s.launch?small(L('难度 ','Difficulty ')+(library.packages.find(p=>p.id===s.packageId)?.launchOptions?.difficulties?.[s.launch.difficultyId]?.title[language]??s.launch.difficultyId)+' · '+L('种子 ','Seed ')+s.launch.seed):null));
+ const menu=[['start',L('开始游戏','Start game')],['load',L('载入游戏','Load game')],['history',L('战争史册','War chronicle')],['settings',L('设置','Settings')]];
+ const nav=E('nav','front-nav-buttons',menu.map(([k,t],i)=>B(spread(E('span','mono',String(i+1).padStart(2,'0')),E('strong','fill',t),E('span','','›')),()=>{libraryPage=k;render()},libraryPage===k?'active':'quiet')));
+ const left=E('aside','front-navigation',E('div','eyebrow','WORLD DOMINATION TOUR / X'),E('h1','front-logo','OPENWDT',E('span','','-X')),E('p','muted',L('一颗星球，无数战斗，一段共同历史。','One world. Countless battles. One shared history.')),nav,E('div','front-account',E('i','signal'),E('div','',E('strong','',L('本地指挥网络','Local command network')),small(L('独立档案 · 离线作战','Independent profiles · Offline campaign')))));
+ let content;
+ if(libraryPage==='settings'){
+  const speed=select(REHEARSAL_SECONDS.map(n=>[String(n),n+' s / cycle']),String(rehearsalSeconds));
+  speed.addEventListener('change',()=>{rehearsalSeconds=Number(speed.value);rehearsalDue=0});
+  content=panel(L('本机运行设置','Local runtime'),stack(field(L('演习快进间隔','Rehearsal interval'),speed),E('p','muted',L('新战役默认按任务或手动命令推进。快进必须在游戏内主动开启，不会在后台持续推进。','New campaigns start action-driven. Enable rehearsal in the game; no background catch-up.')),line(),E('strong','',L('战术后端：Mock','Tactical backend: Mock')),small(L('真实 VERA20K 路径和战术结果桥接尚未接入 V2。','Real VERA20K path and result bridging are not connected to V2.')),B(L('切换语言','Change language'),()=>$('#language').click(),'quiet')))
+ }else if(libraryPage==='load'||libraryPage==='history'){
+  content=panel(libraryPage==='history'?L('历史回顾','War chronicle'):L('载入战役','Load campaign'),stack(small(libraryPage==='history'?L('只读回顾，不改变存档。','Read-only review; no save mutation.'):L('继续之前的独立战役。','Resume an independent saved campaign.')),saved.length?saved:empty(L('尚无存档','No saves yet')),B(L('刷新','Refresh'),refresh,'quiet')))
+ }else{
+  content=E('section','front-content',E('div','eyebrow','01 / LOCAL CAMPAIGN'),E('h2','front-title',L('建立你的指挥网络','Establish your command network')),E('p','muted',L('选择离线剧本，调整战争参数。当前版本不会启动外部游戏。','Select an offline campaign and set its parameters. No external game launch.')),panel(L('离线战役','Offline campaign'),create),E('div','front-network',E('strong','',L('在线战役','Online campaign')),small(L('公共多人服务尚未开放','Public multiplayer is not available'))))
+ }
+ app.replaceChildren(E('div','front-layout',left,E('section','front-content',content)))
+
+}
+function commanderEmblem(){
+ const mark=svg('svg',{viewBox:'0 0 48 48',class:'commander-emblem','aria-hidden':'true'});
+ mark.append(svg('path',{d:'M24 3 43 14v20L24 45 5 34V14Z M15 20l-5-7-3 8 7 6m19-7 5-7 3 8-7 6M15 24q9-9 18 0v7H15zM15 31l-5 5m11-5v7m6-7v7m6-7 5 5',fill:'none',stroke:'currentColor','stroke-width':1.35}));return mark
 }
 function commanderPanel(){
  const v=data.view,a=v.commander;
- return E('div','panel commander',E('div','eyebrow','COMMANDER / '+a.id.toUpperCase()),E('div','command-name',a.callsign),small(a.name+' · '+label(a.rankId)),E('div','divider'),E('div','stack',spread(small(L('所属派系','Faction')),E('strong','',v.faction?.name??L('无派系','Unaffiliated'))),spread(small(L('身份','Status')),chip(label(a.status))),E('div','metrics',metric(L('个人资金','Personal funds'),fmt(a.funds)),metric(L('代理编制','Proxy slots'),a.proxies.length+'/'+a.proxyCapacity)),spread(small(L('军衔经验','Experience')),E('span','mono',fmt(a.experience))),v.faction?metric(L('派系金库','Faction treasury'),fmt(v.faction.funds)):null,B(L('身份与归属','Identity & affiliation'),identityDialog,'quiet')))
+ return E('div','panel commander',E('div','eyebrow','COMMANDER / '+a.id.toUpperCase()),E('div','profile-head',commanderEmblem(),E('div','fill',E('div','command-name',a.callsign),small(a.name+' · '+label(a.rankId)))),E('div','divider'),E('div','stack',spread(small(L('所属派系','Faction')),E('strong','',v.faction?.name??L('无派系','Unaffiliated'))),spread(small(L('身份','Status')),chip(label(a.status))),E('div','metrics',metric(L('个人资金','Personal funds'),fmt(a.funds)),metric(L('代理编制','Proxy slots'),a.proxies.length+'/'+a.proxyCapacity)),spread(small(L('军衔经验','Experience')),E('span','mono',fmt(a.experience))),v.faction?metric(L('派系金库','Faction treasury'),fmt(v.faction.funds)):null,B(L('身份与归属','Identity & affiliation'),identityDialog,'quiet')))
 }
 function identityDialog(){
  const v=data.view,a=v.commander,name=input(a.name),call=input(a.callsign);
@@ -111,7 +175,15 @@ function foundDialog(){
 }
 function confirmAction(message,fn){showDialog(L('确认操作','Confirm action'),stack(E('p','',message),row(B(L('取消','Cancel'),closeDialog,'quiet'),B(L('确认','Confirm'),fn,'primary'))))}
 function worldBar(){
- const v=data.view;return E('div','worldbar',row(E('div','cycle mono',String(v.tick).padStart(3,'0')),E('div','',E('div','eyebrow',L('世界周期','WORLD CYCLE')),small(v.paused?L('暂停中','Paused'):label(v.status)))),row(B(v.paused?L('恢复','Resume'):L('暂停','Pause'),()=>command(v.paused?'local.resume':'local.pause'),'quiet',isFinished()),B(L('推进一周期','Advance one cycle'),()=>command('world.wait'),'primary',v.paused||isFinished()||v.activeBattles.length>0)))
+ const v=data.view,blocked=v.paused||isFinished()||v.activeBattles.length>0;
+ const rate=select(REHEARSAL_SECONDS.map(n=>[String(n),n+'s']),String(rehearsalSeconds));
+ rate.setAttribute('aria-label',L('演习推进间隔','Rehearsal interval'));rate.addEventListener('change',()=>{rehearsalSeconds=Number(rate.value);rehearsalDue=0;updateClock()});
+ const status=E('div','clock-status',clockLabel(clockBlock()));status.id='rehearsalStatus';
+ const auto=B(rehearsalEnabled?L('停止快进','Stop rehearsal'):L('演习快进','Rehearsal'),toggleRehearsal,rehearsalEnabled?'rehearsal-on':'quiet',!rehearsalEnabled&&blocked);auto.id='rehearsalButton';
+ return E('div','worldbar',E('div','clock-main',E('div','cycle mono',String(v.tick).padStart(3,'0')),E('div','fill',E('div','eyebrow',L('世界周期','WORLD CYCLE')),status)),
+  row(B(v.paused?L('恢复','Resume'):L('暂停','Pause'),()=>command(v.paused?'local.resume':'local.pause'),'quiet',isFinished()),
+   B(L('推进一周期','Advance one cycle'),()=>command('world.wait'),'primary',blocked),
+   auto,rate))
 }
 const ns='http://www.w3.org/2000/svg';
 function svg(tag,attrs={},value=null){const n=document.createElementNS(ns,tag);for(const [k,v] of Object.entries(attrs))n.setAttribute(k,String(v));if(value!==null)n.textContent=value;return n}
@@ -120,7 +192,7 @@ async function atlasRequest(path,signal,campaignId){
  if(!res.ok)throw new Error(L('地图资源暂不可用','Atlas resource unavailable'));
  return res.json()
 }
-function chooseRegion(k){selectedRegion=k;selectedMission=data.view.missions.find(m=>m.regionId===k)?.id??null;render()}
+function chooseRegion(k){stopRehearsal();selectedRegion=k;selectedMission=data.view.missions.find(m=>m.regionId===k)?.id??null;render()}
 function earthMapView(){
  if(!atlas){
   const controller=new AtlasController({request:atlasRequest,onSelect:chooseRegion,onError:e=>notify(e.message,true)});
@@ -133,7 +205,7 @@ function earthMapView(){
  search.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();locate()}});
  const controls=row(B('−',()=>atlas.zoomBy(1/1.5),'quiet'),B('+',()=>atlas.zoomBy(1.5),'quiet'),B(L('全图','Fit'),()=>atlas.fit(),'quiet'),B(L('定位','Focus'),()=>atlas.focus(selectedRegion),'quiet',!selectedRegion),B(L('网格','Grid'),()=>atlas.grid(),'quiet'),atlas.status);
  const find=row(E('div','fill',search),B(L('查找','Find'),locate,'quiet'));
- return E('section','panel',worldBar(),E('div','atlas-tools',controls,find),atlas.host,E('div','map-legend',...[[L('已知控制','Known owner'),'known'],[L('未知','Unknown'),'unknown'],[L('无主','Unowned'),'unowned'],[L('任务 / 目标','Mission / objective'),'objective'],[L('陈旧情报（淡化）','Stale intel (muted)'),'stale']].map(([t,c])=>E('span','',E('i','swatch '+c),t)),small(L('滚轮缩放 · 拖拽平移','Scroll to zoom · Drag to pan'))))
+ return E('section','hud-map atlas-map',atlas.host,E('div','atlas-tools',controls,find),E('div','map-legend',...[[L('已知控制','Known owner'),'known'],[L('未知','Unknown'),'unknown'],[L('无主','Unowned'),'unowned'],[L('任务 / 目标','Mission / objective'),'objective'],[L('陈旧情报（淡化）','Stale intel (muted)'),'stale']].map(([t,c])=>E('span','',E('i','swatch '+c),t)),small(L('滚轮缩放 · 拖拽平移','Scroll to zoom · Drag to pan'))))
 }
 function mapView(){
  if(data.presentation.atlasId==='earth')return earthMapView();
@@ -156,16 +228,21 @@ function mapView(){
   if(ms.length)g.append(svg('circle',{cx:x+38,cy:y-35,r:10,fill:'#d2ae72',stroke:'#14232b','stroke-width':2}),svg('text',{x:x+38,y:y-31,'text-anchor':'middle','font-size':10,fill:'#15242c','font-weight':700},ms.length));
   if(o.facility)g.append(svg('rect',{x:x-5,y:y+24,width:10,height:7,rx:1,fill:'#d4e0de'}));
   if(o.contest)g.append(svg('line',{x1:x-22,y1:y+38,x2:x+22,y2:y+38,stroke:'#c5d0d5','stroke-width':3}),svg('line',{x1:x-22,y1:y+38,x2:x-22+44*o.contest.progress/o.contest.target,y2:y+38,stroke:'#78b9b1','stroke-width':3}));
-  const click=()=>{selectedRegion=r.id;selectedMission=ms[0]?.id??null;render()};g.addEventListener('click',click);g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();click()}});map.append(g)
+  const click=()=>{stopRehearsal();selectedRegion=r.id;selectedMission=ms[0]?.id??null;render()};g.addEventListener('click',click);g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();click()}});map.append(g)
  }
- return E('section','panel',worldBar(),E('div','map-area',map),E('div','map-legend',...[[L('已知','Known'),'known'],[L('未知','Unknown'),'unknown'],[L('无主','Unowned'),'unowned'],[L('主要目标','Objective'),'objective'],[L('陈旧情报','Stale intel'),'stale']].map(([t,c])=>E('span','',E('i','swatch '+c),t))))
+ return E('section','hud-map schematic-map',E('div','map-area',map),E('div','map-legend',...[[L('已知','Known'),'known'],[L('未知','Unknown'),'unknown'],[L('无主','Unowned'),'unowned'],[L('主要目标','Objective'),'objective'],[L('陈旧情报','Stale intel'),'stale']].map(([t,c])=>E('span','',E('i','swatch '+c),t))))
 }
 function missionList(){
- const v=data.view;
- return panel(L('任务中心','Mission center'),v.missions.length?E('div','task-list',v.missions.map(m=>{
-  const n=E('button','task '+(m.id===selectedMission?'selected':''),spread(E('h3','',taskName(m)),chip('T−'+Math.max(0,m.expiresAt-v.tick))),E('div','row',small(m.id),small(m.completed+'/'+m.maxCompletions)));
-  n.type='button';n.addEventListener('click',()=>{selectedMission=m.id;selectedRegion=m.regionId;focusMap=true;render()});return n
- })):empty(L('当前没有合法任务。可推进周期或查看恢复方案。','No eligible missions. Advance time or inspect recovery options.')),chip(String(v.missions.length)))
+ const v=data.view,newIds=new Set(flowDelta?.newMissions.map(m=>m.id)??[]);
+ return panel(L('前线任务','Frontline missions'),v.missions.length?E('div','task-list',v.missions.map(m=>{
+  const progress=m.contest?E('progress','task-meter'):null;
+  if(progress){progress.max=m.contest.target;progress.value=m.contest.progress}
+  const t=v.templates.find(t=>t.id===m.templateId);
+  const n=E('button','task '+(m.id===selectedMission?'selected ':'')+(newIds.has(m.id)?'new-task':''),spread(E('h3','',taskName(m)),chip('T−'+Math.max(0,m.expiresAt-v.tick))),
+   row(newIds.has(m.id)?E('span','new-tag',L('新任务','NEW')):null,small(t?.allowBot?L('可委派','Delegable'):L('真人行动','Human action')),small(m.completed+'/'+m.maxCompletions)),
+   m.contest?stack(spread(small(m.target.side==='defense'?L('敌方推进','Enemy progress'):L('进攻进度','Attack progress')),E('span','mono',m.contest.progress+'/'+m.contest.target+' WP')),progress):null);
+  n.type='button';n.disabled=busy;n.addEventListener('click',()=>{stopRehearsal();selectedMission=m.id;selectedRegion=m.regionId;focusMap=true;render()});return n
+ })):empty(L('当前没有合法任务。可推进周期或查看恢复方案。','No eligible missions. Advance time or inspect recovery options.')),chip(String(v.missions.length)),'hud-tasks')
 }
 function gearSelect(m){
  const v=data.view,t=v.templates.find(t=>t.id===m.templateId);
@@ -355,11 +432,20 @@ function eventText(e,archived=false){
  if(e.type==='campaign.started')return L('战役开始','Campaign started');
  return e.type+' · '+(p.regionId?region(p.regionId):p.factionId?faction(p.factionId):p.actorId??p.operationId??'')
 }
+function flowView(){
+ const d=flowDelta;
+ if(!d)return E('div','flow-summary',small(L('指挥网络已就绪。完成任务、委派代理或推进周期后，观察实际战况变化。','Command network ready. Complete, delegate or advance to observe actual changes.')));
+ const rows=d.fronts.slice(0,4).map(f=>f.kind==='owner'?regionName(f.regionId)+' · '+nameOf(f.from)+' → '+nameOf(f.to):regionName(f.regionId)+' · '+f.from+' → '+f.to+' / '+f.target+' WP');
+ return E('div','flow-summary',spread(E('strong','',L('最近一次状态变化','Latest state change')),E('span','mono',d.fromTick+' → '+d.toTick)),
+  row(chip(L('新任务 ','New tasks ')+d.newMissions.length),chip(L('不再可接 ','Unavailable ')+d.unavailable.length),d.funds?chip(L('个人资金 ','Funds ')+(d.funds>0?'+':'')+fmt(d.funds)):null),
+  ...rows.map(x=>E('p','flow-front',x)),
+  !rows.length&&!d.newMissions.length&&!d.unavailable.length&&!d.funds?small(L('本次没有观察到上述变化；不代表隐藏世界没有行动。','No observed changes of these types; hidden activity may exist.')):null)
+}
 function historyView(short=false){
  const items=data.recentHistory??[];
- return panel(L(short?'最新战报':'战局历史',short?'Recent dispatches':'Campaign history'),
-  items.length?stack(items.map(e=>E('div','event-row',E('time','',String(e.tick).padStart(3,'0')+' / '+e.sequence),E('div','',eventText(e))))):empty(L('暂无已知战报','No known dispatches')),
-  B(L(short?'全部战报':'历史回顾与报告',short?'All dispatches':'Review & report'),()=>openReview(data.save.id),'quiet'))
+ return panel(L(short?'最新战报':'战局历史',short?'Recent dispatches':'Campaign history'),stack(short?flowView():null,
+  items.length?stack(items.slice(0,short?4:items.length).map(e=>E('div','event-row',E('time','',String(e.tick).padStart(3,'0')+' / '+e.sequence),E('div','',eventText(e))))):empty(L('暂无已知战报','No known dispatches')),
+  B(L(short?'全部战报':'历史回顾与报告',short?'All dispatches':'Review & report'),()=>openReview(data.save.id),'quiet')),null,short?'hud-dispatch':'')
 }
 const reviewKinds={all:['全部','All'],battle:['战斗','Battle'],territory:['领土与控制','Territory'],command:['指挥官与小队','Command'],diplomacy:['外交与组织','Diplomacy'],facility:['设施','Facilities'],campaign:['战役','Campaign'],other:['其他','Other']};
 function reportBlock(r){
@@ -445,25 +531,36 @@ function recoveryPanel(){
  if(v.faction?.status==='crisis')return E('div','notice-block',E('strong','',L('派系危机','Faction crisis')),E('p','',L('指挥链仍在运作，请检查现有任务和接收邀请。','The command network is still operational. Review current missions and invitations.')),B(L('身份与归属','Identity & affiliation'),identityDialog))
  return null
 }
+function campaignHeader(){
+ const v=data.view,m=data.presentation.objectives.map(k=>v.missions.find(m=>m.regionId===k&&m.target.kind==='contest')).find(Boolean)??v.missions.find(m=>m.target.kind==='contest')??v.missions.find(m=>m.id===selectedMission)??v.missions[0];
+ const meter=m?.contest?E('progress','campaign-meter'):null;
+ if(meter){meter.max=m.contest.target;meter.value=m.contest.progress}
+ return E('section','panel campaign-hud',spread(E('div','eyebrow','WORLD KERNEL / V2'),chip(L('真人贡献 ×','Human WP ×')+v.policy.soloMultiplier)),
+  E('h1','',data.save.name),
+  m?stack(spread(E('strong','',taskName(m)),chip('T−'+Math.max(0,m.expiresAt-v.tick))),m.target.kind==='contest'?small(L('已完成 / 任务上限 ','Completed / mission limit ')+m.completed+'/'+m.maxCompletions):null,meter,meter?small((m.target.side==='defense'?L('敌方压力 ','Enemy pressure '):L('战线推进 ','Front progress '))+m.contest.progress+'/'+m.contest.target+' WP'):null):small(label(v.status)),
+  worldBar(),recoveryPanel())
+}
 function render(){
- document.documentElement.lang=language;$('#language').textContent=language==='en'?'中文':'EN';$('#libraryButton').textContent=L('战役档案','Campaigns');$('#footerText').textContent=L('离线剧本测试 · 无外部游戏启动','Offline campaign test · No external game launch');
+ document.documentElement.lang=language;$('#language').textContent=language==='en'?'中文':'EN';$('#libraryButton').textContent=L('主菜单','Main menu');$('#footerText').textContent=L('离线剧本测试 · 无外部游戏启动','Offline campaign test · No external game launch');
+ document.body.classList.toggle('in-campaign',!!data);
+ document.body.classList.toggle('map-mode',!!data&&tab==='world');
  if(!data){disposeAtlas();renderLibrary();updateNews();return}
  const v=data.view;
  if(selectedMission&&!v.missions.some(m=>m.id===selectedMission)){selectedMission=null;selectedRegion=null}
  if(!selectedRegion&&v.missions.length){selectedMission=v.missions[0].id;selectedRegion=v.missions[0].regionId}
- const nav=E('div','panel nav',Object.entries(titles).map(([k,t],i)=>B(E('span','row',E('b','',String(i+1).padStart(2,'0')),L(...t)),()=>{tab=k;render()},k===tab?'active':'')));
- let middle;
- if(tab==='world')middle=stack(mapView(),missionList(),historyView(true));
- else if(tab==='squad')middle=squadView();
- else if(tab==='facilities')middle=facilitiesView();
- else if(tab==='politics')middle=politicsView();
- else middle=historyView();
- app.replaceChildren(...[E('div','hero-head',E('div','',E('div','eyebrow','WORLD KERNEL V2 / '+data.save.packageId.toUpperCase()),E('h1','',data.save.name),E('p','',data.presentation.description[language])),row(chip(v.paused?L('已暂停','Paused'):L('周期 ','Cycle ')+v.tick),chip(L('真人贡献 ×','Human WP ×')+v.policy.soloMultiplier),B(L('刷新','Refresh'),refresh,'quiet'))),recoveryPanel(),E('div','shell',E('aside','sidebar',commanderPanel(),nav,tab!=='world'?E('div','panel',worldBar()):null),E('section','center',middle),detailPanel())].filter(Boolean))
+ const nav=E('div','panel nav',Object.entries(titles).map(([k,t],i)=>B(E('span','row',E('b','',String(i+1).padStart(2,'0')),L(...t)),()=>{stopRehearsal();tab=k;render()},k===tab?'active':'')));
+ const menu=stack(nav,B(L('刷新实际战况','Refresh world'),refresh,'quiet'));
+ if(tab==='world'){
+  const map=mapView();
+  app.replaceChildren(E('div','command-hud',map,E('aside','hud-left',commanderPanel(),E('div','hud-nav',menu)),E('div','hud-top',campaignHeader()),E('aside','hud-right',missionList(),detailPanel(),historyView(true))))
+ }else{
+  const middle=tab==='squad'?squadView():tab==='facilities'?facilitiesView():tab==='politics'?politicsView():historyView();
+  app.replaceChildren(E('div','workspace-header',campaignHeader()),E('div','shell workspace-shell',E('aside','sidebar',commanderPanel(),menu),E('section','center',middle),detailPanel()))
+ }
  if(tab==='world'&&atlas)atlas.renderer.resize();
- updateNews();
- // Native progress element avoids relying on inline styles under CSP.
+ updateNews();updateClock();
  const progress=app.querySelector('.detail progress');const c=v.missions.find(m=>m.id===selectedMission)?.contest;if(progress&&c){progress.max=c.target;progress.value=c.progress}
 }
-$('#language').addEventListener('click',()=>{language=language==='en'?'zh-CN':'en';try{localStorage.setItem('owdt-v2-language',language)}catch{}closeDialog();render()});
-$('#libraryButton').addEventListener('click',async()=>{if(busy)return;try{library=await api('/api/library');data=null;closeDialog();render()}catch(e){notify(e.message,true)}});
+$('#language').addEventListener('click',()=>{stopRehearsal();language=language==='en'?'zh-CN':'en';try{localStorage.setItem('owdt-v2-language',language)}catch{}closeDialog();render()});
+$('#libraryButton').addEventListener('click',async()=>{if(busy)return;stopRehearsal();busy=true;try{library=await api('/api/library');data=null;flowDelta=null;libraryPage='start';closeDialog()}catch(e){notify(e.message,true)}finally{busy=false;render()}});
 try{library=await api('/api/library');if(library.activeId){data=await api('/api/view?campaignId='+library.activeId)}render()}catch(e){app.replaceChildren(E('section','loading',E('h2','',L('本机服务连接失败','Local service unavailable')),E('p','',e.message),B(L('重试','Retry'),()=>location.reload())))}

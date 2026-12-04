@@ -175,6 +175,48 @@
         "when": {
           "outcome": "resistance-deadline"
         }
+      },
+      {
+        "id": "convoy-arrived",
+        "eventType": "battle.settled",
+        "channel": "news",
+        "fields": [
+          "callsign"
+        ],
+        "titleKey": "convoy-arrived.title",
+        "bodyKey": "convoy-arrived.body",
+        "when": {
+          "missionId": "supply-convoy",
+          "outcome": "win"
+        }
+      },
+      {
+        "id": "survey-finished",
+        "eventType": "battle.settled",
+        "channel": "news",
+        "fields": [
+          "callsign"
+        ],
+        "titleKey": "survey-finished.title",
+        "bodyKey": "survey-finished.body",
+        "when": {
+          "missionId": "survey-front",
+          "outcome": "win"
+        }
+      },
+      {
+        "id": "reinforcements",
+        "eventType": "battle.settled",
+        "channel": "news",
+        "fields": [
+          "callsign"
+        ],
+        "titleKey": "reinforcements.title",
+        "bodyKey": "reinforcements.body",
+        "when": {
+          "missionId": "reinforcement-delivery",
+          "outcome": "win"
+        }
       }
     ],
     "strings": {
@@ -204,7 +246,13 @@
         "relay-deadline.title": "反击窗口关闭",
         "relay-deadline.body": "反攻未能在第60周期之前夺回西部中继。",
         "resistance-deadline.title": "未竟的抵抗",
-        "resistance-deadline.body": "东方恢复路线未能在本章期限内完成。"
+        "resistance-deadline.body": "东方恢复路线未能在本章期限内完成。",
+        "convoy-arrived.title": "补给线接通",
+        "convoy-arrived.body": "{callsign} 完成了补给车队行动。战果已登记，请检查后续军备与任务。",
+        "survey-finished.title": "信号勘察完成",
+        "survey-finished.body": "{callsign} 完成了前线勘察，勘察战果已经登记。",
+        "reinforcements.title": "军备到达",
+        "reinforcements.body": "{callsign} 完成后续军备行动。按结算规则发放奖励，请检查库存。"
       },
       "en": {
         "opening.title": "The day the world fell silent",
@@ -232,7 +280,13 @@
         "relay-deadline.title": "Counterattack window closed",
         "relay-deadline.body": "The western relay was not secured by the chapter deadline.",
         "resistance-deadline.title": "Unfinished resistance",
-        "resistance-deadline.body": "The eastern recovery route was not completed before the chapter deadline."
+        "resistance-deadline.body": "The eastern recovery route was not completed before the chapter deadline.",
+        "convoy-arrived.title": "Supply link restored",
+        "convoy-arrived.body": "{callsign} completed the convoy. Check inventory and authorized follow-up missions.",
+        "survey-finished.title": "Survey completed",
+        "survey-finished.body": "{callsign} completed the frontline survey. The result has been recorded.",
+        "reinforcements.title": "Reinforcements received",
+        "reinforcements.body": "{callsign} completed the delivery. Check the inventory for settlement rewards."
       }
     }
   }

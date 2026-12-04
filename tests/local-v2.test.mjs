@@ -203,7 +203,7 @@ test('HTTP loopback service serves static UI, requires token, enforces same-orig
  t.after(()=>new Promise(resolve=>server.close(resolve)));
  const url='http://127.0.0.1:'+server.address().port;
  const html=await (await fetch(url)).text(),token=html.match(/name="owdt-token" content="([a-f0-9]+)"/)[1];
- assert.match(html,/Command Terminal V2/);
+ assert.match(html,/Strategic Command V2/);
  const css=await fetch(url+'/style.css');assert.equal(css.status,200);assert.ok(css.headers.get('content-type').includes('text/css'));
  const lib=await fetch(url+'/api/library');assert.equal(lib.status,403);
  const headers={'X-OWDT-Token':token,'Content-Type':'application/json'};

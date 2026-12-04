@@ -99,6 +99,22 @@
           "ttl": 60,
           "maxCompletions": 1000
         }
+      },
+      {
+        "type": "mission.publish",
+        "args": {
+          "missionId": "supply-convoy",
+          "templateId": "field-logistics",
+          "target": {
+            "kind": "site",
+            "siteId": "supply-depot"
+          },
+          "factionIds": [
+            "allied-command"
+          ],
+          "ttl": 10,
+          "maxCompletions": 1
+        }
       }
     ]
   },
@@ -504,6 +520,109 @@
           "a": "allied",
           "b": "soviet",
           "status": "cooperative"
+        }
+      }
+    ]
+  },
+  {
+    "id": "survey-arrival",
+    "trigger": {
+      "event": "world.ticked"
+    },
+    "policy": "once",
+    "priority": 5,
+    "when": {
+      "all": [
+        {
+          "path": "state.tick",
+          "op": "gte",
+          "value": 2
+        },
+        {
+          "path": "state.flags.phase",
+          "op": "eq",
+          "value": 1
+        },
+        {
+          "path": "state.factions.allied-command.status",
+          "op": "neq",
+          "value": "terminated"
+        },
+        {
+          "path": "state.regions.geo-g37-031-l.ownerFactionId",
+          "op": "eq",
+          "value": "allied-command"
+        }
+      ]
+    },
+    "commands": [
+      {
+        "type": "mission.publish",
+        "args": {
+          "missionId": "survey-front",
+          "templateId": "site-action",
+          "target": {
+            "kind": "site",
+            "siteId": "survey-post"
+          },
+          "factionIds": [
+            "allied-command"
+          ],
+          "ttl": 10,
+          "maxCompletions": 1
+        }
+      }
+    ]
+  },
+  {
+    "id": "logistics-followup",
+    "trigger": {
+      "event": "mission.completed"
+    },
+    "policy": "once",
+    "priority": 5,
+    "when": {
+      "all": [
+        {
+          "path": "event.payload.missionId",
+          "op": "eq",
+          "value": "supply-convoy"
+        },
+        {
+          "path": "state.flags.phase",
+          "op": "in",
+          "value": [
+            1,
+            2
+          ]
+        },
+        {
+          "path": "state.factions.allied-command.status",
+          "op": "neq",
+          "value": "terminated"
+        },
+        {
+          "path": "state.regions.geo-g36-033-l.ownerFactionId",
+          "op": "eq",
+          "value": "allied-command"
+        }
+      ]
+    },
+    "commands": [
+      {
+        "type": "mission.publish",
+        "args": {
+          "missionId": "reinforcement-delivery",
+          "templateId": "site-action",
+          "target": {
+            "kind": "site",
+            "siteId": "supply-depot"
+          },
+          "factionIds": [
+            "allied-command"
+          ],
+          "ttl": 12,
+          "maxCompletions": 1
         }
       }
     ]

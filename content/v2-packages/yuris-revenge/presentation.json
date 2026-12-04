@@ -4,8 +4,8 @@
     "en": "Yuri's Revenge · Chapter I: Resistance"
   },
   "description": {
-    "zh-CN": "架空同人战役。卡维利与维拉迪摩仍在指挥，世界大部分战区已落入尤里手中。30周期内保卫指挥部（三场防御胜利），60周期内夺回西部心灵中继；若指挥部失守，仍可寻找东方接收机会。战术结果暂用 Mock。",
-    "en": "Unofficial alternate timeline. Carville and Vladimir lead the remnants. Hold the command post with three defensive wins by cycle 30, seize the western psychic relay by cycle 60, or seek eastern reception after a collapse. Mock battles only."
+    "zh-CN": "非官方同人战役。保卫最后的指挥部，完成补给、勘察和反攻任务。可主动推进战局或开启演习快进，观察BOT、战争点和剧情变化。战术结果为Mock。",
+    "en": "Unofficial fan campaign. Defend the last command, escort supplies, survey signals and counterattack. Advance by action or opt into rehearsal autoplay. Tactical battles use Mock."
   },
   "playerActorId": "black-crab",
   "atlasId": "earth",
@@ -41,6 +41,18 @@
     "eastern-defense": {
       "zh-CN": "东部中继防御",
       "en": "Defend the eastern relay"
+    },
+    "supply-convoy": {
+      "zh-CN": "护送补给车队",
+      "en": "Escort the supply convoy"
+    },
+    "survey-front": {
+      "zh-CN": "前线信号勘察",
+      "en": "Survey frontline signals"
+    },
+    "reinforcement-delivery": {
+      "zh-CN": "接收后续军备",
+      "en": "Receive reinforcements"
     }
   }
 }

@@ -1,0 +1,324 @@
+{
+  "maxActive": 96,
+  "maxRecords": 1000,
+  "maxShares": 1000,
+  "templates": [
+    {
+      "id": "refinery",
+      "domains": [
+        "land"
+      ],
+      "buildArsenalIds": [],
+      "requiresPermit": false,
+      "buildCost": 80,
+      "buildTicks": 3,
+      "maintenance": 5,
+      "restoreCost": 20,
+      "acceleration": {
+        "costPerTick": 10,
+        "maxTicks": 1
+      },
+      "capture": "disable",
+      "effects": [
+        {
+          "type": "income",
+          "poolId": "production-fund",
+          "amount": 50
+        }
+      ]
+    },
+    {
+      "id": "special-factory",
+      "domains": [
+        "land"
+      ],
+      "buildArsenalIds": [],
+      "requiresPermit": true,
+      "buildCost": 100,
+      "buildTicks": 3,
+      "maintenance": 10,
+      "restoreCost": 20,
+      "acceleration": {
+        "costPerTick": 10,
+        "maxTicks": 1
+      },
+      "capture": "disable",
+      "effects": [
+        {
+          "type": "unlock",
+          "capabilityId": "fortress-defense",
+          "profileIds": [
+            "land-random"
+          ],
+          "arsenalIds": [
+            "allied-kit",
+            "soviet-kit",
+            "yuri-kit"
+          ]
+        },
+        {
+          "type": "stock",
+          "poolId": "production-fund",
+          "itemId": "soviet-mcv",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "id": "radar-matrix",
+      "domains": [
+        "land"
+      ],
+      "buildArsenalIds": [],
+      "requiresPermit": false,
+      "buildCost": 80,
+      "buildTicks": 3,
+      "maintenance": 5,
+      "restoreCost": 20,
+      "acceleration": {
+        "costPerTick": 10,
+        "maxTicks": 1
+      },
+      "capture": "disable",
+      "effects": [
+        {
+          "type": "radar",
+          "radius": 1,
+          "bonus": 25
+        }
+      ]
+    },
+    {
+      "id": "command-post",
+      "domains": [
+        "land"
+      ],
+      "buildArsenalIds": [],
+      "requiresPermit": false,
+      "buildCost": 80,
+      "buildTicks": 3,
+      "maintenance": 5,
+      "restoreCost": 20,
+      "acceleration": {
+        "costPerTick": 10,
+        "maxTicks": 1
+      },
+      "capture": "disable",
+      "effects": [
+        {
+          "type": "command",
+          "capacity": 2
+        }
+      ]
+    },
+    {
+      "id": "relay",
+      "domains": [
+        "land",
+        "water"
+      ],
+      "buildArsenalIds": [],
+      "requiresPermit": false,
+      "buildCost": 80,
+      "buildTicks": 3,
+      "maintenance": 5,
+      "restoreCost": 20,
+      "acceleration": {
+        "costPerTick": 10,
+        "maxTicks": 1
+      },
+      "capture": "disable",
+      "effects": [
+        {
+          "type": "relay",
+          "capabilityId": "long-range-route"
+        }
+      ]
+    },
+    {
+      "id": "phase-array",
+      "domains": [
+        "land"
+      ],
+      "buildArsenalIds": [
+        "allied-kit"
+      ],
+      "requiresPermit": false,
+      "buildCost": 80,
+      "buildTicks": 3,
+      "maintenance": 5,
+      "restoreCost": 20,
+      "acceleration": {
+        "costPerTick": 10,
+        "maxTicks": 1
+      },
+      "capture": "destroy",
+      "effects": [
+        {
+          "type": "ability",
+          "abilityId": "phase-transfer",
+          "chargeTicks": 3,
+          "radius": 4,
+          "target": "hostile"
+        }
+      ]
+    },
+    {
+      "id": "mind-array",
+      "domains": [
+        "land"
+      ],
+      "buildArsenalIds": [
+        "yuri-kit"
+      ],
+      "requiresPermit": false,
+      "buildCost": 80,
+      "buildTicks": 3,
+      "maintenance": 5,
+      "restoreCost": 20,
+      "acceleration": {
+        "costPerTick": 10,
+        "maxTicks": 1
+      },
+      "capture": "destroy",
+      "effects": [
+        {
+          "type": "ability",
+          "abilityId": "influence-wave",
+          "chargeTicks": 2,
+          "radius": 1,
+          "target": "hostile"
+        }
+      ]
+    }
+  ],
+  "placements": [
+    {
+      "id": "last-command",
+      "templateId": "command-post",
+      "regionId": "geo-g37-030-3l",
+      "status": "active",
+      "grantPermitOnControl": false
+    },
+    {
+      "id": "western-factory",
+      "templateId": "special-factory",
+      "regionId": "geo-g36-033-l",
+      "status": "active",
+      "grantPermitOnControl": true
+    },
+    {
+      "id": "phase-origin",
+      "templateId": "phase-array",
+      "regionId": "geo-g37-031-l",
+      "status": "active",
+      "grantPermitOnControl": false
+    },
+    {
+      "id": "atlantic-radar",
+      "templateId": "radar-matrix",
+      "regionId": "geo-g38-027-l",
+      "status": "active",
+      "grantPermitOnControl": false
+    },
+    {
+      "id": "eastern-command",
+      "templateId": "command-post",
+      "regionId": "geo-g33-061-l",
+      "status": "active",
+      "grantPermitOnControl": false
+    },
+    {
+      "id": "eastern-factory",
+      "templateId": "special-factory",
+      "regionId": "geo-g31-068-l",
+      "status": "active",
+      "grantPermitOnControl": true
+    },
+    {
+      "id": "western-psychic-relay",
+      "templateId": "mind-array",
+      "regionId": "geo-g37-034-l",
+      "status": "active",
+      "grantPermitOnControl": false
+    },
+    {
+      "id": "eastern-psychic-relay",
+      "templateId": "mind-array",
+      "regionId": "geo-g33-065-l",
+      "status": "active",
+      "grantPermitOnControl": false
+    },
+    {
+      "id": "network-node-5",
+      "templateId": "radar-matrix",
+      "regionId": "geo-g34-016-l",
+      "status": "active",
+      "grantPermitOnControl": false
+    },
+    {
+      "id": "network-node-6",
+      "templateId": "refinery",
+      "regionId": "geo-g33-022-l",
+      "status": "active",
+      "grantPermitOnControl": false
+    },
+    {
+      "id": "network-node-7",
+      "templateId": "command-post",
+      "regionId": "geo-g38-038-l",
+      "status": "active",
+      "grantPermitOnControl": false
+    },
+    {
+      "id": "network-node-8",
+      "templateId": "refinery",
+      "regionId": "geo-g40-037-l",
+      "status": "active",
+      "grantPermitOnControl": false
+    },
+    {
+      "id": "network-node-9",
+      "templateId": "radar-matrix",
+      "regionId": "geo-g27-052-l",
+      "status": "active",
+      "grantPermitOnControl": false
+    },
+    {
+      "id": "network-node-10",
+      "templateId": "refinery",
+      "regionId": "geo-g17-049-l",
+      "status": "active",
+      "grantPermitOnControl": false
+    },
+    {
+      "id": "network-node-11",
+      "templateId": "radar-matrix",
+      "regionId": "geo-g03-012-l",
+      "status": "active",
+      "grantPermitOnControl": false
+    },
+    {
+      "id": "network-node-12",
+      "templateId": "refinery",
+      "regionId": "geo-g45-008-l",
+      "status": "active",
+      "grantPermitOnControl": false
+    },
+    {
+      "id": "network-node-13",
+      "templateId": "radar-matrix",
+      "regionId": "geo-g17-076-l",
+      "status": "active",
+      "grantPermitOnControl": false
+    },
+    {
+      "id": "network-node-14",
+      "templateId": "refinery",
+      "regionId": "geo-g19-031-l",
+      "status": "active",
+      "grantPermitOnControl": false
+    }
+  ],
+  "permits": {}
+}

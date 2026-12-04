@@ -6,7 +6,7 @@ if errorlevel 1 (
   pause
   exit /b 1
 )
-echo OpenWDT-X V2 local Mock terminal
+echo OpenWDT-X V2 Strategic Command / Mock rehearsal
 echo Open http://127.0.0.1:4790 in your browser after startup.
 npm run start:v2
 pause

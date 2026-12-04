@@ -114,6 +114,26 @@
         "draw": 1
       },
       "allowBot": false
+    },
+    {
+      "id": "field-logistics",
+      "profileId": "site-fixed",
+      "reward": {
+        "win": 180,
+        "loss": 20,
+        "draw": 40
+      },
+      "contribution": {
+        "win": 0,
+        "loss": 0,
+        "draw": 0
+      },
+      "experience": {
+        "win": 1,
+        "loss": 0,
+        "draw": 0
+      },
+      "allowBot": true
     }
   ],
   "sites": [
@@ -180,6 +200,14 @@
     {
       "id": "eastern-relay",
       "regionId": "geo-g33-065-l"
+    },
+    {
+      "id": "supply-depot",
+      "regionId": "geo-g36-033-l"
+    },
+    {
+      "id": "survey-post",
+      "regionId": "geo-g37-031-l"
     }
   ]
 }

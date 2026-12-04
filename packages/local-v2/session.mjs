@@ -17,18 +17,14 @@ const safeJson=(root,name)=>{
  check(!rel.startsWith('..')&&statSync(path).size<=16*1024*1024,'Invalid package metadata');
  return JSON.parse(readFileSync(path,'utf8'))
 };
-export function readLocalCatalog(root,{atlasRoot}={}){
- const dir=realpathSync(root),result=new Map(),errors=[];
- for(const entry of readdirSync(dir,{withFileTypes:true})){
-  if(!entry.isDirectory()||!id(entry.name))continue;
-  try{
-   const folder=realpathSync(join(dir,entry.name)),presentation=safeJson(folder,'presentation.json');
+function readLocalPack(folder,packageId,atlasRoot){
+   const presentation=safeJson(folder,'presentation.json');
    shape(presentation,['title','description','playerActorId','objectives','edition'],['layout','atlasId','focusRegionId','initialZoom','missionTitles']);
    check(own(presentation,'layout')!==own(presentation,'atlasId'),'Choose a layout or shared atlas');
    const atlas=presentation.atlasId===undefined?null:(check(presentation.atlasId==='earth','Unknown shared atlas'),earthAtlas(atlasRoot));
    const pack=loadKernelPackage(folder,atlas?atlas.map:safeJson(folder,'map.json'));
    const d=pack.definition,regions=new Set(pack.map.regions.map(r=>r.id));
-   check(pack.manifest.id===entry.name&&d.strategic&&d.config.mode==='solo'&&d.initial.actors.filter(a=>a.kind==='human').length===1&&d.initial.actors.some(a=>a.id===presentation.playerActorId&&a.kind==='human'),'Requires one local human and strategic solo package');
+   check(pack.manifest.id===packageId&&d.strategic&&d.config.mode==='solo'&&d.initial.actors.filter(a=>a.kind==='human').length===1&&d.initial.actors.some(a=>a.id===presentation.playerActorId&&a.kind==='human'),'Requires one local human and strategic solo package');
    check(['development','official','community'].includes(presentation.edition),'Invalid edition');
    for(const k of ['title','description']){shape(presentation[k],['zh-CN','en']);check(Object.values(presentation[k]).every(v=>text(v,k==='title'?100:500)),'Invalid presentation text')}
    if(own(presentation,'missionTitles')){
@@ -44,10 +40,31 @@ export function readLocalCatalog(root,{atlasRoot}={}){
    new WorldKernel({...pack,campaignId:'catalog-check'});
    const entryPack={...pack,presentation,digest:digest(d),atlas};
    if(existsSync(join(folder,'experience.json')))entryPack.experience=validateExperience(safeJson(folder,'experience.json'),entryPack);
-   result.set(entry.name,entryPack);
+   return entryPack
+}
+export function readLocalCatalog(root,{atlasRoot}={}){
+ const dir=realpathSync(root),result=new Map(),errors=[],revisions=new Map();
+ for(const entry of readdirSync(dir,{withFileTypes:true})){
+  if(!entry.isDirectory()||!id(entry.name))continue;
+  try{
+   const folder=realpathSync(join(dir,entry.name));
+   const p=readLocalPack(folder,entry.name,atlasRoot);
+   const versions=new Map([[p.manifest.packageVersion,p]]);
+   const archiveDir=join(folder,'revisions');
+   if(existsSync(archiveDir)){
+    for(const item of readdirSync(archiveDir,{withFileTypes:true})){
+     if(!item.isDirectory()||!/^\d+\.\d+\.\d+$/.test(item.name))continue;
+     try{
+      const archived=readLocalPack(realpathSync(join(archiveDir,item.name)),entry.name,atlasRoot);
+      check(archived.manifest.packageVersion===item.name&&!versions.has(item.name),'Invalid archived package version');
+      versions.set(item.name,archived)
+     }catch(err){errors.push({id:entry.name+'@'+item.name,message:err.message})}
+    }
+   }
+   result.set(entry.name,p);revisions.set(entry.name,versions);
   }catch(err){errors.push({id:entry.name,message:err.message})}
  }
- return {packages:result,errors}
+ return {packages:result,revisions,errors}
 }
 
 export class LocalSession{
@@ -62,7 +79,7 @@ export class LocalSession{
   for(const u of this.#profiles.users){shape(u,['id','accountId','name','callsign']);check(uuid(u.id)&&u.accountId===null&&goodName(u.name)&&goodName(u.callsign),'Invalid local user','INVALID_STATE')}
  }
  #user(k){const u=this.#profiles.users.find(u=>u.id===k);check(u,'Unknown user','NOT_FOUND');return u}
- #pack(k){const p=this.#catalog.packages.get(k);check(p,'Package unavailable','NOT_FOUND');return p}
+ #pack(k,version=null){const p=version===null?this.#catalog.packages.get(k):this.#catalog.revisions.get(k)?.get(version);check(p,'Package unavailable','NOT_FOUND');return p}
  #store(k){check(uuid(k),'Invalid save ID');return localSaveStore(join(this.#root,'campaigns',k+'.json'))}
  #read(k){
   const e=this.#store(k).read();check(e,'Save not found','NOT_FOUND');
@@ -71,7 +88,7 @@ export class LocalSession{
   return e
  }
  #effective(e){
-  const p=this.#pack(e.packageId);
+  const p=this.#pack(e.packageId,e.packageVersion);
   if(own(e,'experience')){validateExperienceSave(p,e.experience);return effectivePackage(p,e.experience.launch)}
   return p
  }
@@ -150,9 +167,14 @@ export class LocalSession{
  }
  history(k,after=0,limit=100){const {kernel,envelope:e}=this.#require(k);return kernel.playerHistory(e.actorId,{after,limit})}
  action(body){
-  shape(body,['campaignId','id','type','args']);check(id(body.id)&&record(body.args)&&typeof body.type==='string','Invalid command');
+  shape(body,['campaignId','id','type','args'],['expectedRevision']);check(id(body.id)&&record(body.args)&&typeof body.type==='string','Invalid command');
   const {kernel,envelope:e,pack}=this.#require(body.campaignId),a=clone(body.args);
   check(!own(a,'actorId'),'Actor principal is assigned by local session','FORBIDDEN');
+  if(own(body,'expectedRevision')){
+   check(body.type==='world.wait'&&int(body.expectedRevision),'Revision guard is only for cycle advance');
+   const current=kernel.playerView(e.actorId);
+   check(current.revision===body.expectedRevision&&!current.paused&&!current.pendingAdvance&&current.status==='active'&&current.commander.status!=='out'&&!current.activeBattles.length,'World changed or deployment pending','CONFLICT')
+  }
   if(body.type==='local.news_read'||body.type==='local.event_ack'){
    shape(a,['recordId']);
    const experience=updateNarrativeFlags(pack,kernel,e,a.recordId,body.type==='local.event_ack'?'acknowledge':'read');
