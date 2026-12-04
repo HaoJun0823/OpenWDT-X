@@ -4,7 +4,7 @@ import {AtlasController} from './atlas.mjs';
 const $=s=>document.querySelector(s),app=$('#app'),notice=$('#notice'),modal=$('#modal'),modalBody=$('#modalBody');
 let language='zh-CN';try{language=localStorage.getItem('owdt-v2-language')==='en'?'en':'zh-CN'}catch{}
 const L=(zh,en)=>language==='en'?en:zh;
-let library=null,data=null,tab='world',selectedMission=null,selectedRegion=null,busy=false,retry=null,noticeTimer,atlas=null,focusMap=false;
+let library=null,data=null,tab='world',selectedMission=null,selectedRegion=null,busy=false,retry=null,noticeTimer,atlas=null,focusMap=false,launchDraft=null;
 const uid=()=>crypto.randomUUID(),token=$('meta[name=owdt-token]').content;
 const fmt=n=>Number(n??0).toLocaleString(language),text=(v)=>String(v??'—');
 const titles={world:['世界战况','World'],squad:['代理小队','Squad'],facilities:['设施与军备','Facilities'],politics:['派系治理','Governance'],history:['战局档案','History']};
@@ -49,17 +49,40 @@ function regionName(k){const r=atlas?.renderer.defs?.get(k);return r?.sectorCode
 function taskName(m){return m.target.kind==='contest'?L(m.target.side==='attack'?'进攻':'防御',m.target.side==='attack'?'Attack':'Defend')+' · '+regionName(m.regionId):m.target.kind==='recovery'?L('撤离与救援','Recovery')+' · '+regionName(m.regionId):m.templateId==='restricted-scout'?L('隐秘行动','Restricted operation'):L('关键地点行动','Site operation')+' · '+regionName(m.regionId)}
 const isFinished=()=>data.view.status!=='active'||data.view.commander.status==='out';
 function disposeAtlas(){atlas?.dispose();atlas=null}
-function openCampaign(r){disposeAtlas();data=r;tab='world';selectedMission=null;selectedRegion=null;focusMap=false}
+function openCampaign(r){disposeAtlas();launchDraft=null;data=r;tab='world';selectedMission=null;selectedRegion=null;focusMap=false}
 function profileForm(){
  const name=input(''),callsign=input('');name.placeholder=L('玩家显示名称','Display name');callsign.placeholder=L('剧情代号','Callsign');
- showDialog(L('新建本地档案','Create local profile'),form([field(L('显示名称','Display name'),name),field(L('指挥官代号','Callsign'),callsign)],L('保存档案','Save profile'),()=>perform('/api/users',{id:uid(),name:name.value,callsign:callsign.value},async()=>{library=await api('/api/library')})))
+ showDialog(L('新建本地档案','Create local profile'),form([field(L('显示名称','Display name'),name),field(L('指挥官代号','Callsign'),callsign)],L('保存档案','Save profile'),()=>perform('/api/users',{id:uid(),name:name.value,callsign:callsign.value},async u=>{library=await api('/api/library');if(launchDraft)launchDraft.userId=u.id})))
 }
 function renderLibrary(){
  if(!library){app.replaceChildren(E('section','loading',L('正在读取战役档案…','Loading campaigns…')));return}
  const pack=select(library.packages.map(p=>[p.id,p.title[language]])),profile=select(library.users.map(u=>[u.id,u.name+' / '+u.callsign])),saveName=input(L('边境行动','Frontier operation'));
- const preview=E('div','package-preview');function updatePreview(){const p=library.packages.find(x=>x.id===pack.value);preview.replaceChildren(E('span','eyebrow','DEVELOPMENT PACKAGE'),E('h2','',p?.title[language]??L('无可用剧本','No package')),E('p','',p?.description[language]??''),small(p?'PACKAGE '+p.version:''))}pack.addEventListener('change',updatePreview);updatePreview();
- const create=form([preview,field(L('战役数据包','Campaign package'),pack),field(L('本地玩家档案','Local user profile'),profile),B(L('新建档案','New profile'),profileForm,'quiet'),field(L('存档名称','Save name'),saveName)],L('开始新战役','Start campaign'),()=>perform('/api/campaigns',{id:uid(),name:saveName.value,userId:profile.value,packageId:pack.value},openCampaign));create.querySelector('button[type=submit]').disabled=!library.users.length||!library.packages.length||busy;
- const saved=library.saves.map(s=>E('div','save-row',spread(E('div','fill',E('h3','',s.name),small(s.compatible?L('周期 ','Cycle ')+s.tick+' · '+label(s.status):L('存档无法加载','Save unavailable'))),B(L('继续','Continue'),()=>perform('/api/load',{id:s.id},openCampaign),'',!s.compatible)),small(s.updatedAt?new Date(s.updatedAt).toLocaleString(language):'')));
+ const preview=E('div','package-preview'),settings=E('div','stack launch-settings');
+ let readLaunch=()=>undefined;
+ if(launchDraft&&library.packages.some(p=>p.id===launchDraft.packageId)){pack.value=launchDraft.packageId;profile.value=launchDraft.userId;saveName.value=launchDraft.name}
+ function updatePreview(){
+  const p=library.packages.find(x=>x.id===pack.value),o=p?.launchOptions;
+  preview.replaceChildren(E('span','eyebrow','DEVELOPMENT PACKAGE'),E('h2','',p?.title[language]??L('无可用剧本','No package')),E('p','',p?.description[language]??''),small(p?'PACKAGE '+p.version:''));
+  settings.replaceChildren();readLaunch=()=>undefined;
+  if(!o)return;
+  const previous=launchDraft?.packageId===p.id?launchDraft.launch:null;
+  const difficulty=select(Object.entries(o.difficulties).map(([k,d])=>[k,d.title[language]+' · ×'+d.humanContributionMultiplier]),previous?.difficultyId??o.defaultDifficulty);
+  const seed=numeric(previous?.seed??o.defaultSeed,0,4294967295);
+  const strength=o.camps.map(c=>{
+   const n=numeric(previous?.strengthByCamp[c.id]??o.strength.default,o.strength.min,o.strength.max);n.step=o.strength.step;
+   return [c.id,field(c.name+' (%)',n),n]
+  });
+  readLaunch=()=>({difficultyId:difficulty.value,seed:Number(seed.value),strengthByCamp:Object.fromEntries(strength.map(([k,_,n])=>[k,Number(n.value)]))});
+  settings.replaceChildren(line(),E('div','eyebrow',L('开局配置','CAMPAIGN CONFIGURATION')),field(L('难度 / 真人战争贡献','Difficulty / human contribution'),difficulty),field(L('导演随机种子','Director seed'),seed),small(L('阵营强度仅调整初始派系的 BOT 模拟权重，不修改领土、个人资产或任务奖励。','Camp strength scales initial factions’ BOT simulation weights, not territory, personal assets or mission rewards.')), ...strength.map(x=>x[1]));
+ }
+ pack.addEventListener('change',()=>{launchDraft=null;updatePreview();remember()});updatePreview();
+ function remember(){launchDraft={packageId:pack.value,userId:profile.value,name:saveName.value,launch:readLaunch()??null}}
+ const create=form([preview,field(L('战役数据包','Campaign package'),pack),field(L('本地玩家档案','Local user profile'),profile),B(L('新建档案','New profile'),()=>{remember();profileForm()},'quiet'),field(L('存档名称','Save name'),saveName),settings],L('开始新战役','Start campaign'),()=>{
+  remember();const launch=readLaunch();
+  perform('/api/campaigns',{id:uid(),name:saveName.value,userId:profile.value,packageId:pack.value,...(launch?{launch}:{})},openCampaign)
+ });
+ create.addEventListener('input',remember);create.addEventListener('change',remember);create.querySelector('button[type=submit]').disabled=!library.users.length||!library.packages.length||busy;
+ const saved=library.saves.map(s=>E('div','save-row',spread(E('div','fill',E('h3','',s.name),small(s.compatible?L('周期 ','Cycle ')+s.tick+' · '+label(s.status):L('存档无法加载','Save unavailable'))),B(L('继续','Continue'),()=>perform('/api/load',{id:s.id},openCampaign),'',!s.compatible)),small(s.updatedAt?new Date(s.updatedAt).toLocaleString(language):''),s.launch?small(L('难度 ','Difficulty ')+(library.packages.find(p=>p.id===s.packageId)?.launchOptions?.difficulties?.[s.launch.difficultyId]?.title[language]??s.launch.difficultyId)+' · '+L('种子 ','Seed ')+s.launch.seed):null));
  app.replaceChildren(E('section','library-title',E('div','eyebrow','CAMPAIGN LIBRARY / V2'),E('h1','',L('选择你的战役','Choose your campaign')),E('p','muted',L('本地档案与战役状态独立保存。当前版本为中立 Mock 测试，不启动外部游戏。','Profiles and campaigns are saved locally. This neutral Mock lab does not launch an external game.'))),E('div','library-grid',panel(L('新建战役','New campaign'),create),panel(L('已有战役','Saved campaigns'),saved.length?stack(saved):empty(L('尚无存档，创建第一场战役。','No saves yet. Create your first campaign.')),B(L('刷新','Refresh'),refresh,'quiet'))))
 }
 function commanderPanel(){
@@ -70,7 +93,7 @@ function identityDialog(){
  const v=data.view,a=v.commander,name=input(a.name),call=input(a.callsign);
  const content=stack(form([field(L('显示名称','Display name'),name),field(L('代号','Callsign'),call)],L('修改本场身份','Update campaign identity'),()=>command('actor.rename',{name:name.value,callsign:call.value})),line(),
  a.status==='awaiting'?E('p','amber',L('待援截止周期：','Recovery deadline: ')+a.recoveryUntil):null,
- ...a.invitations.map(o=>E('div','chamber',E('h3','',nameOf(o.factionId)),small(label(o.kind)+' · '+L('截止 ','Until ')+o.expiresAt),row(B(L('接受','Accept'),()=>command('invitation.accept',{invitationId:o.id}),'primary',!o.ready||isFinished()),B(L('拒绝','Decline'),()=>command('invitation.decline',{invitationId:o.id}),'quiet',isFinished())))),
+ ...a.invitations.map(o=>E('div','chamber',E('h3','',nameOf(o.factionId)),small(label(o.kind)+' · '+L('截止 ','Until ')+o.expiresAt+' · '+(o.ready?L('可接受','Ready'):L('需先完成救援','Rescue required'))),row(B(L('接受','Accept'),()=>command('invitation.accept',{invitationId:o.id}),'primary',!o.ready||isFinished()),B(L('拒绝','Decline'),()=>command('invitation.decline',{invitationId:o.id}),'quiet',isFinished())))),
  v.faction?B(L('离开派系','Leave faction'),()=>confirmAction(L('离开后将失去本派系任务和授权。是否继续？','Leave and lose current faction access?'),()=>command('actor.leave')),'danger',isFinished()):null,
  !v.faction&&a.status==='normal'?B(L('创建派系','Found faction'),foundDialog,'quiet',isFinished()):null);
  showDialog(L('身份与归属','Identity & affiliation'),content)
@@ -328,9 +351,43 @@ function historyView(short=false){
  const items=[...data.history.items].reverse().slice(0,short?6:data.history.items.length);
  return panel(L(short?'最新战报':'战局历史',short?'Recent dispatches':'Campaign history'),items.length?stack(items.map(e=>E('div','event-row',E('time','',String(e.tick).padStart(3,'0')+' / '+e.sequence),E('div','',eventText(e))))):empty(L('暂无已知战报','No known dispatches')),short?B(L('全部','All'),()=>{tab='history';render()},'quiet'):data.history.next!==null?B(L('加载更多','Load more'),async()=>{try{const r=await api('/api/history?campaignId='+data.save.id+'&after='+data.history.next+'&limit=500');data.history.items.push(...r.items);data.history.next=r.next;render()}catch(e){notify(e.message,true)}},'quiet'):null)
 }
+function newsArchive(){
+ const records=data.experience?.records??[];
+ showDialog(L('战地新闻档案','Field news archive'),stack(
+  small(L('以下虚构报道均来自本角色可见的引擎历史。','Fictional bulletins based on this actor’s authorized engine history.')),
+  records.length?E('div','news-list',[...records].reverse().map(r=>E('article','news-entry',spread(E('span','eyebrow',L('周期 ','CYCLE ')+r.cycle),chip(r.channel==='dialog'?L('事件','Event'):L('新闻','News'))),E('h3','',r.text[language].title),E('p','',r.text[language].body),r.channel==='dialog'&&!r.acknowledged?B(L('确认事件','Acknowledge event'),()=>command('local.event_ack',{recordId:r.id}),'primary'):!r.read?B(L('标记已读','Mark read'),()=>command('local.news_read',{recordId:r.id}),'quiet'):small(L('已读','Read'))))):empty(L('暂无报道','No bulletins'))
+ ))
+}
+function storyDialog(r){
+ showDialog(r.text[language].title,stack(E('span','eyebrow','CAMPAIGN EVENT / '+String(r.cycle).padStart(3,'0')),E('p','story-copy',r.text[language].body),
+  B(L('确认','Acknowledge'),()=>command('local.event_ack',{recordId:r.id}),'primary')))
+}
+function updateNews(){
+ const footer=$('#newsTicker');
+ if(!data||!data.experience){footer.hidden=true;footer.replaceChildren();return}
+ footer.hidden=false;
+ const x=data.experience,latest=x.records.at(-1);
+ footer.replaceChildren(E('span','ticker-label',L('战地通讯','FIELD DISPATCH')),E('div','ticker-copy',latest?E('span','ticker-line',latest.text[language].title+' — '+latest.text[language].body):L('等待战地报道','Awaiting dispatches')),B(L('展开新闻','News archive')+' · '+x.unread,newsArchive,'quiet'));
+ const pending=x.records.find(r=>r.channel==='dialog'&&!r.acknowledged);
+ if(pending&&!modal.open&&!busy)storyDialog(pending)
+}
+function recoveryPanel(){
+ const v=data.view,a=v.commander;
+ if(v.status!=='active')return E('div','notice-block',E('strong','',L('本场战役已结束','Campaign ended')),E('p','',v.outcome));
+ if(a.status==='out')return E('div','notice-block',E('strong','',L('当前指挥官已出局','Commander out')),E('p','',L('本角色已结束，战役尚未被判定结束。','This actor is out; the campaign itself has not ended.')));
+ if(a.status==='awaiting'){
+  const missions=v.missions.filter(m=>m.target.kind==='recovery');
+  return E('div','notice-block recovery-panel',E('strong','',L('指挥官待援','Commander awaiting recovery')),E('p','',L('恢复期限：周期 ','Recovery deadline: cycle ')+a.recoveryUntil+' · '+L('当前周期 ','Current cycle ')+v.tick),
+   small(L('接收邀请与救援任务由引擎决定。暂无邀请时可等待至恢复期限。','Invitations and rescue missions are authorized by the engine. If none are available, wait until the recovery deadline.')),
+   row(B(L('查看接收邀请','Inspect invitations')+' · '+a.invitations.length,identityDialog),B(L('推进一周期','Advance one cycle'),()=>command('world.wait'),'primary',v.paused||v.activeBattles.length>0)),
+   ...missions.map(m=>B(taskName(m),()=>{tab='world';selectedMission=m.id;selectedRegion=m.regionId;focusMap=true;render()},'quiet')))
+ }
+ if(v.faction?.status==='crisis')return E('div','notice-block',E('strong','',L('派系危机','Faction crisis')),E('p','',L('指挥链仍在运作，请检查现有任务和接收邀请。','The command network is still operational. Review current missions and invitations.')),B(L('身份与归属','Identity & affiliation'),identityDialog))
+ return null
+}
 function render(){
  document.documentElement.lang=language;$('#language').textContent=language==='en'?'中文':'EN';$('#libraryButton').textContent=L('战役档案','Campaigns');$('#footerText').textContent=L('离线实验版本 · 无外部游戏启动','Offline lab · No external game launch');
- if(!data){disposeAtlas();renderLibrary();return}
+ if(!data){disposeAtlas();renderLibrary();updateNews();return}
  const v=data.view;
  if(selectedMission&&!v.missions.some(m=>m.id===selectedMission)){selectedMission=null;selectedRegion=null}
  if(!selectedRegion&&v.missions.length){selectedMission=v.missions[0].id;selectedRegion=v.missions[0].regionId}
@@ -341,8 +398,9 @@ function render(){
  else if(tab==='facilities')middle=facilitiesView();
  else if(tab==='politics')middle=politicsView();
  else middle=historyView();
- app.replaceChildren(...[E('div','hero-head',E('div','',E('div','eyebrow','WORLD KERNEL V2 / '+data.save.packageId.toUpperCase()),E('h1','',data.save.name),E('p','',data.presentation.description[language])),row(chip(v.paused?L('已暂停','Paused'):L('周期 ','Cycle ')+v.tick),B(L('刷新','Refresh'),refresh,'quiet'))),v.status!=='active'||v.commander.status==='out'?E('div','notice-block',E('strong','',L('本场战役已结束或角色出局','Campaign ended or commander out')),E('p','',v.outcome??label(v.commander.status))):v.commander.status==='awaiting'?E('div','notice-block',E('strong','',L('指挥官待援','Commander awaiting recovery')),E('p','',L('恢复期限：周期 ','Recovery deadline: cycle ')+v.commander.recoveryUntil),B(L('查看接收邀请','Inspect invitations'),identityDialog)):null,E('div','shell',E('aside','sidebar',commanderPanel(),nav,tab!=='world'?E('div','panel',worldBar()):null),E('section','center',middle),detailPanel())].filter(Boolean))
+ app.replaceChildren(...[E('div','hero-head',E('div','',E('div','eyebrow','WORLD KERNEL V2 / '+data.save.packageId.toUpperCase()),E('h1','',data.save.name),E('p','',data.presentation.description[language])),row(chip(v.paused?L('已暂停','Paused'):L('周期 ','Cycle ')+v.tick),chip(L('真人贡献 ×','Human WP ×')+v.policy.soloMultiplier),B(L('刷新','Refresh'),refresh,'quiet'))),recoveryPanel(),E('div','shell',E('aside','sidebar',commanderPanel(),nav,tab!=='world'?E('div','panel',worldBar()):null),E('section','center',middle),detailPanel())].filter(Boolean))
  if(tab==='world'&&atlas)atlas.renderer.resize();
+ updateNews();
  // Native progress element avoids relying on inline styles under CSP.
  const progress=app.querySelector('.detail progress');const c=v.missions.find(m=>m.id===selectedMission)?.contest;if(progress&&c){progress.max=c.target;progress.value=c.progress}
 }

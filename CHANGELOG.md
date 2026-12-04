@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.0.25 — Campaign Experience V2
+
+- Optional per-package launch options mapped to real solo contribution and initial faction simulation strength; validated seed and effective-definition compatibility.
+- Authorized bilingual narrative journal, persistent read/acknowledge metadata in the existing atomic save envelope, and an in-game dispatch strip and story dialog.
+- Recovery UI follows real invitation readiness, eligible missions and separate actor/campaign outcomes. No new world mutation shortcuts.
+- 18 new integration tests and actual v0.0.24 save compatibility check. No new runtime dependency, Earth asset, legacy runtime or VERA20K changes. Browser navigation blocked in test environment; real browser interaction remains unverified.
+
 ## 0.0.24 — Global Command V2
 
 - Shared verified Earth atlas registry and campaign-scoped overview/detail endpoints; 4,123 regions, 170 existing tiles, no duplicate geometry or hidden control data.

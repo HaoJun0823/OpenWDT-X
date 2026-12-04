@@ -24,3 +24,16 @@ progress{accent-color:var(--accent);height:9px}
 .atlas-host .geoscape-labels{pointer-events:none}.atlas-tools{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;padding:9px 13px;border-bottom:1px solid var(--line)}
 .atlas-tools button{font-size:12px;padding:5px 9px}.atlas-tools input{font-size:12px;padding:6px 9px}.atlas-status{font-size:10px;white-space:nowrap}
 @media(max-width:690px){.atlas-host{height:340px}.atlas-tools>div{width:100%}.atlas-tools .atlas-status{white-space:normal}}
+
+/* Campaign experience: restrained broadcast strip and readable event archive. */
+.launch-settings{padding:12px;background:#142128;border:1px solid var(--line);border-radius:4px}
+.news-ticker{position:sticky;bottom:0;z-index:3;display:flex;align-items:center;gap:14px;padding:10px 24px;background:#132027;border-top:1px solid #526b75;color:var(--ink)}
+.news-ticker[hidden]{display:none}.ticker-label{font-size:10px;font-weight:700;letter-spacing:.08em;color:var(--amber);white-space:nowrap}
+.ticker-copy{flex:1;min-width:0;overflow:hidden;white-space:nowrap;font-size:12px;color:var(--muted)}
+.ticker-line{display:inline-block;min-width:100%;padding-right:10px;animation:dispatch 24s linear infinite alternate}
+@keyframes dispatch{0%,25%{transform:translateX(0)}100%{transform:translateX(-28%)}}
+.news-ticker:hover .ticker-line,.news-ticker:focus-within .ticker-line{animation-play-state:paused}
+.news-entry{padding:12px;border:1px solid var(--line);border-radius:4px;display:grid;gap:9px;background:#142128}
+.news-entry p,.story-copy{line-height:1.75;overflow-wrap:anywhere}.news-list{display:grid;gap:12px}.recovery-panel{display:grid;gap:8px;margin-bottom:14px}
+@media(max-width:690px){.news-ticker{padding:9px 12px;gap:8px;flex-wrap:wrap}.ticker-label{flex:0 0 auto}.ticker-copy{min-width:100%;order:3}.news-ticker button{margin-left:auto}}
+@media(prefers-reduced-motion:reduce){.ticker-line{animation:none;text-overflow:ellipsis;overflow:hidden;max-width:100%}}

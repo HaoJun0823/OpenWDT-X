@@ -1,3 +1,4 @@
+import {validateExperience,launchOptions,normalizeLaunch,effectivePackage,newExperience,validateExperienceSave,narrativeView,updateNarrativeFlags} from './experience.mjs';
 import {earthAtlas} from './atlas.mjs';
 // Local-only campaign library. The transport never accepts an operator
 // principal or a filesystem path. Saves are separate from V1.
@@ -35,7 +36,9 @@ export function readLocalCatalog(root,{atlasRoot}={}){
    check(Array.isArray(presentation.objectives)&&presentation.objectives.every(k=>regions.has(k)),'Invalid objectives');
    // Validate the full definition before advertising the package.
    new WorldKernel({...pack,campaignId:'catalog-check'});
-   result.set(entry.name,{...pack,presentation,digest:digest(d),atlas});
+   const entryPack={...pack,presentation,digest:digest(d),atlas};
+   if(existsSync(join(folder,'experience.json')))entryPack.experience=validateExperience(safeJson(folder,'experience.json'),entryPack);
+   result.set(entry.name,entryPack);
   }catch(err){errors.push({id:entry.name,message:err.message})}
  }
  return {packages:result,errors}
@@ -57,15 +60,20 @@ export class LocalSession{
  #store(k){check(uuid(k),'Invalid save ID');return localSaveStore(join(this.#root,'campaigns',k+'.json'))}
  #read(k){
   const e=this.#store(k).read();check(e,'Save not found','NOT_FOUND');
-  shape(e,['schemaVersion','id','name','packageId','packageVersion','userId','actorId','createdAt','updatedAt','state']);
+  shape(e,['schemaVersion','id','name','packageId','packageVersion','userId','actorId','createdAt','updatedAt','state'],['experience']);
   check(e.schemaVersion===1&&e.id===k&&goodName(e.name)&&id(e.packageId)&&uuid(e.userId)&&id(e.actorId)&&text(e.packageVersion,40)&&typeof e.createdAt==='string'&&typeof e.updatedAt==='string'&&record(e.state)&&e.state.campaignId===k,'Invalid save envelope','INVALID_STATE');
   return e
  }
+ #effective(e){
+  const p=this.#pack(e.packageId);
+  if(own(e,'experience')){validateExperienceSave(p,e.experience);return effectivePackage(p,e.experience.launch)}
+  return p
+ }
  #compatible(e){
-  const p=this.#catalog.packages.get(e.packageId);
+  let p;try{p=this.#effective(e)}catch{return false}
   return !!p&&e.packageVersion===p.manifest.packageVersion&&e.state.contentDigest===p.digest&&e.state.mapDigest===digest(p.map)&&e.actorId===p.presentation.playerActorId&&this.#profiles.users.some(u=>u.id===e.userId)&&e.state.actors?.[e.actorId]?.kind==='human'
  }
- #summary(e){return {id:e.id,name:e.name,packageId:e.packageId,packageVersion:e.packageVersion,userId:e.userId,createdAt:e.createdAt,updatedAt:e.updatedAt,tick:e.state.tick,status:e.state.status,outcome:e.state.outcome,compatible:this.#compatible(e)}}
+ #summary(e){const compatible=this.#compatible(e);return {id:e.id,name:e.name,packageId:e.packageId,packageVersion:e.packageVersion,userId:e.userId,createdAt:e.createdAt,updatedAt:e.updatedAt,tick:e.state.tick,status:e.state.status,outcome:e.state.outcome,launch:compatible?(e.experience?.launch??null):null,compatible}}
  #availableToSwitch(){
   if(this.#active)check(!this.#active.kernel.playerView(this.#active.envelope.actorId).activeBattles.length,'Finish or abort active Mock deployment before switching','CONFLICT')
  }
@@ -78,7 +86,7 @@ export class LocalSession{
    try{saves.push(this.#summary(this.#read(k)))}catch{saves.push({id:k,name:'Unreadable save',compatible:false,corrupt:true})}
   }
   saves.sort((a,b)=>(b.updatedAt??'').localeCompare(a.updatedAt??''));
-  return clone({users:this.#profiles.users,saves,packages:[...this.#catalog.packages].map(([k,p])=>({id:k,version:p.manifest.packageVersion,title:p.presentation.title,description:p.presentation.description,edition:p.presentation.edition})),packageErrors:this.#catalog.errors.map(e=>({id:e.id,message:'Package validation failed'})),activeId:this.#active?.envelope.id??null})
+  return clone({users:this.#profiles.users,saves,packages:[...this.#catalog.packages].map(([k,p])=>({id:k,version:p.manifest.packageVersion,title:p.presentation.title,description:p.presentation.description,edition:p.presentation.edition,launchOptions:launchOptions(p)})),packageErrors:this.#catalog.errors.map(e=>({id:e.id,message:'Package validation failed'})),activeId:this.#active?.envelope.id??null})
  }
  createUser(a){
   shape(a,['id','name','callsign']);check(uuid(a.id)&&goodName(a.name)&&goodName(a.callsign),'Invalid user');
@@ -89,13 +97,14 @@ export class LocalSession{
   this.#profileStore.persist(next);this.#profiles=next;return clone(user)
  }
  create(a){
-  shape(a,['id','name','userId','packageId']);check(uuid(a.id)&&goodName(a.name),'Invalid campaign creation');
+  shape(a,['id','name','userId','packageId'],['launch']);check(uuid(a.id)&&goodName(a.name),'Invalid campaign creation');
   this.#availableToSwitch();
-  const p=this.#pack(a.packageId),u=this.#user(a.userId),store=this.#store(a.id);
+  const original=this.#pack(a.packageId),u=this.#user(a.userId),store=this.#store(a.id);
+  const launch=own(a,'launch')?normalizeLaunch(original,a.launch):null,p=effectivePackage(original,launch);
   if(existsSync(join(this.#root,'campaigns',a.id+'.json'))){
-   const e=this.#read(a.id);check(e.name===a.name.trim()&&e.userId===a.userId&&e.packageId===a.packageId,'Save ID conflict','CONFLICT');return this.load(a.id)
+   const e=this.#read(a.id);check(e.name===a.name.trim()&&e.userId===a.userId&&e.packageId===a.packageId&&digest(e.experience?.launch??null)===digest(launch),'Save ID conflict','CONFLICT');return this.load(a.id)
   }
-  const e={schemaVersion:1,id:a.id,name:a.name.trim(),packageId:p.manifest.id,packageVersion:p.manifest.packageVersion,userId:u.id,actorId:p.presentation.playerActorId,createdAt:now(),updatedAt:now(),state:null};
+  const e={schemaVersion:1,id:a.id,name:a.name.trim(),packageId:p.manifest.id,packageVersion:p.manifest.packageVersion,userId:u.id,actorId:p.presentation.playerActorId,createdAt:now(),updatedAt:now(),state:null,...(p.experience?{experience:newExperience(p,launch)}:{})};
   let committed=false;
   const persist=state=>{const next={...e,updatedAt:now(),state};if(committed)store.persist(next);Object.assign(e,next)};
   const kernel=new WorldKernel({...p,campaignId:e.id,persist});
@@ -106,13 +115,13 @@ export class LocalSession{
   if(this.#active?.envelope.id===k)return this.view(k);
   this.#availableToSwitch();
   const e=this.#read(k);check(this.#compatible(e),'Save package/version unavailable','CONFLICT');
-  const pack=this.#pack(e.packageId),store=this.#store(k);
+  const pack=this.#effective(e),store=this.#store(k);
   const kernel=new WorldKernel({...pack,campaignId:k,saved:e.state,persist:state=>{const next={...e,state,updatedAt:now()};store.persist(next);Object.assign(e,next)}});
   this.#active={kernel,envelope:e,pack};return this.view(k)
  }
  view(k){
   const {kernel,envelope:e,pack}=this.#require(k);
-  return {save:this.#summary(e),presentation:clone(pack.presentation),map:clone(pack.map),view:kernel.playerView(e.actorId),history:kernel.playerHistory(e.actorId,{limit:500})}
+  return {save:this.#summary(e),presentation:clone(pack.presentation),map:clone(pack.map),view:kernel.playerView(e.actorId),history:kernel.playerHistory(e.actorId,{limit:500}),experience:narrativeView(pack,kernel,e)}
  }
  atlas(k,atlasId,tileId=null){
   const {pack}=this.#require(k);
@@ -122,9 +131,15 @@ export class LocalSession{
  history(k,after=0,limit=100){const {kernel,envelope:e}=this.#require(k);return kernel.playerHistory(e.actorId,{after,limit})}
  action(body){
   shape(body,['campaignId','id','type','args']);check(id(body.id)&&record(body.args)&&typeof body.type==='string','Invalid command');
-  const {kernel,envelope:e}=this.#require(body.campaignId),a=clone(body.args);
+  const {kernel,envelope:e,pack}=this.#require(body.campaignId),a=clone(body.args);
   check(!own(a,'actorId'),'Actor principal is assigned by local session','FORBIDDEN');
-  if(actors.has(body.type)){
+  if(body.type==='local.news_read'||body.type==='local.event_ack'){
+   shape(a,['recordId']);
+   const experience=updateNarrativeFlags(pack,kernel,e,a.recordId,body.type==='local.event_ack'?'acknowledge':'read');
+   if(digest(experience)!==digest(e.experience??null)){
+    const next={...e,experience,updatedAt:now()};this.#store(e.id).persist(next);Object.assign(e,next)
+   }
+  }else if(actors.has(body.type)){
    check(body.type!=='battle.claim'||a.source==='mock','Only Mock deployment is enabled','FORBIDDEN');
    kernel.playerDispatch({id:body.id,type:body.type,args:{...a,actorId:e.actorId}},e.actorId)
   }else if(body.type==='local.pause'||body.type==='local.resume'){

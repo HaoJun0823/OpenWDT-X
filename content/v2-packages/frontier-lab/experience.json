@@ -1,0 +1,147 @@
+{
+  "schema": 1,
+  "launch": {
+    "difficulties": {
+      "relaxed": {
+        "title": {
+          "zh-CN": "轻松",
+          "en": "Relaxed"
+        },
+        "humanContributionMultiplier": 15
+      },
+      "standard": {
+        "title": {
+          "zh-CN": "标准",
+          "en": "Standard"
+        },
+        "humanContributionMultiplier": 10
+      },
+      "challenging": {
+        "title": {
+          "zh-CN": "挑战",
+          "en": "Challenging"
+        },
+        "humanContributionMultiplier": 5
+      }
+    },
+    "strength": {
+      "min": 50,
+      "max": 200,
+      "default": 100,
+      "step": 10
+    },
+    "defaultDifficulty": "standard",
+    "defaultSeed": 42
+  },
+  "narrative": {
+    "schema": 1,
+    "rules": [
+      {
+        "id": "opening",
+        "eventType": "campaign.started",
+        "channel": "news",
+        "fields": [],
+        "titleKey": "opening.title",
+        "bodyKey": "opening.body"
+      },
+      {
+        "id": "territory",
+        "eventType": "region.owner_changed",
+        "channel": "news",
+        "fields": [
+          "regionId",
+          "fromFactionId",
+          "factionId"
+        ],
+        "titleKey": "territory.title",
+        "bodyKey": "territory.body"
+      },
+      {
+        "id": "crisis",
+        "eventType": "actor.recovery_started",
+        "channel": "dialog",
+        "fields": [
+          "formerFactionId",
+          "expiresAt"
+        ],
+        "titleKey": "crisis.title",
+        "bodyKey": "crisis.body"
+      },
+      {
+        "id": "recovered",
+        "eventType": "actor.recovered",
+        "channel": "news",
+        "fields": [
+          "factionId"
+        ],
+        "titleKey": "recovered.title",
+        "bodyKey": "recovered.body"
+      },
+      {
+        "id": "out",
+        "eventType": "actor.out",
+        "channel": "dialog",
+        "fields": [
+          "reason"
+        ],
+        "titleKey": "out.title",
+        "bodyKey": "out.body"
+      },
+      {
+        "id": "promotion",
+        "eventType": "actor.promoted",
+        "channel": "news",
+        "fields": [
+          "rankId",
+          "proxySlots"
+        ],
+        "titleKey": "promotion.title",
+        "bodyKey": "promotion.body"
+      },
+      {
+        "id": "ending",
+        "eventType": "campaign.finished",
+        "channel": "dialog",
+        "fields": [
+          "outcome"
+        ],
+        "titleKey": "ending.title",
+        "bodyKey": "ending.body"
+      }
+    ],
+    "strings": {
+      "zh-CN": {
+        "opening.title": "演习开始",
+        "opening.body": "指挥网络上线。各前线已进入战备状态。",
+        "territory.title": "战区控制权变更",
+        "territory.body": "战区 {regionId}：{fromFactionId} → {factionId}。",
+        "crisis.title": "通讯中断",
+        "crisis.body": "原派系 {formerFactionId} 的指挥链已失效。请在周期 {expiresAt} 前检查接收邀请或救援任务。",
+        "recovered.title": "指挥链恢复",
+        "recovered.body": "指挥官已加入 {factionId}，恢复参战。",
+        "out.title": "指挥官退出战局",
+        "out.body": "当前角色已出局（{reason}）。这不一定意味着整个战役结束。",
+        "promotion.title": "晋升通告",
+        "promotion.body": "新军衔：{rankId}。代理编制上限为 {proxySlots}。",
+        "ending.title": "战役档案封存",
+        "ending.body": "战役已结束。最终结果：{outcome}。"
+      },
+      "en": {
+        "opening.title": "Exercise begins",
+        "opening.body": "Command network online. Frontline units are on alert.",
+        "territory.title": "Frontline control changes",
+        "territory.body": "Zone {regionId}: {fromFactionId} → {factionId}.",
+        "crisis.title": "Communications lost",
+        "crisis.body": "The command network of {formerFactionId} has failed. Review invitations or rescue missions before cycle {expiresAt}.",
+        "recovered.title": "Command restored",
+        "recovered.body": "The commander has joined {factionId} and returned to the campaign.",
+        "out.title": "Commander out",
+        "out.body": "This actor is out ({reason}). The campaign itself may still be active.",
+        "promotion.title": "Promotion notice",
+        "promotion.body": "New rank: {rankId}. Proxy capacity: {proxySlots}.",
+        "ending.title": "Campaign archived",
+        "ending.body": "Campaign ended. Final result: {outcome}."
+      }
+    }
+  }
+}
