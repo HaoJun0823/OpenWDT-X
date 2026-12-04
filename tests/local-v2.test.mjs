@@ -37,7 +37,7 @@ test('catalog discovers the real neutral package and exactly one human; public l
  const c=readLocalCatalog(packageDir),p=c.packages.get('frontier-lab');
  assert.equal(c.errors.length,0);assert.equal(p.map.regions.length,9);
  assert.equal(p.definition.initial.actors.filter(a=>a.kind==='human').length,1);
- const l=session.library();assert.equal(l.packages.length,2);
+ const l=session.library();assert.equal(l.packages.filter(p=>p.edition==='development').length,2);
  assert.equal(l.packages[0].edition,'development');assert.deepEqual(l.saves,[]);
  assert.ok(!Object.hasOwn(l.packages[0],'definition'));
 });
@@ -183,7 +183,7 @@ test('catalog ignores malformed packages and never accepts an arbitrary client p
  assert.throws(()=>session.load('../../users'),code('INVALID_ARGUMENT'));
  const copy=join(dir,'packages');cpSync(packageDir,copy,{recursive:true});
  writeFileSync(join(copy,'frontier-lab','presentation.json'),'{"title":"broken"}');
- const c=readLocalCatalog(copy);assert.equal(c.packages.size,1);assert.ok(c.packages.has('atlas-lab'));assert.equal(c.errors.length,1)
+ const c=readLocalCatalog(copy);assert.equal(c.packages.size,2);assert.ok(c.packages.has('atlas-lab'));assert.ok(c.packages.has('yuris-revenge'));assert.equal(c.errors.length,1)
 });
 test('complete neutral campaign reaches authored victory via ordinary tactical results',t=>{
  const {session}=setup(t),{body,view}=create(session,{campaignId:'23000000-0000-4000-8000-000000000001'}),id=body.id;

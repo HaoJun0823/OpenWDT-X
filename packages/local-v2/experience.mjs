@@ -16,6 +16,7 @@ const templateFields=t=>[...t.matchAll(/\{([A-Za-z][A-Za-z0-9_]*)\}/g)].map(m=>m
 const projectedFields={
  'campaign.started':['campaignId'],
  'campaign.finished':['outcome'],
+ 'camp.relation_changed':['a','b','oldStatus','status'],
  'region.owner_changed':['regionId','fromFactionId','factionId'],
  'actor.recovery_started':['actorId','formerFactionId','expiresAt'],
  'actor.recovered':['actorId','factionId','invitationId'],
@@ -43,7 +44,7 @@ export function validateExperience(def,pack){
  }
  const n=validateNarrative(def.narrative);
  check(n.rules.length<=64,'Too many narrative rules');
- for(const r of n.rules)check(own(projectedFields,r.eventType)&&r.fields.every(k=>projectedFields[r.eventType].includes(k)),'Narrative uses unauthorized field');
+ for(const r of n.rules)check(own(projectedFields,r.eventType)&&[...r.fields,...Object.keys(r.when??{})].every(k=>projectedFields[r.eventType].includes(k)),'Narrative uses unauthorized field');
  return clone(def)
 }
 export function launchOptions(pack){
@@ -98,10 +99,14 @@ export function validateNarrative(def){
   }
   const ruleIds=[];
   for(const r of def.rules){
-    keys(r,["id","eventType","channel","titleKey","bodyKey","fields"],"narrative rule");
+    keys(r,["id","eventType","channel","titleKey","bodyKey","fields","when"],"narrative rule");
     check([r.id,r.eventType,r.titleKey,r.bodyKey].every(id),"rule ids");
     check(["news","dialog"].includes(r.channel),"channel");
     check(Array.isArray(r.fields)&&r.fields.every(f=>typeof f==="string"&&/^[A-Za-z][A-Za-z0-9_]*$/.test(f))&&unique(r.fields),"fields");
+    if(own(r,"when")){
+      obj(r.when,"narrative condition");
+      check(Object.keys(r.when).length<=12&&Object.entries(r.when).every(([k,v])=>/^[A-Za-z][A-Za-z0-9_]*$/.test(k)&&(str(v)||Number.isSafeInteger(v))),"invalid narrative condition");
+    }
     ruleIds.push(r.id);
     for(const table of Object.values(def.strings)){
       obj(table,"locale");
@@ -147,6 +152,7 @@ function validateRecordRule(r,def){
   obj(r.args,"record arguments");
   check(Object.keys(r.args).length===rule.fields.length&&rule.fields.every(f=>own(r.args,f)&&(str(r.args[f])||Number.isSafeInteger(r.args[f]))),"record fields mismatch");
 }
+const matches=(r,args)=>Object.entries(r.when??{}).every(([k,v])=>own(args,k)&&args[k]===v);
 export function ingestNarrative(journal,definition,batch){
   const def=validateNarrative(definition);
   validateJournal(journal,def);
@@ -165,7 +171,7 @@ export function ingestNarrative(journal,definition,batch){
     check(uint(e.seq)&&e.seq>previous&&e.seq<=batch.through&&uint(e.cycle)&&id(e.type),"invalid event ordering");
     previous=e.seq;
     obj(e.args,"projected args");
-    for(const r of def.rules.filter(r=>r.eventType===e.type)){
+    for(const r of def.rules.filter(r=>r.eventType===e.type&&matches(r,e.args))){
       const args=Object.fromEntries(r.fields.map(f=>{
         check(own(e.args,f)&&(str(e.args[f])||Number.isSafeInteger(e.args[f])),"missing or invalid authorized field");
         return [f,e.args[f]];
@@ -223,7 +229,7 @@ export function narrativeView(pack,kernel,envelope,authorizedRows=null){
   seq:e.sequence,cycle:e.tick,type:e.type,
   args:Object.fromEntries(Object.entries(e.payload).filter(([k,v])=>projectedFields[e.type].includes(k)&&(v===null||str(v)||Number.isSafeInteger(v))).map(([k,v])=>[k,v===null?'—':v]))
  }));
- const compatibleEvents=events.filter(e=>def.rules.filter(r=>r.eventType===e.type).every(r=>r.fields.every(k=>own(e.args,k))));
+ const compatibleEvents=events.filter(e=>def.rules.filter(r=>r.eventType===e.type&&matches(r,e.args)).every(r=>r.fields.every(k=>own(e.args,k))));
  const journal=ingestNarrative(createJournal(scope),def,{scope,after:0,through,events:compatibleEvents});
  const read=new Set(meta.readIds),ack=new Set(meta.acknowledgedIds);
  const records=journal.records.map(r=>({...r,read:read.has(r.id),acknowledged:r.channel==='dialog'&&ack.has(r.id),text:{'zh-CN':renderRecord(r,def,'zh-CN'),en:renderRecord(r,def,'en')}}));

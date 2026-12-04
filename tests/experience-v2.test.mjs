@@ -43,7 +43,7 @@ const rescue={type:'mission.publish',args:{missionId:'test-rescue-task',template
 const recoveryFixture=folder=>addRule(folder,[terminate,invite,rescue]);
 test('catalog exposes only public configurable options for both neutral packages',t=>{
  const f=setup(t),l=f.s.library();
- for(const p of l.packages){
+ for(const p of l.packages.filter(p=>p.edition==='development')){
   assert.deepEqual(p.launchOptions.camps.map(c=>c.id).sort(),['blue','red']);
   assert.equal(p.launchOptions.difficulties.standard.humanContributionMultiplier,10);
   assert.equal(p.launchOptions.strength.default,100);

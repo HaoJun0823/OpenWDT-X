@@ -1,0 +1,511 @@
+[
+  {
+    "id": "opening",
+    "trigger": {
+      "event": "campaign.started"
+    },
+    "policy": "once",
+    "priority": 0,
+    "when": {
+      "all": []
+    },
+    "commands": [
+      {
+        "type": "contest.open",
+        "args": {
+          "contestId": "last-command-front",
+          "regionId": "geo-g37-030-3l",
+          "attackerFactionId": "yuri-network",
+          "target": 40,
+          "progress": 12,
+          "ttl": 30
+        }
+      },
+      {
+        "type": "mission.publish",
+        "args": {
+          "missionId": "assault-command",
+          "templateId": "standard",
+          "target": {
+            "kind": "contest",
+            "contestId": "last-command-front",
+            "side": "attack"
+          },
+          "factionIds": [
+            "yuri-network"
+          ],
+          "ttl": 30,
+          "maxCompletions": 1000
+        }
+      },
+      {
+        "type": "mission.publish",
+        "args": {
+          "missionId": "defend-command",
+          "templateId": "command-defense",
+          "target": {
+            "kind": "contest",
+            "contestId": "last-command-front",
+            "side": "defense"
+          },
+          "factionIds": [
+            "allied-command"
+          ],
+          "ttl": 30,
+          "maxCompletions": 3
+        }
+      },
+      {
+        "type": "contest.open",
+        "args": {
+          "contestId": "eastern-relay-front",
+          "regionId": "geo-g33-065-l",
+          "attackerFactionId": "soviet-command",
+          "target": 20,
+          "progress": 2,
+          "ttl": 60
+        }
+      },
+      {
+        "type": "mission.publish",
+        "args": {
+          "missionId": "eastern-offensive",
+          "templateId": "standard",
+          "target": {
+            "kind": "contest",
+            "contestId": "eastern-relay-front",
+            "side": "attack"
+          },
+          "factionIds": [
+            "soviet-command"
+          ],
+          "ttl": 60,
+          "maxCompletions": 1000
+        }
+      },
+      {
+        "type": "mission.publish",
+        "args": {
+          "missionId": "eastern-defense",
+          "templateId": "standard",
+          "target": {
+            "kind": "contest",
+            "contestId": "eastern-relay-front",
+            "side": "defense"
+          },
+          "factionIds": [
+            "yuri-network"
+          ],
+          "ttl": 60,
+          "maxCompletions": 1000
+        }
+      }
+    ]
+  },
+  {
+    "id": "command-held",
+    "trigger": {
+      "event": "mission.completed"
+    },
+    "policy": "once",
+    "priority": 10,
+    "when": {
+      "all": [
+        {
+          "path": "state.flags.phase",
+          "op": "eq",
+          "value": 1
+        },
+        {
+          "path": "event.payload.missionId",
+          "op": "eq",
+          "value": "defend-command"
+        },
+        {
+          "path": "state.war.contests.last-command-front.status",
+          "op": "eq",
+          "value": "open"
+        },
+        {
+          "path": "state.regions.geo-g37-034-l.ownerFactionId",
+          "op": "eq",
+          "value": "yuri-network"
+        }
+      ]
+    },
+    "commands": [
+      {
+        "type": "contest.close",
+        "args": {
+          "contestId": "last-command-front",
+          "reason": "defense-success"
+        }
+      },
+      {
+        "type": "flag.set",
+        "args": {
+          "key": "phase",
+          "value": 2
+        }
+      },
+      {
+        "type": "contest.open",
+        "args": {
+          "contestId": "western-relay-front",
+          "regionId": "geo-g37-034-l",
+          "attackerFactionId": "allied-command",
+          "target": 50,
+          "progress": 0,
+          "ttl": 60
+        }
+      },
+      {
+        "type": "mission.publish",
+        "args": {
+          "missionId": "strike-relay",
+          "templateId": "standard",
+          "target": {
+            "kind": "contest",
+            "contestId": "western-relay-front",
+            "side": "attack"
+          },
+          "factionIds": [
+            "allied-command"
+          ],
+          "ttl": 60,
+          "maxCompletions": 1000
+        }
+      },
+      {
+        "type": "mission.publish",
+        "args": {
+          "missionId": "defend-western-relay",
+          "templateId": "standard",
+          "target": {
+            "kind": "contest",
+            "contestId": "western-relay-front",
+            "side": "defense"
+          },
+          "factionIds": [
+            "yuri-network"
+          ],
+          "ttl": 60,
+          "maxCompletions": 1000
+        }
+      },
+      {
+        "type": "flag.set",
+        "args": {
+          "key": "open-fronts",
+          "value": true
+        }
+      }
+    ]
+  },
+  {
+    "id": "western-victory",
+    "trigger": {
+      "event": "region.owner_changed"
+    },
+    "policy": "once",
+    "priority": 20,
+    "when": {
+      "all": [
+        {
+          "path": "state.flags.phase",
+          "op": "eq",
+          "value": 2
+        },
+        {
+          "path": "state.regions.geo-g37-034-l.ownerFactionId",
+          "op": "eq",
+          "value": "allied-command"
+        },
+        {
+          "path": "event.payload.regionId",
+          "op": "eq",
+          "value": "geo-g37-034-l"
+        }
+      ]
+    },
+    "commands": [
+      {
+        "type": "campaign.finish",
+        "args": {
+          "outcome": "first-light"
+        }
+      }
+    ]
+  },
+  {
+    "id": "western-collapse",
+    "trigger": {
+      "event": "region.owner_changed"
+    },
+    "policy": "once",
+    "priority": 30,
+    "when": {
+      "all": [
+        {
+          "path": "state.flags.phase",
+          "op": "in",
+          "value": [
+            1,
+            2
+          ]
+        },
+        {
+          "path": "event.payload.regionId",
+          "op": "eq",
+          "value": "geo-g37-030-3l"
+        },
+        {
+          "path": "state.regions.geo-g37-030-3l.ownerFactionId",
+          "op": "eq",
+          "value": "yuri-network"
+        },
+        {
+          "path": "state.factions.allied-command.status",
+          "op": "neq",
+          "value": "terminated"
+        }
+      ]
+    },
+    "commands": [
+      {
+        "type": "flag.set",
+        "args": {
+          "key": "phase",
+          "value": 3
+        }
+      },
+      {
+        "type": "flag.set",
+        "args": {
+          "key": "open-fronts",
+          "value": true
+        }
+      },
+      {
+        "type": "faction.terminate",
+        "args": {
+          "factionId": "allied-command",
+          "successorFactionId": "allied-reserve",
+          "reason": "last_command_lost"
+        }
+      }
+    ]
+  },
+  {
+    "id": "eastern-arrival",
+    "trigger": {
+      "event": "actor.recovered"
+    },
+    "policy": "once",
+    "priority": 20,
+    "when": {
+      "all": [
+        {
+          "path": "state.flags.phase",
+          "op": "eq",
+          "value": 3
+        },
+        {
+          "path": "event.payload.actorId",
+          "op": "eq",
+          "value": "black-crab"
+        },
+        {
+          "path": "event.payload.factionId",
+          "op": "eq",
+          "value": "soviet-command"
+        },
+        {
+          "path": "state.regions.geo-g33-065-l.ownerFactionId",
+          "op": "eq",
+          "value": "soviet-command"
+        }
+      ]
+    },
+    "commands": [
+      {
+        "type": "campaign.finish",
+        "args": {
+          "outcome": "eastern-refuge"
+        }
+      }
+    ]
+  },
+  {
+    "id": "eastern-victory",
+    "trigger": {
+      "event": "region.owner_changed"
+    },
+    "policy": "once",
+    "priority": 20,
+    "when": {
+      "all": [
+        {
+          "path": "state.flags.phase",
+          "op": "eq",
+          "value": 3
+        },
+        {
+          "path": "event.payload.regionId",
+          "op": "eq",
+          "value": "geo-g33-065-l"
+        },
+        {
+          "path": "state.regions.geo-g33-065-l.ownerFactionId",
+          "op": "eq",
+          "value": "soviet-command"
+        },
+        {
+          "path": "state.actors.black-crab.factionId",
+          "op": "eq",
+          "value": "soviet-command"
+        }
+      ]
+    },
+    "commands": [
+      {
+        "type": "campaign.finish",
+        "args": {
+          "outcome": "eastern-refuge"
+        }
+      }
+    ]
+  },
+  {
+    "id": "defense-deadline",
+    "trigger": {
+      "event": "world.ticked"
+    },
+    "policy": "once",
+    "priority": 0,
+    "when": {
+      "all": [
+        {
+          "path": "state.flags.phase",
+          "op": "eq",
+          "value": 1
+        },
+        {
+          "path": "state.tick",
+          "op": "gte",
+          "value": 30
+        }
+      ]
+    },
+    "commands": [
+      {
+        "type": "campaign.finish",
+        "args": {
+          "outcome": "command-deadline"
+        }
+      }
+    ]
+  },
+  {
+    "id": "counterattack-deadline",
+    "trigger": {
+      "event": "world.ticked"
+    },
+    "policy": "once",
+    "priority": 0,
+    "when": {
+      "all": [
+        {
+          "path": "state.flags.phase",
+          "op": "eq",
+          "value": 2
+        },
+        {
+          "path": "state.tick",
+          "op": "gte",
+          "value": 60
+        }
+      ]
+    },
+    "commands": [
+      {
+        "type": "campaign.finish",
+        "args": {
+          "outcome": "relay-deadline"
+        }
+      }
+    ]
+  },
+  {
+    "id": "recovery-deadline",
+    "trigger": {
+      "event": "world.ticked"
+    },
+    "policy": "once",
+    "priority": 0,
+    "when": {
+      "all": [
+        {
+          "path": "state.flags.phase",
+          "op": "eq",
+          "value": 3
+        },
+        {
+          "path": "state.tick",
+          "op": "gte",
+          "value": 60
+        }
+      ]
+    },
+    "commands": [
+      {
+        "type": "campaign.finish",
+        "args": {
+          "outcome": "resistance-deadline"
+        }
+      }
+    ]
+  },
+  {
+    "id": "restore-allied-soviet-contact",
+    "trigger": {
+      "event": "mission.completed"
+    },
+    "policy": "once",
+    "priority": 9,
+    "when": {
+      "all": [
+        {
+          "path": "state.flags.phase",
+          "op": "eq",
+          "value": 2
+        },
+        {
+          "path": "event.payload.missionId",
+          "op": "eq",
+          "value": "defend-command"
+        },
+        {
+          "path": "state.camps.allied.status",
+          "op": "eq",
+          "value": "active"
+        },
+        {
+          "path": "state.camps.soviet.status",
+          "op": "eq",
+          "value": "active"
+        }
+      ]
+    },
+    "commands": [
+      {
+        "type": "camp.set_relation",
+        "args": {
+          "a": "allied",
+          "b": "soviet",
+          "status": "cooperative"
+        }
+      }
+    ]
+  }
+]

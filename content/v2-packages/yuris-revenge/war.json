@@ -1,0 +1,185 @@
+{
+  "soloMultiplier": 10,
+  "limits": {
+    "activeContests": 16,
+    "activeMissions": 32,
+    "records": 6000,
+    "simulationsPerTick": 12,
+    "simulationsPerContest": 3
+  },
+  "occupationCost": 10,
+  "profiles": [
+    {
+      "id": "land-random",
+      "backendId": "test-backend",
+      "domains": [
+        "land"
+      ],
+      "mapSource": {
+        "kind": "generated",
+        "resourceId": "yr-land-generator"
+      },
+      "rulesId": "yr-standard"
+    },
+    {
+      "id": "site-fixed",
+      "backendId": "test-backend",
+      "domains": [
+        "land"
+      ],
+      "mapSource": {
+        "kind": "fixed",
+        "resourceId": "yr-site-placeholder"
+      },
+      "rulesId": "yr-standard"
+    }
+  ],
+  "templates": [
+    {
+      "id": "standard",
+      "profileId": "land-random",
+      "reward": {
+        "win": 120,
+        "loss": 20,
+        "draw": 40
+      },
+      "contribution": {
+        "win": 1,
+        "loss": 0,
+        "draw": 0
+      },
+      "experience": {
+        "win": 1,
+        "loss": 1,
+        "draw": 1
+      },
+      "allowBot": true
+    },
+    {
+      "id": "command-defense",
+      "profileId": "land-random",
+      "reward": {
+        "win": 120,
+        "loss": 20,
+        "draw": 40
+      },
+      "contribution": {
+        "win": 1,
+        "loss": 0,
+        "draw": 0
+      },
+      "experience": {
+        "win": 1,
+        "loss": 1,
+        "draw": 1
+      },
+      "allowBot": false
+    },
+    {
+      "id": "site-action",
+      "profileId": "site-fixed",
+      "reward": {
+        "win": 50,
+        "loss": 0,
+        "draw": 0
+      },
+      "contribution": {
+        "win": 0,
+        "loss": 0,
+        "draw": 0
+      },
+      "experience": {
+        "win": 1,
+        "loss": 1,
+        "draw": 1
+      },
+      "allowBot": false
+    },
+    {
+      "id": "restricted-scout",
+      "profileId": "site-fixed",
+      "reward": {
+        "win": 50,
+        "loss": 0,
+        "draw": 0
+      },
+      "contribution": {
+        "win": 0,
+        "loss": 0,
+        "draw": 0
+      },
+      "experience": {
+        "win": 1,
+        "loss": 1,
+        "draw": 1
+      },
+      "allowBot": false
+    }
+  ],
+  "sites": [
+    {
+      "id": "allied-command",
+      "regionId": "geo-g37-030-3l"
+    },
+    {
+      "id": "psychic-relay",
+      "regionId": "geo-g37-034-l"
+    },
+    {
+      "id": "node-01",
+      "regionId": "geo-g38-027-l"
+    },
+    {
+      "id": "node-02",
+      "regionId": "geo-g33-061-l"
+    },
+    {
+      "id": "node-03",
+      "regionId": "geo-g31-068-l"
+    },
+    {
+      "id": "node-04",
+      "regionId": "geo-g34-016-l"
+    },
+    {
+      "id": "node-05",
+      "regionId": "geo-g33-022-l"
+    },
+    {
+      "id": "node-06",
+      "regionId": "geo-g38-038-l"
+    },
+    {
+      "id": "node-07",
+      "regionId": "geo-g40-037-l"
+    },
+    {
+      "id": "node-08",
+      "regionId": "geo-g27-052-l"
+    },
+    {
+      "id": "node-09",
+      "regionId": "geo-g17-049-l"
+    },
+    {
+      "id": "node-10",
+      "regionId": "geo-g03-012-l"
+    },
+    {
+      "id": "node-11",
+      "regionId": "geo-g45-008-l"
+    },
+    {
+      "id": "node-12",
+      "regionId": "geo-g17-076-l"
+    },
+    {
+      "id": "node-13",
+      "regionId": "geo-g19-031-l"
+    },
+    {
+      "id": "eastern-relay",
+      "regionId": "geo-g33-065-l"
+    }
+  ]
+}

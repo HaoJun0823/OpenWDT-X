@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.0.27 — Yuri’s Revenge V2: Resistance
+
+- Add the first project-official category V2 fan scenario, reusing all 4,123 Earth cells and the original V1 camp-level ownership.
+- Four active factions, two empty matched-arsenal puppet slots, eleven actors, eighteen facilities and three arsenals. Real defense, counterattack and eastern recovery routes using existing domain rules.
+- Optional authorized-event equality filters and bilingual public mission titles. Prefer the official-category scenario in the library with development packs opt-in.
+- Eight additional tests: 373/373 final regression, content validation, real previous-save compatibility. Mock only; browser acceptance, full balance and external tactical integration remain pending.
+
 ## 0.0.26 — Campaign Lifecycle V2
 
 - Read-only campaign review without activating saves; scoped searchable reverse history with revision-aware paging.

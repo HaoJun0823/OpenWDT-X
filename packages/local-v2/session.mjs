@@ -23,7 +23,7 @@ export function readLocalCatalog(root,{atlasRoot}={}){
   if(!entry.isDirectory()||!id(entry.name))continue;
   try{
    const folder=realpathSync(join(dir,entry.name)),presentation=safeJson(folder,'presentation.json');
-   shape(presentation,['title','description','playerActorId','objectives','edition'],['layout','atlasId','focusRegionId','initialZoom']);
+   shape(presentation,['title','description','playerActorId','objectives','edition'],['layout','atlasId','focusRegionId','initialZoom','missionTitles']);
    check(own(presentation,'layout')!==own(presentation,'atlasId'),'Choose a layout or shared atlas');
    const atlas=presentation.atlasId===undefined?null:(check(presentation.atlasId==='earth','Unknown shared atlas'),earthAtlas(atlasRoot));
    const pack=loadKernelPackage(folder,atlas?atlas.map:safeJson(folder,'map.json'));
@@ -31,6 +31,11 @@ export function readLocalCatalog(root,{atlasRoot}={}){
    check(pack.manifest.id===entry.name&&d.strategic&&d.config.mode==='solo'&&d.initial.actors.filter(a=>a.kind==='human').length===1&&d.initial.actors.some(a=>a.id===presentation.playerActorId&&a.kind==='human'),'Requires one local human and strategic solo package');
    check(['development','official','community'].includes(presentation.edition),'Invalid edition');
    for(const k of ['title','description']){shape(presentation[k],['zh-CN','en']);check(Object.values(presentation[k]).every(v=>text(v,k==='title'?100:500)),'Invalid presentation text')}
+   if(own(presentation,'missionTitles')){
+    const titles=presentation.missionTitles;
+    check(record(titles)&&Object.keys(titles).length<=128,'Invalid public mission titles');
+    for(const [k,v] of Object.entries(titles)){check(id(k),'Invalid mission title ID');shape(v,['zh-CN','en']);check(Object.values(v).every(t=>text(t,100)),'Invalid mission title text')}
+   }
    if(!atlas)check(record(presentation.layout)&&Object.keys(presentation.layout).length===regions.size&&Object.entries(presentation.layout).every(([k,v])=>regions.has(k)&&Array.isArray(v)&&v.length===2&&v.every(n=>typeof n==='number'&&Number.isFinite(n)&&Math.abs(n)<=1000)),'Invalid map layout');
    if(own(presentation,'focusRegionId'))check(regions.has(presentation.focusRegionId),'Invalid initial map focus');
    if(own(presentation,'initialZoom'))check(typeof presentation.initialZoom==='number'&&presentation.initialZoom>=1&&presentation.initialZoom<=12,'Invalid initial zoom');
