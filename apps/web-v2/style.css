@@ -172,3 +172,20 @@ footer{padding:6px 20px;font-size:9px}
  .new-task{animation:offer-arrival .85s ease-out both}
  @keyframes offer-arrival{from{box-shadow:inset 4px 0 var(--glow);background:#34534c}to{box-shadow:inset 0 0 transparent}}
 }
+
+/* Compact, authoritative lesson guide. Progress is projected by the server. */
+.tutorial-guide{display:grid;gap:6px;border-top:1px solid var(--line);padding-top:8px}
+.tutorial-guide .lesson-copy{font-size:12px;line-height:1.55;color:var(--ink)}
+.tutorial-guide>strong{color:var(--accent);font-size:15px}
+.tutorial-guide button{padding:5px 8px;font-size:11px}
+
+/* Nine-sector tutorial: keep all nodes below the guide, away from HUD panels. */
+@media(min-width:1101px){
+ .tutorial-mode .command-hud{display:grid;grid-template-columns:var(--hud-left) minmax(0,1fr) var(--hud-right);grid-template-rows:auto minmax(290px,1fr);gap:10px;padding:var(--hud-edge);height:auto;min-height:calc(100dvh - 113px)}
+ .tutorial-mode .hud-left{position:relative;inset:auto;width:auto;grid-column:1;grid-row:1/3;min-height:0;overflow:visible}
+ .tutorial-mode .hud-top{position:relative;inset:auto;width:100%;max-width:none;grid-column:2;grid-row:1;align-self:start}
+ .tutorial-mode .hud-right{position:relative;inset:auto;width:auto;grid-column:3;grid-row:1/3;grid-template-rows:minmax(145px,1fr) minmax(220px,1.3fr) minmax(155px,1fr);max-height:calc(100dvh - 130px);min-height:560px;overflow:hidden}
+ .tutorial-mode .hud-map{position:relative;inset:auto;grid-column:2;grid-row:2;min-height:290px;border:1px solid var(--line)}
+ .tutorial-mode .hud-map .map-area{inset:0 3% 56px;height:auto;min-height:0}
+ .tutorial-mode .hud-map .map-legend{left:7px;right:7px;bottom:7px}
+}

@@ -34,7 +34,7 @@ function setup(t,modify=null,options=launch){
 }
 test('sole official-category V2 package preserves every V1 camp-level region owner and static geography',()=>{
  const catalog=readLocalCatalog(packages),p=catalog.packages.get('yuris-revenge');
- assert.equal(catalog.errors.length,0);assert.equal(catalog.packages.size,3);
+ assert.equal(catalog.errors.length,0);assert.equal(catalog.packages.size,4);
  assert.equal([...catalog.packages.values()].filter(p=>p.presentation.edition==='official').length,1);
  assert.equal(p.map.regions.length,4123);
  const init=p.definition.initial,factions=new Map(init.factions.map(f=>[f.id,f]));

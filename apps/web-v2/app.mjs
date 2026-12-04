@@ -103,7 +103,7 @@ function profileForm(){
 function renderLibrary(){
  if(!library){app.replaceChildren(E('section','loading',L('正在读取战役档案…','Loading campaigns…')));return}
  const publicPacks=library.packages.filter(p=>p.edition!=='development');
- const choices=(showDevelopment||!publicPacks.length?library.packages:publicPacks).slice().sort((a,b)=>(a.edition==='official'?0:a.edition==='community'?1:2)-(b.edition==='official'?0:b.edition==='community'?1:2)||a.id.localeCompare(b.id));
+ const choices=(showDevelopment||!publicPacks.length?library.packages:publicPacks).slice().sort((a,b)=>(a.edition==='tutorial'?0:a.edition==='official'?1:a.edition==='community'?2:3)-(b.edition==='tutorial'?0:b.edition==='official'?1:b.edition==='community'?2:3)||a.id.localeCompare(b.id));
  const pack=select(choices.map(p=>[p.id,p.title[language]])),profile=select(library.users.map(u=>[u.id,u.name+' / '+u.callsign])),saveName=input(choices[0]?.title[language]??L('新战役','New campaign'), 'text',80);
  const dev=E('input');dev.type='checkbox';dev.checked=showDevelopment;dev.addEventListener('change',()=>{showDevelopment=dev.checked;launchDraft=null;render()});
  const devToggle=E('label','check',dev,L('显示开发测试剧本','Show development packages'));
@@ -115,9 +115,9 @@ function renderLibrary(){
  if(launchDraft&&choices.some(p=>p.id===launchDraft.packageId)){pack.value=launchDraft.packageId;profile.value=launchDraft.userId;saveName.value=launchDraft.name}
  function updatePreview(){
   const p=library.packages.find(x=>x.id===pack.value),o=p?.launchOptions;
-  preview.replaceChildren(E('span','eyebrow',p?.edition==='official'?L('项目正式剧本 · 非官方同人','PROJECT CAMPAIGN · UNOFFICIAL FAN WORK'):p?.edition==='community'?L('社区剧本','COMMUNITY PACKAGE'):L('开发测试包','DEVELOPMENT PACKAGE')),E('h2','',p?.title[language]??L('无可用剧本','No package')),E('p','',p?.description[language]??''),small(p?'PACKAGE '+p.version:''));
+  preview.replaceChildren(E('span','eyebrow',p?.edition==='tutorial'?L('推荐先玩 · 基础训练','RECOMMENDED FIRST · BASIC TRAINING'):p?.edition==='official'?L('项目正式剧本 · 非官方同人','PROJECT CAMPAIGN · UNOFFICIAL FAN WORK'):p?.edition==='community'?L('社区剧本','COMMUNITY PACKAGE'):L('开发测试包','DEVELOPMENT PACKAGE')),E('h2','',p?.title[language]??L('无可用剧本','No package')),E('p','',p?.description[language]??''),small(p?'PACKAGE '+p.version:''));
   settings.replaceChildren();readLaunch=()=>undefined;
-  if(!o)return;
+  if(!o){if(p?.edition==='tutorial')settings.append(small(L('固定教学参数 · 两个阵营 · 不需要调整难度或强度。','Fixed training settings · two camps · no difficulty or strength configuration.')));return}
   const previous=launchDraft?.packageId===p.id?launchDraft.launch:null;
   const difficulty=select(Object.entries(o.difficulties).map(([k,d])=>[k,d.title[language]+' · ×'+d.humanContributionMultiplier]),previous?.difficultyId??o.defaultDifficulty);
   const seed=numeric(previous?.seed??o.defaultSeed,0,4294967295);
@@ -183,7 +183,7 @@ function worldBar(){
  return E('div','worldbar',E('div','clock-main',E('div','cycle mono',String(v.tick).padStart(3,'0')),E('div','fill',E('div','eyebrow',L('世界周期','WORLD CYCLE')),status)),
   row(B(v.paused?L('恢复','Resume'):L('暂停','Pause'),()=>command(v.paused?'local.resume':'local.pause'),'quiet',isFinished()),
    B(L('推进一周期','Advance one cycle'),()=>command('world.wait'),'primary',blocked),
-   auto,rate))
+   data.tutorial?null:auto,data.tutorial?null:rate))
 }
 const ns='http://www.w3.org/2000/svg';
 function svg(tag,attrs={},value=null){const n=document.createElementNS(ns,tag);for(const [k,v] of Object.entries(attrs))n.setAttribute(k,String(v));if(value!==null)n.textContent=value;return n}
@@ -487,7 +487,7 @@ function openReview(campaignId){
    const r=await api('/api/review?'+q);
    if(!modal.open||!host.isConnected)return;
    revision=r.report.revision;nextBefore=r.history.nextBefore;
-   report.replaceChildren(E('h2','',r.save.name),small(r.title[language]),reportBlock(r.report));
+   report.replaceChildren(...[E('h2','',r.save.name),small(r.title[language]),r.tutorial?panel(L('训练验收记录','Training record'),stack(...r.tutorial.lessons.map((x,i)=>spread(E('strong','',String(i+1).padStart(2,'0')+' · '+x[language]),chip(i+1<r.tutorial.step?L('已完成','Complete'):L('未完成','Incomplete')))))):null,reportBlock(r.report)].filter(Boolean));
    results.replaceChildren(...(r.history.items.length?r.history.items.map(e=>E('div','event-row',E('time','',String(e.tick).padStart(3,'0')+' / '+e.sequence),stack(eventText(e,true),small(e.type)))):[empty(L('没有匹配的可见记录','No matching authorized records'))]));
    status.textContent=L('匹配记录：','Matching records: ')+fmt(r.history.total);
   }catch(e){
@@ -531,19 +531,40 @@ function recoveryPanel(){
  if(v.faction?.status==='crisis')return E('div','notice-block',E('strong','',L('派系危机','Faction crisis')),E('p','',L('指挥链仍在运作，请检查现有任务和接收邀请。','The command network is still operational. Review current missions and invitations.')),B(L('身份与归属','Identity & affiliation'),identityDialog))
  return null
 }
+function restartTutorial(){
+ if(!data?.tutorial||data.view.activeBattles.length)return;
+ const userId=data.save.userId,packageId=data.save.packageId,name=data.presentation.title[language];
+ confirmAction(L('新建一场训练，旧存档会保留。是否开始？','Create a fresh training run and keep the old save?'),()=>perform('/api/campaigns',{id:uid(),userId,packageId,name},openCampaign))
+}
+function tutorialGuide(){
+ const t=data.tutorial;
+ if(!t)return null;
+ const steps=data.presentation.tutorial.steps,done=t.step>t.total,failed=data.view.status==='finished'&&!done;
+ const progress=E('progress','campaign-meter');progress.max=t.total;progress.value=Math.min(t.total,t.step-1);
+ if(done||failed)return E('section','tutorial-guide',E('div','eyebrow',done?'TRAINING COMPLETE':'TRAINING INCOMPLETE'),E('strong','',done?L('基础训练完成','Basic training complete'):L('训练未完成 · 可新建重试','Training incomplete · Start again')),progress,row(B(L('查看训练报告','Review training report'),()=>openReview(data.save.id),'quiet'),B(L('重新训练','Restart training'),restartTutorial,'primary',!!data.view.activeBattles.length)));
+ const lesson=steps[t.step-1];
+ const go=()=>{
+  stopRehearsal();
+  tab=lesson.tab;
+  if(lesson.regionId){selectedRegion=lesson.regionId;selectedMission=data.view.missions.find(m=>m.id===lesson.missionId&&m.regionId===lesson.regionId)?.id??data.view.missions.find(m=>m.regionId===lesson.regionId)?.id??null;focusMap=true}
+  render()
+ };
+ return E('section','tutorial-guide',spread(E('div','eyebrow','BASIC TRAINING'),chip(t.step+' / '+t.total)),E('strong','',lesson.title[language]),progress,E('p','lesson-copy',lesson.body[language]),row(B(L('前往本关操作','Go to lesson'),go,'primary'),B(L('查看全部课程','All lessons'),()=>showDialog(L('基础训练课程','Training lessons'),stack(...steps.map((x,i)=>spread(E('span','',String(i+1).padStart(2,'0')+' · '+x.title[language]),chip(i+1<t.step?L('已完成','Complete'):i+1===t.step?L('当前','Current'):L('未解锁','Upcoming')))))),'quiet')))
+}
 function campaignHeader(){
  const v=data.view,m=data.presentation.objectives.map(k=>v.missions.find(m=>m.regionId===k&&m.target.kind==='contest')).find(Boolean)??v.missions.find(m=>m.target.kind==='contest')??v.missions.find(m=>m.id===selectedMission)??v.missions[0];
  const meter=m?.contest?E('progress','campaign-meter'):null;
  if(meter){meter.max=m.contest.target;meter.value=m.contest.progress}
  return E('section','panel campaign-hud',spread(E('div','eyebrow','WORLD KERNEL / V2'),chip(L('真人贡献 ×','Human WP ×')+v.policy.soloMultiplier)),
   E('h1','',data.save.name),
-  m?stack(spread(E('strong','',taskName(m)),chip('T−'+Math.max(0,m.expiresAt-v.tick))),m.target.kind==='contest'?small(L('已完成 / 任务上限 ','Completed / mission limit ')+m.completed+'/'+m.maxCompletions):null,meter,meter?small((m.target.side==='defense'?L('敌方压力 ','Enemy pressure '):L('战线推进 ','Front progress '))+m.contest.progress+'/'+m.contest.target+' WP'):null):small(label(v.status)),
+  data.tutorial?tutorialGuide():m?stack(spread(E('strong','',taskName(m)),chip('T−'+Math.max(0,m.expiresAt-v.tick))),m.target.kind==='contest'?small(L('已完成 / 任务上限 ','Completed / mission limit ')+m.completed+'/'+m.maxCompletions):null,meter,meter?small((m.target.side==='defense'?L('敌方压力 ','Enemy pressure '):L('战线推进 ','Front progress '))+m.contest.progress+'/'+m.contest.target+' WP'):null):small(label(v.status)),
   worldBar(),recoveryPanel())
 }
 function render(){
  document.documentElement.lang=language;$('#language').textContent=language==='en'?'中文':'EN';$('#libraryButton').textContent=L('主菜单','Main menu');$('#footerText').textContent=L('离线剧本测试 · 无外部游戏启动','Offline campaign test · No external game launch');
  document.body.classList.toggle('in-campaign',!!data);
  document.body.classList.toggle('map-mode',!!data&&tab==='world');
+ document.body.classList.toggle('tutorial-mode',!!data?.tutorial&&tab==='world');
  if(!data){disposeAtlas();renderLibrary();updateNews();return}
  const v=data.view;
  if(selectedMission&&!v.missions.some(m=>m.id===selectedMission)){selectedMission=null;selectedRegion=null}

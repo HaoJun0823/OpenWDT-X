@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.0.29 — Basic Training
+
+- Add an independent two-camp, nine-sector guided tutorial, six real engine milestones and fixed training settings.
+- Public lesson metadata, server-projected progress, default tutorial selection, read-only training report and independent restart.
+- Add eight tutorial acceptance tests. Preserve official YR content, neutral scenarios, strategic kernel, Earth atlas, legacy runtime and VERA20K bridge.
+- Real browser acceptance remains blocked in the test environment; Mock tactical results only.
+
 ## 0.0.28 — Strategic Command playtest revision
 
 - Restore original-style map-first command HUD, identity emblem, angular panels, and front-screen navigation on the real V2 service.

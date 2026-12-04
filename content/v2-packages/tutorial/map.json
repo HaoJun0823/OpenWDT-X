@@ -1,0 +1,78 @@
+{
+  "id": "training-grid",
+  "version": "1",
+  "regions": [
+    {
+      "id": "zone-a",
+      "domain": "land",
+      "neighbors": [
+        "zone-b",
+        "zone-f",
+        "zone-c"
+      ]
+    },
+    {
+      "id": "zone-b",
+      "domain": "land",
+      "neighbors": [
+        "zone-a",
+        "zone-c",
+        "zone-h",
+        "zone-e"
+      ]
+    },
+    {
+      "id": "zone-c",
+      "domain": "land",
+      "neighbors": [
+        "zone-b",
+        "zone-d",
+        "zone-a"
+      ]
+    },
+    {
+      "id": "zone-d",
+      "domain": "water",
+      "neighbors": [
+        "zone-c"
+      ]
+    },
+    {
+      "id": "zone-e",
+      "domain": "land",
+      "neighbors": [
+        "zone-b"
+      ]
+    },
+    {
+      "id": "zone-f",
+      "domain": "land",
+      "neighbors": [
+        "zone-a",
+        "zone-g"
+      ]
+    },
+    {
+      "id": "zone-g",
+      "domain": "land",
+      "neighbors": [
+        "zone-f",
+        "zone-i"
+      ]
+    },
+    {
+      "id": "zone-h",
+      "domain": "land",
+      "neighbors": [
+        "zone-b"
+      ]
+    },
+    {
+      "id": "zone-i",
+      "domain": "land",
+      "neighbors": [
+        "zone-g"
+      ]
+    }
+  ]
+}

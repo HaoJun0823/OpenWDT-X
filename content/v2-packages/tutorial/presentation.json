@@ -1,0 +1,147 @@
+{
+  "title": {
+    "zh-CN": "基础训练 · 双阵营教程",
+    "en": "Basic Training · Two-camp Tutorial"
+  },
+  "description": {
+    "zh-CN": "六个循序渐进的实战教学步骤。学习战斗、代理、经济、建设、外交、战略能力及恢复。固定教学配置；战术使用 Mock。",
+    "en": "Six guided lessons covering combat, proxies, economy, construction, diplomacy, strategic abilities and recovery. Fixed training settings; Mock battles."
+  },
+  "playerActorId": "pilot",
+  "layout": {
+    "zone-a": [
+      1,
+      2
+    ],
+    "zone-b": [
+      2,
+      2
+    ],
+    "zone-c": [
+      3,
+      2
+    ],
+    "zone-d": [
+      3,
+      3
+    ],
+    "zone-e": [
+      4,
+      2
+    ],
+    "zone-f": [
+      1,
+      1
+    ],
+    "zone-g": [
+      0,
+      1
+    ],
+    "zone-h": [
+      2,
+      1
+    ],
+    "zone-i": [
+      0,
+      2
+    ]
+  },
+  "objectives": [
+    "zone-c",
+    "zone-i",
+    "zone-e"
+  ],
+  "edition": "tutorial",
+  "tutorial": {
+    "steps": [
+      {
+        "title": {
+          "zh-CN": "首次作战",
+          "en": "First battle"
+        },
+        "body": {
+          "zh-CN": "选择攻占 C 的任务。战前可选一辆红方 MCV（启动时消耗），签发请求、启动 Mock、提交胜利。观察战争点、领土、资金与周期；失败可以重试。",
+          "en": "Select the attack on C. Optionally choose a Red MCV (consumed on start), issue, start and submit a Mock victory. Observe WP, ownership, funds and cycle; retry on defeat."
+        },
+        "tab": "world",
+        "regionId": "zone-c",
+        "missionId": "training-strike"
+      },
+      {
+        "title": {
+          "zh-CN": "后勤与代理",
+          "en": "Logistics and proxies"
+        },
+        "body": {
+          "zh-CN": "选择巡逻任务，先点“个人投资 / 悬赏”并选择代理投资。再委派副手，推进一周期。观察队列与回款；未回款可重试委派。成功回款且代理完成一次行动后解锁下一关。",
+          "en": "Fund a proxy investment on the patrol, delegate your deputy, then advance one cycle. Check the order and payment. Retry if unpaid. A paid investment and completed proxy order unlock the next lesson."
+        },
+        "tab": "world",
+        "regionId": "zone-f",
+        "missionId": "training-patrol"
+      },
+      {
+        "title": {
+          "zh-CN": "占领与建设",
+          "en": "Occupation and construction"
+        },
+        "body": {
+          "zh-CN": "点击无主 I 区，占领后打开设施面板，在 I 区提出建设（推荐炼油基地）。在派系治理中投赞成票，推进周期等待表决、执行与完工。",
+          "en": "Select unowned I and occupy it. In Facilities propose construction there (refinery recommended). Vote yes in Governance and advance for approval, execution and completion."
+        },
+        "tab": "world",
+        "regionId": "zone-i"
+      },
+      {
+        "title": {
+          "zh-CN": "外交与情报",
+          "en": "Diplomacy and intelligence"
+        },
+        "body": {
+          "zh-CN": "在派系治理中提出“情报共享”，合作方选择蓝方后备队，选择任一已知战区。投赞成票后推进周期，等待协议生效。",
+          "en": "In Governance propose intelligence sharing with Blue Reserve for a known sector. Vote yes, then advance until the agreement is executed."
+        },
+        "tab": "politics"
+      },
+      {
+        "title": {
+          "zh-CN": "特殊能力与远距战线",
+          "en": "Special ability and remote front"
+        },
+        "body": {
+          "zh-CN": "在设施中激活 A 区传送阵列，目标 E；投票并推进至授权生效。再提出远距作战，选择 A→E 及 −60 减免授权，批准后完成真实进攻，夺取 E。随后开始预告的撤离演习。",
+          "en": "Activate the phase array at A targeting E. Vote and advance until granted. Propose a remote operation A→E with the −60 grant, approve it, then capture E through actual battles. The announced evacuation drill follows."
+        },
+        "tab": "facilities",
+        "regionId": "zone-e"
+      },
+      {
+        "title": {
+          "zh-CN": "撤离、救援与恢复",
+          "en": "Evacuation and recovery"
+        },
+        "body": {
+          "zh-CN": "本关由演习规则主动解散原指挥部，并发出后备队邀请。执行救援任务获胜后，在身份与归属中接受邀请。核对原指挥官、资产与副手，查看终局报告。",
+          "en": "The drill deliberately disbands HQ and issues a reserve invitation. Win the rescue mission, accept the invitation in Identity & affiliation, then check the same commander, assets, deputy and final report."
+        },
+        "tab": "world",
+        "regionId": "zone-b",
+        "missionId": "training-rescue"
+      }
+    ]
+  },
+  "missionTitles": {
+    "training-strike": {
+      "zh-CN": "攻占 C 区",
+      "en": "Capture sector C"
+    },
+    "training-patrol": {
+      "zh-CN": "训练巡逻",
+      "en": "Training patrol"
+    },
+    "training-rescue": {
+      "zh-CN": "撤离与救援",
+      "en": "Evacuation and rescue"
+    }
+  }
+}

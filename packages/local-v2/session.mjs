@@ -19,18 +19,31 @@ const safeJson=(root,name)=>{
 };
 function readLocalPack(folder,packageId,atlasRoot){
    const presentation=safeJson(folder,'presentation.json');
-   shape(presentation,['title','description','playerActorId','objectives','edition'],['layout','atlasId','focusRegionId','initialZoom','missionTitles']);
+   shape(presentation,['title','description','playerActorId','objectives','edition'],['layout','atlasId','focusRegionId','initialZoom','missionTitles','tutorial']);
    check(own(presentation,'layout')!==own(presentation,'atlasId'),'Choose a layout or shared atlas');
    const atlas=presentation.atlasId===undefined?null:(check(presentation.atlasId==='earth','Unknown shared atlas'),earthAtlas(atlasRoot));
    const pack=loadKernelPackage(folder,atlas?atlas.map:safeJson(folder,'map.json'));
    const d=pack.definition,regions=new Set(pack.map.regions.map(r=>r.id));
    check(pack.manifest.id===packageId&&d.strategic&&d.config.mode==='solo'&&d.initial.actors.filter(a=>a.kind==='human').length===1&&d.initial.actors.some(a=>a.id===presentation.playerActorId&&a.kind==='human'),'Requires one local human and strategic solo package');
-   check(['development','official','community'].includes(presentation.edition),'Invalid edition');
+   check(['development','official','community','tutorial'].includes(presentation.edition),'Invalid edition');
    for(const k of ['title','description']){shape(presentation[k],['zh-CN','en']);check(Object.values(presentation[k]).every(v=>text(v,k==='title'?100:500)),'Invalid presentation text')}
    if(own(presentation,'missionTitles')){
     const titles=presentation.missionTitles;
     check(record(titles)&&Object.keys(titles).length<=128,'Invalid public mission titles');
     for(const [k,v] of Object.entries(titles)){check(id(k),'Invalid mission title ID');shape(v,['zh-CN','en']);check(Object.values(v).every(t=>text(t,100)),'Invalid mission title text')}
+   }
+   check((presentation.edition==='tutorial')===own(presentation,'tutorial'),'Tutorial edition requires public lesson metadata');
+   if(presentation.tutorial){
+    const t=presentation.tutorial;shape(t,['steps']);
+    check(Array.isArray(t.steps)&&t.steps.length>=1&&t.steps.length<=12&&int(d.initial.flags?.['tutorial-step'],1,t.steps.length),'Invalid tutorial steps');
+    check(d.initial.camps.length===2,'Tutorial requires two initial camps');
+    for(const lesson of t.steps){
+     shape(lesson,['title','body','tab'],['regionId','missionId']);
+     for(const k of ['title','body']){shape(lesson[k],['zh-CN','en']);check(Object.values(lesson[k]).every(v=>text(v,k==='title'?100:700)),'Invalid lesson text')}
+     check(['world','squad','facilities','politics','history'].includes(lesson.tab),'Invalid lesson workspace');
+     if(own(lesson,'regionId'))check(regions.has(lesson.regionId),'Invalid lesson region');
+     if(own(lesson,'missionId'))check(id(lesson.missionId),'Invalid lesson mission');
+    }
    }
    if(!atlas)check(record(presentation.layout)&&Object.keys(presentation.layout).length===regions.size&&Object.entries(presentation.layout).every(([k,v])=>regions.has(k)&&Array.isArray(v)&&v.length===2&&v.every(n=>typeof n==='number'&&Number.isFinite(n)&&Math.abs(n)<=1000)),'Invalid map layout');
    if(own(presentation,'focusRegionId'))check(regions.has(presentation.focusRegionId),'Invalid initial map focus');
@@ -65,6 +78,14 @@ export function readLocalCatalog(root,{atlasRoot}={}){
   }catch(err){errors.push({id:entry.name,message:err.message})}
  }
  return {packages:result,revisions,errors}
+}
+
+function tutorialProgress(pack,state){
+ const t=pack.presentation.tutorial;
+ if(!t)return null;
+ const step=state.flags['tutorial-step'];
+ check(int(step,1,t.steps.length+1),'Invalid tutorial progress','INVALID_STATE');
+ return {step,total:t.steps.length}
 }
 
 export class LocalSession{
@@ -109,7 +130,7 @@ export class LocalSession{
    try{saves.push(this.#summary(this.#read(k)))}catch{saves.push({id:k,name:'Unreadable save',compatible:false,corrupt:true})}
   }
   saves.sort((a,b)=>(b.updatedAt??'').localeCompare(a.updatedAt??''));
-  return clone({users:this.#profiles.users,saves,packages:[...this.#catalog.packages].map(([k,p])=>({id:k,version:p.manifest.packageVersion,title:p.presentation.title,description:p.presentation.description,edition:p.presentation.edition,launchOptions:launchOptions(p)})),packageErrors:this.#catalog.errors.map(e=>({id:e.id,message:'Package validation failed'})),activeId:this.#active?.envelope.id??null})
+  return clone({users:this.#profiles.users,saves,packages:[...this.#catalog.packages].map(([k,p])=>({id:k,version:p.manifest.packageVersion,title:p.presentation.title,description:p.presentation.description,edition:p.presentation.edition,launchOptions:p.presentation.tutorial?null:launchOptions(p)})),packageErrors:this.#catalog.errors.map(e=>({id:e.id,message:'Package validation failed'})),activeId:this.#active?.envelope.id??null})
  }
  createUser(a){
   shape(a,['id','name','callsign']);check(uuid(a.id)&&goodName(a.name)&&goodName(a.callsign),'Invalid user');
@@ -123,6 +144,7 @@ export class LocalSession{
   shape(a,['id','name','userId','packageId'],['launch']);check(uuid(a.id)&&goodName(a.name),'Invalid campaign creation');
   this.#availableToSwitch();
   const original=this.#pack(a.packageId),u=this.#user(a.userId),store=this.#store(a.id);
+  check(!original.presentation.tutorial||!own(a,'launch'),'Tutorial uses fixed launch settings');
   const launch=own(a,'launch')?normalizeLaunch(original,a.launch):null,p=effectivePackage(original,launch);
   if(existsSync(join(this.#root,'campaigns',a.id+'.json'))){
    const e=this.#read(a.id);check(e.name===a.name.trim()&&e.userId===a.userId&&e.packageId===a.packageId&&digest(e.experience?.launch??null)===digest(launch),'Save ID conflict','CONFLICT');return this.load(a.id)
@@ -145,7 +167,8 @@ export class LocalSession{
  view(k){
   const {kernel,envelope:e,pack}=this.#require(k);
   const rows=visibleHistory(kernel,e.actorId);
-  return {save:this.#summary(e),presentation:clone(pack.presentation),map:clone(pack.map),view:kernel.playerView(e.actorId),history:{items:rows.slice(0,500),next:rows.length>500?rows[499].sequence:null},recentHistory:reviewPage(rows,{limit:6}).items,experience:narrativeView(pack,kernel,e,rows)}
+  const tutorial=tutorialProgress(pack,e.state);
+  return {...(tutorial?{tutorial}:{}),save:this.#summary(e),presentation:clone(pack.presentation),map:clone(pack.map),view:kernel.playerView(e.actorId),history:{items:rows.slice(0,500),next:rows.length>500?rows[499].sequence:null},recentHistory:reviewPage(rows,{limit:6}).items,experience:narrativeView(pack,kernel,e,rows)}
  }
  // Inspect the saved snapshot without switching active campaigns, writing
  // metadata, starting a battle, or relaxing the player history audience.
@@ -158,7 +181,8 @@ export class LocalSession{
   check(expectedRevision===null||int(expectedRevision),'Invalid review revision');
   check(expectedRevision===null||expectedRevision===view.revision,'Review snapshot changed; reload first','CONFLICT');
   const rows=visibleHistory(kernel,e.actorId);
-  return {save:this.#summary(e),title:clone(pack.presentation.title),report:campaignReport(view,pack.presentation),history:reviewPage(rows,query)}
+  const tutorial=tutorialProgress(pack,e.state);
+  return {...(tutorial?{tutorial:{...tutorial,lessons:pack.presentation.tutorial.steps.map(x=>clone(x.title))}}:{}),save:this.#summary(e),title:clone(pack.presentation.title),report:campaignReport(view,pack.presentation),history:reviewPage(rows,query)}
  }
  atlas(k,atlasId,tileId=null){
   const {pack}=this.#require(k);

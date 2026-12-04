@@ -1,0 +1,133 @@
+{
+  "schema": 1,
+  "launch": {
+    "difficulties": {
+      "standard": {
+        "title": {
+          "zh-CN": "标准",
+          "en": "Standard"
+        },
+        "humanContributionMultiplier": 10
+      }
+    },
+    "strength": {
+      "min": 100,
+      "max": 100,
+      "default": 100,
+      "step": 10
+    },
+    "defaultDifficulty": "standard",
+    "defaultSeed": 42
+  },
+  "narrative": {
+    "schema": 1,
+    "rules": [
+      {
+        "id": "opening",
+        "eventType": "campaign.started",
+        "channel": "dialog",
+        "fields": [],
+        "titleKey": "opening.title",
+        "bodyKey": "opening.body"
+      },
+      {
+        "id": "territory",
+        "eventType": "region.owner_changed",
+        "channel": "news",
+        "fields": [
+          "regionId",
+          "fromFactionId",
+          "factionId"
+        ],
+        "titleKey": "territory.title",
+        "bodyKey": "territory.body"
+      },
+      {
+        "id": "crisis",
+        "eventType": "actor.recovery_started",
+        "channel": "dialog",
+        "fields": [
+          "formerFactionId",
+          "expiresAt"
+        ],
+        "titleKey": "crisis.title",
+        "bodyKey": "crisis.body"
+      },
+      {
+        "id": "recovered",
+        "eventType": "actor.recovered",
+        "channel": "news",
+        "fields": [
+          "factionId"
+        ],
+        "titleKey": "recovered.title",
+        "bodyKey": "recovered.body"
+      },
+      {
+        "id": "out",
+        "eventType": "actor.out",
+        "channel": "dialog",
+        "fields": [
+          "reason"
+        ],
+        "titleKey": "out.title",
+        "bodyKey": "out.body"
+      },
+      {
+        "id": "promotion",
+        "eventType": "actor.promoted",
+        "channel": "news",
+        "fields": [
+          "rankId",
+          "proxySlots"
+        ],
+        "titleKey": "promotion.title",
+        "bodyKey": "promotion.body"
+      },
+      {
+        "id": "ending",
+        "eventType": "campaign.finished",
+        "channel": "dialog",
+        "fields": [
+          "outcome"
+        ],
+        "titleKey": "ending.title",
+        "bodyKey": "ending.body"
+      }
+    ],
+    "strings": {
+      "zh-CN": {
+        "opening.title": "欢迎进入基础训练",
+        "opening.body": "本教程使用真实引擎。六个教学步骤根据实际操作解锁，不需要了解正式剧本。先完成首次作战；无外部游戏启动。",
+        "territory.title": "战区控制权变更",
+        "territory.body": "战区 {regionId}：{fromFactionId} → {factionId}。",
+        "crisis.title": "通讯中断",
+        "crisis.body": "原派系 {formerFactionId} 的指挥链已失效。请在周期 {expiresAt} 前检查接收邀请或救援任务。",
+        "recovered.title": "指挥链恢复",
+        "recovered.body": "指挥官已加入 {factionId}，恢复参战。",
+        "out.title": "指挥官退出战局",
+        "out.body": "当前角色已出局（{reason}）。这不一定意味着整个战役结束。",
+        "promotion.title": "晋升通告",
+        "promotion.body": "新军衔：{rankId}。代理编制上限为 {proxySlots}。",
+        "ending.title": "战役档案封存",
+        "ending.body": "战役已结束。最终结果：{outcome}。"
+      },
+      "en": {
+        "opening.title": "Welcome to basic training",
+        "opening.body": "Six lessons advance through actual engine actions. No story knowledge required. Begin the first battle; no external game is launched.",
+        "territory.title": "Frontline control changes",
+        "territory.body": "Zone {regionId}: {fromFactionId} → {factionId}.",
+        "crisis.title": "Communications lost",
+        "crisis.body": "The command network of {formerFactionId} has failed. Review invitations or rescue missions before cycle {expiresAt}.",
+        "recovered.title": "Command restored",
+        "recovered.body": "The commander has joined {factionId} and returned to the campaign.",
+        "out.title": "Commander out",
+        "out.body": "This actor is out ({reason}). The campaign itself may still be active.",
+        "promotion.title": "Promotion notice",
+        "promotion.body": "New rank: {rankId}. Proxy capacity: {proxySlots}.",
+        "ending.title": "Campaign archived",
+        "ending.body": "Campaign ended. Final result: {outcome}."
+      }
+    }
+  }
+}

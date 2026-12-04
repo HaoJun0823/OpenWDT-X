@@ -183,7 +183,7 @@ test('catalog ignores malformed packages and never accepts an arbitrary client p
  assert.throws(()=>session.load('../../users'),code('INVALID_ARGUMENT'));
  const copy=join(dir,'packages');cpSync(packageDir,copy,{recursive:true});
  writeFileSync(join(copy,'frontier-lab','presentation.json'),'{"title":"broken"}');
- const c=readLocalCatalog(copy);assert.equal(c.packages.size,2);assert.ok(c.packages.has('atlas-lab'));assert.ok(c.packages.has('yuris-revenge'));assert.equal(c.errors.length,1)
+ const c=readLocalCatalog(copy);assert.equal(c.packages.size,3);assert.ok(c.packages.has('tutorial'));assert.ok(c.packages.has('atlas-lab'));assert.ok(c.packages.has('yuris-revenge'));assert.equal(c.errors.length,1)
 });
 test('complete neutral campaign reaches authored victory via ordinary tactical results',t=>{
  const {session}=setup(t),{body,view}=create(session,{campaignId:'23000000-0000-4000-8000-000000000001'}),id=body.id;
