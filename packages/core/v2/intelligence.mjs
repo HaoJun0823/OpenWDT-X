@@ -4,7 +4,11 @@ import {strategicView} from './strategic.mjs';
 import {requireThat as check,shape,id,int,record,own,get,clone,digest,rankFor} from './model.mjs';
 import {strategicFacilityEffects} from './facilities.mjs';
 import {missionEligible} from './war.mjs';
-import {governanceView} from './governance.mjs';
+import {governanceView,publicProjectView} from './governance.mjs';
+import {deploymentQuote} from './regional.mjs';
+import {tacticalPreview} from './tactical.mjs';
+import {cityHealth,cityView} from './cities.mjs';
+import {authorizationView} from './authorizations.mjs';
 
 const at=(o,k,v)=>own(o,k)?o[k]:v;
 const live=(s,k)=>id(k)&&own(s.factions,k)&&s.factions[k].status!=='terminated';
@@ -31,7 +35,7 @@ function index(s){
  return {facilities,contests}
 }
 function observation(s,i,k,level){
- return {level,observedAt:s.tick,observedRevision:s.revision,ownerFactionId:s.regions[k].ownerFactionId,...(level===2?{facility:at(i.facilities,k,null),contest:at(i.contests,k,null)}:{})}
+ return {level,observedAt:s.tick,observedRevision:s.revision,ownerFactionId:s.regions[k].ownerFactionId,...(level===2?{facility:at(i.facilities,k,null),contest:at(i.contests,k,null),...(s.war.cities&&own(s.war.cities,k)?{cityIntegrity:cityHealth(s,k)}:{})}:{})}
 }
 export function refreshIntelligence(s,def,map){
  if(!def.governance)return;
@@ -96,8 +100,8 @@ export function playerProjection(s,def,map,actorId){
  const regions=visibleRegions(s,def,map,factionId);
  // An entitled task can disclose its own objective, not the entire enemy
  // state. Awaiting actors only receive their eligible recovery tasks.
- const ctx={s,w:def.war,map,f:def.facilities,x:def.strategic};
- const missions=Object.values(s.war.missions).filter(m=>missionEligible(ctx,m.id,a.id)).map(m=>({id:m.id,templateId:m.templateId,regionId:m.regionId,target:clone(m.target),expiresAt:m.expiresAt,beneficiaryFactionId:m.beneficiaryFactionId,completed:m.completed,maxCompletions:m.maxCompletions,...(m.target.kind==='contest'?{contest:{id:m.target.contestId,progress:s.war.contests[m.target.contestId].progress,target:s.war.contests[m.target.contestId].target}}:{})}));
+ const ctx={s,w:def.war,map,f:def.facilities,e:def.economy,x:def.strategic};
+ const missions=Object.values(s.war.missions).filter(m=>missionEligible(ctx,m.id,a.id)).map(m=>{const tactical=tacticalPreview(ctx,a,m);return {id:m.id,templateId:m.templateId,regionId:m.regionId,target:clone(m.target),expiresAt:m.expiresAt,beneficiaryFactionId:m.beneficiaryFactionId,completed:m.completed,maxCompletions:m.maxCompletions,...(def.facilities.regionalSupport?{deploymentQuote:deploymentQuote(ctx,a,m)}:{}),...(tactical?{tactical}:{}),...(m.target.kind==='contest'?{contest:{id:m.target.contestId,progress:s.war.contests[m.target.contestId].progress,target:s.war.contests[m.target.contestId].target}}:{})}});
  const personalBattles=Object.values(s.war.battles).filter(b=>b.actorId===a.id||b.proxyOf===a.id).filter(b=>b.settlement!==null).map(b=>clone(b.settlement));
  const proxies=Object.values(s.actors).filter(b=>b.proxyOf===a.id).map(b=>({id:b.id,name:b.name,callsign:b.callsign,status:b.status}));
  const rank=rankFor(def.config,a.experience);
@@ -115,20 +119,22 @@ export function playerProjection(s,def,map,actorId){
  const invitations=Object.values(s.invitations).filter(o=>o.actorId===a.id&&o.status==='open');
  return clone({campaignId:s.campaignId,tick:s.tick,revision:s.revision,status:s.status,outcome:s.outcome,paused:s.war.paused,pendingAdvance:s.war.pendingAdvance,
   commander:{...a,proxies,invitations,rankId:rank.id,proxyCapacity:rank.proxySlots,voteWeight:rank.voteWeight},faction:f?{id:f.id,name:f.name,campId:f.campId,arsenalId:f.arsenalId,funds:f.funds,stock:f.stock,status:f.status}:null,
-  regions,missions,personalBattles,recruitable,ownedFacilities,templates,profiles,contracts,facilityShares,shareablePermits,canDaily:!!canDaily,dailyUsed,policy:{ranks:def.config.ranks,arsenals:def.config.arsenals,creation:def.config.creation,occupationCost:def.war.occupationCost,soloMultiplier:def.war.soloMultiplier,dailyBudget:def.governance.dailyBudget,proposalTicks:def.governance.proposalTicks},
+  regions,missions,...(s.war.cities?{cities:cityView(s,regions)}:{}),personalBattles,recruitable,ownedFacilities,templates,profiles,contracts,facilityShares,shareablePermits,canDaily:!!canDaily,dailyUsed,policy:{ranks:def.config.ranks,arsenals:def.config.arsenals,creation:def.config.creation,occupationCost:def.war.occupationCost,soloMultiplier:def.war.soloMultiplier,dailyBudget:def.governance.dailyBudget,proposalTicks:def.governance.proposalTicks},
   facilityTemplates:def.facilities.templates,
   buildPermits:f?(s.facilities.permits[f.id]??[]):[],
   gearItems:def.economy.items,
+  ...(def.facilities.templates.some(t=>t.effects.some(e=>e.type==='authorization'))?{cardAuthorizations:authorizationView(s,def.facilities,actorId)}:{}),
   publicPlans:def.economy.plans.filter(p=>!def.strategic?.secretTemplates.some(t=>t.templateId===p.templateId)),
   routes:def.strategic?.routes.filter(r=>f&&r.originRegionIds.some(k=>s.regions[k].ownerFactionId===f.id))??[],
-  governance:governanceView(s,actorId),...(def.strategic?{strategic:strategicView(s,def,map,actorId),orders:Object.values(s.director.orders).filter(o=>o.actorId===a.id),activeBattles:Object.values(s.war.battles).filter(b=>b.actorId===a.id&&['issued','running'].includes(b.status)).map(b=>({id:b.id,status:b.status,request:clone(b.request),requestDigest:b.requestDigest}))}:{})})
+  governance:governanceView(s,actorId),...(def.facilities.publicProjects?{publicProjects:publicProjectView(s,def.facilities,actorId)}:{}),...(def.strategic?{strategic:strategicView(s,def,map,actorId),orders:Object.values(s.director.orders).filter(o=>o.actorId===a.id),activeBattles:Object.values(s.war.battles).filter(b=>b.actorId===a.id&&['issued','running'].includes(b.status)).map(b=>({id:b.id,status:b.status,request:clone(b.request),requestDigest:b.requestDigest}))}:{})})
 }
 
 function assertObservation(s,def,k,r){
  check(own(s.regions,k)&&record(r)&&[1,2].includes(r.level)&&int(r.observedAt,0,s.tick)&&s.tick-r.observedAt<=def.governance.intel.maxAge&&int(r.observedRevision,0,s.revision)&&(r.ownerFactionId===null||own(s.factions,r.ownerFactionId)),'Invalid observation','INVALID_STATE');
- shape(r,['level','observedAt','observedRevision','ownerFactionId'],r.level===2?['facility','contest']:[]);
+ shape(r,['level','observedAt','observedRevision','ownerFactionId'],r.level===2?['facility','contest',...(s.war.cities&&own(s.war.cities,k)?['cityIntegrity']:[])]:[]);
  if(r.level===2){
   check(own(r,'facility')&&own(r,'contest'),'Incomplete confirmed observation','INVALID_STATE');
+  if(s.war.cities&&own(s.war.cities,k))check(int(r.cityIntegrity,0,100),'Invalid city observation','INVALID_STATE');
   if(r.facility!==null){
    shape(r.facility,['id','templateId','status']);
    check(own(s.facilities.instances,r.facility.id)&&s.facilities.instances[r.facility.id].regionId===k&&def.facilities.templates.some(t=>t.id===r.facility.templateId)&&['building','active','disabled'].includes(r.facility.status),'Invalid observed facility','INVALID_STATE')

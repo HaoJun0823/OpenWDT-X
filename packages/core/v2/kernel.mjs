@@ -6,10 +6,14 @@ import {economyEvents,validateEconomy,initialEconomy,assertEconomy,economyView,l
 import {directorEvents,validateDirector,initialDirector,initializeDirector,assertDirector,directorView,notePlayerIntent} from './director.mjs';
 import {warEvents,validateWar,initialWar,assertWar,warView,factionEligible} from './war.mjs';
 import {randomUUID} from 'node:crypto';
+import {deploymentQuote} from './regional.mjs';
+import {validateTactical,tacticalPreview} from './tactical.mjs';
+import {validateCities,initializeCities,assertCities,cityEvents} from './cities.mjs';
+import {authorizationEvents,assertAuthorizations} from './authorizations.mjs';
 import {requireThat as check,shape,id,int,text,record,scalar,own,clone,digest,canonical,rankFor,topology,validateConfig,initialState,assertState} from './model.mjs';
 import {validateAction,execute,campRelation,advance} from './commands.mjs';
 
-const eventTypes=new Set([...warEvents,...directorEvents,...economyEvents,...facilityEvents,...governanceEvents,...intelligenceEvents,...strategicEvents,'campaign.started','campaign.finished','world.ticked','camp.created','camp.relation_changed','faction.created','faction.camp_changed','faction.status_changed','faction.terminated','region.owner_changed','region.ownership_batch_changed','actor.joined','actor.left','actor.unassigned','actor.renamed','actor.experience_awarded','actor.promoted','actor.recovery_started','actor.recovered','actor.out','squad.recruited','squad.released','invitation.issued','invitation.unlocked','invitation.closed','invitation.expired','invitation.accepted','flag.changed']);
+const eventTypes=new Set([...warEvents,...directorEvents,...economyEvents,...facilityEvents,...governanceEvents,...intelligenceEvents,...strategicEvents,...cityEvents,...authorizationEvents,'campaign.started','campaign.finished','world.ticked','camp.created','camp.relation_changed','faction.created','faction.camp_changed','faction.status_changed','faction.terminated','region.owner_changed','region.ownership_batch_changed','actor.joined','actor.left','actor.unassigned','actor.renamed','actor.experience_awarded','actor.promoted','actor.recovery_started','actor.recovered','actor.out','squad.recruited','squad.released','invitation.issued','invitation.unlocked','invitation.closed','invitation.expired','invitation.accepted','flag.changed']);
 const ops=['eq','neq','gt','gte','lt','lte','in','exists'];
 const pathOk=p=>typeof p==='string'&&p.length<=240&&/^(state|event)(\.[A-Za-z0-9_-]+)+$/.test(p)&&!p.split('.').some(k=>['__proto__','prototype','constructor'].includes(k));
 function validateRules(rules){
@@ -58,20 +62,25 @@ export class WorldKernel{
   if(own(this.#def,'director'))validateDirector(this.#def.director,this.#def.war,this.#def.initial);
   if(own(this.#def,'facilities'))validateFacilities(this.#def.facilities,this.#def.economy,this.#def.war,this.#def.config,this.#def.initial,this.#map);
   if(own(this.#def,'governance'))validateGovernance(this.#def.governance,this.#def,this.#map);
+   check(!this.#def.facilities?.publicProjects||this.#def.governance,'Public projects require governance');
+  validateTactical(this.#def);validateCities(this.#def,this.#map);
   if(own(this.#def,'strategic'))validateStrategic(this.#def.strategic,this.#def,this.#map);
   this.#rules=[...this.#def.rules].sort((a,b)=>b.priority-a.priority||(a.id<b.id?-1:a.id>b.id?1:0));
   // Validate the authored initial state even when loading a save.
   check(id(campaignId),'Invalid campaign ID');const initial=initialState(this.#def,this.#map,campaignId);
   if(this.#def.war)initial.war=initialWar(initial);
+  initializeCities(initial,this.#def);
   if(this.#def.director)initial.director=initialDirector();
   if(this.#def.economy)initial.economy=initialEconomy(this.#def.economy);
   if(this.#def.facilities)initialFacilities(this.#def.facilities,initial);
   if(this.#def.governance){initial.governance=initialGovernance(this.#def.governance);initial.intelligence=initialIntelligence()}
   if(this.#def.strategic)initial.strategic=initialStrategic(this.#def.strategic,initial);
-  if(saved!==null){assertState(saved,this.#def,this.#map);assertWar(saved,this.#def.war,this.#map);assertDirector(saved,this.#def.director,this.#def.war,this.#map);assertEconomy(saved,this.#def,this.#map,factionEligible);assertFacilities(saved,this.#def,this.#map);assertGovernance(saved,this.#def,validateAction);assertIntelligence(saved,this.#def,this.#map);assertStrategic(saved,this.#def,this.#map);this.#s=clone(saved)}
+  if(saved!==null){assertState(saved,this.#def,this.#map);assertWar(saved,this.#def.war,this.#map);assertDirector(saved,this.#def.director,this.#def.war,this.#map);assertEconomy(saved,this.#def,this.#map,factionEligible);assertFacilities(saved,this.#def,this.#map);assertGovernance(saved,this.#def,validateAction);assertCities(saved,this.#def);assertAuthorizations(saved,this.#def);assertIntelligence(saved,this.#def,this.#map);assertStrategic(saved,this.#def,this.#map);this.#s=clone(saved)}
   else{this.#s=initial;this.#transaction(ctx=>{ctx.emit('campaign.started',{campaignId});ctx.drain();initializeDirector(ctx)})}
  }
  snapshot(){return clone(this.#s)}
+ // Trusted local preview, not an eligibility check or public fog-of-war API.
+ quoteDeployment(actorId,missionId){const s=this.#s;check(own(s.actors,actorId)&&s.war&&own(s.war.missions,missionId),'Unknown actor or mission','NOT_FOUND');const ctx={s,e:this.#def.economy,f:this.#def.facilities,w:this.#def.war,map:this.#map},a=s.actors[actorId],m=s.war.missions[missionId],t=tacticalPreview(ctx,a,m);return clone({...deploymentQuote(ctx,a,m),...(t?{tactical:t}:{})})}
  #transaction(fn,receipt=null){
   check(!this.#busy,'Reentrant transaction','CONFLICT');this.#busy=true;
   try{
@@ -109,7 +118,7 @@ export class WorldKernel{
    const value=fn(ctx);ctx.drain();s.revision++;refreshIntelligence(s,this.#def,this.#map);
    const result={revision:s.revision,tick:s.tick,status:s.status,events:clone(queue),...(value===undefined?{}:{value:clone(value)})};
    if(receipt)s.receipts[receipt.id]={fingerprint:receipt.fingerprint,result:clone(result)};
-   assertState(s,this.#def,this.#map);assertWar(s,this.#def.war,this.#map);assertDirector(s,this.#def.director,this.#def.war,this.#map);assertEconomy(s,this.#def,this.#map,factionEligible);assertFacilities(s,this.#def,this.#map);assertGovernance(s,this.#def,validateAction);assertIntelligence(s,this.#def,this.#map);assertStrategic(s,this.#def,this.#map);
+   assertState(s,this.#def,this.#map);assertWar(s,this.#def.war,this.#map);assertDirector(s,this.#def.director,this.#def.war,this.#map);assertEconomy(s,this.#def,this.#map,factionEligible);assertFacilities(s,this.#def,this.#map);assertGovernance(s,this.#def,validateAction);assertCities(s,this.#def);assertAuthorizations(s,this.#def);assertIntelligence(s,this.#def,this.#map);assertStrategic(s,this.#def,this.#map);
    const persisted=this.#persist(clone(s));
    check(!persisted||typeof persisted.then!=='function','Persistence must be synchronous','INVALID_STATE');
    this.#s=s;return result

@@ -1,5 +1,6 @@
 import {reconcileStrategic,secretEligible,secretMissionPolicy,simulationCapacity,effectiveFaction} from './strategic.mjs';
 import {reconcileFacilities,freezeFacilityLoadout,facilityLoadoutValid} from './facilities.mjs';
+import {canAffordDeployment} from './card-rules.mjs';
 import {prepareBattleEconomy,consumeBattleGear,cancelBattleEconomy,settleBattleEconomy,spendFunds} from './economy.mjs';
 // Generic war mechanics. All values and identifiers come from content.
 // No tactical executable, faction lore, scenario name or UI dependency.
@@ -170,7 +171,7 @@ function validateBudget(ctx,a,teammates=[]){
  }
  if(a.kind==='human'&&s.mode==='solo')check(!battles.some(b=>active(b)&&s.actors[b.actorId].kind==='human'),'Solo battle already active','CONFLICT')
 }
-function issue(ctx,{battleId,missionId,actorId,teammates,mcvId,orderId},source){
+function issue(ctx,{battleId,missionId,actorId,teammates,mcvId,orderId,cardIds,optionIds},source){
  const w=policy(ctx),{s}=ctx;check(!s.war.paused&&!s.war.pendingAdvance,'World paused','CONFLICT');
  check(!own(s.war.battles,battleId)&&Object.keys(s.war.battles).length<w.limits.records,'Battle ID/capacity conflict','CONFLICT');
  const a=get(s.actors,actorId,'Actor'),m=get(s.war.missions,missionId,'Mission');
@@ -186,7 +187,7 @@ function issue(ctx,{battleId,missionId,actorId,teammates,mcvId,orderId},source){
  const faction=a.factionId===null?s.factions[m.beneficiaryFactionId]:s.factions[a.factionId];
  const campId=a.factionId===null?null:faction.campId;
  const request={schemaVersion:1,campaignId:s.campaignId,scenarioId:s.scenarioId,scenarioVersion:s.scenarioVersion,contentDigest:s.contentDigest,battleId,missionId,templateId:t.id,regionId:m.regionId,target:clone(m.target),actorId,actorName:a.name,callsign:a.callsign,teammates:[...teammates],proxyOf:a.proxyOf,factionId:a.factionId,campId,arsenalId:faction.arsenalId,profile:clone(p),settlementPolicy:{reward:clone(t.reward),contribution:clone(t.contribution),experience:clone(t.experience),multiplier:a.kind==='human'&&s.mode==='solo'?w.soloMultiplier:1},seed:parseInt(digest([s.campaignId,battleId]).slice(0,8),16),source};
- prepareBattleEconomy(ctx,request,a,m,{mcvId,orderId});
+ prepareBattleEconomy(ctx,request,a,m,{mcvId,orderId,cardIds,optionIds});
  freezeFacilityLoadout(ctx,request,m);
  const b={id:battleId,missionId,actorId,proxyOf:a.proxyOf,actorStatus:a.status,factionId:a.factionId,campId,teammates:[...teammates],request,requestDigest:digest(request),source,status:'issued',issuedTick:s.tick,startedTick:null,worldEligible:true,reason:null,result:null,settlement:null};
  s.war.battles[b.id]=b;
@@ -302,6 +303,7 @@ export function simulationIndex(ctx){
 export function simulationAvailable(ctx,actorId,missionId,index=simulationIndex(ctx)){
  const {s,w}=ctx,a=s.actors[actorId],m=s.war.missions[missionId];
  if(index.blocked||!a||a.kind!=='bot'||s.status!=='active'||s.war.paused||s.war.pendingAdvance||index.busy.has(actorId)||(own(s.war.botUsedThrough,actorId)&&s.war.botUsedThrough[actorId]>=s.tick)||!missionEligible(ctx,missionId,actorId))return false;
+ if(!canAffordDeployment(ctx,a,m))return false;
  const f=effectiveFaction(s,a,m);
  if(ctx.x&&(index.byFaction.get(f)??0)>=simulationCapacity(ctx,f))return false;
  return m.target.kind!=='contest'||(index.byContest.get(m.target.contestId)??0)<w.limits.simulationsPerContest
@@ -331,7 +333,7 @@ export const warCommands={
   s.war.missions[m.id]=m;ctx.emit('mission.published',m)
  }},
  'mission.close':{validate:a=>fields(a,{missionId:identifier,reason:v=>check(text(v),'Invalid reason')}),execute:(ctx,a)=>{policy(ctx);const m=get(ctx.s.war.missions,a.missionId,'Mission');check(m.status==='open','Mission closed','CONFLICT');closeMission(ctx,m,'closed',a.reason)}},
- 'battle.claim':{actor:true,rule:false,validate:a=>{shape(a,['actorId','battleId','missionId','teammates','source'],['mcvId']);for(const k of ['actorId','battleId','missionId'])identifier(a[k]);check(Array.isArray(a.teammates)&&a.teammates.length<=128&&a.teammates.every(id)&&new Set(a.teammates).size===a.teammates.length,'Invalid teammates');choice(a.source,['mock','external']);if(own(a,'mcvId'))identifier(a.mcvId)},
+ 'battle.claim':{actor:true,rule:false,validate:a=>{shape(a,['actorId','battleId','missionId','teammates','source'],['mcvId','cardIds','optionIds']);if(own(a,'optionIds'))check(Array.isArray(a.optionIds)&&a.optionIds.length<=8&&a.optionIds.every(id)&&new Set(a.optionIds).size===a.optionIds.length,'Invalid tactical option selection');for(const k of ['actorId','battleId','missionId'])identifier(a[k]);check(Array.isArray(a.teammates)&&a.teammates.length<=128&&a.teammates.every(id)&&new Set(a.teammates).size===a.teammates.length,'Invalid teammates');choice(a.source,['mock','external']);if(own(a,'mcvId'))identifier(a.mcvId);if(own(a,'cardIds'))check(Array.isArray(a.cardIds)&&a.cardIds.length<=9&&a.cardIds.every(id)&&new Set(a.cardIds).size===a.cardIds.length,'Invalid card selection')},
  execute:(ctx,a)=>{human(ctx.s,a.actorId);const b=issue(ctx,a,a.source);return {request:clone(b.request),requestDigest:b.requestDigest}}},
  'battle.start':{rule:false,validate:a=>fields(a,{battleId:identifier,requestDigest:hash}),execute:(ctx,a)=>{policy(ctx);const b=get(ctx.s.war.battles,a.battleId,'Battle');check(b.source!=='simulated','Use simulation command');start(ctx,b,a.requestDigest)}},
  'battle.settle':{rule:false,finished:true,validate:resultFields,execute:(ctx,a)=>{
@@ -341,7 +343,13 @@ export const warCommands={
   return clone(b.settlement)
  }},
  'battle.abort':{actor:true,rule:false,finished:true,validate:a=>fields(a,{actorId:identifier,battleId:identifier,reason:v=>choice(v,['canceled','error'])}),
- execute:(ctx,a)=>{policy(ctx);const b=get(ctx.s.war.battles,a.battleId,'Battle');check(b.actorId===a.actorId&&active(b),'Battle unavailable','CONFLICT');cancel(ctx,b,a.reason,a.reason)}},
+ execute:(ctx,a)=>{policy(ctx);const b=get(ctx.s.war.battles,a.battleId,'Battle');check(b.actorId===a.actorId&&active(b),'Battle unavailable','CONFLICT');
+  if(ctx.e?.cardRules&&ctx.s.mode==='solo'&&b.status==='running'){
+   const fresh=settle(ctx,b,{battleId:b.id,requestDigest:b.requestDigest,source:b.source,outcome:'loss'});
+   if(fresh){if(b.settlement.worldApplied)ctx.notePlayerIntent(b.actorId,b.missionId);ctx.drain();if(ctx.s.status==='active'){if(ctx.s.war.paused)ctx.s.war.pendingAdvance=true;else ctx.advance(1)}}
+   return clone(b.settlement)
+  }
+  cancel(ctx,b,a.reason,a.reason)}},
  'battle.simulate':{rule:false,validate:a=>{shape(a,['actorId','battleId','missionId','outcome'],['orderId']);for(const k of ['actorId','battleId','missionId'])identifier(a[k]);choice(a.outcome,outcomes);if(own(a,'orderId'))identifier(a.orderId)},
  execute:(ctx,a)=>{
   const w=policy(ctx),{s}=ctx,m=get(s.war.missions,a.missionId,'Mission'),actor=get(s.actors,a.actorId,'Actor');
@@ -370,7 +378,7 @@ export const warCommands={
 
 export function assertWar(s,w,map){
  if(!w){check(!own(s,'war'),'Unexpected war state','INVALID_STATE');return}
- const x=s.war;shape(x,['paused','pendingAdvance','contests','missions','battles','stats','proxyStats','botUsedThrough','recoveryGrace']);
+ const x=s.war;shape(x,['paused','pendingAdvance','contests','missions','battles','stats','proxyStats','botUsedThrough','recoveryGrace'],['cities']);
  check(typeof x.paused==='boolean'&&typeof x.pendingAdvance==='boolean'&&(!x.pendingAdvance||x.paused&&s.mode==='solo'),'Invalid pause state','INVALID_STATE');
  for(const k of ['contests','missions','battles','stats','proxyStats','botUsedThrough','recoveryGrace'])check(record(x[k]),'Invalid war records','INVALID_STATE');
  for(const k of ['contests','missions','battles'])check(Object.keys(x[k]).length<=w.limits.records,'War records exceeded','INVALID_STATE');

@@ -1,0 +1,143 @@
+{
+  "tactical": {
+    "profiles": {
+      "land-random": {
+        "startingCredits": 6000,
+        "techLevel": 1,
+        "maxCredits": 10000,
+        "maxTech": 3,
+        "maxUnits": 6
+      }
+    },
+    "options": [
+      {
+        "id": "cash-2000",
+        "profileIds": [
+          "land-random"
+        ],
+        "arsenalIds": [],
+        "prices": {
+          "base": 16,
+          "normal": 20,
+          "remote": 24
+        },
+        "hubTemplates": [],
+        "effect": {
+          "kind": "credits",
+          "amount": 2000
+        }
+      },
+      {
+        "id": "cash-4000",
+        "profileIds": [
+          "land-random"
+        ],
+        "arsenalIds": [],
+        "prices": {
+          "base": 32,
+          "normal": null,
+          "remote": null
+        },
+        "hubTemplates": [
+          "refinery",
+          "command-post"
+        ],
+        "effect": {
+          "kind": "credits",
+          "amount": 4000
+        }
+      },
+      {
+        "id": "advanced-tech",
+        "profileIds": [
+          "land-random"
+        ],
+        "arsenalIds": [],
+        "prices": {
+          "base": 10,
+          "normal": null,
+          "remote": null
+        },
+        "hubTemplates": [
+          "refinery",
+          "command-post"
+        ],
+        "effect": {
+          "kind": "tech",
+          "level": 3
+        }
+      },
+      {
+        "id": "armor",
+        "profileIds": [
+          "land-random"
+        ],
+        "arsenalIds": [
+          "blue-kit"
+        ],
+        "prices": {
+          "base": 20,
+          "normal": null,
+          "remote": null
+        },
+        "hubTemplates": [
+          "refinery",
+          "command-post"
+        ],
+        "effect": {
+          "kind": "units",
+          "unitId": "armor-platoon",
+          "count": 3
+        }
+      }
+    ]
+  },
+  "cities": {
+    "sites": {
+      "supply-city": 100,
+      "enemy-city": 100,
+      "relay-site": 100
+    },
+    "cards": {
+      "city-strike": {
+        "delta": -25,
+        "target": "hostile"
+      },
+      "emergency-repair": {
+        "delta": 25,
+        "target": "owned"
+      }
+    },
+    "repairCostPerPoint": 2,
+    "maxRepairPerAction": 25
+  },
+  "items": [
+    {
+      "id": "city-strike",
+      "arsenalId": null,
+      "profileIds": [],
+      "card": {
+        "kind": "strategic"
+      }
+    },
+    {
+      "id": "emergency-repair",
+      "arsenalId": null,
+      "profileIds": [],
+      "card": {
+        "kind": "strategic"
+      }
+    },
+    {
+      "id": "field-funding",
+      "arsenalId": null,
+      "profileIds": [
+        "land-random"
+      ],
+      "card": {
+        "kind": "support",
+        "startingCredits": 2000
+      }
+    }
+  ]
+}

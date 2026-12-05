@@ -1,3 +1,6 @@
+import {cityCommands} from './cities.mjs';
+import {authorizationCommands} from './authorizations.mjs';
+import {runAutonomy} from './autonomy.mjs';
 import {strategicCommands,canRecruitCleared} from './strategic.mjs';
 import {intelligenceCommands} from './intelligence.mjs';
 import {governanceCommands,reconcileGovernance,runGovernance,canRecruitOfficial} from './governance.mjs';
@@ -75,6 +78,7 @@ export function advance(ctx,n){
   runGovernance(ctx);
   runFacilities(ctx);
   reconcileWar(ctx);reconcileDirector(ctx);reconcileEconomy(ctx);reconcileGovernance(ctx);ctx.drain();
+  runAutonomy(ctx);
   runDirector(ctx);
   ctx.observeCycle?.()
  }
@@ -87,6 +91,8 @@ const registry={
  ...governanceCommands,
  ...intelligenceCommands,
  ...strategicCommands,
+ ...cityCommands,
+ ...authorizationCommands,
  'contract.publish':{
   validate:a=>{
    shape(a,['contractId','planId','payer','mission']);

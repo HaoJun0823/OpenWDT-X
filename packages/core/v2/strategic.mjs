@@ -252,6 +252,8 @@ const publicFields={
  'faction.terminated':['factionId','successorFactionId'],'strategic.disclosed':['missionId']
 };
 const resultFields={
+ 'city.integrity_changed':['actionId','actorId','sourceFactionId','factionId','siteId','regionId','cardId','before','after'],
+ 'facility.card_authorized':['actionId','actorId','factionId','facilityId','itemId','cost'],
  'battle.settled':['battleId','missionId','actorId','actorName','callsign','proxyOf','factionId','campId','regionId','source','outcome','appliedWP','captured','worldApplied'],
  'region.owner_changed':['regionId','fromFactionId','factionId'],
  'region.captured':['regionId','contestId','fromFactionId','factionId'],
@@ -283,8 +285,8 @@ export function recordAudience(s,event){
  const m=type==='battle.settled'?s.war.missions[p.missionId]:null;
  const secret=m?.secret?m.id:null,recipients=new Set();
  for(const k of [p.actorId,p.proxyOf])if(s.actors[k]?.kind==='human')recipients.add(k);
- if(!ownActorEvents.has(type)){
-  const affected=secret?m.factionIds:[p.factionId,p.fromFactionId,p.originalFactionId,p.puppetFactionId];
+ if(!ownActorEvents.has(type)&&!(type==='facility.card_authorized'&&p.actorId!==null)){
+  const affected=secret?m.factionIds:[p.factionId,p.fromFactionId,p.originalFactionId,p.puppetFactionId,...(type==='city.integrity_changed'&&p.actorId===null?[p.sourceFactionId]:[])];
   for(const a of Object.values(s.actors))if(a.kind==='human'&&a.status==='normal'&&a.factionId!==null&&affected.includes(a.factionId)&&(!secret||isCleared(s,a.id)))recipients.add(a.id)
  }
  s.strategic.audiences[sequence]={public:false,actorIds:[...recipients].sort(),secretMissionId:secret}

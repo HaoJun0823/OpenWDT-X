@@ -1,6 +1,10 @@
 // Optional economy: finite source pools, double-entry asset transfers,
 // explicit contract budgets and battle/queue escrow. No scenario or backend IDs.
 import {requireThat as check,shape,id,int,record,own,get,clone,unique,digest} from './model.mjs';
+import {deploymentQuote,assertRegionalQuote} from './regional.mjs';
+import {freezeTactical,assertTactical} from './tactical.mjs';
+import {authorizationEffect} from './authorizations.mjs';
+import {cardKind,validateCardDefinition,validateCardRules,initialCardResearch,deploymentFee,deploymentPayer,validateCardSelection,awardCardResearch,assertCardResearch} from './card-rules.mjs';
 export const economyEvents=['economy.transferred','contract.opened','contract.paid','contract.closed'];
 const outcomes=['win','loss','draw'];
 const kinds=['human','proxy','autonomous'];
@@ -22,11 +26,13 @@ const total=(x,n)=>x*n;
 
 export function validateEconomy(e,w,c,initial){
  check(w,'Economy requires war module');
- shape(e,['maxEntries','maxContracts','items','pools','rewardPoolId','stockRewards','plans']);
+ shape(e,['maxEntries','maxContracts','items','pools','rewardPoolId','stockRewards','plans'],['cardRules']);
+ validateCardRules(e,w);
+ if(e.cardRules?.research)check(initial.actors.filter(a=>a.kind==='human').every(a=>a.id.length<=80&&!Object.hasOwn(Object.prototype,a.id)),'Research owner ID incompatible with talent catalog');
  check(int(e.maxEntries,1,1000000)&&int(e.maxContracts,1,100000),'Invalid economy limits');
  const pools=unique(e.pools,'pool',128);unique(e.items,'item',128);unique(e.plans,'plan',128);
  for(const i of e.items){
-  shape(i,['id','arsenalId','profileIds']);check(i.id!=='funds'&&c.arsenals.includes(i.arsenalId)&&Array.isArray(i.profileIds)&&new Set(i.profileIds).size===i.profileIds.length&&i.profileIds.every(k=>w.profiles.some(p=>p.id===k)),'Invalid item definition')
+  shape(i,['id','arsenalId','profileIds'],['card']);check(i.id!=='funds'&&Array.isArray(i.profileIds)&&new Set(i.profileIds).size===i.profileIds.length&&i.profileIds.every(k=>w.profiles.some(p=>p.id===k)),'Invalid item definition');validateCardDefinition(i,e,w,c)
  }
  for(const p of e.pools){shape(p,['id','funds','stock']);funds(p.funds);items(p.stock,e)}
  check(own(pools,e.rewardPoolId),'Unknown base reward pool');
@@ -50,7 +56,7 @@ export function validateEconomy(e,w,c,initial){
  }
 }
 export function initialEconomy(e){
- return {pools:Object.fromEntries(e.pools.map(p=>[p.id,{funds:p.funds,stock:clone(p.stock)}])),escrows:{},contracts:{},sink:{funds:0,stock:{}},ledger:[]}
+ return {pools:Object.fromEntries(e.pools.map(p=>[p.id,{funds:p.funds,stock:clone(p.stock)}])),escrows:{},contracts:{},sink:{funds:0,stock:{}},ledger:[],...initialCardResearch(e)}
 }
 function account(s,ref){
  if(ref==='sink')return s.economy.sink;
@@ -89,7 +95,7 @@ export function inheritFunds(ctx,from,to,amount){
  if(ctx.e)transferAsset(ctx,F(from),F(to),'funds',amount,'faction_inheritance',from);
  else {const a=ctx.s.factions[from],b=ctx.s.factions[to];check(int(b.funds+amount),'Treasury overflow');a.funds-=amount;b.funds+=amount}
 }
-function escrow(ctx,kind,k){
+export function escrow(ctx,kind,k){
  const key=kind+':'+k,rows=ctx.s.economy.escrows;
  check(!own(rows,key),'Escrow already exists','CONFLICT');rows[key]={funds:0,stock:{}};return E(kind,k)
 }
@@ -150,7 +156,7 @@ function validateTransfer(a){
 }
 export const economyCommands={
  'economy.transfer':{validate:validateTransfer,execute:(ctx,a)=>{
-  enabled(ctx);check(!ctx.x||a.reason!=='strategic_operation','Reserved ledger reason','FORBIDDEN');check((a.from.startsWith('pool:')||livePlayer(ctx.s,a.from))&&livePlayer(ctx.s,a.to),'Account unavailable','FORBIDDEN');
+  enabled(ctx);check(!['card_authorization_fee','card_authorization_grant','city_card_used','city_repair'].includes(a.reason)&&(!ctx.x||a.reason!=='strategic_operation')&&(!ctx.f?.publicProjects||!['project_contribution','project_refund','project_commit'].includes(a.reason)),'Reserved ledger reason','FORBIDDEN');check((a.from.startsWith('pool:')||livePlayer(ctx.s,a.from))&&livePlayer(ctx.s,a.to),'Account unavailable','FORBIDDEN');
   transferAsset(ctx,a.from,a.to,a.asset,a.amount,a.reason,'authorized');
   ctx.emit('economy.transferred',clone(a))
  }},
@@ -168,7 +174,7 @@ export const economyCommands={
 function validateMCV(ctx,m,a,mcvId,source){
  const i=item(enabled(ctx),mcvId),t=template(ctx.w,m.templateId);
  const f=ctx.s.factions[a.factionId??m.beneficiaryFactionId];
- check(i&&f&&i.arsenalId!==f.arsenalId&&i.profileIds.includes(t.profileId)&&source!=='external','MCV loadout not supported','CONFLICT');return i
+ check(i&&cardKind(i)==='mcv'&&f&&i.arsenalId!==f.arsenalId&&i.profileIds.includes(t.profileId)&&source!=='external','MCV loadout not supported','CONFLICT');return i
 }
 export function reserveOrderGear(ctx,o,mcvId){
  if(mcvId===undefined)return;
@@ -193,9 +199,10 @@ function contractFor(ctx,m,a){
  }
  return null
 }
-export function prepareBattleEconomy(ctx,request,a,m,{mcvId,orderId}={}){
- if(!ctx.e){check(mcvId===undefined&&orderId===undefined,'Economy not enabled','CONFLICT');return}
+export function prepareBattleEconomy(ctx,request,a,m,{mcvId,orderId,cardIds,optionIds}={}){
+ if(!ctx.e){check(mcvId===undefined&&orderId===undefined&&cardIds===undefined&&optionIds===undefined,'Economy not enabled','CONFLICT');return}
  const e=ctx.e,t=template(ctx.w,m.templateId),source=P(e.rewardPoolId);
+ check(optionIds===undefined||e.cardRules,'Tactical purchases unavailable','CONFLICT');
  const snapshot={rewardFunds:{win:0,loss:0,draw:0},rewardStock:{win:{},loss:{},draw:{}},mcvId:null,gearOwnerId:null,contract:contractFor(ctx,m,a)};
  if(a.kind==='human'){
   const held=escrow(ctx,'reward',request.battleId);
@@ -209,6 +216,11 @@ export function prepareBattleEconomy(ctx,request,a,m,{mcvId,orderId}={}){
    transferAsset(ctx,source,held,k,n,'battle_reward_reserve',request.battleId);
    for(const o of outcomes)if(Math.min(n,at(rewards[o],k))>0)snapshot.rewardStock[o][k]=Math.min(n,rewards[o][k])
   }
+ }
+ let selection=null;
+ if(cardIds!==undefined){
+  check(e.cardRules&&a.kind==='human'&&mcvId===undefined&&orderId===undefined,'Use one authorized card selection','CONFLICT');
+  selection=validateCardSelection(e,request,cardIds);mcvId=selection.mcvId;
  }
  let from=null,owner=null;
  if(orderId!==undefined){
@@ -224,16 +236,28 @@ export function prepareBattleEconomy(ctx,request,a,m,{mcvId,orderId}={}){
   transferAsset(ctx,from,escrow(ctx,'gear',request.battleId),mcvId,1,'battle_gear_reserve',request.battleId);
   snapshot.mcvId=mcvId;snapshot.gearOwnerId=owner;request.arsenalId=i.arsenalId
  }
+ if(e.cardRules){
+  const supportIds=selection?.supportIds??[],quote=deploymentQuote(ctx,a,m),tactical=freezeTactical(ctx,a,m,request,quote,selection?.startingCredits??0,optionIds),fee=quote.fee+(tactical?.extraFee??0),payer=deploymentPayer(a,m);
+  if(tactical)request.tactical=tactical;
+  snapshot.cards={supportIds,startingCredits:selection?.startingCredits??0,deploymentFee:fee,payer:fee?payer:null,...(quote.regional?{regional:quote.regional}:{})};
+  if(supportIds.length){const held=escrow(ctx,'support',request.battleId);for(const k of supportIds)transferAsset(ctx,A(a.id),held,k,1,'battle_card_reserve',request.battleId);}
+  if(fee)transferAsset(ctx,payer,escrow(ctx,'deployment',request.battleId),'funds',fee,'battle_fee_reserve',request.battleId);
+ }
  request.economy=snapshot
 }
 export function consumeBattleGear(ctx,b){
  const e=b.request.economy;
- if(ctx.e&&e.mcvId!==null)transferAsset(ctx,E('gear',b.id),'sink',e.mcvId,1,'battle_gear_consumed',b.id)
+ if(ctx.e&&e.mcvId!==null)transferAsset(ctx,E('gear',b.id),'sink',e.mcvId,1,'battle_gear_consumed',b.id);
+ if(ctx.e&&e.cards){for(const k of e.cards.supportIds)transferAsset(ctx,E('support',b.id),'sink',k,1,'battle_card_consumed',b.id);if(e.cards.deploymentFee)transferAsset(ctx,E('deployment',b.id),'sink','funds',e.cards.deploymentFee,'battle_fee_consumed',b.id);}
 }
 export function cancelBattleEconomy(ctx,b){
  if(!ctx.e)return;
  const e=b.request.economy;
  if(e.mcvId!==null&&b.status==='issued')release(ctx,E('gear',b.id),A(e.gearOwnerId),'battle_gear_release',b.id);
+ if(e.cards&&b.status==='issued'){
+  if(e.cards.supportIds.length)release(ctx,E('support',b.id),A(b.actorId),'battle_card_release',b.id);
+  if(e.cards.deploymentFee)release(ctx,E('deployment',b.id),e.cards.payer,'battle_fee_release',b.id);
+ }
  if(ctx.s.actors[b.actorId].kind==='human')release(ctx,E('reward',b.id),P(ctx.e.rewardPoolId),'battle_reward_release',b.id)
 }
 export function settleBattleEconomy(ctx,b,outcome,effective){
@@ -261,7 +285,7 @@ export function settleBattleEconomy(ctx,b,outcome,effective){
    if(c.completed===p.slots)closeContract(ctx,c,'slots_completed')
   }
  }
- return {reward,stockReward:stock,contract,mcvConsumed:frozen.mcvId}
+ return {reward,stockReward:stock,contract,mcvConsumed:frozen.mcvId,...(frozen.cards?{deploymentFee:frozen.cards.deploymentFee,cardsConsumed:[...(frozen.mcvId?[frozen.mcvId]:[]),...frozen.cards.supportIds],...awardCardResearch(ctx,b,outcome,effective)}:{})}
 }
 
 function frozenPayee(b,s){
@@ -283,7 +307,7 @@ export function assertEconomy(s,def,map,factionEligible){
  const e=def.economy;
  if(!e){check(!own(s,'economy'),'Unexpected economy state','INVALID_STATE');return}
  const x=s.economy,ctx={s,e,w:def.war,map,factionEligible:(m,f)=>factionEligible({s,w:def.war,map},m,f)};
- shape(x,['pools','escrows','contracts','sink','ledger']);
+ shape(x,['pools','escrows','contracts','sink','ledger'],['research']);
  for(const k of ['pools','escrows','contracts'])check(record(x[k]),'Invalid economy records','INVALID_STATE');
  check(Array.isArray(x.ledger)&&x.ledger.length<=e.maxEntries&&Object.keys(x.contracts).length<=e.maxContracts,'Economy capacity exceeded','INVALID_STATE');
  const accounts=new Map(),expectedEscrows=new Map();
@@ -297,12 +321,39 @@ export function assertEconomy(s,def,map,factionEligible){
  for(const [k,p] of Object.entries(x.pools)){shape(p,['funds','stock']);add(P(k),p,true)}
  shape(x.sink,['funds','stock']);add('sink',x.sink,true);
  for(const [k,h] of Object.entries(x.escrows)){
-  check(/^(reward|gear|order|contract):[A-Za-z0-9][A-Za-z0-9_-]{0,95}$/.test(k)&&id(k.split(':')[1]),'Invalid escrow ID','INVALID_STATE');
+  check(/^(reward|gear|order|contract|support|deployment|project):[A-Za-z0-9][A-Za-z0-9_-]{0,95}$/.test(k)&&id(k.split(':')[1]),'Invalid escrow ID','INVALID_STATE');
   shape(h,['funds','stock']);add('escrow:'+k,h,true)
  }
  function expect(kind,k,money,stock){
   const ref=E(kind,k);check(!expectedEscrows.has(ref),'Duplicate escrow reference','INVALID_STATE');
   expectedEscrows.set(ref,{funds:money,stock:normalized(stock)})
+ }
+ // Project escrow is backed by contributions and an approved governance record.
+ if(def.facilities?.publicProjects){
+  const sums=new Map(),closed=new Map();
+  for(const r of x.ledger){
+   if(r.reason==='project_contribution'){
+    const p=s.governance?.proposals[r.ref];
+    check(p?.action.type==='facility.build'&&p.approvedAt!==null&&int(r.tick,p.approvedAt,p.closedAt??s.tick)&&r.asset==='funds'&&r.to===E('project',p.id)&&r.from.startsWith('actor:')&&s.actors[r.from.slice(6)]?.kind==='human','Invalid project contribution','INVALID_STATE');
+    if(!sums.has(p.id))sums.set(p.id,new Map());
+    const a=sums.get(p.id);a.set(r.from,(a.get(r.from)??0)+r.amount);
+   }else if(r.reason==='project_refund'||r.reason==='project_commit'){
+    const p=s.governance?.proposals[r.ref];
+    check(p?.action.type==='facility.build'&&r.asset==='funds'&&r.from===E('project',p.id)&&r.tick===p.closedAt&&(r.reason==='project_commit'?p.status==='executed'&&r.to===F(p.originFactionId):['canceled','expired','rejected'].includes(p.status)&&r.to.startsWith('actor:')),'Invalid project closing transfer','INVALID_STATE');
+    if(!closed.has(p.id))closed.set(p.id,new Map());
+    const a=closed.get(p.id);a.set(r.to,(a.get(r.to)??0)+r.amount);
+   }
+  }
+  for(const [k,a] of sums){
+   const p=s.governance.proposals[k],t=def.facilities.templates.find(t=>t.id===p.action.args.templateId),total=[...a.values()].reduce((n,v)=>n+v,0),out=closed.get(k)??new Map();
+   check(t&&int(total,1,t.buildCost),'Invalid project funding','INVALID_STATE');
+   if(p.status==='approved'){check(out.size===0,'Open project paid out','INVALID_STATE');expect('project',k,total,{});}
+   else{
+    const wanted=p.status==='executed'?new Map([[F(p.originFactionId),total]]):a;
+    check(out.size===wanted.size&&[...wanted].every(([ref,n])=>out.get(ref)===n),'Project refund/commit mismatch','INVALID_STATE');expect('project',k,0,{});
+   }
+  }
+  check([...closed.keys()].every(k=>sums.has(k)),'Unfunded project payout','INVALID_STATE');
  }
  const paid=new Set(),missionContracts=new Set();
  for(const [k,c] of Object.entries(x.contracts)){
@@ -323,7 +374,7 @@ export function assertEconomy(s,def,map,factionEligible){
  }
  for(const b of Object.values(s.war.battles)){
   const z=b.request.economy,t=template(def.war,s.war.missions[b.missionId].templateId),a=s.actors[b.actorId];
-  shape(z,['rewardFunds','rewardStock','mcvId','gearOwnerId','contract']);
+  shape(z,['rewardFunds','rewardStock','mcvId','gearOwnerId','contract'],['cards']);
   shape(z.rewardFunds,outcomes);shape(z.rewardStock,outcomes);
   const rewards=at(e.stockRewards,t.id,{win:{},loss:{},draw:{}});
   const isHuman=a.kind==='human',open=b.status==='issued'||b.status==='running';
@@ -333,8 +384,19 @@ export function assertEconomy(s,def,map,factionEligible){
   if(isHuman)expect('reward',b.id,open?Math.max(...Object.values(z.rewardFunds)):0,open?maxStock(z.rewardStock):{});
   if(z.mcvId===null)check(z.gearOwnerId===null,'Unexpected gear owner','INVALID_STATE');
   else{
-   const i=item(e,z.mcvId);check(i&&b.source!=='external'&&i.profileIds.includes(b.request.profile.id)&&z.gearOwnerId===(isHuman?a.id:b.proxyOf)&&s.actors[z.gearOwnerId]?.kind==='human'&&b.request.arsenalId===i.arsenalId,'Invalid frozen MCV','INVALID_STATE');
+   const i=item(e,z.mcvId);check(i&&cardKind(i)==='mcv'&&b.source!=='external'&&i.profileIds.includes(b.request.profile.id)&&z.gearOwnerId===(isHuman?a.id:b.proxyOf)&&s.actors[z.gearOwnerId]?.kind==='human'&&b.request.arsenalId===i.arsenalId,'Invalid frozen MCV','INVALID_STATE');
    expect('gear',b.id,0,b.status==='issued'?{[i.id]:1}:{})
+  }
+  check(own(z,'cards')===!!e.cardRules,'Card policy/snapshot mismatch','INVALID_STATE');
+  if(z.cards){
+   const c=z.cards;shape(c,['supportIds','startingCredits','deploymentFee','payer'],['regional']);
+   const selection=validateCardSelection(e,b.request,c.supportIds);
+   check(same(selection.supportIds,c.supportIds)&&selection.startingCredits===c.startingCredits&&(!c.supportIds.length||isHuman),'Invalid frozen support cards','INVALID_STATE');
+   const fee=assertRegionalQuote(def,map,s,b,c)+assertTactical(def,map,s,b,c),payer=frozenPayee(b,s).ref;
+   check(c.deploymentFee===fee&&c.payer===(fee?payer:null),'Invalid frozen deployment fee','INVALID_STATE');
+   if(c.supportIds.length)expect('support',b.id,0,b.status==='issued'?Object.fromEntries(c.supportIds.map(k=>[k,1])):{});
+   if(fee)expect('deployment',b.id,b.status==='issued'?fee:0,{});
+   if(b.status==='settled')check(b.settlement.deploymentFee===fee&&same(b.settlement.cardsConsumed,[...(z.mcvId?[z.mcvId]:[]),...c.supportIds]),'Invalid card settlement','INVALID_STATE');
   }
   if(z.contract!==null){
    shape(z.contract,['contractId','payee']);
@@ -364,6 +426,7 @@ export function assertEconomy(s,def,map,factionEligible){
  for(const f of def.initial.factions)initialize(F(f.id),f);
  for(const p of e.pools)initialize(P(p.id),p);
  let lastTick=0;
+ const authorized=new Map(s.history.filter(e=>e.type==='facility.card_authorized').map(e=>[e.payload.actionId,e.payload]));
  for(const [i,r] of x.ledger.entries()){
   shape(r,['sequence','tick','from','to','asset','amount','reason','ref']);
   const from=replay.get(r.from),to=replay.get(r.to);
@@ -372,11 +435,16 @@ export function assertEconomy(s,def,map,factionEligible){
    check(from.funds>=r.amount&&int(to.funds+r.amount),'Unfunded ledger transfer','INVALID_STATE');from.funds-=r.amount;to.funds+=r.amount
   }else{
    check(item(e,r.asset)&&record(from.stock)&&record(to.stock)&&at(from.stock,r.asset)>=r.amount&&int(at(to.stock,r.asset)+r.amount),'Unfunded stock transfer','INVALID_STATE');
+   if(r.reason==='card_authorization_grant'){
+    const auth=authorized.get(r.ref),row=auth&&s.facilities?.instances[auth.facilityId],effect=row&&authorizationEffect(def.facilities.templates.find(t=>t.id===row.templateId));
+    check(effect&&r.asset===effect.itemId&&r.amount===1&&at(to.stock,r.asset)<effect.holdLimit,'Historic card holding limit exceeded','INVALID_STATE');
+   }
    const left=from.stock[r.asset]-r.amount;if(left)from.stock[r.asset]=left;else delete from.stock[r.asset];
    to.stock[r.asset]=at(to.stock,r.asset)+r.amount
   }
  }
- for(const [ref,row] of accounts)check(same(row,replay.get(ref)),`Ledger balance mismatch: ${ref}`,'INVALID_STATE')
+ for(const [ref,row] of accounts)check(same(row,replay.get(ref)),`Ledger balance mismatch: ${ref}`,'INVALID_STATE');
+ assertCardResearch(s,e)
 }
 export function ledgerPage(s,{after=0,limit=100,account:ref=null}={}){
  check(int(after)&&int(limit,1,500),'Invalid ledger query');

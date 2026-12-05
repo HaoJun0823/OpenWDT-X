@@ -1,0 +1,31 @@
+{
+  "authorizationEffects": {
+    "refinery": {
+      "type": "authorization",
+      "itemId": "emergency-repair",
+      "poolId": "production-fund",
+      "cost": 20,
+      "chargeTicks": 2,
+      "holdLimit": 1
+    },
+    "mind-array": {
+      "type": "authorization",
+      "itemId": "city-strike",
+      "poolId": "production-fund",
+      "cost": 40,
+      "chargeTicks": 2,
+      "holdLimit": 1
+    }
+  },
+  "autonomy": {
+    "maxProposalsPerTick": 2,
+    "cooldownTicks": 2,
+    "reserveFunds": 25,
+    "repairBelow": 80,
+    "buildTemplates": {
+      "command-post": 80
+    },
+    "allowCardAuthorization": true,
+    "allowCardUse": true
+  }
+}

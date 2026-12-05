@@ -12,7 +12,7 @@
     "dev": "node --watch apps/server/server.mjs",
     "test": "node --test",
     "check": "node scripts/check-content.mjs && node scripts/kernel-lab.mjs --check && node scripts/kernel-lab.mjs tests/fixtures/war-v2 --check && node scripts/kernel-lab.mjs tests/fixtures/director-v2 --check && node scripts/kernel-lab.mjs tests/fixtures/economy-v2 --check && node scripts/kernel-lab.mjs tests/fixtures/facilities-v2 --check && node scripts/kernel-lab.mjs tests/fixtures/governance-v2 --check && node scripts/kernel-lab.mjs tests/fixtures/strategic-v2 --check && node scripts/kernel-lab.mjs content/v2-packages/frontier-lab --check && node scripts/local-catalog-check.mjs",
-    "test:kernel": "node --test tests/kernel-v2.test.mjs tests/war-v2.test.mjs tests/director-v2.test.mjs tests/economy-v2.test.mjs tests/facilities-v2.test.mjs tests/governance-v2.test.mjs tests/strategic-v2.test.mjs",
+    "test:kernel": "node --test tests/kernel-v2.test.mjs tests/war-v2.test.mjs tests/director-v2.test.mjs tests/economy-v2.test.mjs tests/facilities-v2.test.mjs tests/governance-v2.test.mjs tests/strategic-v2.test.mjs tests/cards-v2.test.mjs tests/regional-v2.test.mjs tests/operations-v2.test.mjs tests/autonomy-v2.test.mjs",
     "kernel:demo": "node scripts/kernel-lab.mjs",
     "war:demo": "node scripts/war-lab.mjs",
     "director:demo": "node scripts/kernel-lab.mjs tests/fixtures/director-v2",
@@ -23,6 +23,11 @@
     "start:v2": "node apps/server-v2/server.mjs",
     "dev:v2": "node --watch apps/server-v2/server.mjs",
     "test:local": "node --test tests/local-v2.test.mjs tests/atlas-v2.test.mjs tests/experience-v2.test.mjs tests/review-v2.test.mjs tests/yuris-revenge-v2.test.mjs tests/flow-v2.test.mjs tests/tutorial-v2.test.mjs tests/vera-bridge-v2.test.mjs",
+    "test:pilots": "node --test tests/cards-v2.test.mjs tests/regional-v2.test.mjs tests/operations-v2.test.mjs tests/autonomy-v2.test.mjs",
+    "pilot:economy": "node scripts/demo.mjs",
+    "pilot:regional": "node scripts/regional-demo.mjs",
+    "pilot:operations": "node scripts/operations-demo.mjs",
+    "pilot:autonomy": "node scripts/autonomy-demo.mjs",
     "start:legacy": "node apps/server/server.mjs"
   }
 }
