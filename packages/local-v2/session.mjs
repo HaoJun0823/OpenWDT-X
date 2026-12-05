@@ -1,7 +1,7 @@
 import {validParts,callsignText,isPaletteHex} from '../core/identity-catalog.mjs';
 import {validateCommanders,visibleCommanders} from './commanders.mjs';
 import {supportsRequest} from '../adapters/vera20k/v2.mjs';
-import {visibleHistory,reviewPage,campaignReport} from './review.mjs';
+import {dispatchFeed,visibleHistory,reviewPage,campaignReport} from './review.mjs';
 import {validateExperience,launchOptions,normalizeLaunch,effectivePackage,newExperience,validateExperienceSave,narrativeView,updateNarrativeFlags} from './experience.mjs';
 import {earthAtlas} from './atlas.mjs';
 // Local-only campaign library. The transport never accepts an operator
@@ -177,7 +177,7 @@ export class LocalSession{
   const {kernel,envelope:e,pack}=this.#require(k);
   const rows=visibleHistory(kernel,e.actorId,pack);
   const tutorial=tutorialProgress(pack,e.state),view=kernel.playerView(e.actorId);
-  return {...(tutorial?{tutorial}:{}),save:this.#summary(e),presentation:clone(pack.presentation),map:clone(pack.map),view,npcs:visibleCommanders(pack,view),history:{items:rows.slice(0,500),next:rows.length>500?rows[499].sequence:null},recentHistory:reviewPage(rows,{limit:6}).items,experience:narrativeView(pack,kernel,e,rows)}
+  return {...(tutorial?{tutorial}:{}),save:this.#summary(e),presentation:clone(pack.presentation),map:clone(pack.map),view,npcs:visibleCommanders(pack,view),history:{items:rows.slice(0,500),next:rows.length>500?rows[499].sequence:null},recentHistory:reviewPage(rows,{limit:6}).items,dispatches:dispatchFeed(rows),experience:narrativeView(pack,kernel,e,rows)}
  }
  // Inspect the saved snapshot without switching active campaigns, writing
  // metadata, starting a battle, or relaxing the player history audience.

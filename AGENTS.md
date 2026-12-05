@@ -397,3 +397,12 @@
 - Player A/B word IDs and stable actor/user IDs are distinct. NPC localized files are keyed by actual authored actorId; private author metadata must never enter the player projection.
 - Story titles may be localized independently of stable pack IDs. Preserve released pack revisions; no claim that renaming removes third-party rights or that a narrative change implements new gameplay.
 - UI regression verification should exercise real DOM/modules with actual engine projections where possible; distinguish fixture-based browser tests from real HTTP or external game acceptance.
+
+
+## 0.0.34 command-surface rules
+
+- L0 map remains full screen; L1 HUD is summary only; L2 management uses dialogs/drawers; L3 complex action uses bounded dedicated dialogs. Do not add form controls to the narrow map sidebar.
+- One dialog navigation stack, parent selections and scroll preserved when opening a child. Confirm only explicit operations; cancel must not mutate campaign state.
+- Significant actual authorized engine events may produce one aggregated five-second toast, not an invented result. Initial load must not spam old events. Historical records remain available in the drawer/full archive. Keep narrative news separate.
+- Teammate and backend controls must match actual legality and tactical support; do not present arbitrary independent-commander invitations as functional until a real protocol exists.
+- Validate narrow/short viewports and long-content stability with actual browser DOM. Preserve existing game features; no parallel pilot or new launcher.

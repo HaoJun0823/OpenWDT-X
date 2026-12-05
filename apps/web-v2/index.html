@@ -6,10 +6,12 @@
 <title>OpenWDT-X · Strategic Command V2</title>
 <link rel="stylesheet" href="/style.css"><script type="module" src="/app.mjs"></script></head>
 <body>
-<header class="mast"><div class="brand"><span class="signal"></span><div><strong>OpenWDT-X</strong><small>STRATEGIC COMMAND / 0.0.33</small></div></div><div class="mast-actions"><span class="mode-label">LOCAL / V2</span><button id="hudToggle" class="quiet" hidden>地图</button><button id="language" class="quiet">EN</button><button id="libraryButton" class="quiet">战役档案</button></div></header>
+<header class="mast"><div class="brand"><span class="signal"></span><div><strong>OpenWDT-X</strong><small>STRATEGIC COMMAND / 0.0.34</small></div></div><div class="mast-actions"><span class="mode-label">LOCAL / V2</span><button id="hudToggle" class="quiet" hidden>地图</button><button id="language" class="quiet">EN</button><button id="libraryButton" class="quiet">战役档案</button></div></header>
 <main id="app" aria-live="off"><section class="loading">正在连接本机指挥系统…</section></main>
+<aside id="dispatchDrawer" aria-label="Dispatch log" hidden></aside>
+<div id="dispatchToast" aria-live="polite" hidden></div>
 <div id="notice" role="status" aria-live="polite"></div>
-<dialog id="modal"><form method="dialog"><button class="close" aria-label="Close">×</button></form><div id="modalBody"></div></dialog>
+<dialog id="modal" aria-label="Command dialog"><form method="dialog" class="dialog-close-form"><button class="close" aria-label="Close">×</button></form><div id="modalBody"></div></dialog>
 <dialog id="newsDialog" class="news-dossier" aria-label="War correspondence dossier"><div id="newsDossier"></div></dialog>
 <section id="newsTicker" class="news-ticker" aria-label="Field dispatches" hidden></section>
 <footer><span>OPENWDT-X / WORLD KERNEL V2</span><span id="footerText">离线实验版本 · 无外部游戏启动</span></footer>

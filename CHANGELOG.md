@@ -1,3 +1,11 @@
+## 0.0.34 — Command layers & dispatch drawer
+
+- Keep the world backdrop; replace long persistent action panels with bounded mission, sector and management dialogs.
+- Dedicated operation preparation and active-battle control; existing legal proxy selection, recruit, delegate and contract actions.
+- Single modal navigation stack retains parent selections and scroll, compact confirmations, inline errors.
+- Read-only authorized dispatch feed, recent-report drawer, five-second aggregated notification and session unread state.
+- Desktop/mobile layouts and actual browser/engine Mock interaction checks. No new tactical bridge or game-rule changes.
+
 ## 0.0.33 — Mind Games, map-overlay HUD and correspondence dossier
 
 - Restore full-screen Earth backdrop beneath bounded floating HUD in all five workspaces; no central cropped map.

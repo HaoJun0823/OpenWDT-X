@@ -442,3 +442,123 @@ body.in-campaign .workspace-content .diplomacy-list{max-height:310px;overflow:au
  body.in-campaign .campaign-shell{--overlay-top:83px;--nav-height:34px;--mobile-inspector:26%}
  .campaign-briefing .tutorial-guide{gap:2px}
 }
+
+/* 0.0.34 command surface: map + summaries, bounded modal tasks, on-demand log.
+   No content-dependent grid sizing; dialogs and drawer own their scrolling. */
+body.in-campaign .campaign-shell>.hud-right{
+ bottom:auto;height:calc(100% - 2 * var(--hud-edge));grid-template-rows:minmax(0,min(31%,245px)) minmax(0,min(35%,270px)) minmax(0,1fr) 39px;gap:8px;pointer-events:none
+}
+body.in-campaign .hud-right>.panel{pointer-events:auto}
+body.in-campaign .hud-right>.compact-detail .panel-body{gap:7px}
+body.in-campaign .hud-right>.compact-detail h3{font-size:15px;line-height:1.35}
+body.in-campaign .hud-right>.compact-detail .stack{gap:7px}
+body.in-campaign .hud-right .compact-detail button{font-size:12px}
+.dispatch-dock{grid-row:4;align-self:stretch;min-width:0;pointer-events:auto}
+.dispatch-toggle{width:100%;height:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;border:1px solid #607c72;background:#1c3335eF;padding:8px 12px;text-align:left}
+.dispatch-count{min-width:22px;height:20px;display:grid;place-items:center;padding:0 5px;background:#c9b47e;color:#192a2b;border-radius:2px;font:700 11px monospace}
+.dispatch-toggle[aria-expanded=true]{border-color:var(--accent);color:var(--accent)}
+/* One native top-layer dialog. Navigation stack retains parent DOM and draft. */
+#modal{position:fixed;width:min(560px,94vw);max-width:none;height:min(660px,calc(100dvh - 44px));max-height:none;margin:auto;padding:0;overflow:hidden;border-radius:4px}
+#modal[data-kind=workspace]{width:min(940px,96vw);height:min(760px,calc(100dvh - 44px))}
+#modal[data-kind=deployment]{width:min(990px,96vw);height:min(720px,calc(100dvh - 44px))}
+#modal[data-kind=battle]{width:min(760px,94vw);height:min(670px,calc(100dvh - 44px))}
+#modal[data-kind=confirm]{width:min(480px,94vw);height:min(240px,calc(100dvh - 24px))}
+#modal:has(.review-status){width:min(900px,94vw)}
+#modal:has(.directory){width:min(650px,94vw)}
+#modal .dialog-close-form{position:absolute;top:10px;right:11px;z-index:3}
+#modalBody{height:100%;min-height:0;min-width:0;display:grid;grid-template-rows:58px minmax(0,1fr);gap:0;padding:0;clear:none;overflow:hidden}
+.dialog-heading{display:flex;align-items:center;gap:10px;min-width:0;overflow:hidden;padding:9px 52px 9px 18px;background:#203632;border-bottom:1px solid #58786d}
+.dialog-heading h2{font-size:17px;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+.dialog-heading .eyebrow{font-size:9px}
+.dialog-content{min-height:0;min-width:0;overflow:auto;scrollbar-width:thin;padding:16px;overflow-wrap:anywhere}
+.dialog-content>.stack,.dialog-content>.panel,.dialog-content .panel-body,.dialog-content .stack,.dialog-content .form-grid{min-width:0;grid-template-columns:minmax(0,1fr)}
+.dialog-content :is(.metrics,.two,.review-grid){grid-template-columns:repeat(2,minmax(0,1fr))}
+.dialog-content :is(.spread,.row,.chamber,.fill,.panel,.panel-body,button,input,select){min-width:0;max-width:100%;overflow-wrap:anywhere}
+.dialog-content .spread>*{min-width:0}
+.dialog-content .panel-head h2{overflow-wrap:anywhere}
+.dialog-content .diplomacy-list{max-height:340px;overflow:auto;scrollbar-width:thin}
+#modal[data-kind=deployment] .dialog-content{padding:0;overflow:hidden}
+.deploy-layout{height:100%;min-height:0;display:grid;grid-template-rows:minmax(0,1fr) auto;overflow:hidden}
+.deploy-columns{min-height:0;min-width:0;display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);overflow:hidden}
+.deploy-brief,.deploy-config{padding:18px;min-height:0;min-width:0;overflow:auto;scrollbar-width:thin}
+.deploy-brief{background:#17292b;border-right:1px solid #4d685e}
+.deploy-config{background:#1e3132}
+.deploy-section-label{font-size:10px;letter-spacing:.11em;color:var(--accent);font-weight:600}
+.deploy-brief h2{font-size:21px;line-height:1.3;overflow-wrap:anywhere}
+.deploy-roster,.deploy-recruits{display:grid;gap:6px;min-width:0}
+.deploy-person{display:flex;align-items:center;gap:8px;padding:9px;border:1px solid #476359;background:#182b2d;min-width:0}
+.deploy-person .fill{flex:1;min-width:0;display:grid;gap:3px}
+.deploy-person strong{overflow-wrap:anywhere}
+.deploy-person button{padding:5px 7px;font-size:11px;flex:none}
+.deploy-pick{display:flex;align-items:center;gap:9px;flex:1;min-width:0}
+.deploy-pick input[type=checkbox]{width:17px;height:17px;flex:none;accent-color:#c8b17d}
+.deploy-pick:has(input:disabled){opacity:.65}
+.deploy-recruit-section{border:1px solid var(--line);padding:9px}
+.deploy-recruit-section summary{cursor:pointer;color:var(--accent);margin-bottom:6px}
+.deploy-recruit-section .deploy-recruits{margin-top:8px}
+.deploy-footer{display:grid;grid-template-columns:minmax(0,1fr) minmax(130px,230px);gap:14px;padding:12px 18px;background:#14272b;border-top:1px solid #58786d;align-items:center}
+.deploy-readiness{display:grid;gap:4px;font-size:12px;min-width:0}
+.deploy-footer>button{min-height:42px}
+#dispatchDrawer{position:fixed;top:62px;bottom:66px;right:10px;width:min(420px,calc(100vw - 20px));z-index:12;display:grid;grid-template-rows:58px auto auto minmax(0,1fr) auto auto;overflow:hidden;min-height:0;border:1px solid #6b8778;background:#17292c;box-shadow:-8px 8px 35px #07121499;animation:drawer-open .18s ease-out}
+#dispatchDrawer[hidden],#dispatchToast[hidden]{display:none!important}
+@keyframes drawer-open{from{clip-path:inset(0 0 0 100%);opacity:.4}to{clip-path:inset(0);opacity:1}}
+.dispatch-header{display:flex;align-items:center;gap:8px;background:#203632;padding:10px 13px;border-bottom:1px solid var(--line)}
+.dispatch-header h2{font-size:18px}
+.drawer-close{font-size:21px;padding:0 8px}
+.dispatch-toolbar{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;padding:9px 10px 6px}
+.dispatch-toolbar button,.dispatch-toolbar select{font-size:12px}
+.dispatch-summary{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px;padding:5px 10px 9px;border-bottom:1px solid var(--line)}
+.dispatch-summary button{font-size:11px;padding:4px 6px}
+.dispatch-list{min-height:0;min-width:0;overflow:auto;display:grid;align-content:start;gap:6px;padding:8px;scrollbar-width:thin}
+.dispatch-row{display:block;width:100%;min-width:0;text-align:left;background:#1b3031;padding:10px;border:1px solid #405b55}
+.dispatch-row .stack{grid-template-columns:minmax(0,1fr);min-width:0;gap:4px}
+.dispatch-row strong{font-size:13px;overflow-wrap:anywhere}
+.dispatch-row .spread{gap:5px;min-width:0}
+.dispatch-row.unread{border-left:3px solid #cfb681}
+.dispatch-row.selected{border-color:var(--accent);background:#29443d}
+.dispatch-selection{min-width:0;padding:8px 10px;display:grid;gap:5px;border-top:1px solid var(--line)}
+.dispatch-selection strong{font-size:13px}
+.dispatch-footer{padding:8px 10px;border-top:1px solid var(--line)}
+.dispatch-footer button{width:100%}
+#dispatchToast{position:fixed;right:16px;bottom:112px;width:min(340px,calc(100vw - 32px));z-index:11;display:flex;align-items:flex-start;min-width:0;gap:6px;padding:8px;border:1px solid #9f9674;border-left:3px solid #c9b47e;background:#203a38f5;box-shadow:0 8px 22px #0008;animation:drawer-open .18s ease-out}
+.dispatch-toast-button{flex:1;min-width:0;text-align:left;padding:4px;background:none;border:0}
+.dispatch-toast-copy{display:grid;gap:3px;min-width:0;overflow:hidden}
+.dispatch-toast-copy strong{font-size:14px}
+.dispatch-toast-copy>.muted{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.toast-dismiss{font-size:16px;padding:2px 5px;flex:none}
+#notice{z-index:14}
+#modal .dialog-feedback{padding:9px 12px;border:1px solid #a86e62;background:#392928;color:#f1c9bc;font-size:12px;margin-bottom:10px;overflow-wrap:anywhere}
+#modal[data-kind=deployment] .dialog-feedback{position:absolute;left:16px;right:16px;bottom:114px;z-index:4;box-shadow:0 3px 14px #0009}
+@media(max-width:760px){
+ body.in-campaign .campaign-shell>.hud-right{top:auto;bottom:var(--hud-edge);height:var(--mobile-inspector);width:auto;display:grid;grid-template-rows:28px minmax(0,1fr);grid-template-columns:minmax(0,1fr) 105px;gap:4px}
+ body.in-campaign .hud-right>.mobile-inspector-tabs{grid-column:1;grid-row:1;grid-template-columns:repeat(2,minmax(0,1fr));pointer-events:auto}
+ body.in-campaign .hud-right>.dispatch-dock{grid-column:2;grid-row:1}
+ body.in-campaign .hud-right>.panel{grid-column:1/3;grid-row:2}
+ .dispatch-toggle{padding:3px 5px;font-size:10px;white-space:nowrap}
+ .dispatch-count{height:15px;min-width:15px;padding:0 3px;font-size:9px}
+ #modal,#modal[data-kind=workspace],#modal[data-kind=deployment],#modal[data-kind=battle]{width:calc(100vw - 12px);height:calc(100dvh - 24px)}
+ #modalBody{grid-template-rows:49px minmax(0,1fr)}
+ .dialog-heading{padding:6px 42px 6px 10px}.dialog-heading h2{font-size:15px}
+ .dialog-content{padding:10px}
+ #modal .dialog-close-form{top:7px;right:8px}
+ .deploy-columns{display:block;overflow:auto}
+ .deploy-brief,.deploy-config{overflow:visible;padding:12px;border-right:0;border-bottom:1px solid var(--line)}
+ .deploy-brief h2{font-size:17px}
+ .deploy-footer{grid-template-columns:minmax(0,1fr) minmax(106px,40%);gap:8px;padding:9px}
+ .deploy-footer button{font-size:12px;padding:8px}
+ .deploy-readiness{font-size:10px;gap:2px}
+ .deploy-readiness>.muted{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+ #dispatchDrawer{top:auto;bottom:32px;right:6px;left:6px;width:auto;height:min(73dvh,580px);grid-template-rows:46px auto auto minmax(0,1fr) auto auto;animation:drawer-mobile-open .18s ease-out}
+ @keyframes drawer-mobile-open{from{transform:translateY(10px);opacity:.4}to{transform:translateY(0);opacity:1}}
+ .dispatch-header h2{font-size:16px}
+ #dispatchToast{bottom:calc(34dvh + 40px);right:8px;width:min(320px,calc(100vw - 16px))}
+}
+@media(max-width:760px) and (max-height:560px){
+ #modal,#modal[data-kind=workspace],#modal[data-kind=deployment],#modal[data-kind=battle]{height:calc(100dvh - 12px)}
+ #modalBody{grid-template-rows:40px minmax(0,1fr)}
+ .dialog-heading{padding-top:3px;padding-bottom:3px}
+ #dispatchDrawer{height:calc(100dvh - 42px);bottom:30px}
+ .dispatch-summary{padding:3px 8px}
+ .deploy-readiness>.muted{-webkit-line-clamp:2}
+}
+@media(prefers-reduced-motion:reduce){#dispatchDrawer,#dispatchToast{animation:none}}

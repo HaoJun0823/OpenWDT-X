@@ -4,7 +4,7 @@ import {requireThat as check,shape,int,clone,own} from '../core/v2/model.mjs';
 export const reviewCategories=['all','battle','territory','command','diplomacy','facility','campaign','other'];
 function category(type){
  if(type==='battle.settled')return 'battle';
- if(type.startsWith('region.')||type.startsWith('strategic.control_')||type==='strategic.network_changed')return 'territory';
+ if(type.startsWith('region.')||type==='city.integrity_changed'||type.startsWith('strategic.control_')||type==='strategic.network_changed')return 'territory';
  if(type.startsWith('actor.')||type.startsWith('squad.')||type.startsWith('invitation.'))return 'command';
  if(type.startsWith('camp.')||type.startsWith('faction.'))return 'diplomacy';
  if(type.startsWith('facility.'))return 'facility';
@@ -61,4 +61,18 @@ export function campaignReport(view,presentation){
   commander:{id:a.id,name:a.name,callsign:a.callsign,...(a.callsignParts?{callsignParts:a.callsignParts}:{}),status:a.status,rankId:a.rankId,experience:a.experience,funds:a.funds,factionId:a.factionId,proxyCount:a.proxies.length},
   personal:battleStats(personal),proxy:battleStats(proxy),activeDeployments:view.activeBattles.length,
   objectives,soloMultiplier:view.policy.soloMultiplier})
+}
+
+// Read-only dispatch summaries, deliberately excluding routine commands and duplicate
+// capture messages. Authorization is performed by visibleHistory before this helper.
+const dispatchTypes=new Set([
+ 'battle.settled','region.owner_changed','region.ownership_batch_changed','region.occupied',
+ 'city.integrity_changed','facility.completed','facility.destroyed','facility.disabled','facility.restored',
+ 'strategic.disclosed','strategic.control_started','strategic.control_ended','strategic.network_changed',
+ 'camp.relation_changed','camp.created','faction.created','faction.camp_changed','faction.terminated',
+ 'actor.promoted','actor.recovery_started','actor.recovered','actor.out','campaign.finished'
+]);
+export function dispatchFeed(rows){
+ const relevant=rows.filter(r=>dispatchTypes.has(r.type));
+ return {total:relevant.length,items:relevant.slice(-120).reverse().map(r=>({...clone(r),category:category(r.type)}))}
 }
