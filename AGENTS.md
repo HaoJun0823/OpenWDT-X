@@ -406,3 +406,13 @@
 - Significant actual authorized engine events may produce one aggregated five-second toast, not an invented result. Initial load must not spam old events. Historical records remain available in the drawer/full archive. Keep narrative news separate.
 - Teammate and backend controls must match actual legality and tactical support; do not present arbitrary independent-commander invitations as functional until a real protocol exists.
 - Validate narrow/short viewports and long-content stability with actual browser DOM. Preserve existing game features; no parallel pilot or new launcher.
+
+
+## 0.0.35 map-first interface constraints (supersede previous UI layer allocation)
+
+- The map is the primary workspace, not decoration. Put identity/resources/time and 01–05 navigation at the top; selected sector information is directly visible at the map edge, not behind a second dossier click. Keep terrain, intel freshness, development presets, facility status, and authorized activity discoverable in context. Open dialogs for decisions, not routine inspection.
+- Keep the task list concise and mission preparation separate. Permanent recruitment is a squad management operation only. Task invitations use a separate roster and do not mutate permanent affiliation. Enforce temporary guest eligibility at the kernel; do not imply cross-faction, secret, multiplayer or real-backend support beyond actual rules.
+- Preserve the illustrated event window and narrative archive artwork on UI migrations.
+- Map markers must have explicit semantics (objective, available mission, known facility/city, issued/running/queued activity), a genuine region ID, an authorized projection, and a filter; no hidden enemy information or fabricated running BOTs. Remove resolved action markers.
+- A drawer must open from the physical edge of its trigger. Bottom-right dispatches open upward; keep the five-second notification and full history.
+- Preserve a visible primary cycle button at narrow viewports. Prefer stable bounded contextual panels over piling on nested dialogs. No independent demo applications.

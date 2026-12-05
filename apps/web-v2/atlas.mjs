@@ -1,3 +1,4 @@
+import {markerSites} from './map-markers.mjs';
 import {paletteColor} from '../../packages/core/identity-catalog.mjs';
 import {Geoscape} from '../web/geoscape.mjs';
 const NS='http://www.w3.org/2000/svg';
@@ -48,6 +49,45 @@ class IntelGeoscape extends Geoscape{
   const result={fill,water,lines,level:actual,grid,signature,stateKey,chars:[...water.children,...fill.children,...lines.children].reduce((n,p)=>n+p.getAttribute('d').length,0)};
   this.tileNodes.set(tile.id,result);return result
  }
+ drawLabels(box,visible,highlightIds,state,colors,offsets){
+  const markers=[],labels=[];
+  const pointCopies=pt=>offsets.map(n=>this.screenPoint([pt[0]+n,pt[1]])).filter(([x,y])=>x>14&&x<this.w-14&&y>14&&y<this.h-14);
+  const occupied=[];
+  const symbol=(site,x,y,kind,value,stroke,stale=false)=>{
+   const width=kind==='activity'?Math.max(24,String(value).length*7+14):kind==='mission'?Math.max(18,String(value).length*7+10):15;
+   // At low zoom, protect the selected sector and prioritize important operation counters.
+   if(this.zoom<3&&site.regionId!==this.selected&&occupied.some(p=>Math.abs(p[0]-x)<22&&Math.abs(p[1]-y)<17))return;
+   occupied.push([x,y]);
+   const group=node('g',{'data-marker-kind':kind,'data-region-id':site.regionId,opacity:stale?.65:1});
+   group.append(node('rect',{x:x-width/2,y:y-7.5,width,height:15,rx:kind==='activity'?3:1,fill:'#13272b',stroke,'stroke-width':1.4,'stroke-dasharray':stale?'2 2':'none'}));
+   const t=node('text',{x,y:y+3.4,'text-anchor':'middle','font-size':10,'font-weight':700,fill:stroke});t.textContent=String(value);group.append(t);
+   labels.push(group);markers.push({x,y,regionId:site.regionId,siteId:site.id});
+  };
+  const sites=[...(this.map.sites??[])].sort((a,b)=>Number(b.regionId===this.selected)-Number(a.regionId===this.selected)||Number(!!b.activity?.length)-Number(!!a.activity?.length)||Number(b.objective)-Number(a.objective));
+  for(const site of sites){
+   const r=this.defs.get(site.regionId);if(!r)continue;
+   for(const [x,y] of pointCopies(this.centerOf(r))){
+    if(site.activity?.length){
+     const n=new Set(site.activity.flatMap(a=>a.commanderIds)).size;
+     const active=site.activity.some(a=>a.status==='running');
+     const queued=site.activity.every(a=>a.status==='queued');
+     symbol(site,x,y-23,'activity',(active?'▶ ':queued?'… ':'→ ')+n,'#d8c58c');
+    }
+    if(site.objective)symbol(site,x,y,'mission',site.missionCount||'◇','#e3c38c');
+    if(site.city)symbol(site,x-17,y-16,'city','◆','#d4ddcf',site.city.stale);
+    if(this.zoom>=8&&(site.city||site.regionId===this.selected&&site.objective)){
+     const t=node('text',{x,y:y+25,'font-size':10,'text-anchor':'middle',fill:'#e0e5d8',stroke:'#14272a','stroke-width':3,'paint-order':'stroke',opacity:site.city?.stale ? .7 : 1});t.textContent=site.label;labels.push(t)
+    }
+    if(site.facility){
+     const f=site.facility,mark=({refinery:'R','radar-matrix':'D','phase-array':'P','mind-array':'M','special-factory':'F','command-post':'C',relay:'L'})[f.templateId]??'F';
+     symbol(site,x+(site.objective?18:0),y+(site.objective?12:0),'facility',mark,f.status==='active'?'#8fbcab':f.status==='building'?'#d7bd85':'#9eaaa6',f.stale);
+    }
+   }
+  }
+  if(this.selected&&this.defs.has(this.selected))for(const [x,y] of pointCopies(this.centerOf(this.defs.get(this.selected))))labels.push(node('circle',{cx:x,cy:y,r:12,fill:'none',stroke:'#e2c68b','stroke-width':1.2}));
+  this.overlay.replaceChildren(...labels);this.markers=markers;
+ }
+
 }
 // Mount/reuse one camera across UI renders. Geometry fetches are bound to
 // the active campaign; dispose observers, jobs and pending selection on switch.
@@ -72,17 +112,11 @@ export class AtlasController{
    this.refreshStatus();if(this.pending)this.update(...this.pending)
   }catch(e){if(gen===this.generation){this.failed=true;this.refreshStatus();this.onError(e)}}
  }
- update(data,selected,focus=false){
-  this.pending=[data,selected,focus];
+ update(data,selected,focus=false,mode='all'){
+  this.pending=[data,selected,focus,mode];
   if(!this.renderer.map)return;
   const v=data.view,map=this.renderer.map,defs=this.renderer.defs;
-  const markerIds=new Set([...data.presentation.objectives,...v.missions.map(m=>m.regionId)]);
-  const knownFacilities=new Map(v.regions.filter(r=>r.level===2&&r.facility).map(r=>[r.regionId,{...r.facility,stale:r.stale}]));
-  for(const f of v.ownedFacilities)knownFacilities.set(f.regionId,{...f,stale:false});
-  // A facility never acquires a new location from a UI marker. Use authoritative regionId.
-  map.sites=[...new Set([...markerIds,...knownFacilities.keys()])].map(k=>defs.get(k)).filter(Boolean).map(r=>({
-   id:r.id,regionId:r.id,lat:r.lat,lon:r.lon,regionMarker:true,facility:knownFacilities.get(r.id)??null,objective:markerIds.has(r.id)
-  }));
+  map.sites=markerSites(data,defs,mode);
   const factions=v.governance.directory.map(f=>({id:f.id,color:paletteColor(f.identity?.colorId)??f.campColor}));
   this.renderer.setState({campaignId:data.save.id,revision:v.revision,regions:Object.fromEntries(v.regions.map(r=>[r.regionId,r])),factions},selected);
   if(focus&&selected){if(this.renderer.zoom<4)this.renderer.setZoom(6);this.renderer.focus(selected)}

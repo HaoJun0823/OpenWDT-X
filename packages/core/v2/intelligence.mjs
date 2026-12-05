@@ -3,7 +3,7 @@ import {strategicView} from './strategic.mjs';
 // observations are kept separate from received shares (no recursive relay).
 import {requireThat as check,shape,id,int,record,own,get,clone,digest,rankFor,text} from './model.mjs';
 import {strategicFacilityEffects} from './facilities.mjs';
-import {missionEligible} from './war.mjs';
+import {missionEligible,missionGuests} from './war.mjs';
 import {governanceView,publicProjectView} from './governance.mjs';
 import {deploymentQuote} from './regional.mjs';
 import {tacticalPreview} from './tactical.mjs';
@@ -101,7 +101,7 @@ export function playerProjection(s,def,map,actorId){
  // An entitled task can disclose its own objective, not the entire enemy
  // state. Awaiting actors only receive their eligible recovery tasks.
  const ctx={s,w:def.war,map,f:def.facilities,e:def.economy,x:def.strategic};
- const missions=Object.values(s.war.missions).filter(m=>missionEligible(ctx,m.id,a.id)).map(m=>{const tactical=tacticalPreview(ctx,a,m);return {id:m.id,templateId:m.templateId,regionId:m.regionId,target:clone(m.target),expiresAt:m.expiresAt,beneficiaryFactionId:m.beneficiaryFactionId,completed:m.completed,maxCompletions:m.maxCompletions,allowsTeammates:!m.secret||m.secret.allowProxy===true,...(def.facilities.regionalSupport?{deploymentQuote:deploymentQuote(ctx,a,m)}:{}),...(tactical?{tactical}:{}),...(m.target.kind==='contest'?{contest:{id:m.target.contestId,progress:s.war.contests[m.target.contestId].progress,target:s.war.contests[m.target.contestId].target}}:{})}});
+ const missions=Object.values(s.war.missions).filter(m=>missionEligible(ctx,m.id,a.id)).map(m=>{const tactical=tacticalPreview(ctx,a,m);return {id:m.id,templateId:m.templateId,regionId:m.regionId,target:clone(m.target),expiresAt:m.expiresAt,beneficiaryFactionId:m.beneficiaryFactionId,completed:m.completed,maxCompletions:m.maxCompletions,allowsTeammates:!m.secret||m.secret.allowProxy===true,guestCandidates:missionGuests(ctx,m.id,a.id),...(def.facilities.regionalSupport?{deploymentQuote:deploymentQuote(ctx,a,m)}:{}),...(tactical?{tactical}:{}),...(m.target.kind==='contest'?{contest:{id:m.target.contestId,progress:s.war.contests[m.target.contestId].progress,target:s.war.contests[m.target.contestId].target}}:{})}});
  const personalBattles=Object.values(s.war.battles).filter(b=>b.actorId===a.id||b.proxyOf===a.id).filter(b=>b.settlement!==null).map(b=>clone(b.settlement));
  const proxies=Object.values(s.actors).filter(b=>b.proxyOf===a.id).map(b=>({id:b.id,name:b.name,callsign:b.callsign,status:b.status}));
  // Only the current actor's own proxies; do not expose other actors' occupancy.
@@ -112,6 +112,14 @@ export function playerProjection(s,def,map,actorId){
  const ownedFacilities=f?Object.values(s.facilities.instances).filter(v=>v.ownerFactionId===f.id&&v.status!=='destroyed'): [];
  const offices=f?s.governance.offices[f.id]:null;
  const recruitable=f?Object.values(s.actors).filter(b=>b.kind==='bot'&&b.status==='normal'&&b.factionId===f.id&&b.proxyOf===null&&!b.locked&&offices?.representative!==b.id&&!offices?.officers.includes(b.id)&&!s.strategic?.clearances[b.id]).map(b=>({id:b.id,name:b.name,callsign:b.callsign})): [];
+ // Activity markers are actual own active deployments or queued proxy orders.
+ // A queued assignment is not a running battle; no historical results are shown as live.
+ const ownActivity=[];
+ for(const b of Object.values(s.war.battles))if(b.actorId===a.id&&['issued','running'].includes(b.status))
+  ownActivity.push({id:b.id,regionId:b.request.regionId,missionId:b.missionId,status:b.status,commanderIds:[b.actorId,...b.teammates]});
+ for(const o of Object.values(s.director?.orders??{}))if(o.actorId===a.id&&o.status==='queued'){
+  const m=s.war.missions[o.missionId];if(m)ownActivity.push({id:o.id,regionId:m.regionId,missionId:o.missionId,status:'queued',commanderIds:[o.botId]})
+ }
  const missionIds=new Set(missions.map(m=>m.id));
  const templates=def.war.templates.filter(t=>missions.some(m=>m.templateId===t.id));
  const profiles=def.war.profiles.filter(p=>templates.some(t=>t.profileId===p.id));
@@ -123,7 +131,7 @@ export function playerProjection(s,def,map,actorId){
  const invitations=Object.values(s.invitations).filter(o=>o.actorId===a.id&&o.status==='open');
  return clone({campaignId:s.campaignId,tick:s.tick,revision:s.revision,status:s.status,outcome:s.outcome,paused:s.war.paused,pendingAdvance:s.war.pendingAdvance,
   commander:{...a,proxies,teammateAvailability,invitations,rankId:rank.id,proxyCapacity:rank.proxySlots,voteWeight:rank.voteWeight},faction:f?{id:f.id,name:f.name,campId:f.campId,arsenalId:f.arsenalId,funds:f.funds,stock:f.stock,status:f.status,...(f.identity?{identity:f.identity}:{})}:null,
-  regions,missions,...(s.war.cities?{cities:cityView(s,regions)}:{}),personalBattles,recruitable,ownedFacilities,templates,profiles,contracts,facilityShares,shareablePermits,canDaily:!!canDaily,dailyUsed,policy:{ranks:def.config.ranks,arsenals:def.config.arsenals,creation:def.config.creation,occupationCost:def.war.occupationCost,soloMultiplier:def.war.soloMultiplier,dailyBudget:def.governance.dailyBudget,proposalTicks:def.governance.proposalTicks},
+  regions,missions,ownActivity,...(s.war.cities?{cities:cityView(s,regions)}:{}),personalBattles,recruitable,ownedFacilities,templates,profiles,contracts,facilityShares,shareablePermits,canDaily:!!canDaily,dailyUsed,policy:{ranks:def.config.ranks,arsenals:def.config.arsenals,creation:def.config.creation,occupationCost:def.war.occupationCost,soloMultiplier:def.war.soloMultiplier,dailyBudget:def.governance.dailyBudget,proposalTicks:def.governance.proposalTicks},
   facilityTemplates:def.facilities.templates,
   buildPermits:f?(s.facilities.permits[f.id]??[]):[],
   gearItems:def.economy.items,

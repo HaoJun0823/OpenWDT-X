@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" color="#93b3a4" width="640" height="146" viewBox="0 0 640 146" preserveAspectRatio="xMidYMid slice">
+      <defs><pattern id="eventGrid" width="32" height="32" patternUnits="userSpaceOnUse"><path d="M32 0H0V32" fill="none" stroke="currentColor" stroke-width=".5" opacity=".2"/></pattern></defs>
+      <rect width="640" height="146" fill="#14282b"/><rect width="640" height="146" fill="url(#eventGrid)"/>
+      <g transform="translate(320 73)" fill="none" stroke="currentColor">
+        <circle r="61" opacity=".2"/><circle r="44" opacity=".6" stroke-dasharray="2 5"/><circle r="30" opacity=".8"/>
+        <path d="M-110 0H-45M45 0H110M0-70V-48M0 48V70M-26 0H-15L-6-17L8 19L17 0H26" stroke-width="1.5"/>
+        <path d="M-4-60H4M-4 60H4M-60-4V4M60-4V4M-14-14L14 14M14-14L-14 14" opacity=".25"/>
+      </g>
+      <g fill="none" stroke="currentColor" opacity=".65" stroke-width=".8">
+        <path d="M25 34H118L158 74H209M431 74H480L519 114H615M44 22H91M551 126H600"/>
+        <circle cx="25" cy="34" r="3"/><circle cx="615" cy="114" r="3"/>
+        <path d="M20 132V116M20 132H44M620 14H596M620 14V30"/>
+      </g>
+    </svg>

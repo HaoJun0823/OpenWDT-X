@@ -1,3 +1,11 @@
+## 0.0.35 — Map-first command interface
+
+- Restore original illustrated narrative event window and dossier event artwork.
+- Consolidate resources/time/navigation in the upper strip; direct selected-sector inspector, compact operation outliner, upward-opening dispatch drawer.
+- Separate mission invitations from permanent squad recruitment; limited same-faction independent BOT temporary participation in eligible solo Mock missions.
+- Add authorized map overlays for mission counts, known sites, active deployments and queued proxy assignments, with layer controls.
+- Preserve single launcher, data package IDs, existing palettes and news/archive functions; verify desktop and mobile interactions with actual local service.
+
 ## 0.0.34 — Command layers & dispatch drawer
 
 - Keep the world backdrop; replace long persistent action panels with bounded mission, sector and management dialogs.
