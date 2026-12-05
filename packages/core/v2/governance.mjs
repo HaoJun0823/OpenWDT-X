@@ -1,5 +1,7 @@
 // Optional governance: fixed electorates, explicit scopes and whitelisted
 // authoritative actions. No player-supplied operator principal.
+import {constructionPlan} from './facilities.mjs';
+import {escrow,transferAsset} from './economy.mjs';
 import {requireThat as check,shape,id,int,record,own,get,clone,pair,rankFor,digest,RELATIONS,isPuppetSlot} from './model.mjs';
 export const governanceEvents=['governance.appointed','governance.office_vacated','governance.relation_changed','governance.proposed','governance.voted','governance.approved','governance.closed','governance.executed','governance.daily_action','diplomacy.intel_shared','diplomacy.agreement_closed','diplomacy.ceasefire_started','diplomacy.joint_opened','diplomacy.joint_closed'];
 const levels=['distant','normal','close'],choices=['yes','no','abstain'];
@@ -131,7 +133,17 @@ function totals(ch){
  const possible=yes+ch.seats.reduce((n,x)=>n+(x.vote===null&&!x.revoked?x.weight:0),0);
  return {total,yes,possible}
 }
+const publicBuild=(ctx,p)=>!!ctx.f?.publicProjects&&p.action.type==='facility.build';
+const projectRef=p=>'escrow:project:'+p.id;
+const projectHeld=(s,p)=>s.economy.escrows['project:'+p.id]?.funds??0;
+function refundProject(ctx,p){
+ if(!publicBuild(ctx,p)||!projectHeld(ctx.s,p))return;
+ const contributions=new Map();
+ for(const r of ctx.s.economy.ledger)if(r.reason==='project_contribution'&&r.ref===p.id)contributions.set(r.from,(contributions.get(r.from)??0)+r.amount);
+ for(const [ref,n] of contributions)transferAsset(ctx,projectRef(p),ref,'funds',n,'project_refund',p.id)
+}
 function close(ctx,p,status,reason){
+ refundProject(ctx,p);
  p.status=status;p.reason=reason;p.closedAt=ctx.s.tick;
  ctx.emit('governance.closed',{proposalId:p.id,status,reason})
 }
@@ -165,6 +177,7 @@ export function reconcileGovernance(ctx){
  for(const p of sorted(x.proposals))if(open(p)){
   if(s.status!=='active'||!live(s,p.originFactionId)||s.factions[p.originFactionId].campId!==p.originCampId||p.chambers.some(ch=>!chamberCurrent(s,ch))){close(ctx,p,'canceled','organization_changed');continue}
   if(p.expiresAt<=s.tick){close(ctx,p,'expired','deadline');continue}
+   if(publicBuild(ctx,p)){try{constructionPlan(ctx,p.action.args)}catch(err){if(err?.name!=='KernelError')throw err;close(ctx,p,'canceled',err.code);continue}}
   for(const ch of p.chambers)for(const v of ch.seats)if(v.vote===null&&!v.revoked&&!seatCurrent(s,ch,v))v.revoked=true;
   evaluate(ctx,p)
  }
@@ -194,13 +207,18 @@ export function canRecruitOfficial(ctx,botId){
 function runApproved(ctx,p){
  check(p.status==='approved','Proposal not approved','CONFLICT');
  const key=p.id;
- // All preconditions are rechecked at execution. No public money is
+  if(publicBuild(ctx,p)){
+   let plan;try{plan=constructionPlan(ctx,p.action.args)}catch(err){if(err?.name!=='KernelError')throw err;close(ctx,p,'canceled',err.code);return clone(p)}
+   if(plan.faction.funds+projectHeld(ctx.s,p)<plan.t.buildCost)return clone(p);
+  }
+  // All preconditions are rechecked at execution. No public money is
  // reserved during voting; failing execution closes without partial spend.
  p.status='executing';
  const result=ctx.tryPerform(()=>{
   check(digest(actionScopes(ctx,p.originFactionId,p.action))===digest(p.chambers.map(c=>({kind:c.kind,id:c.id}))),'Approval scope changed','CONFLICT');
-  ctx.perform(p.action)
- });
+  if(publicBuild(ctx,p))transferAsset(ctx,projectRef(p),'faction:'+p.originFactionId,'funds',projectHeld(ctx.s,p),'project_commit',p.id);
+   ctx.perform(p.action)
+});
  p=ctx.s.governance.proposals[key];
  if(!result.ok){close(ctx,p,'canceled',result.code);return clone(p)}
  p.status='executed';p.closedAt=ctx.s.tick;p.reason='approved';
@@ -225,12 +243,29 @@ export const governanceCommands={
   const g=requireModule(ctx),s=ctx.s,h=localHuman(ctx,a.actorId),rows=s.governance.proposals;
   check(!own(rows,a.proposalId)&&Object.keys(rows).length<g.maxProposals&&Object.values(rows).filter(open).length<g.maxOpenProposals,'Proposal capacity conflict','CONFLICT');
   const scopes=actionScopes(ctx,h.factionId,a.action);
+   if(ctx.f?.publicProjects&&a.action.type==='facility.build'){
+    constructionPlan(ctx,a.action.args);
+    const pending=Object.values(rows).filter(p=>open(p)&&p.action.type==='facility.build'&&p.originFactionId===h.factionId);
+    const building=Object.values(s.facilities.instances).filter(x=>x.status==='building'&&x.ownerFactionId===h.factionId).length;
+    check(pending.length+building<ctx.f.publicProjects.maxConcurrent&&!Object.values(rows).some(p=>open(p)&&p.action.type==='facility.build'&&(p.action.args.regionId===a.action.args.regionId||p.action.args.facilityId===a.action.args.facilityId)),'Public project capacity/slot conflict','CONFLICT');
+   }
   if(scopes[0].kind==='camp')check(representative(s,h.factionId,h.id),'Only authorized representative may propose camp decision','FORBIDDEN');
   const chambers=scopes.map(scope=>({...scope,campId:scope.kind==='faction'?s.factions[scope.id].campId:null,seats:electorate(ctx,scope)}));
   check(chambers.every(c=>c.seats.length>0),'No eligible electorate','CONFLICT');
   const p={id:a.proposalId,actorId:h.id,originFactionId:h.factionId,originCampId:s.factions[h.factionId].campId,action:clone(a.action),chambers,openedAt:s.tick,expiresAt:s.tick+g.proposalTicks,status:'open',approvedAt:null,closedAt:null,reason:null};
   rows[p.id]=p;ctx.emit('governance.proposed',{proposalId:p.id,originFactionId:h.factionId,actionType:p.action.type});
   return clone(p)
+ }},
+ 'project.contribute':{actor:true,rule:false,validate:a=>{
+  shape(a,['actorId','proposalId','amount']);ident(a.actorId);ident(a.proposalId);check(int(a.amount,1,1e9),'Invalid contribution');
+ },execute:(ctx,a)=>{
+  const h=localHuman(ctx,a.actorId),p=get(ctx.s.governance?.proposals??{},a.proposalId,'Proposal');
+  check(publicBuild(ctx,p)&&p.status==='approved'&&h.factionId===p.originFactionId,'Approved faction project required','FORBIDDEN');
+  const {t}=constructionPlan(ctx,p.action.args),held=projectHeld(ctx.s,p);
+  check(a.amount<=t.buildCost-held,'Contribution exceeds unfunded project budget','CONFLICT');
+  if(!own(ctx.s.economy.escrows,'project:'+p.id))escrow(ctx,'project',p.id);
+  transferAsset(ctx,'actor:'+h.id,projectRef(p),'funds',a.amount,'project_contribution',p.id);
+  return {proposalId:p.id,budget:t.buildCost,contributed:projectHeld(ctx.s,p),remaining:Math.max(0,t.buildCost-projectHeld(ctx.s,p)-ctx.s.factions[p.originFactionId].funds)}
  }},
  'proposal.vote':{actor:true,rule:false,validate:a=>{
   shape(a,['actorId','proposalId','chamberKind','chamberId','choice']);for(const k of ['actorId','proposalId','chamberId'])ident(a[k]);check(['faction','camp'].includes(a.chamberKind)&&choices.includes(a.choice),'Invalid vote')
@@ -348,10 +383,21 @@ export function runGovernance(ctx){
    const probability=Math.max(0,Math.min(10000,ctx.g.botYesBps+bias));
    vote(ctx,p,ch,v,follow?human.vote:roll('yes')<probability?'yes':'no');votes++;ctx.drain()
   }
-  if(p.status==='approved'&&executions<ctx.g.executionsPerTick){runApproved(ctx,p);executions++}
+  if(p.status==='approved'&&executions<ctx.g.executionsPerTick){const result=runApproved(ctx,p);if(result.status!=='approved')executions++}
   ctx.drain();if(ctx.s.status!=='active')break
  }
  autonomousRecruitment(ctx)
+}
+// Only the member's own faction projects and own private contribution are exposed.
+export function publicProjectView(s,f,actorId){
+ const a=s.actors[actorId];
+ if(!f?.publicProjects||!a||a.status!=='normal'||!live(s,a.factionId))return [];
+ const ownContributions=new Map();
+ for(const r of s.economy.ledger)if(r.reason==='project_contribution'&&r.from==='actor:'+actorId)ownContributions.set(r.ref,(ownContributions.get(r.ref)??0)+r.amount);
+ return sorted(s.governance.proposals).filter(p=>p.originFactionId===a.factionId&&p.action.type==='facility.build').map(p=>{
+  const t=f.templates.find(t=>t.id===p.action.args.templateId),held=projectHeld(s,p),treasury=s.factions[a.factionId].funds,facility=p.status==='executed'?s.facilities.instances[p.action.args.facilityId]:null;
+  return {proposalId:p.id,facilityId:p.action.args.facilityId,regionId:p.action.args.regionId,templateId:t.id,budget:t.buildCost,held,treasuryAvailable:open(p)?Math.min(t.buildCost-held,treasury):null,fundingGap:open(p)?Math.max(0,t.buildCost-held-treasury):null,ownContribution:ownContributions.get(p.id)??0,status:p.status,expiresAt:p.expiresAt,facilityStatus:facility?.status??null,remaining:facility?.remaining??null}
+ })
 }
 export function governanceView(s,actorId){
  const a=s.actors[actorId],f=a?.factionId,x=s.governance;

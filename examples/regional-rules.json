@@ -1,0 +1,18 @@
+{
+  "regionalSupport": {
+    "hubs": {
+      "refinery": 2,
+      "command-post": 3
+    },
+    "fees": {
+      "standard": {
+        "base": 25,
+        "normal": 45,
+        "remote": 80
+      }
+    }
+  },
+  "publicProjects": {
+    "maxConcurrent": 1
+  }
+}

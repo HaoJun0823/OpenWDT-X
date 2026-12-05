@@ -6,6 +6,7 @@ import {economyEvents,validateEconomy,initialEconomy,assertEconomy,economyView,l
 import {directorEvents,validateDirector,initialDirector,initializeDirector,assertDirector,directorView,notePlayerIntent} from './director.mjs';
 import {warEvents,validateWar,initialWar,assertWar,warView,factionEligible} from './war.mjs';
 import {randomUUID} from 'node:crypto';
+import {deploymentQuote} from './regional.mjs';
 import {requireThat as check,shape,id,int,text,record,scalar,own,clone,digest,canonical,rankFor,topology,validateConfig,initialState,assertState} from './model.mjs';
 import {validateAction,execute,campRelation,advance} from './commands.mjs';
 
@@ -58,6 +59,7 @@ export class WorldKernel{
   if(own(this.#def,'director'))validateDirector(this.#def.director,this.#def.war,this.#def.initial);
   if(own(this.#def,'facilities'))validateFacilities(this.#def.facilities,this.#def.economy,this.#def.war,this.#def.config,this.#def.initial,this.#map);
   if(own(this.#def,'governance'))validateGovernance(this.#def.governance,this.#def,this.#map);
+   check(!this.#def.facilities?.publicProjects||this.#def.governance,'Public projects require governance');
   if(own(this.#def,'strategic'))validateStrategic(this.#def.strategic,this.#def,this.#map);
   this.#rules=[...this.#def.rules].sort((a,b)=>b.priority-a.priority||(a.id<b.id?-1:a.id>b.id?1:0));
   // Validate the authored initial state even when loading a save.
@@ -72,6 +74,8 @@ export class WorldKernel{
   else{this.#s=initial;this.#transaction(ctx=>{ctx.emit('campaign.started',{campaignId});ctx.drain();initializeDirector(ctx)})}
  }
  snapshot(){return clone(this.#s)}
+ // Trusted local preview, not an eligibility check or public fog-of-war API.
+ quoteDeployment(actorId,missionId){const s=this.#s;check(own(s.actors,actorId)&&s.war&&own(s.war.missions,missionId),'Unknown actor or mission','NOT_FOUND');return clone(deploymentQuote({s,e:this.#def.economy,f:this.#def.facilities,map:this.#map},s.actors[actorId],s.war.missions[missionId]))}
  #transaction(fn,receipt=null){
   check(!this.#busy,'Reentrant transaction','CONFLICT');this.#busy=true;
   try{

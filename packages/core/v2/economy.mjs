@@ -1,6 +1,7 @@
 // Optional economy: finite source pools, double-entry asset transfers,
 // explicit contract budgets and battle/queue escrow. No scenario or backend IDs.
 import {requireThat as check,shape,id,int,record,own,get,clone,unique,digest} from './model.mjs';
+import {deploymentQuote,assertRegionalQuote} from './regional.mjs';
 import {cardKind,validateCardDefinition,validateCardRules,initialCardResearch,deploymentFee,deploymentPayer,validateCardSelection,awardCardResearch,assertCardResearch} from './card-rules.mjs';
 export const economyEvents=['economy.transferred','contract.opened','contract.paid','contract.closed'];
 const outcomes=['win','loss','draw'];
@@ -92,7 +93,7 @@ export function inheritFunds(ctx,from,to,amount){
  if(ctx.e)transferAsset(ctx,F(from),F(to),'funds',amount,'faction_inheritance',from);
  else {const a=ctx.s.factions[from],b=ctx.s.factions[to];check(int(b.funds+amount),'Treasury overflow');a.funds-=amount;b.funds+=amount}
 }
-function escrow(ctx,kind,k){
+export function escrow(ctx,kind,k){
  const key=kind+':'+k,rows=ctx.s.economy.escrows;
  check(!own(rows,key),'Escrow already exists','CONFLICT');rows[key]={funds:0,stock:{}};return E(kind,k)
 }
@@ -153,7 +154,7 @@ function validateTransfer(a){
 }
 export const economyCommands={
  'economy.transfer':{validate:validateTransfer,execute:(ctx,a)=>{
-  enabled(ctx);check(!ctx.x||a.reason!=='strategic_operation','Reserved ledger reason','FORBIDDEN');check((a.from.startsWith('pool:')||livePlayer(ctx.s,a.from))&&livePlayer(ctx.s,a.to),'Account unavailable','FORBIDDEN');
+  enabled(ctx);check((!ctx.x||a.reason!=='strategic_operation')&&(!ctx.f?.publicProjects||!['project_contribution','project_refund','project_commit'].includes(a.reason)),'Reserved ledger reason','FORBIDDEN');check((a.from.startsWith('pool:')||livePlayer(ctx.s,a.from))&&livePlayer(ctx.s,a.to),'Account unavailable','FORBIDDEN');
   transferAsset(ctx,a.from,a.to,a.asset,a.amount,a.reason,'authorized');
   ctx.emit('economy.transferred',clone(a))
  }},
@@ -233,8 +234,8 @@ export function prepareBattleEconomy(ctx,request,a,m,{mcvId,orderId,cardIds}={})
   snapshot.mcvId=mcvId;snapshot.gearOwnerId=owner;request.arsenalId=i.arsenalId
  }
  if(e.cardRules){
-  const supportIds=selection?.supportIds??[],fee=deploymentFee(e,m),payer=deploymentPayer(a,m);
-  snapshot.cards={supportIds,startingCredits:selection?.startingCredits??0,deploymentFee:fee,payer:fee?payer:null};
+  const supportIds=selection?.supportIds??[],quote=deploymentQuote(ctx,a,m),fee=quote.fee,payer=deploymentPayer(a,m);
+  snapshot.cards={supportIds,startingCredits:selection?.startingCredits??0,deploymentFee:fee,payer:fee?payer:null,...(quote.regional?{regional:quote.regional}:{})};
   if(supportIds.length){const held=escrow(ctx,'support',request.battleId);for(const k of supportIds)transferAsset(ctx,A(a.id),held,k,1,'battle_card_reserve',request.battleId);}
   if(fee)transferAsset(ctx,payer,escrow(ctx,'deployment',request.battleId),'funds',fee,'battle_fee_reserve',request.battleId);
  }
@@ -316,12 +317,39 @@ export function assertEconomy(s,def,map,factionEligible){
  for(const [k,p] of Object.entries(x.pools)){shape(p,['funds','stock']);add(P(k),p,true)}
  shape(x.sink,['funds','stock']);add('sink',x.sink,true);
  for(const [k,h] of Object.entries(x.escrows)){
-  check(/^(reward|gear|order|contract|support|deployment):[A-Za-z0-9][A-Za-z0-9_-]{0,95}$/.test(k)&&id(k.split(':')[1]),'Invalid escrow ID','INVALID_STATE');
+  check(/^(reward|gear|order|contract|support|deployment|project):[A-Za-z0-9][A-Za-z0-9_-]{0,95}$/.test(k)&&id(k.split(':')[1]),'Invalid escrow ID','INVALID_STATE');
   shape(h,['funds','stock']);add('escrow:'+k,h,true)
  }
  function expect(kind,k,money,stock){
   const ref=E(kind,k);check(!expectedEscrows.has(ref),'Duplicate escrow reference','INVALID_STATE');
   expectedEscrows.set(ref,{funds:money,stock:normalized(stock)})
+ }
+ // Project escrow is backed by contributions and an approved governance record.
+ if(def.facilities?.publicProjects){
+  const sums=new Map(),closed=new Map();
+  for(const r of x.ledger){
+   if(r.reason==='project_contribution'){
+    const p=s.governance?.proposals[r.ref];
+    check(p?.action.type==='facility.build'&&p.approvedAt!==null&&int(r.tick,p.approvedAt,p.closedAt??s.tick)&&r.asset==='funds'&&r.to===E('project',p.id)&&r.from.startsWith('actor:')&&s.actors[r.from.slice(6)]?.kind==='human','Invalid project contribution','INVALID_STATE');
+    if(!sums.has(p.id))sums.set(p.id,new Map());
+    const a=sums.get(p.id);a.set(r.from,(a.get(r.from)??0)+r.amount);
+   }else if(r.reason==='project_refund'||r.reason==='project_commit'){
+    const p=s.governance?.proposals[r.ref];
+    check(p?.action.type==='facility.build'&&r.asset==='funds'&&r.from===E('project',p.id)&&r.tick===p.closedAt&&(r.reason==='project_commit'?p.status==='executed'&&r.to===F(p.originFactionId):['canceled','expired','rejected'].includes(p.status)&&r.to.startsWith('actor:')),'Invalid project closing transfer','INVALID_STATE');
+    if(!closed.has(p.id))closed.set(p.id,new Map());
+    const a=closed.get(p.id);a.set(r.to,(a.get(r.to)??0)+r.amount);
+   }
+  }
+  for(const [k,a] of sums){
+   const p=s.governance.proposals[k],t=def.facilities.templates.find(t=>t.id===p.action.args.templateId),total=[...a.values()].reduce((n,v)=>n+v,0),out=closed.get(k)??new Map();
+   check(t&&int(total,1,t.buildCost),'Invalid project funding','INVALID_STATE');
+   if(p.status==='approved'){check(out.size===0,'Open project paid out','INVALID_STATE');expect('project',k,total,{});}
+   else{
+    const wanted=p.status==='executed'?new Map([[F(p.originFactionId),total]]):a;
+    check(out.size===wanted.size&&[...wanted].every(([ref,n])=>out.get(ref)===n),'Project refund/commit mismatch','INVALID_STATE');expect('project',k,0,{});
+   }
+  }
+  check([...closed.keys()].every(k=>sums.has(k)),'Unfunded project payout','INVALID_STATE');
  }
  const paid=new Set(),missionContracts=new Set();
  for(const [k,c] of Object.entries(x.contracts)){
@@ -357,10 +385,10 @@ export function assertEconomy(s,def,map,factionEligible){
   }
   check(own(z,'cards')===!!e.cardRules,'Card policy/snapshot mismatch','INVALID_STATE');
   if(z.cards){
-   const c=z.cards;shape(c,['supportIds','startingCredits','deploymentFee','payer']);
+   const c=z.cards;shape(c,['supportIds','startingCredits','deploymentFee','payer'],['regional']);
    const selection=validateCardSelection(e,b.request,c.supportIds);
    check(same(selection.supportIds,c.supportIds)&&selection.startingCredits===c.startingCredits&&(!c.supportIds.length||isHuman),'Invalid frozen support cards','INVALID_STATE');
-   const fee=deploymentFee(e,s.war.missions[b.missionId]),payer=frozenPayee(b,s).ref;
+   const fee=assertRegionalQuote(def,map,s,b,c),payer=frozenPayee(b,s).ref;
    check(c.deploymentFee===fee&&c.payer===(fee?payer:null),'Invalid frozen deployment fee','INVALID_STATE');
    if(c.supportIds.length)expect('support',b.id,0,b.status==='issued'?Object.fromEntries(c.supportIds.map(k=>[k,1])):{});
    if(fee)expect('deployment',b.id,b.status==='issued'?fee:0,{});

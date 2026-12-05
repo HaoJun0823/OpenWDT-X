@@ -1,0 +1,16 @@
+import {makeRegional,create,vote,contribute,execute,project,advance,cmd,claim,start,abort,state,wallet,funds,hold} from '../examples/regional-scenario.mjs';
+const k=makeRegional(),view=()=>k.playerView('pilot'),quote=()=>k.quoteDeployment('pilot','attack-c');
+const line=(title,data)=>console.log(title,JSON.stringify(data,null,2));
+console.log('OpenWDT-X | Regional Pilot 0.1 · MOCK / TEST FIXTURE');
+line('初始报价',quote());
+claim(k,'preflight');line('预留资金',hold(k,'deployment','preflight'));abort(k,'preflight');
+cmd(k,'hub-lost','facility.destroy',{facilityId:'oil-base'});line('原保障设施失效',quote());
+create(k);vote(k);line('投票通过，待筹资',view().publicProjects);
+execute(k);line('不足额不会取消工程',project(k).status);
+contribute(k,70);line('个人资金进入工程托管',view().publicProjects);
+execute(k,'project','pilot','build-approved');line('开工（仍是常规费用）',{project:view().publicProjects,quote:quote(),wallet:wallet(k),treasury:funds(k)});
+advance(k,'finish-construction',3);line('三周期后设施启用',{project:view().publicProjects,quote:quote()});
+const b=claim(k,'supported');line('下一场冻结报价',b.request.economy.cards);abort(k,'supported');
+const c=makeRegional();create(c);vote(c);contribute(c,20);cmd(c,'capture','region.set_owner',{regionId:'zone-e',factionId:'red-one',reason:'demo_capture'});
+line('另一试验：未开工工程被占领并退款',{project:project(c).status,wallet:wallet(c),held:hold(c,'project','project').funds});
+console.log('本程序仅运行独立战略内核，不启动 VERA20K，不读写正式战役存档。');

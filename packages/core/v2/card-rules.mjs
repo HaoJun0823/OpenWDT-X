@@ -29,9 +29,10 @@ export function validateCardRules(e,w){
  }
 }
 export function initialCardResearch(e){return e.cardRules?.research?{research:newResearchState(e.cardRules.research.catalog)}:{}}
-export const deploymentFee=(e,m)=>e?.cardRules?.deploymentFees[m.templateId]??0;
+import {deploymentQuote} from './regional.mjs';
+export const deploymentFee=(ctx,a,m)=>deploymentQuote(ctx,a,m).fee;
 export function deploymentPayer(a,m){return a.kind==='human'?'actor:'+a.id:a.proxyOf!==null?'actor:'+a.proxyOf:'faction:'+(a.factionId??m.beneficiaryFactionId);}
-export function canAffordDeployment(ctx,a,m){const fee=deploymentFee(ctx.e,m);if(!fee)return true;const ref=deploymentPayer(a,m),[kind,k]=ref.split(':');return (kind==='actor'?ctx.s.actors[k]:ctx.s.factions[k])?.funds>=fee;}
+export function canAffordDeployment(ctx,a,m){const fee=deploymentFee(ctx,a,m);if(!fee)return true;const ref=deploymentPayer(a,m),[kind,k]=ref.split(':');return (kind==='actor'?ctx.s.actors[k]:ctx.s.factions[k])?.funds>=fee;}
 export function validateCardSelection(e,request,ids){
  check(Array.isArray(ids)&&ids.length<=9&&ids.every(id)&&new Set(ids).size===ids.length,'Invalid card selection');
  const items=ids.map(k=>definitionFor(e,k));

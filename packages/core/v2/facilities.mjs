@@ -1,6 +1,7 @@
 // JSON-defined strategic facilities; no tactical backend or scenario lore.
 import {requireThat as check,shape,id,int,record,own,get,unique,clone,pair,digest} from './model.mjs';
 import {transferAsset,spendFunds} from './economy.mjs';
+import {validateRegional} from './regional.mjs';
 
 export const facilityEvents=['facility.built','facility.accelerated','facility.completed','facility.disabled','facility.restored','facility.destroyed','facility.control_changed','facility.permit_granted','facility.permit_revoked','facility.share_granted','facility.share_revoked','facility.activated','facility.cycle'];
 const identifier=v=>check(id(v),'Invalid ID');
@@ -21,7 +22,8 @@ const policy=ctx=>{check(ctx.f,'Facilities not enabled','CONFLICT');return ctx.f
 
 export function validateFacilities(d,e,w,c,initial,map){
  check(e&&w,'Facilities require economy and war');
- shape(d,['maxActive','maxRecords','maxShares','templates','placements','permits']);
+ shape(d,['maxActive','maxRecords','maxShares','templates','placements','permits'],['regionalSupport','publicProjects']);
+ if(own(d,'publicProjects')){shape(d.publicProjects,['maxConcurrent']);check(int(d.publicProjects.maxConcurrent,1,16),'Invalid public project limit');}
  check(int(d.maxActive,1,512)&&int(d.maxRecords,d.maxActive,100000)&&int(d.maxShares,1,100000),'Invalid facility capacity');
  const ts=unique(d.templates,'facility template',128),ps=unique(d.placements,'facility placement',d.maxActive);
  const factions=new Set(initial.factions.map(f=>f.id)),regions=new Map(map.regions.map(r=>[r.id,r]));
@@ -63,6 +65,7 @@ export function validateFacilities(d,e,w,c,initial,map){
    check(!seen.has(key),'Duplicate facility effect');seen.add(key)
   }
  }
+ if(own(d,'regionalSupport'))validateRegional(d.regionalSupport,d,e,w);
  const occupied=new Set();
  for(const p of Object.values(ps)){
   shape(p,['id','templateId','regionId','status','grantPermitOnControl']);
@@ -154,13 +157,18 @@ function canTarget(s,factionId,targetFactionId,kind){
  const a=s.factions[factionId].campId,b=s.factions[targetFactionId].campId;
  return a!==b&&s.relations[pair(a,b)]==='hostile'
 }
-export const facilityCommands={
- 'facility.build':{validate:a=>{shape(a,['facilityId','regionId','templateId','factionId']);for(const v of Object.values(a))identifier(v)},execute:(ctx,a)=>{
+export function constructionPlan(ctx,a){
   const f=policy(ctx),{s,map}=ctx,t=tpl(f,a.templateId),r=get(s.regions,a.regionId,'Region');
   check(t&&live(s,a.factionId)&&r.ownerFactionId===a.factionId,'Construction requires controlled region','FORBIDDEN');
   const faction=s.factions[a.factionId],rows=s.facilities.instances;
   check(!own(rows,a.facilityId)&&Object.keys(rows).length<f.maxRecords&&Object.values(rows).filter(occupies).length<f.maxActive&&!Object.values(rows).some(x=>occupies(x)&&x.regionId===a.regionId),'Facility slot/capacity conflict','CONFLICT');
+  if(f.publicProjects)check(Object.values(rows).filter(x=>x.status==='building'&&x.ownerFactionId===faction.id).length<f.publicProjects.maxConcurrent,'Concurrent construction limit','CONFLICT');
   check(t.domains.includes(map.regions.find(r=>r.id===a.regionId).domain)&&(!t.buildArsenalIds.length||t.buildArsenalIds.includes(faction.arsenalId))&&(!t.requiresPermit||permitted(s,faction.id,t.id)),'Construction requirements not met','FORBIDDEN');
+ return {s,t,faction,rows}
+}
+export const facilityCommands={
+ 'facility.build':{validate:a=>{shape(a,['facilityId','regionId','templateId','factionId']);for(const v of Object.values(a))identifier(v)},execute:(ctx,a)=>{
+  const {s,t,faction,rows}=constructionPlan(ctx,a);
   spendFunds(ctx,'faction',faction.id,t.buildCost,'facility_construction',a.facilityId);
   const x=newInstance({id:a.facilityId,templateId:t.id,regionId:a.regionId,status:'building',grantPermitOnControl:false},faction.id,s.tick,t.buildTicks);
   rows[x.id]=x;ctx.emit('facility.built',{facilityId:x.id,regionId:x.regionId,factionId:faction.id,templateId:t.id,cost:t.buildCost});
