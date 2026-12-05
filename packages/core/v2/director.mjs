@@ -225,6 +225,12 @@ export function runDirector(ctx){
  try{
   x.lastCycle=s.tick;
   const opened=generateFronts(ctx);
+  if(s.war.realtime){
+   // Economy/front cycle remains atomic. Actual BOT results are emitted by
+   // independent clock pulses, using the same per-cycle simulation limits.
+   x.lastSummary={tick:s.tick,opened,autonomous:0,proxy:0};
+   reconcileDirector(ctx);ctx.emit('director.cycle',x.lastSummary);ctx.drain();return
+  }
   let autonomous=0,proxy=0;
   const limit=w.limits.simulationsPerTick,available=()=>s.status==='active'&&!s.war.paused&&autonomous+proxy<limit;
   // Reserve a minimum number of opportunities for autonomous BOTs.
@@ -248,6 +254,25 @@ export function runDirector(ctx){
   reconcileDirector(ctx);
   x.lastSummary={tick:s.tick,opened,autonomous,proxy};
   ctx.emit('director.cycle',x.lastSummary);ctx.drain()
+ }finally{ctx.directing=false}
+}
+export function pulseDirector(ctx){
+ const {s,d,w}=ctx,x=s.director;
+ if(!d||!x?.lastSummary||s.status!=='active'||s.war.paused||!s.war.realtime)return false;
+ const sum=x.lastSummary;
+ if(sum.autonomous+sum.proxy>=w.limits.simulationsPerTick||simulationIndex(ctx).blocked)return false;
+ check(!ctx.directing,'Director reentry','CONFLICT');ctx.directing=true;
+ try{
+  // Respect the existing autonomous reserve and proxy share, then lend idle capacity.
+  const preferAuto=sum.autonomous<d.autonomousMin;
+  const groups=preferAuto?['auto','proxy']:['proxy','auto'];
+  for(const group of groups){
+   if(group==='auto'?autoOne(ctx):proxyOne(ctx)){
+    if(group==='auto')sum.autonomous++;else sum.proxy++;
+    reconcileDirector(ctx);return true
+   }
+  }
+  return false
  }finally{ctx.directing=false}
 }
 export function assertDirector(s,d,w,map){

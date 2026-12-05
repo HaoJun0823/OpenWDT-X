@@ -119,7 +119,7 @@ export function missionGuests(ctx,missionId,actorId){
  const occupied=new Set(Object.values(s.war.battles).filter(active).flatMap(b=>[b.actorId,...b.teammates]));
  const queued=new Set(Object.values(s.director?.orders??{}).filter(o=>o.status==='queued').map(o=>o.botId));
  return Object.values(s.actors).filter(x=>guestEligible(ctx,m,a,x)).map(x=>({
-  id:x.id,status:occupied.has(x.id)?'deployed':queued.has(x.id)?'queued':own(s.war.botUsedThrough,x.id)&&s.war.botUsedThrough[x.id]>=s.tick+1?'used':'ready'
+  id:x.id,status:occupied.has(x.id)?'deployed':queued.has(x.id)?'queued':own(s.war.botUsedThrough,x.id)&&s.war.botUsedThrough[x.id]>=s.tick+(s.war.realtime?0:1)?'used':'ready'
  }))
 }
 function attemptValid(ctx,b){
@@ -171,14 +171,14 @@ export function beforeAdvance(ctx){
  if(!ctx.w)return;
  const {s}=ctx;
  check(!s.war.paused&&!s.war.pendingAdvance,'World paused','CONFLICT');
- if(s.mode==='solo')check(!Object.values(s.war.battles).some(b=>active(b)&&s.actors[b.actorId].kind==='human'),'A solo battle is still active','CONFLICT')
+ if(s.mode==='solo'&&!s.war.realtime)check(!Object.values(s.war.battles).some(b=>active(b)&&s.actors[b.actorId].kind==='human'),'A solo battle is still active','CONFLICT')
 }
 function validateBudget(ctx,a,teammates=[]){
  const {s}=ctx,battles=Object.values(s.war.battles);
  // A participant cannot be allocated twice simultaneously. For simulation,
  // use the issue/start cycle as the one-action-per-cycle occupancy marker.
  const participant=[a.id,...teammates];
- const occupancyTick=s.tick+(a.kind==='human'&&s.mode==='solo'?1:0);
+ const occupancyTick=s.tick+(a.kind==='human'&&s.mode==='solo'&&!s.war.realtime?1:0);
  for(const k of participant)if(s.actors[k].kind==='bot')check(!own(s.war.botUsedThrough,k)||s.war.botUsedThrough[k]<occupancyTick,'BOT already used this cycle','CONFLICT');
  for(const b of battles){
   const used=[b.actorId,...b.teammates];
@@ -221,7 +221,7 @@ function start(ctx,b,d){
  check(!ctx.s.war.paused&&b.status==='issued'&&b.requestDigest===d&&attemptValid(ctx,b),'Battle cannot start','CONFLICT');
  consumeBattleGear(ctx,b);
  b.status='running';b.startedTick=ctx.s.tick;
- if(b.source==='simulated'||ctx.s.mode==='coop'){
+ if(b.source==='simulated'||ctx.s.mode==='coop'||ctx.s.war.realtime){
   for(const k of [b.actorId,...b.teammates])if(ctx.s.actors[k].kind==='bot')ctx.s.war.botUsedThrough[k]=ctx.s.tick;
  }
  ctx.emit('battle.started',{battleId:b.id,missionId:b.missionId,actorId:b.actorId,source:b.source})
@@ -260,7 +260,7 @@ function settle(ctx,b,result){
  const effective=s.status==='active'&&b.worldEligible&&attemptValid(ctx,b);
  // In solo the real deployment belongs to the upcoming world cycle.
  // Cancel/error releases it; a valid result occupies it exactly once.
- if(a.kind==='human')for(const k of b.teammates)s.war.botUsedThrough[k]=Math.max(s.war.botUsedThrough[k]??0,s.tick+(s.mode==='solo'&&s.status==='active'?1:0));
+ if(a.kind==='human')for(const k of b.teammates)s.war.botUsedThrough[k]=Math.max(s.war.botUsedThrough[k]??0,s.tick+(s.mode==='solo'&&s.status==='active'&&!s.war.realtime?1:0));
  const multiplier=t.multiplier;
  const baseWP=m.target.kind==='contest'?t.contribution[result.outcome]:0;
  let appliedWP=0,captured=false;
@@ -322,7 +322,7 @@ export function simulationIndex(ctx){
    if(t.kind==='contest')byContest.set(t.contestId,(byContest.get(t.contestId)??0)+1)
   }
  }
- return {busy,byContest,byFaction,blocked:battles.length>=w.limits.records||runs>=w.limits.simulationsPerTick||s.mode==='solo'&&runningHuman}
+ return {busy,byContest,byFaction,blocked:battles.length>=w.limits.records||runs>=w.limits.simulationsPerTick||s.mode==='solo'&&!s.war.realtime&&runningHuman}
 }
 export function simulationAvailable(ctx,actorId,missionId,index=simulationIndex(ctx)){
  const {s,w}=ctx,a=s.actors[actorId],m=s.war.missions[missionId];
@@ -363,14 +363,14 @@ export const warCommands={
  'battle.settle':{rule:false,finished:true,validate:resultFields,execute:(ctx,a)=>{
   policy(ctx);const b=get(ctx.s.war.battles,a.battleId,'Battle');check(b.source!=='simulated','Use simulation command');
   const fresh=settle(ctx,b,a);
-  if(fresh){if(b.settlement.worldApplied)ctx.notePlayerIntent(b.actorId,b.missionId);ctx.drain();if(ctx.s.status==='active'&&ctx.s.mode==='solo'){if(ctx.s.war.paused)ctx.s.war.pendingAdvance=true;else ctx.advance(1)}}
+  if(fresh){if(b.settlement.worldApplied)ctx.notePlayerIntent(b.actorId,b.missionId);ctx.drain();if(ctx.s.status==='active'&&ctx.s.mode==='solo'&&!ctx.s.war.realtime){if(ctx.s.war.paused)ctx.s.war.pendingAdvance=true;else ctx.advance(1)}}
   return clone(b.settlement)
  }},
  'battle.abort':{actor:true,rule:false,finished:true,validate:a=>fields(a,{actorId:identifier,battleId:identifier,reason:v=>choice(v,['canceled','error'])}),
  execute:(ctx,a)=>{policy(ctx);const b=get(ctx.s.war.battles,a.battleId,'Battle');check(b.actorId===a.actorId&&active(b),'Battle unavailable','CONFLICT');
   if(ctx.e?.cardRules&&ctx.s.mode==='solo'&&b.status==='running'){
    const fresh=settle(ctx,b,{battleId:b.id,requestDigest:b.requestDigest,source:b.source,outcome:'loss'});
-   if(fresh){if(b.settlement.worldApplied)ctx.notePlayerIntent(b.actorId,b.missionId);ctx.drain();if(ctx.s.status==='active'){if(ctx.s.war.paused)ctx.s.war.pendingAdvance=true;else ctx.advance(1)}}
+   if(fresh){if(b.settlement.worldApplied)ctx.notePlayerIntent(b.actorId,b.missionId);ctx.drain();if(ctx.s.status==='active'&&!ctx.s.war.realtime){if(ctx.s.war.paused)ctx.s.war.pendingAdvance=true;else ctx.advance(1)}}
    return clone(b.settlement)
   }
   cancel(ctx,b,a.reason,a.reason)}},
@@ -378,7 +378,7 @@ export const warCommands={
  execute:(ctx,a)=>{
   const w=policy(ctx),{s}=ctx,m=get(s.war.missions,a.missionId,'Mission'),actor=get(s.actors,a.actorId,'Actor');
   check(!ctx.d||ctx.directing===true,'Director owns simulated results','FORBIDDEN');
-  check(actor.kind==='bot','Simulation requires BOT');check(!Object.values(s.war.battles).some(b=>active(b)&&s.mode==='solo'&&s.actors[b.actorId].kind==='human'),'Solo battle in progress','CONFLICT');
+  check(actor.kind==='bot','Simulation requires BOT');check(!Object.values(s.war.battles).some(b=>active(b)&&s.mode==='solo'&&!s.war.realtime&&s.actors[b.actorId].kind==='human'),'Solo battle in progress','CONFLICT');
   const runs=Object.values(s.war.battles).filter(b=>b.source==='simulated'&&b.startedTick===s.tick);
   check(runs.length<w.limits.simulationsPerTick&&(m.target.kind!=='contest'||runs.filter(b=>s.war.missions[b.missionId].target.contestId===m.target.contestId).length<w.limits.simulationsPerContest),'Simulation budget reached','CONFLICT');
   const f=effectiveFaction(s,actor,m);
@@ -396,13 +396,14 @@ export const warCommands={
   check(h.funds>=w.occupationCost,'Insufficient funds','CONFLICT');spendFunds(ctx,'actor',h.id,w.occupationCost,'region_occupation',a.regionId);r.ownerFactionId=h.factionId;
   ctx.emit('region.owner_changed',{regionId:a.regionId,fromFactionId:null,factionId:h.factionId,reason:'occupied'});
   ctx.emit('region.occupied',{actorId:h.id,factionId:h.factionId,regionId:a.regionId,cost:w.occupationCost});
-  reconcileWar(ctx);ctx.drain();if(s.status==='active')ctx.advance(1)
+  reconcileWar(ctx);ctx.drain();if(s.status==='active'&&!s.war.realtime)ctx.advance(1)
  }}
 };
 
 export function assertWar(s,w,map){
  if(!w){check(!own(s,'war'),'Unexpected war state','INVALID_STATE');return}
- const x=s.war;shape(x,['paused','pendingAdvance','contests','missions','battles','stats','proxyStats','botUsedThrough','recoveryGrace'],['cities']);
+ const x=s.war;shape(x,['paused','pendingAdvance','contests','missions','battles','stats','proxyStats','botUsedThrough','recoveryGrace'],['cities','realtime']);
+ check(!own(x,'realtime')||x.realtime===true&&s.mode==='solo'&&!x.pendingAdvance,'Invalid realtime clock state','INVALID_STATE');
  check(typeof x.paused==='boolean'&&typeof x.pendingAdvance==='boolean'&&(!x.pendingAdvance||x.paused&&s.mode==='solo'),'Invalid pause state','INVALID_STATE');
  for(const k of ['contests','missions','battles','stats','proxyStats','botUsedThrough','recoveryGrace'])check(record(x[k]),'Invalid war records','INVALID_STATE');
  for(const k of ['contests','missions','battles'])check(Object.keys(x[k]).length<=w.limits.records,'War records exceeded','INVALID_STATE');

@@ -416,3 +416,11 @@
 - Map markers must have explicit semantics (objective, available mission, known facility/city, issued/running/queued activity), a genuine region ID, an authorized projection, and a filter; no hidden enemy information or fabricated running BOTs. Remove resolved action markers.
 - A drawer must open from the physical edge of its trigger. Bottom-right dispatches open upward; keep the five-second notification and full history.
 - Preserve a visible primary cycle button at narrow viewports. Prefer stable bounded contextual panels over piling on nested dialogs. No independent demo applications.
+
+
+## 0.0.36 continuous command constraints
+
+- Keep the approved map-first layout. 01–05 are independent command shortcuts, not tabs. The title screen is a dedicated entry into the same game; no separate pilot launcher.
+- Regional construction, publication/funding, delegation and joint actions enter through one contextual action selector. Reuse existing parameter forms and authoritative permissions; no duplicated rule implementations.
+- Normal non-training campaigns use server-owned real time: 0/1/2/4 speeds, separate periodic logistics and randomly spaced eligible BOT execution. Never drive the clock by automatic browser clicks or advance after a human result. No offline catch-up; story gates and title return pause the clock. Preserve authored guided training and old-save migration.
+- Facility manufacturing must derive from actual site and factory ownership, finite inventory sources and audited ledger transfers; do not bypass ownership using cash. Do not advertise real specialty cards until the backend supports the actual effects. See docs/SPECIALTY_ARSENALS.md for the proposed next integration.

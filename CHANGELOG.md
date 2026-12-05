@@ -1,3 +1,11 @@
+## 0.0.36 — Continuous command
+
+- Immersive local title screen and independent icon command shortcuts, with retained map-first layout.
+- Unified regional action chooser reuses existing construction, funding, delegation, joint and facility controls.
+- Server-owned realtime clock for non-training campaigns: pause, 1×/2×/4×; atomic logistics ticks and independent randomly spaced eligible BOT result pulses.
+- Real-time human results no longer cause extra world advances; optional persisted mode retains legacy/tutorial compatibility.
+- Research/design note for geographic specialty arsenal production, expedited procurement and multiple compatible tactical cards. Not enabled in this release.
+
 ## 0.0.35 — Map-first command interface
 
 - Restore original illustrated narrative event window and dossier event artwork.

@@ -7,7 +7,7 @@ import {intelligenceCommands} from './intelligence.mjs';
 import {governanceCommands,reconcileGovernance,runGovernance,canRecruitOfficial} from './governance.mjs';
 import {facilityCommands,runFacilities,inheritFacilityStock} from './facilities.mjs';
 import {economyCommands,spendFunds,inheritFunds,beforeFactionTerminate,reconcileEconomy} from './economy.mjs';
-import {directorCommands,reconcileDirector,runDirector} from './director.mjs';
+import {directorCommands,reconcileDirector,runDirector,pulseDirector} from './director.mjs';
 import {warCommands,reconcileWar,beforeAdvance,grantRecoveryGrace} from './war.mjs';
 import {requireThat as check,shape,id,int,text,scalar,own,get,pair,RELATIONS,rankFor,isPuppetSlot,refreshCampStatus} from './model.mjs';
 
@@ -300,13 +300,20 @@ const registry={
   execute:(ctx,a)=>{for(const o of Object.values(ctx.s.invitations))if(o.status==='open'){o.status='closed';ctx.emit('invitation.closed',{invitationId:o.id,actorId:o.actorId,reason:'campaign_finished'})}
    ctx.s.status='finished';ctx.s.outcome=a.outcome;ctx.emit('campaign.finished',{outcome:a.outcome})}
  },
+ 'world.realtime':{rule:false,validate:a=>shape(a,[]),execute:ctx=>{
+  check(ctx.s.mode==='solo'&&ctx.w&&!ctx.s.war.pendingAdvance&&!Object.values(ctx.s.war.battles).some(b=>['issued','running'].includes(b.status)),'Clock migration requires an idle solo world','CONFLICT');
+  ctx.s.war.realtime=true
+ }},
+ 'world.pulse':{rule:false,validate:a=>shape(a,[]),execute:ctx=>{
+  check(ctx.s.war?.realtime&&!ctx.s.war.paused,'Realtime clock paused','CONFLICT');return pulseDirector(ctx)
+ }},
  'world.advance':{
   rule:false,validate:a=>fields(a,{ticks:amount}),
   execute:(ctx,a)=>{check(a.ticks<=ctx.c.limits.advanceTicks,'Advance exceeds budget');advance(ctx,a.ticks)}
  },
  'world.wait':{
   actor:true,rule:false,validate:a=>fields(a,{actorId:identifier}),
-  execute:(ctx,a)=>{human(ctx.s,a.actorId);check(ctx.c.mode==='solo','Only solo actors advance world','FORBIDDEN');advance(ctx,1)}
+  execute:(ctx,a)=>{human(ctx.s,a.actorId);check(ctx.c.mode==='solo'&&!ctx.s.war?.realtime,'Manual advance is not available in realtime','FORBIDDEN');advance(ctx,1)}
  }
 };
 export const commandTypes=Object.freeze(Object.keys(registry));

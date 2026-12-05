@@ -4,12 +4,13 @@ import {readFileSync,mkdirSync,openSync,closeSync,unlinkSync} from 'node:fs';
 import {resolve,dirname,join} from 'node:path';
 import {fileURLToPath,pathToFileURL} from 'node:url';
 import {LocalSession} from '../../packages/local-v2/session.mjs';
+import {RealtimeClock} from '../../packages/local-v2/realtime.mjs';
 import {VeraJobs} from '../../packages/local-v2/vera-jobs.mjs';
 import {requireThat as check,shape,int} from '../../packages/core/v2/model.mjs';
 
 const root=fileURLToPath(new URL('../../',import.meta.url));
-const assets={'/':'index.html','/app.mjs':'app.mjs','/style.css':'style.css','/atlas.mjs':'atlas.mjs','/flow.mjs':'flow.mjs','/dispatch.mjs':'dispatch.mjs','/map-markers.mjs':'map-markers.mjs','/art/event-signal.svg':'art/event-signal.svg','/web/geoscape.mjs':'../web/geoscape.mjs','/packages/core/identity-catalog.mjs':'../../packages/core/identity-catalog.mjs'};
-const mime={'index.html':'text/html; charset=utf-8','app.mjs':'text/javascript; charset=utf-8','style.css':'text/css; charset=utf-8','atlas.mjs':'text/javascript; charset=utf-8','flow.mjs':'text/javascript; charset=utf-8','dispatch.mjs':'text/javascript; charset=utf-8','map-markers.mjs':'text/javascript; charset=utf-8','art/event-signal.svg':'image/svg+xml; charset=utf-8','../web/geoscape.mjs':'text/javascript; charset=utf-8','../../packages/core/identity-catalog.mjs':'text/javascript; charset=utf-8'};
+const assets={'/':'index.html','/app.mjs':'app.mjs','/style.css':'style.css','/atlas.mjs':'atlas.mjs','/flow.mjs':'flow.mjs','/dispatch.mjs':'dispatch.mjs','/map-markers.mjs':'map-markers.mjs','/art/event-signal.svg':'art/event-signal.svg','/art/command-earth.svg':'art/command-earth.svg','/web/geoscape.mjs':'../web/geoscape.mjs','/packages/core/identity-catalog.mjs':'../../packages/core/identity-catalog.mjs'};
+const mime={'index.html':'text/html; charset=utf-8','app.mjs':'text/javascript; charset=utf-8','style.css':'text/css; charset=utf-8','atlas.mjs':'text/javascript; charset=utf-8','flow.mjs':'text/javascript; charset=utf-8','dispatch.mjs':'text/javascript; charset=utf-8','map-markers.mjs':'text/javascript; charset=utf-8','art/event-signal.svg':'image/svg+xml; charset=utf-8','art/command-earth.svg':'image/svg+xml; charset=utf-8','../web/geoscape.mjs':'text/javascript; charset=utf-8','../../packages/core/identity-catalog.mjs':'text/javascript; charset=utf-8'};
 const actorErrors={INVALID_ARGUMENT:400,FORBIDDEN:403,NOT_FOUND:404,CONFLICT:409,INVALID_STATE:409,BUDGET_EXCEEDED:409};
 const body=async req=>{
  let size=0;const chunks=[];
@@ -18,7 +19,8 @@ const body=async req=>{
 };
 export function createLocalServer({dataDir=resolve(root,'data/v2'),packageDir=resolve(root,'content/v2-packages'),atlasRoot,debug=false}={}){
  const session=new LocalSession({dataDir,packageDir,atlasRoot}),token=randomBytes(32).toString('hex');
- const vera=new VeraJobs({dataDir,session});
+ const vera=new VeraJobs({dataDir,session}),clock=new RealtimeClock(session);
+ const timer=setInterval(()=>clock.pump(),250);timer.unref();
  const server=createServer(async(req,res)=>{
   res.setHeader('Cache-Control','no-store');res.setHeader('X-Content-Type-Options','nosniff');
   res.setHeader('Referrer-Policy','no-referrer');res.setHeader('X-Frame-Options','DENY');
@@ -50,6 +52,7 @@ export function createLocalServer({dataDir=resolve(root,'data/v2'),packageDir=re
      const num=k=>{const v=q.get(k);if(v===null)return null;check(/^(0|[1-9][0-9]*)$/.test(v),'Invalid review cursor');return Number(v)};
      return send(200,session.review(q.get('campaignId'),{before:num('before'),limit:num('limit')??50,category:q.get('category')??'all',search:q.get('search')??''},num('revision')))
     }
+    if(path==='/api/clock')return send(200,clock.status());
     if(path==='/api/library')return send(200,{...session.library(),veraSettings:vera.settings()});
     if(path==='/api/vera/settings')return send(200,vera.settings());
     if(path==='/api/view')return send(200,vera.view(session.view(u.searchParams.get('campaignId'))));
@@ -58,6 +61,7 @@ export function createLocalServer({dataDir=resolve(root,'data/v2'),packageDir=re
    if(req.method==='POST'){
     check(req.headers['content-type']?.split(';')[0]==='application/json','JSON required');
     const a=await body(req);
+    if(path==='/api/clock'){shape(a,['campaignId','speed']);const state=clock.configure(a);return send(200,{clock:state,snapshot:vera.view(session.view(a.campaignId))})}
     if(path==='/api/users')return send(200,session.createUser(a));
     if(path==='/api/campaigns')return send(200,vera.view(session.create(a)));
     if(path==='/api/load'){shape(a,['id']);return send(200,vera.view(session.load(a.id)))}
@@ -75,7 +79,8 @@ export function createLocalServer({dataDir=resolve(root,'data/v2'),packageDir=re
    if(!res.headersSent)send(status,{error:e.code??'INTERNAL',message:status===500?'Local service error':e.message});else res.end()
   }
  });
- server.shutdownVera=()=>vera.shutdown();
+ server.on('close',()=>clearInterval(timer));
+ server.shutdownVera=()=>{clearInterval(timer);return vera.shutdown()};
  return server
 }
 if(process.argv[1]&&import.meta.url===pathToFileURL(resolve(process.argv[1])).href){

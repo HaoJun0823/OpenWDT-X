@@ -1,3 +1,4 @@
+import {randomUUID} from 'node:crypto';
 import {validParts,callsignText,isPaletteHex} from '../core/identity-catalog.mjs';
 import {validateCommanders,visibleCommanders} from './commanders.mjs';
 import {supportsRequest} from '../adapters/vera20k/v2.mjs';
@@ -98,7 +99,7 @@ function tutorialProgress(pack,state){
 }
 
 export class LocalSession{
- #root;#catalog;#profiles;#profileStore;#active=null;
+ #root;#catalog;#profiles;#profileStore;#active=null;#clockMemo=null;
  constructor({dataDir,packageDir,atlasRoot}){
   this.#root=resolve(dataDir);mkdirSync(join(this.#root,'campaigns'),{recursive:true});
   this.#catalog=readLocalCatalog(packageDir,{atlasRoot});
@@ -172,6 +173,38 @@ export class LocalSession{
   const pack=this.#effective(e),store=this.#store(k);
   const kernel=new WorldKernel({...pack,campaignId:k,saved:e.state,persist:state=>{const next={...e,state,updatedAt:now()};store.persist(next);Object.assign(e,next)}});
   this.#active={kernel,envelope:e,pack};return this.view(k)
+ }
+ clockInfo(){
+  if(!this.#active)return {campaignId:null,revision:null,eligible:false,realtime:false,hold:'no-campaign'};
+  const {kernel,envelope:e,pack}=this.#active,state=e.state;
+  const memo=this.#clockMemo;
+  if(!memo||memo.id!==e.id||memo.revision!==state.revision||memo.experience!==e.experience){
+   const rows=visibleHistory(kernel,e.actorId,pack),n=narrativeView(pack,kernel,e,rows);
+   this.#clockMemo={id:e.id,revision:state.revision,experience:e.experience,story:!!n?.records.some(r=>r.channel==='dialog'&&!r.acknowledged)}
+  }
+  const eligible=!pack.presentation.tutorial&&state.mode==='solo';
+  const busyBattle=Object.values(state.war.battles).some(b=>['issued','running'].includes(b.status)&&b.actorId===e.actorId);
+  const migrationBlocked=!state.war.realtime&&(busyBattle||state.war.pendingAdvance);
+  const hold=!eligible?'guided-training':state.status!=='active'?'finished':state.actors[e.actorId].status==='out'?'commander-out':migrationBlocked?'legacy-deployment':state.war.paused?'kernel-paused':this.#clockMemo.story?'story':null;
+  return {campaignId:e.id,revision:state.revision,tick:state.tick,eligible,realtime:!!state.war.realtime,hold}
+ }
+ enableRealtime(k){
+  const {kernel,envelope:e,pack}=this.#require(k);
+  check(!pack.presentation.tutorial&&e.state.mode==='solo','Guided training retains its authored clock','FORBIDDEN');
+  if(!e.state.war.realtime)kernel.dispatch({id:'local-clock-realtime-v1',type:'world.realtime',args:{}},{kind:'operator'});
+  if(e.state.war.paused)kernel.dispatch({id:randomUUID(),type:'world.resume',args:{}},{kind:'operator'});
+  return this.clockInfo()
+ }
+ clockStep(k,type){
+  const {kernel,envelope:e,pack}=this.#require(k),info=this.clockInfo();
+  if(!info.realtime||info.hold)return false;
+  check(['world.advance','world.pulse'].includes(type),'Invalid runtime step');
+  if(type==='world.pulse'){
+   const summary=e.state.director?.lastSummary;
+   if(!summary||summary.autonomous+summary.proxy>=pack.definition.war.limits.simulationsPerTick)return false
+  }
+  const r=kernel.dispatch({id:randomUUID(),type,args:type==='world.advance'?{ticks:1}:{}},{kind:'operator'});
+  return type==='world.advance'||r.value===true
  }
  view(k){
   const {kernel,envelope:e,pack}=this.#require(k);

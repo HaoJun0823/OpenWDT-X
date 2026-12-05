@@ -744,3 +744,81 @@ body.in-campaign .strategy-hud.hud-hidden .world-backdrop .atlas-tools,body.in-c
  .command-status-band .worldbar button{font-size:10px;padding:4px 5px}
  body.in-campaign .strategy-hud>.command-outliner{max-height:27%}
 }
+
+/* 0.0.36: title screen and command shortcuts. Map remains the only workspace. */
+body:not(.in-campaign) #app{width:100%;max-width:none;padding:0;min-height:calc(100dvh - 76px)}
+.home-stage{position:relative;isolation:isolate;min-height:calc(100dvh - 76px);display:flex;justify-content:space-between;align-items:center;gap:40px;padding:clamp(28px,6vw,100px);background:#0c2026 url('/art/command-earth.svg') 50% 48%/cover no-repeat;overflow:hidden}
+.home-stage::before{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#0b1b21a0 0,transparent 66%),linear-gradient(0deg,#0b1b21a0,transparent 24%)}
+.home-console{width:min(420px,100%);display:grid;gap:clamp(24px,4vh,44px);min-width:0}
+.home-brand{display:grid;gap:9px}
+.home-kicker{font-size:10px;letter-spacing:.19em;color:#a9bcb0;line-height:1.6}
+.home-logo{font-size:clamp(48px,6.6vw,102px);font-weight:720;letter-spacing:-.065em;line-height:1;color:#dce6de;white-space:nowrap}
+.home-logo span{color:#cbb17a}
+.home-subtitle{font-size:clamp(16px,2vw,22px);color:#c5cbb4;letter-spacing:.06em}
+.home-actions{display:grid;gap:7px;max-width:350px}
+.home-actions button{min-height:47px;width:100%;text-align:left;padding:10px 15px;background:#172b2deb;border:1px solid #4b6a61;border-radius:2px;font-size:15px;letter-spacing:.03em}
+.home-actions button:hover:not(:disabled){background:#2c453e;border-color:#d7bc83}
+.home-actions .home-new,.home-actions .home-resume{border-left:3px solid #cfb47c;background:#243d38}
+.home-action-label{display:grid;gap:3px;min-width:0}
+.home-action-label strong{font-size:17px}
+.home-action-label .muted{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.home-foot{border-top:1px solid #537066;display:flex;flex-wrap:wrap;justify-content:space-between;gap:9px;padding-top:13px}
+.home-foot>.muted{font-size:10px;letter-spacing:.09em}
+.home-signal{align-self:flex-end;display:flex;align-items:flex-start;gap:12px;max-width:310px;padding:17px 20px;background:#11292ad9;border-top:1px solid #779384;border-left:1px solid #779384}
+.home-signal h2{font-size:25px;color:#d9be87;margin:6px 0}
+.home-signal p{color:#dce4d9;margin-bottom:5px}
+.home-signal .signal{margin-top:6px}
+body:not(.in-campaign) #app:has(.front-layout){background:linear-gradient(90deg,#102327e8,#102327f4),url('/art/command-earth.svg') center/cover fixed}
+.front-back{justify-self:start;padding:6px 9px;margin-bottom:15px}
+.command-menu-band{justify-content:flex-start;align-items:center;gap:12px}
+.command-shortcuts{display:flex;align-items:center;gap:6px;min-width:0;max-width:100%;overflow-x:auto;scrollbar-width:none}
+.command-shortcut{background:#1a3132;border-color:#49675e;border-radius:3px;min-width:0;padding:4px 10px;color:#cadad1;white-space:nowrap;flex:none}
+.command-shortcut-inner{display:flex;align-items:center;gap:8px;font-size:12px}
+.command-icon{width:20px;height:20px;flex:none;color:#b9b98e}
+.command-key{font:10px/1.2 monospace;color:#809c93;border-left:1px solid #466258;padding-left:6px}
+.command-shortcut:hover .command-icon{color:#e0c48a}
+.command-menu-band .refresh-control{margin-left:auto}
+.speed-controls{display:flex;gap:4px;align-items:center;flex:none}
+.speed-controls button{min-width:33px;height:30px;font:700 12px/1 monospace;padding:4px 8px}
+.speed-controls button.speed-active{background:#ccb37d;color:#12282b;border-color:#e5cc93}
+.realtime-bar .clock-main{min-width:100px}
+.sector-actions>button{width:100%;min-height:32px}
+#modal .dialog-content [hidden]{display:none!important}
+@media(max-width:760px){
+ .home-stage{min-height:calc(100dvh - 76px);padding:30px 22px;display:flex;flex-direction:column;align-items:stretch;justify-content:center;gap:25px;background-position:65% center}
+ .home-console{max-width:390px;gap:24px}
+ .home-logo{font-size:clamp(45px,11vw,70px)}
+ .home-signal{align-self:flex-end;padding:10px 12px;max-width:100%;gap:7px}
+ .home-signal h2{font-size:19px}
+ .home-signal p{font-size:12px}
+ .home-actions{max-width:none}
+ .command-menu-band{gap:0}
+ .command-shortcuts{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;width:100%}
+ .command-shortcut{min-width:0;padding:2px 1px}
+ .command-shortcut-inner{gap:3px;justify-content:center}
+ .command-shortcut-name{display:none}
+ .command-icon{width:19px;height:19px}
+ .command-key{padding-left:3px;font-size:9px}
+ .speed-controls button{min-width:30px;height:27px;padding:4px 6px;font-size:11px}
+ .realtime-bar .clock-main{min-width:0}
+}
+@media(max-width:760px) and (max-height:560px){
+ .home-stage{padding:20px;min-height:calc(100dvh - 76px);flex-direction:row;align-items:center;gap:20px}
+ .home-console{gap:12px;max-width:330px}
+ .home-logo{font-size:48px}
+ .home-actions{gap:4px}.home-actions button{min-height:35px;padding:6px 9px}
+ .home-action-label strong{font-size:14px}
+ .home-signal{max-width:215px;align-self:flex-end}
+ .command-icon{width:16px;height:16px}
+}
+
+.command-shortcut-short{display:none}
+#modal[data-kind=action]{width:min(500px,94vw);height:min(380px,calc(100dvh - 24px))}
+.realtime-bar .clock-main{gap:8px}.realtime-bar .cycle{font-size:20px;letter-spacing:.01em}
+@media(max-width:760px){
+ .command-shortcut-short{display:block;font-size:10px;line-height:1.2;white-space:nowrap}
+ .command-shortcut .command-key{display:none}
+ .command-shortcut .command-icon{width:15px;height:15px}
+ .realtime-bar .cycle{font-size:13px}
+ .realtime-bar .clock-main{gap:4px}
+}

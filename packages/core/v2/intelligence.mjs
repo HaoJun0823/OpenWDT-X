@@ -106,7 +106,7 @@ export function playerProjection(s,def,map,actorId){
  const proxies=Object.values(s.actors).filter(b=>b.proxyOf===a.id).map(b=>({id:b.id,name:b.name,callsign:b.callsign,status:b.status}));
  // Only the current actor's own proxies; do not expose other actors' occupancy.
  const occupied=new Set(Object.values(s.war.battles).filter(b=>['issued','running'].includes(b.status)).flatMap(b=>[b.actorId,...b.teammates]));
- const occupancyTick=s.tick+(s.mode==='solo'?1:0);
+ const occupancyTick=s.tick+(s.mode==='solo'&&!s.war.realtime?1:0);
  const teammateAvailability=Object.fromEntries(proxies.map(b=>[b.id,b.status!==a.status?'unavailable':occupied.has(b.id)?'deployed':own(s.war.botUsedThrough,b.id)&&s.war.botUsedThrough[b.id]>=occupancyTick?'used':Object.values(s.director.orders).some(o=>o.botId===b.id&&o.status==='queued')?'queued':'ready']));
  const rank=rankFor(def.config,a.experience);
  const ownedFacilities=f?Object.values(s.facilities.instances).filter(v=>v.ownerFactionId===f.id&&v.status!=='destroyed'): [];
@@ -129,7 +129,7 @@ export function playerProjection(s,def,map,actorId){
  const dailyUsed=f&&s.governance.daily[f.id]?.tick===s.tick?s.governance.daily[f.id].spent:0;
  const canDaily=!!f&&a.experience>=def.governance.officerMinExperience&&(offices?.representative===a.id||offices?.officers.includes(a.id));
  const invitations=Object.values(s.invitations).filter(o=>o.actorId===a.id&&o.status==='open');
- return clone({campaignId:s.campaignId,tick:s.tick,revision:s.revision,status:s.status,outcome:s.outcome,paused:s.war.paused,pendingAdvance:s.war.pendingAdvance,
+ return clone({campaignId:s.campaignId,tick:s.tick,revision:s.revision,status:s.status,outcome:s.outcome,paused:s.war.paused,pendingAdvance:s.war.pendingAdvance,realtime:!!s.war.realtime,
   commander:{...a,proxies,teammateAvailability,invitations,rankId:rank.id,proxyCapacity:rank.proxySlots,voteWeight:rank.voteWeight},faction:f?{id:f.id,name:f.name,campId:f.campId,arsenalId:f.arsenalId,funds:f.funds,stock:f.stock,status:f.status,...(f.identity?{identity:f.identity}:{})}:null,
   regions,missions,ownActivity,...(s.war.cities?{cities:cityView(s,regions)}:{}),personalBattles,recruitable,ownedFacilities,templates,profiles,contracts,facilityShares,shareablePermits,canDaily:!!canDaily,dailyUsed,policy:{ranks:def.config.ranks,arsenals:def.config.arsenals,creation:def.config.creation,occupationCost:def.war.occupationCost,soloMultiplier:def.war.soloMultiplier,dailyBudget:def.governance.dailyBudget,proposalTicks:def.governance.proposalTicks},
   facilityTemplates:def.facilities.templates,
