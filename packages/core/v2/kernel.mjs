@@ -9,10 +9,11 @@ import {randomUUID} from 'node:crypto';
 import {deploymentQuote} from './regional.mjs';
 import {validateTactical,tacticalPreview} from './tactical.mjs';
 import {validateCities,initializeCities,assertCities,cityEvents} from './cities.mjs';
+import {authorizationEvents,assertAuthorizations} from './authorizations.mjs';
 import {requireThat as check,shape,id,int,text,record,scalar,own,clone,digest,canonical,rankFor,topology,validateConfig,initialState,assertState} from './model.mjs';
 import {validateAction,execute,campRelation,advance} from './commands.mjs';
 
-const eventTypes=new Set([...warEvents,...directorEvents,...economyEvents,...facilityEvents,...governanceEvents,...intelligenceEvents,...strategicEvents,...cityEvents,'campaign.started','campaign.finished','world.ticked','camp.created','camp.relation_changed','faction.created','faction.camp_changed','faction.status_changed','faction.terminated','region.owner_changed','region.ownership_batch_changed','actor.joined','actor.left','actor.unassigned','actor.renamed','actor.experience_awarded','actor.promoted','actor.recovery_started','actor.recovered','actor.out','squad.recruited','squad.released','invitation.issued','invitation.unlocked','invitation.closed','invitation.expired','invitation.accepted','flag.changed']);
+const eventTypes=new Set([...warEvents,...directorEvents,...economyEvents,...facilityEvents,...governanceEvents,...intelligenceEvents,...strategicEvents,...cityEvents,...authorizationEvents,'campaign.started','campaign.finished','world.ticked','camp.created','camp.relation_changed','faction.created','faction.camp_changed','faction.status_changed','faction.terminated','region.owner_changed','region.ownership_batch_changed','actor.joined','actor.left','actor.unassigned','actor.renamed','actor.experience_awarded','actor.promoted','actor.recovery_started','actor.recovered','actor.out','squad.recruited','squad.released','invitation.issued','invitation.unlocked','invitation.closed','invitation.expired','invitation.accepted','flag.changed']);
 const ops=['eq','neq','gt','gte','lt','lte','in','exists'];
 const pathOk=p=>typeof p==='string'&&p.length<=240&&/^(state|event)(\.[A-Za-z0-9_-]+)+$/.test(p)&&!p.split('.').some(k=>['__proto__','prototype','constructor'].includes(k));
 function validateRules(rules){
@@ -74,7 +75,7 @@ export class WorldKernel{
   if(this.#def.facilities)initialFacilities(this.#def.facilities,initial);
   if(this.#def.governance){initial.governance=initialGovernance(this.#def.governance);initial.intelligence=initialIntelligence()}
   if(this.#def.strategic)initial.strategic=initialStrategic(this.#def.strategic,initial);
-  if(saved!==null){assertState(saved,this.#def,this.#map);assertWar(saved,this.#def.war,this.#map);assertDirector(saved,this.#def.director,this.#def.war,this.#map);assertEconomy(saved,this.#def,this.#map,factionEligible);assertFacilities(saved,this.#def,this.#map);assertGovernance(saved,this.#def,validateAction);assertCities(saved,this.#def);assertIntelligence(saved,this.#def,this.#map);assertStrategic(saved,this.#def,this.#map);this.#s=clone(saved)}
+  if(saved!==null){assertState(saved,this.#def,this.#map);assertWar(saved,this.#def.war,this.#map);assertDirector(saved,this.#def.director,this.#def.war,this.#map);assertEconomy(saved,this.#def,this.#map,factionEligible);assertFacilities(saved,this.#def,this.#map);assertGovernance(saved,this.#def,validateAction);assertCities(saved,this.#def);assertAuthorizations(saved,this.#def);assertIntelligence(saved,this.#def,this.#map);assertStrategic(saved,this.#def,this.#map);this.#s=clone(saved)}
   else{this.#s=initial;this.#transaction(ctx=>{ctx.emit('campaign.started',{campaignId});ctx.drain();initializeDirector(ctx)})}
  }
  snapshot(){return clone(this.#s)}
@@ -117,7 +118,7 @@ export class WorldKernel{
    const value=fn(ctx);ctx.drain();s.revision++;refreshIntelligence(s,this.#def,this.#map);
    const result={revision:s.revision,tick:s.tick,status:s.status,events:clone(queue),...(value===undefined?{}:{value:clone(value)})};
    if(receipt)s.receipts[receipt.id]={fingerprint:receipt.fingerprint,result:clone(result)};
-   assertState(s,this.#def,this.#map);assertWar(s,this.#def.war,this.#map);assertDirector(s,this.#def.director,this.#def.war,this.#map);assertEconomy(s,this.#def,this.#map,factionEligible);assertFacilities(s,this.#def,this.#map);assertGovernance(s,this.#def,validateAction);assertCities(s,this.#def);assertIntelligence(s,this.#def,this.#map);assertStrategic(s,this.#def,this.#map);
+   assertState(s,this.#def,this.#map);assertWar(s,this.#def.war,this.#map);assertDirector(s,this.#def.director,this.#def.war,this.#map);assertEconomy(s,this.#def,this.#map,factionEligible);assertFacilities(s,this.#def,this.#map);assertGovernance(s,this.#def,validateAction);assertCities(s,this.#def);assertAuthorizations(s,this.#def);assertIntelligence(s,this.#def,this.#map);assertStrategic(s,this.#def,this.#map);
    const persisted=this.#persist(clone(s));
    check(!persisted||typeof persisted.then!=='function','Persistence must be synchronous','INVALID_STATE');
    this.#s=s;return result

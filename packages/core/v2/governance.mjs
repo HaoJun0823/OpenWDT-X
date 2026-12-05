@@ -1,6 +1,7 @@
 // Optional governance: fixed electorates, explicit scopes and whitelisted
 // authoritative actions. No player-supplied operator principal.
 import {constructionPlan} from './facilities.mjs';
+import {validateAutonomy,eligibleRepresentative,autoProposal,autoExecutionAllowed,autonomousPolicyAllows} from './autonomy.mjs';
 import {escrow,transferAsset} from './economy.mjs';
 import {requireThat as check,shape,id,int,record,own,get,clone,pair,rankFor,digest,RELATIONS,isPuppetSlot} from './model.mjs';
 export const governanceEvents=['governance.appointed','governance.office_vacated','governance.relation_changed','governance.proposed','governance.voted','governance.approved','governance.closed','governance.executed','governance.daily_action','diplomacy.intel_shared','diplomacy.agreement_closed','diplomacy.ceasefire_started','diplomacy.joint_opened','diplomacy.joint_closed'];
@@ -18,11 +19,12 @@ const ident=v=>check(id(v),'Invalid identifier');
 const count=v=>check(int(v,1,1000000),'Invalid duration/count');
 const requireModule=ctx=>{check(ctx.g,'Governance not enabled','CONFLICT');return ctx.g};
 const factionRef=k=>'faction:'+k;
-const permittedActions=new Set(['facility.build','facility.accelerate','facility.restore','facility.disable','facility.destroy','facility.activate','facility.share','facility.revoke_share','facility.grant_permit','economy.transfer','contract.publish','contract.close','invitation.issue','faction.independent','faction.move','diplomacy.set_relation','diplomacy.intel_share','diplomacy.close_intel','diplomacy.joint_operation','diplomacy.close_joint','governance.appoint','governance.set_relation','strategic.open_operation','strategic.open_liberation']);
+const permittedActions=new Set(['facility.build','facility.accelerate','facility.restore','facility.disable','facility.destroy','facility.activate','facility.share','facility.revoke_share','facility.grant_permit','economy.transfer','contract.publish','contract.close','invitation.issue','faction.independent','faction.move','diplomacy.set_relation','diplomacy.intel_share','diplomacy.close_intel','diplomacy.joint_operation','diplomacy.close_joint','governance.appoint','governance.set_relation','strategic.open_operation','strategic.open_liberation','facility.authorize_public_card','city.public_repair','city.public_use_card']);
 
 export function validateGovernance(g,def,map){
  check(def.facilities&&def.economy&&def.war,'Governance requires facilities, economy and war');
- shape(g,['maxProposals','maxAgreements','maxOpenProposals','votesPerTick','executionsPerTick','relationBiasBps','proposalTicks','officerMinExperience','dailyBudget','botYesBps','botFollowBps','initialOffices','initialRelations','shareablePermitTemplates','recruitment','intel']);
+ shape(g,['maxProposals','maxAgreements','maxOpenProposals','votesPerTick','executionsPerTick','relationBiasBps','proposalTicks','officerMinExperience','dailyBudget','botYesBps','botFollowBps','initialOffices','initialRelations','shareablePermitTemplates','recruitment','intel'],['autonomy']);
+ validateAutonomy(g,def);
  for(const k of ['maxProposals','maxAgreements'])check(int(g[k],1,10000),'Invalid governance cap');
  check(int(g.maxOpenProposals,1,g.maxProposals)&&int(g.votesPerTick,1,128)&&int(g.executionsPerTick,1,16)&&int(g.relationBiasBps,0,10000),'Invalid governance cycle limits');
  check(int(g.proposalTicks,1,1000)&&int(g.officerMinExperience,0,1e9)&&int(g.dailyBudget,0,1e9)&&int(g.botYesBps,0,10000)&&int(g.botFollowBps,0,10000),'Invalid governance policy');
@@ -70,7 +72,9 @@ export function actionScopes(ctx,origin,action){
  const requireOrigin=f=>check(f===origin,'Action outside proposing faction','FORBIDDEN');
  const bilateral=f=>{check(f!==origin&&live(s,f)&&facRel(s,origin,f)!=='hostile','Counterparty unavailable','CONFLICT');scopes.push({kind:'faction',id:f})};
  if(['facility.build','faction.independent','governance.appoint','strategic.open_operation','strategic.open_liberation'].includes(t))requireOrigin(a.factionId);
- else if(['facility.accelerate','facility.restore','facility.disable','facility.destroy','facility.activate','facility.share'].includes(t)){
+ else if(['city.public_repair','city.public_use_card'].includes(t))requireOrigin(a.factionId);
+  else if(t==='facility.authorize_public_card'){requireOrigin(a.factionId);requireOrigin(controlledFacility(s,a.facilityId))}
+  else if(['facility.accelerate','facility.restore','facility.disable','facility.destroy','facility.activate','facility.share'].includes(t)){
   requireOrigin(controlledFacility(s,a.facilityId));if(t==='facility.share'){bilateral(a.recipientFactionId);check(facRel(s,origin,a.recipientFactionId)==='cooperative','Use sharing requires cooperation','CONFLICT')}
  }else if(t==='facility.revoke_share'){
   const g=get(s.facilities.shares,a.shareId,'Share');requireOrigin(g.ownerFactionId)
@@ -177,6 +181,7 @@ export function reconcileGovernance(ctx){
  for(const p of sorted(x.proposals))if(open(p)){
   if(s.status!=='active'||!live(s,p.originFactionId)||s.factions[p.originFactionId].campId!==p.originCampId||p.chambers.some(ch=>!chamberCurrent(s,ch))){close(ctx,p,'canceled','organization_changed');continue}
   if(p.expiresAt<=s.tick){close(ctx,p,'expired','deadline');continue}
+   if(autoProposal(s,p)&&!eligibleRepresentative(ctx,p.actorId,p.originFactionId)){close(ctx,p,'canceled','autonomous_representative_changed');continue}
    if(publicBuild(ctx,p)){try{constructionPlan(ctx,p.action.args)}catch(err){if(err?.name!=='KernelError')throw err;close(ctx,p,'canceled',err.code);continue}}
   for(const ch of p.chambers)for(const v of ch.seats)if(v.vote===null&&!v.revoked&&!seatCurrent(s,ch,v))v.revoked=true;
   evaluate(ctx,p)
@@ -207,6 +212,7 @@ export function canRecruitOfficial(ctx,botId){
 function runApproved(ctx,p){
  check(p.status==='approved','Proposal not approved','CONFLICT');
  const key=p.id;
+ if(autoProposal(ctx.s,p)&&!autoExecutionAllowed(ctx,p,publicBuild(ctx,p)?projectHeld(ctx.s,p):0)){close(ctx,p,'canceled','autonomous_budget_or_authority');return clone(p)}
   if(publicBuild(ctx,p)){
    let plan;try{plan=constructionPlan(ctx,p.action.args)}catch(err){if(err?.name!=='KernelError')throw err;close(ctx,p,'canceled',err.code);return clone(p)}
    if(plan.faction.funds+projectHeld(ctx.s,p)<plan.t.buildCost)return clone(p);
@@ -225,6 +231,25 @@ function runApproved(ctx,p){
  ctx.emit('governance.executed',{proposalId:p.id,actionType:p.action.type,originFactionId:p.originFactionId});
  return clone(p)
 }
+export function createProposal(ctx,a,autonomous=false){
+  const g=requireModule(ctx),s=ctx.s,h=autonomous?get(s.actors,a.actorId,'Actor'):localHuman(ctx,a.actorId),rows=s.governance.proposals;
+  if(autonomous)check(eligibleRepresentative(ctx,h.id,h.factionId)&&autonomousPolicyAllows(g,a.action),'Autonomous representative not authorized','FORBIDDEN');
+  ident(a.proposalId);
+  check(!own(rows,a.proposalId)&&Object.keys(rows).length<g.maxProposals&&Object.values(rows).filter(open).length<g.maxOpenProposals,'Proposal capacity conflict','CONFLICT');
+  const scopes=actionScopes(ctx,h.factionId,a.action);
+   if(ctx.f?.publicProjects&&a.action.type==='facility.build'){
+    constructionPlan(ctx,a.action.args);
+    const pending=Object.values(rows).filter(p=>open(p)&&p.action.type==='facility.build'&&p.originFactionId===h.factionId);
+    const building=Object.values(s.facilities.instances).filter(x=>x.status==='building'&&x.ownerFactionId===h.factionId).length;
+    check(pending.length+building<ctx.f.publicProjects.maxConcurrent&&!Object.values(rows).some(p=>open(p)&&p.action.type==='facility.build'&&(p.action.args.regionId===a.action.args.regionId||p.action.args.facilityId===a.action.args.facilityId)),'Public project capacity/slot conflict','CONFLICT');
+   }
+  if(scopes[0].kind==='camp')check(representative(s,h.factionId,h.id),'Only authorized representative may propose camp decision','FORBIDDEN');
+  const chambers=scopes.map(scope=>({...scope,campId:scope.kind==='faction'?s.factions[scope.id].campId:null,seats:electorate(ctx,scope)}));
+  check(chambers.every(c=>c.seats.length>0),'No eligible electorate','CONFLICT');
+  const p={id:a.proposalId,actorId:h.id,originFactionId:h.factionId,originCampId:s.factions[h.factionId].campId,action:clone(a.action),chambers,openedAt:s.tick,expiresAt:s.tick+g.proposalTicks,status:'open',approvedAt:null,closedAt:null,reason:null};
+  rows[p.id]=p;ctx.emit('governance.proposed',{proposalId:p.id,originFactionId:h.factionId,actionType:p.action.type});
+  return clone(p)
+}
 export const governanceCommands={
  'governance.appoint':{validate:a=>{
   shape(a,['factionId','representative','officers']);ident(a.factionId);check(a.representative===null||id(a.representative),'Invalid representative');
@@ -240,21 +265,7 @@ export const governanceCommands={
  'proposal.create':{actor:true,rule:false,validate:a=>{
   shape(a,['actorId','proposalId','action']);ident(a.actorId);ident(a.proposalId);shape(a.action,['type','args']);check(permittedActions.has(a.action.type)&&record(a.action.args),'Invalid proposed action')
  },execute:(ctx,a)=>{
-  const g=requireModule(ctx),s=ctx.s,h=localHuman(ctx,a.actorId),rows=s.governance.proposals;
-  check(!own(rows,a.proposalId)&&Object.keys(rows).length<g.maxProposals&&Object.values(rows).filter(open).length<g.maxOpenProposals,'Proposal capacity conflict','CONFLICT');
-  const scopes=actionScopes(ctx,h.factionId,a.action);
-   if(ctx.f?.publicProjects&&a.action.type==='facility.build'){
-    constructionPlan(ctx,a.action.args);
-    const pending=Object.values(rows).filter(p=>open(p)&&p.action.type==='facility.build'&&p.originFactionId===h.factionId);
-    const building=Object.values(s.facilities.instances).filter(x=>x.status==='building'&&x.ownerFactionId===h.factionId).length;
-    check(pending.length+building<ctx.f.publicProjects.maxConcurrent&&!Object.values(rows).some(p=>open(p)&&p.action.type==='facility.build'&&(p.action.args.regionId===a.action.args.regionId||p.action.args.facilityId===a.action.args.facilityId)),'Public project capacity/slot conflict','CONFLICT');
-   }
-  if(scopes[0].kind==='camp')check(representative(s,h.factionId,h.id),'Only authorized representative may propose camp decision','FORBIDDEN');
-  const chambers=scopes.map(scope=>({...scope,campId:scope.kind==='faction'?s.factions[scope.id].campId:null,seats:electorate(ctx,scope)}));
-  check(chambers.every(c=>c.seats.length>0),'No eligible electorate','CONFLICT');
-  const p={id:a.proposalId,actorId:h.id,originFactionId:h.factionId,originCampId:s.factions[h.factionId].campId,action:clone(a.action),chambers,openedAt:s.tick,expiresAt:s.tick+g.proposalTicks,status:'open',approvedAt:null,closedAt:null,reason:null};
-  rows[p.id]=p;ctx.emit('governance.proposed',{proposalId:p.id,originFactionId:h.factionId,actionType:p.action.type});
-  return clone(p)
+  return createProposal(ctx,a)
  }},
  'project.contribute':{actor:true,rule:false,validate:a=>{
   shape(a,['actorId','proposalId','amount']);ident(a.actorId);ident(a.proposalId);check(int(a.amount,1,1e9),'Invalid contribution');
@@ -422,8 +433,13 @@ export function assertGovernance(s,def,validateAction){
  }
  for(const [k,p] of Object.entries(x.proposals)){
   shape(p,['id','actorId','originFactionId','originCampId','action','chambers','openedAt','expiresAt','status','approvedAt','closedAt','reason']);
-  check(id(k)&&p.id===k&&s.actors[p.actorId]?.kind==='human'&&own(s.factions,p.originFactionId)&&own(s.camps,p.originCampId)&&int(p.openedAt,0,s.tick)&&p.expiresAt===p.openedAt+g.proposalTicks&&['open','approved','executed','canceled','rejected','expired'].includes(p.status)&&Array.isArray(p.chambers)&&p.chambers.length>=1&&p.chambers.length<=2&&permittedActions.has(p.action.type),'Invalid saved proposal','INVALID_STATE');
+  check(id(k)&&p.id===k&&(s.actors[p.actorId]?.kind==='human'||g.autonomy&&s.actors[p.actorId]?.kind==='bot'&&autonomousPolicyAllows(g,p.action))&&own(s.factions,p.originFactionId)&&own(s.camps,p.originCampId)&&int(p.openedAt,0,s.tick)&&p.expiresAt===p.openedAt+g.proposalTicks&&['open','approved','executed','canceled','rejected','expired'].includes(p.status)&&Array.isArray(p.chambers)&&p.chambers.length>=1&&p.chambers.length<=2&&permittedActions.has(p.action.type),'Invalid saved proposal','INVALID_STATE');
   validateAction(p.action);
+  if(autoProposal(s,p)){
+   if(own(p.action.args,'factionId'))check(p.action.args.factionId===p.originFactionId,'Autonomous proposal scope mismatch','INVALID_STATE');
+   check(p.chambers.length===1&&p.chambers[0].kind==='faction'&&p.chambers[0].id===p.originFactionId&&p.chambers[0].seats.some(v=>v.actorId===p.actorId),'Invalid autonomous electorate','INVALID_STATE');
+   if(open(p))check(eligibleRepresentative(ctx,p.actorId,p.originFactionId),'Invalid autonomous representative','INVALID_STATE');
+  }
   const seen=new Set();
   for(const ch of p.chambers){
    shape(ch,['kind','id','campId','seats']);
@@ -442,6 +458,14 @@ export function assertGovernance(s,def,validateAction){
    check(s.status==='active'&&p.expiresAt>s.tick&&live(s,p.originFactionId)&&s.factions[p.originFactionId].campId===p.originCampId&&p.chambers.every(ch=>chamberCurrent(s,ch))&&p.closedAt===null&&p.reason===null,'Invalid open proposal','INVALID_STATE');
    check(p.status==='approved'?majority&&p.approvedAt!==null:!majority&&p.approvedAt===null&&p.chambers.every(ch=>{const t=totals(ch);return t.possible*2>t.total}),'Invalid vote result','INVALID_STATE')
   }else check(int(p.closedAt,p.openedAt,s.tick)&&typeof p.reason==='string'&&(p.status!=='executed'||majority&&p.approvedAt!==null),'Invalid proposal closure','INVALID_STATE')
+ }
+ if(g.autonomy){
+  const cycles=new Map(),last=new Map();
+  for(const p of Object.values(x.proposals).filter(p=>autoProposal(s,p)).sort((a,b)=>a.openedAt-b.openedAt||a.id.localeCompare(b.id))){
+   const n=(cycles.get(p.openedAt)??0)+1,prior=last.get(p.originFactionId);
+   check(p.openedAt>0&&n<=g.autonomy.maxProposalsPerTick&&(prior===undefined||p.openedAt-prior>=g.autonomy.cooldownTicks),'Invalid autonomous proposal cadence','INVALID_STATE');
+   cycles.set(p.openedAt,n);last.set(p.originFactionId,p.openedAt)
+  }
  }
  for(const [k,r] of Object.entries(x.intelShares)){
   shape(r,['id','fromFactionId','toFactionId','fromCampId','toCampId','regionIds','openedAt','expiresAt','status','closedAt','reason']);

@@ -3,6 +3,7 @@ import {requireThat as check,shape,id,int,record,own,get,unique,clone,pair,diges
 import {transferAsset,spendFunds} from './economy.mjs';
 import {validateRegional} from './regional.mjs';
 import {cityHealth} from './cities.mjs';
+import {authorizationEffect,validateAuthorization} from './authorizations.mjs';
 
 export const facilityEvents=['facility.built','facility.accelerated','facility.completed','facility.disabled','facility.restored','facility.destroyed','facility.control_changed','facility.permit_granted','facility.permit_revoked','facility.share_granted','facility.share_revoked','facility.activated','facility.cycle'];
 const identifier=v=>check(id(v),'Invalid ID');
@@ -58,7 +59,9 @@ export function validateFacilities(d,e,w,c,initial,map){
     shape(x,['type','capacity']);check(int(x.capacity,1,128),'Invalid command capacity')
    }else if(x.type==='relay'){
     shape(x,['type','capabilityId']);identifier(x.capabilityId);key+=':'+x.capabilityId
-   }else if(x.type==='ability'){
+   }else if(x.type==='authorization'){
+     validateAuthorization(x,e);check(!t.effects.some(e=>e.type==='ability'),'Authorization and ability cannot share charge');
+    }else if(x.type==='ability'){
     shape(x,['type','abilityId','chargeTicks','radius','target']);
     identifier(x.abilityId);check(int(x.chargeTicks,1,100000)&&int(x.radius,0,12)&&['any','friendly','hostile','unowned'].includes(x.target),'Invalid strategic ability');
     check(!abilityIds.has(x.abilityId),'Duplicate ability definition');abilityIds.add(x.abilityId)
@@ -236,6 +239,9 @@ export function runFacilities(ctx){
  check(x.lastCycle<s.tick,'Facility cycle already processed','CONFLICT');x.lastCycle=s.tick;
  const summary={tick:s.tick,maintained:0,maintenance:0,completed:0,disabled:0,income:0,stock:{}};
  const producing=[];
+ const issuedThisTick=new Set();
+ // Issuance during governance precedes maintenance. Never recharge in the same tick.
+ if(f.templates.some(t=>authorizationEffect(t)))for(let i=s.history.length-1;i>=0&&s.history[i].tick===s.tick;i--){const e=s.history[i];if(e.type==='facility.card_authorized')issuedThisTick.add(e.payload.facilityId)}
  // Maintenance first: same-cycle refinery revenue cannot retroactively
  // finance a maintenance charge. Stable order resolves scarce funds.
  for(const row of sorted(x.instances)){
@@ -267,7 +273,7 @@ export function runFacilities(ctx){
     const n=Math.min(Math.floor(effect.amount*scale),at(s.economy.pools[effect.poolId].stock,effect.itemId,0),Number.MAX_SAFE_INTEGER-at(owner.stock,effect.itemId,0));
     transferAsset(ctx,P(effect.poolId),F(owner.id),effect.itemId,n,'facility_production',row.id);
     if(n)summary.stock[effect.itemId]=at(summary.stock,effect.itemId,0)+n
-   }else if(effect.type==='ability'&&health>=80)row.charge=Math.min(effect.chargeTicks,row.charge+1)
+   }else if(health>=80&&(effect.type==='ability'||effect.type==='authorization'&&row.changedAt<s.tick&&!issuedThisTick.has(row.id)))row.charge=Math.min(effect.chargeTicks,row.charge+1)
   }
  }
  x.lastSummary=summary;ctx.emit('facility.cycle',summary)
@@ -337,7 +343,7 @@ export function assertFacilities(s,def,map){
   shape(row,['id','templateId','regionId','ownerFactionId','status','remaining','accelerated','charge','grantPermitOnControl','createdAt','changedAt','reason']);
   const t=tpl(f,row.templateId),r=regions.get(row.regionId),p=initialById.get(k);
   check(id(k)&&k===row.id&&t&&r&&t.domains.includes(r.domain)&&['building','active','disabled','destroyed'].includes(row.status)&&(row.ownerFactionId===null||own(s.factions,row.ownerFactionId))&&int(row.createdAt,0,s.tick)&&int(row.changedAt,row.createdAt,s.tick)&&typeof row.grantPermitOnControl==='boolean'&&row.grantPermitOnControl===(p?.grantPermitOnControl??false)&&(!p||p.templateId===row.templateId&&p.regionId===row.regionId&&row.createdAt===0),'Invalid saved facility','INVALID_STATE');
-  const maxCharge=t.effects.find(e=>e.type==='ability')?.chargeTicks??0;
+  const maxCharge=(authorizationEffect(t)??t.effects.find(e=>e.type==='ability'))?.chargeTicks??0;
   check(int(row.accelerated,0,t.acceleration.maxTicks)&&int(row.charge,0,row.status==='active'?maxCharge:0)&&int(row.remaining,row.status==='building'?1:0,row.status==='building'?t.buildTicks-row.accelerated:0),'Invalid construction or charge state','INVALID_STATE');
   check(row.status==='active'||row.status==='building'?row.reason===null:row.reason===null&&!!p&&p.status==='disabled'||typeof row.reason==='string','Invalid facility status reason','INVALID_STATE');
   if(occupies(row)){

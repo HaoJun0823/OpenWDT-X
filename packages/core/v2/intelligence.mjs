@@ -8,6 +8,7 @@ import {governanceView,publicProjectView} from './governance.mjs';
 import {deploymentQuote} from './regional.mjs';
 import {tacticalPreview} from './tactical.mjs';
 import {cityHealth,cityView} from './cities.mjs';
+import {authorizationView} from './authorizations.mjs';
 
 const at=(o,k,v)=>own(o,k)?o[k]:v;
 const live=(s,k)=>id(k)&&own(s.factions,k)&&s.factions[k].status!=='terminated';
@@ -122,6 +123,7 @@ export function playerProjection(s,def,map,actorId){
   facilityTemplates:def.facilities.templates,
   buildPermits:f?(s.facilities.permits[f.id]??[]):[],
   gearItems:def.economy.items,
+  ...(def.facilities.templates.some(t=>t.effects.some(e=>e.type==='authorization'))?{cardAuthorizations:authorizationView(s,def.facilities,actorId)}:{}),
   publicPlans:def.economy.plans.filter(p=>!def.strategic?.secretTemplates.some(t=>t.templateId===p.templateId)),
   routes:def.strategic?.routes.filter(r=>f&&r.originRegionIds.some(k=>s.regions[k].ownerFactionId===f.id))??[],
   governance:governanceView(s,actorId),...(def.facilities.publicProjects?{publicProjects:publicProjectView(s,def.facilities,actorId)}:{}),...(def.strategic?{strategic:strategicView(s,def,map,actorId),orders:Object.values(s.director.orders).filter(o=>o.actorId===a.id),activeBattles:Object.values(s.war.battles).filter(b=>b.actorId===a.id&&['issued','running'].includes(b.status)).map(b=>({id:b.id,status:b.status,request:clone(b.request),requestDigest:b.requestDigest}))}:{})})

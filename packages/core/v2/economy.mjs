@@ -3,6 +3,7 @@
 import {requireThat as check,shape,id,int,record,own,get,clone,unique,digest} from './model.mjs';
 import {deploymentQuote,assertRegionalQuote} from './regional.mjs';
 import {freezeTactical,assertTactical} from './tactical.mjs';
+import {authorizationEffect} from './authorizations.mjs';
 import {cardKind,validateCardDefinition,validateCardRules,initialCardResearch,deploymentFee,deploymentPayer,validateCardSelection,awardCardResearch,assertCardResearch} from './card-rules.mjs';
 export const economyEvents=['economy.transferred','contract.opened','contract.paid','contract.closed'];
 const outcomes=['win','loss','draw'];
@@ -155,7 +156,7 @@ function validateTransfer(a){
 }
 export const economyCommands={
  'economy.transfer':{validate:validateTransfer,execute:(ctx,a)=>{
-  enabled(ctx);check((!ctx.x||a.reason!=='strategic_operation')&&(!ctx.f?.publicProjects||!['project_contribution','project_refund','project_commit'].includes(a.reason)),'Reserved ledger reason','FORBIDDEN');check((a.from.startsWith('pool:')||livePlayer(ctx.s,a.from))&&livePlayer(ctx.s,a.to),'Account unavailable','FORBIDDEN');
+  enabled(ctx);check(!['card_authorization_fee','card_authorization_grant','city_card_used','city_repair'].includes(a.reason)&&(!ctx.x||a.reason!=='strategic_operation')&&(!ctx.f?.publicProjects||!['project_contribution','project_refund','project_commit'].includes(a.reason)),'Reserved ledger reason','FORBIDDEN');check((a.from.startsWith('pool:')||livePlayer(ctx.s,a.from))&&livePlayer(ctx.s,a.to),'Account unavailable','FORBIDDEN');
   transferAsset(ctx,a.from,a.to,a.asset,a.amount,a.reason,'authorized');
   ctx.emit('economy.transferred',clone(a))
  }},
@@ -425,6 +426,7 @@ export function assertEconomy(s,def,map,factionEligible){
  for(const f of def.initial.factions)initialize(F(f.id),f);
  for(const p of e.pools)initialize(P(p.id),p);
  let lastTick=0;
+ const authorized=new Map(s.history.filter(e=>e.type==='facility.card_authorized').map(e=>[e.payload.actionId,e.payload]));
  for(const [i,r] of x.ledger.entries()){
   shape(r,['sequence','tick','from','to','asset','amount','reason','ref']);
   const from=replay.get(r.from),to=replay.get(r.to);
@@ -433,6 +435,10 @@ export function assertEconomy(s,def,map,factionEligible){
    check(from.funds>=r.amount&&int(to.funds+r.amount),'Unfunded ledger transfer','INVALID_STATE');from.funds-=r.amount;to.funds+=r.amount
   }else{
    check(item(e,r.asset)&&record(from.stock)&&record(to.stock)&&at(from.stock,r.asset)>=r.amount&&int(at(to.stock,r.asset)+r.amount),'Unfunded stock transfer','INVALID_STATE');
+   if(r.reason==='card_authorization_grant'){
+    const auth=authorized.get(r.ref),row=auth&&s.facilities?.instances[auth.facilityId],effect=row&&authorizationEffect(def.facilities.templates.find(t=>t.id===row.templateId));
+    check(effect&&r.asset===effect.itemId&&r.amount===1&&at(to.stock,r.asset)<effect.holdLimit,'Historic card holding limit exceeded','INVALID_STATE');
+   }
    const left=from.stock[r.asset]-r.amount;if(left)from.stock[r.asset]=left;else delete from.stock[r.asset];
    to.stock[r.asset]=at(to.stock,r.asset)+r.amount
   }
