@@ -315,3 +315,7 @@ npm test
   虚拟演员档案筛选和只读历史。未验收实际外部游戏或全球多人负载。
 - [阵营模块规范](docs/FORCES.md)。当前不是完整全球自主战争；
   真人阵营选择、玩家组织编辑、在线补位仍待开发。
+
+## 对话开发 Pilot 集成（参考内核）
+
+已归并 Economy / Regional / Operations / Autonomy 四阶段的可选内核改动。原正式启动入口保持不变。运行 `npm run test:pilots` 验证新增测试，使用 `npm run pilot:autonomy` 查看独立内核演示。详细规则、版本边界及 Git 集成说明见 [CHAT_PILOTS_INTEGRATION.md](docs/CHAT_PILOTS_INTEGRATION.md)。
