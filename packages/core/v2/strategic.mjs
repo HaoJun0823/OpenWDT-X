@@ -252,6 +252,7 @@ const publicFields={
  'faction.terminated':['factionId','successorFactionId'],'strategic.disclosed':['missionId']
 };
 const resultFields={
+ 'city.integrity_changed':['actionId','actorId','factionId','siteId','regionId','cardId','before','after'],
  'battle.settled':['battleId','missionId','actorId','actorName','callsign','proxyOf','factionId','campId','regionId','source','outcome','appliedWP','captured','worldApplied'],
  'region.owner_changed':['regionId','fromFactionId','factionId'],
  'region.captured':['regionId','contestId','fromFactionId','factionId'],

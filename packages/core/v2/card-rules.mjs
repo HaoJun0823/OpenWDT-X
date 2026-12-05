@@ -18,7 +18,7 @@ export function validateCardDefinition(i,e,w,c){
 }
 export function validateCardRules(e,w){
  if(!own(e,'cardRules'))return;
- const p=e.cardRules;shape(p,['deploymentFees','maxSupportCards'],['research']);
+ const p=e.cardRules;shape(p,['deploymentFees','maxSupportCards'],['research','tactical','cities']);
  check(record(p.deploymentFees)&&Object.entries(p.deploymentFees).every(([k,v])=>w.templates.some(t=>t.id===k)&&int(v,0,1e6))&&int(p.maxSupportCards,0,8),'Invalid card/deployment policy');
  if(own(p,'research')){
   shape(p.research,['catalog','rewards']);validateCatalog(p.research.catalog);

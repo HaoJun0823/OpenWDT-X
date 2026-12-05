@@ -1,3 +1,4 @@
+import {cityCommands} from './cities.mjs';
 import {strategicCommands,canRecruitCleared} from './strategic.mjs';
 import {intelligenceCommands} from './intelligence.mjs';
 import {governanceCommands,reconcileGovernance,runGovernance,canRecruitOfficial} from './governance.mjs';
@@ -87,6 +88,7 @@ const registry={
  ...governanceCommands,
  ...intelligenceCommands,
  ...strategicCommands,
+ ...cityCommands,
  'contract.publish':{
   validate:a=>{
    shape(a,['contractId','planId','payer','mission']);

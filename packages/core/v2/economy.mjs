@@ -2,6 +2,7 @@
 // explicit contract budgets and battle/queue escrow. No scenario or backend IDs.
 import {requireThat as check,shape,id,int,record,own,get,clone,unique,digest} from './model.mjs';
 import {deploymentQuote,assertRegionalQuote} from './regional.mjs';
+import {freezeTactical,assertTactical} from './tactical.mjs';
 import {cardKind,validateCardDefinition,validateCardRules,initialCardResearch,deploymentFee,deploymentPayer,validateCardSelection,awardCardResearch,assertCardResearch} from './card-rules.mjs';
 export const economyEvents=['economy.transferred','contract.opened','contract.paid','contract.closed'];
 const outcomes=['win','loss','draw'];
@@ -197,9 +198,10 @@ function contractFor(ctx,m,a){
  }
  return null
 }
-export function prepareBattleEconomy(ctx,request,a,m,{mcvId,orderId,cardIds}={}){
- if(!ctx.e){check(mcvId===undefined&&orderId===undefined&&cardIds===undefined,'Economy not enabled','CONFLICT');return}
+export function prepareBattleEconomy(ctx,request,a,m,{mcvId,orderId,cardIds,optionIds}={}){
+ if(!ctx.e){check(mcvId===undefined&&orderId===undefined&&cardIds===undefined&&optionIds===undefined,'Economy not enabled','CONFLICT');return}
  const e=ctx.e,t=template(ctx.w,m.templateId),source=P(e.rewardPoolId);
+ check(optionIds===undefined||e.cardRules,'Tactical purchases unavailable','CONFLICT');
  const snapshot={rewardFunds:{win:0,loss:0,draw:0},rewardStock:{win:{},loss:{},draw:{}},mcvId:null,gearOwnerId:null,contract:contractFor(ctx,m,a)};
  if(a.kind==='human'){
   const held=escrow(ctx,'reward',request.battleId);
@@ -234,7 +236,8 @@ export function prepareBattleEconomy(ctx,request,a,m,{mcvId,orderId,cardIds}={})
   snapshot.mcvId=mcvId;snapshot.gearOwnerId=owner;request.arsenalId=i.arsenalId
  }
  if(e.cardRules){
-  const supportIds=selection?.supportIds??[],quote=deploymentQuote(ctx,a,m),fee=quote.fee,payer=deploymentPayer(a,m);
+  const supportIds=selection?.supportIds??[],quote=deploymentQuote(ctx,a,m),tactical=freezeTactical(ctx,a,m,request,quote,selection?.startingCredits??0,optionIds),fee=quote.fee+(tactical?.extraFee??0),payer=deploymentPayer(a,m);
+  if(tactical)request.tactical=tactical;
   snapshot.cards={supportIds,startingCredits:selection?.startingCredits??0,deploymentFee:fee,payer:fee?payer:null,...(quote.regional?{regional:quote.regional}:{})};
   if(supportIds.length){const held=escrow(ctx,'support',request.battleId);for(const k of supportIds)transferAsset(ctx,A(a.id),held,k,1,'battle_card_reserve',request.battleId);}
   if(fee)transferAsset(ctx,payer,escrow(ctx,'deployment',request.battleId),'funds',fee,'battle_fee_reserve',request.battleId);
@@ -388,7 +391,7 @@ export function assertEconomy(s,def,map,factionEligible){
    const c=z.cards;shape(c,['supportIds','startingCredits','deploymentFee','payer'],['regional']);
    const selection=validateCardSelection(e,b.request,c.supportIds);
    check(same(selection.supportIds,c.supportIds)&&selection.startingCredits===c.startingCredits&&(!c.supportIds.length||isHuman),'Invalid frozen support cards','INVALID_STATE');
-   const fee=assertRegionalQuote(def,map,s,b,c),payer=frozenPayee(b,s).ref;
+   const fee=assertRegionalQuote(def,map,s,b,c)+assertTactical(def,map,s,b,c),payer=frozenPayee(b,s).ref;
    check(c.deploymentFee===fee&&c.payer===(fee?payer:null),'Invalid frozen deployment fee','INVALID_STATE');
    if(c.supportIds.length)expect('support',b.id,0,b.status==='issued'?Object.fromEntries(c.supportIds.map(k=>[k,1])):{});
    if(fee)expect('deployment',b.id,b.status==='issued'?fee:0,{});

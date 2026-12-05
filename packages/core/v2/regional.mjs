@@ -1,5 +1,6 @@
 // Regional service coverage, not a logistics simulation or authorization.
 import {requireThat as check,shape,id,int,record,own,pair} from './model.mjs';
+import {cityHealth} from './cities.mjs';
 const graphs=new WeakMap();
 function graph(map){
  let g=graphs.get(map);
@@ -25,11 +26,20 @@ export function validateRegional(p,f,e,w){
   check(int(v.base,0,1e6)&&int(v.normal,v.base,1e6)&&int(v.remote,v.normal,1e6),'Invalid regional fee tiers');
  }
 }
-const active=(s,x)=>x.status==='active'&&s.regions[x.regionId]?.ownerFactionId===x.ownerFactionId&&s.factions[x.ownerFactionId]?.status!=='terminated';
+const active=(s,x)=>cityHealth(s,x.regionId)>=80&&x.status==='active'&&s.regions[x.regionId]?.ownerFactionId===x.ownerFactionId&&s.factions[x.ownerFactionId]?.status!=='terminated';
 function friendly(s,f,other){
  if(!other||!f||!s.factions[other]||s.factions[other].status==='terminated')return false;
  const a=s.factions[f]?.campId,b=s.factions[other]?.campId;
  return a===b||s.relations[pair(a,b)]==='cooperative';
+}
+export function coveringHubs(ctx,f,target,templates){
+ const p=ctx.f?.regionalSupport;if(!p)return [];
+ const ds=distances(ctx.map,target,Math.max(0,...Object.values(p.hubs)));
+ return Object.values(ctx.s.facilities.instances).filter(x=>x.ownerFactionId===f&&active(ctx.s,x)&&templates.includes(x.templateId)&&own(p.hubs,x.templateId)&&ds.has(x.regionId)&&ds.get(x.regionId)<=p.hubs[x.templateId]).map(x=>({...x,distance:ds.get(x.regionId)})).sort((a,b)=>a.distance-b.distance||a.id.localeCompare(b.id))
+}
+export function historicHub(def,map,s,b,r,templates){
+ const p=def.facilities?.regionalSupport,hub=s.facilities?.instances[r.hubId];
+ return !!(p&&id(r.hubId)&&hub&&templates.includes(hub.templateId)&&own(p.hubs,hub.templateId)&&int(r.distance,0,p.hubs[hub.templateId])&&hub.createdAt<=b.issuedTick&&distances(map,b.request.regionId,p.hubs[hub.templateId]).get(hub.regionId)===r.distance)
 }
 export function deploymentQuote(ctx,a,m){
  const policy=ctx.f?.regionalSupport,prices=policy?.fees[m.templateId],fallback=ctx.e?.cardRules?.deploymentFees[m.templateId]??0;

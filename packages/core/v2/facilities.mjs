@@ -2,6 +2,7 @@
 import {requireThat as check,shape,id,int,record,own,get,unique,clone,pair,digest} from './model.mjs';
 import {transferAsset,spendFunds} from './economy.mjs';
 import {validateRegional} from './regional.mjs';
+import {cityHealth} from './cities.mjs';
 
 export const facilityEvents=['facility.built','facility.accelerated','facility.completed','facility.disabled','facility.restored','facility.destroyed','facility.control_changed','facility.permit_granted','facility.permit_revoked','facility.share_granted','facility.share_revoked','facility.activated','facility.cycle'];
 const identifier=v=>check(id(v),'Invalid ID');
@@ -219,7 +220,7 @@ export const facilityCommands={
  'facility.activate':{validate:a=>{shape(a,['facilityId','targetRegionId']);identifier(a.facilityId);identifier(a.targetRegionId)},execute:(ctx,a)=>{
   const x=owned(ctx,a.facilityId),t=tpl(ctx.f,x.templateId),effect=t.effects.find(e=>e.type==='ability'),{s,map}=ctx;
   const target=get(s.regions,a.targetRegionId,'Target');
-  check(operational(s,x)&&effect&&x.charge===effect.chargeTicks,'Ability not charged','CONFLICT');
+  check(operational(s,x)&&cityHealth(s,x.regionId)>=80&&effect&&x.charge===effect.chargeTicks,'Ability not charged','CONFLICT');
   check(neighborsWithin(map,x.regionId,effect.radius).has(a.targetRegionId)&&canTarget(s,x.ownerFactionId,target.ownerFactionId,effect.target),'Invalid ability target','FORBIDDEN');
   x.charge=0;
   ctx.activateStrategic?.(x,effect,a.targetRegionId);
@@ -257,15 +258,16 @@ export function runFacilities(ctx){
   summary.maintained++;summary.maintenance+=t.maintenance;producing.push({row,t,owner})
  }
  for(const {row,t,owner} of producing){
+  const health=cityHealth(s,row.regionId),scale=health>=80?1:health>=50?.5:0;
   for(const effect of t.effects){
    if(effect.type==='income'){
-    const n=Math.min(effect.amount,s.economy.pools[effect.poolId].funds,Number.MAX_SAFE_INTEGER-owner.funds);
+    const n=Math.min(Math.floor(effect.amount*scale),s.economy.pools[effect.poolId].funds,Number.MAX_SAFE_INTEGER-owner.funds);
     transferAsset(ctx,P(effect.poolId),F(owner.id),'funds',n,'facility_income',row.id);summary.income+=n
    }else if(effect.type==='stock'){
-    const n=Math.min(effect.amount,at(s.economy.pools[effect.poolId].stock,effect.itemId,0),Number.MAX_SAFE_INTEGER-at(owner.stock,effect.itemId,0));
+    const n=Math.min(Math.floor(effect.amount*scale),at(s.economy.pools[effect.poolId].stock,effect.itemId,0),Number.MAX_SAFE_INTEGER-at(owner.stock,effect.itemId,0));
     transferAsset(ctx,P(effect.poolId),F(owner.id),effect.itemId,n,'facility_production',row.id);
     if(n)summary.stock[effect.itemId]=at(summary.stock,effect.itemId,0)+n
-   }else if(effect.type==='ability')row.charge=Math.min(effect.chargeTicks,row.charge+1)
+   }else if(effect.type==='ability'&&health>=80)row.charge=Math.min(effect.chargeTicks,row.charge+1)
   }
  }
  x.lastSummary=summary;ctx.emit('facility.cycle',summary)
@@ -276,7 +278,7 @@ export function runFacilities(ctx){
 function useFacilities(s,d,factionId){
  if(!d||!live(s,factionId))return [];
  const shared=new Set(Object.values(s.facilities.shares).filter(g=>g.status==='open'&&g.recipientFactionId===factionId&&shareValid(s,g)).map(g=>g.facilityId));
- return sorted(s.facilities.instances).filter(x=>operational(s,x)&&(x.ownerFactionId===factionId||shared.has(x.id)))
+ return sorted(s.facilities.instances).filter(x=>operational(s,x)&&cityHealth(s,x.regionId)>=80&&(x.ownerFactionId===factionId||shared.has(x.id)))
 }
 export function availableCapabilities(s,d,factionId,profileId,arsenalId){
  return [...new Set(useFacilities(s,d,factionId).flatMap(x=>tpl(d,x.templateId).effects.filter(e=>e.type==='unlock'&&e.profileIds.includes(profileId)&&e.arsenalIds.includes(arsenalId)).map(e=>e.capabilityId)))].sort()
