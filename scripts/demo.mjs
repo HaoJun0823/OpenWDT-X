@@ -1,0 +1,11 @@
+import {make,claim,start,settle,abort,wallet,stock,points,state} from '../examples/economy-scenario.mjs';
+const cards=['red-mcv','field-funding','red-reserve'];
+const summary=k=>({funds:wallet(k),cards:state(k).actors.pilot.stock,researchPoints:points(k),experience:state(k).actors.pilot.experience,tick:state(k).tick});
+console.log('OpenWDT-X | Economy Pilot 0.1 · MOCK / TEST FIXTURE');
+const k=make();console.log('初始',summary(k));
+const a=claim(k,'demo-cancel',{cardIds:cards});console.log('签发，冻结的战术与经济配置',a.request.economy);
+abort(k,'demo-cancel');console.log('未启动取消，返还资金和卡片',summary(k));
+claim(k,'demo-win',{cardIds:cards});start(k,'demo-win');const r=settle(k,'demo-win');console.log('模拟胜利，统一结算',r);console.log('战后资产',summary(k));
+const before=JSON.stringify(state(k));settle(k,'demo-win');console.log('重复结算是否保持原状:',JSON.stringify(state(k))===before);
+const loss=make();claim(loss,'demo-loss',{cardIds:cards});start(loss,'demo-loss');console.log('开始后主动退出',abort(loss,'demo-loss').value);console.log('失败后资产',summary(loss));
+console.log('本程序不启动 VERA20K，不读写正式战役存档。');

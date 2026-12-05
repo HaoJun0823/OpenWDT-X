@@ -1,0 +1,497 @@
+{
+  "schemaVersion": 2,
+  "id": "yr.talent-pilot",
+  "version": "0.2.0",
+  "trees": [
+    {
+      "id": "commander.command",
+      "scope": "commander",
+      "name": {
+        "zh-CN": "指挥官天赋",
+        "en": "Commander"
+      },
+      "nodes": [
+        {
+          "id": "command.preparation",
+          "name": {
+            "zh-CN": "战前准备",
+            "en": "Preparation"
+          },
+          "description": {
+            "zh-CN": "每级战略部署折扣5%，累计有上限。",
+            "en": "5% deployment discount per rank, capped."
+          },
+          "cost": 1,
+          "requires": [],
+          "effects": [
+            {
+              "type": "strategic.deploymentDiscountBps",
+              "value": 500
+            }
+          ],
+          "tier": 0,
+          "column": 0,
+          "maxRank": 3
+        },
+        {
+          "id": "command.veteran",
+          "name": {
+            "zh-CN": "久经战阵",
+            "en": "Veteran"
+          },
+          "description": {
+            "zh-CN": "再降低 5% 部署费用，累计有上限。",
+            "en": "Another 5% deployment discount, capped."
+          },
+          "cost": 2,
+          "requires": [
+            "command.preparation"
+          ],
+          "effects": [
+            {
+              "type": "strategic.deploymentDiscountBps",
+              "value": 500
+            }
+          ],
+          "tier": 1,
+          "column": 0,
+          "maxRank": 1
+        },
+        {
+          "id": "command.economy",
+          "name": {
+            "zh-CN": "战地经济",
+            "en": "Field economy"
+          },
+          "description": {
+            "zh-CN": "每级效果 100（试验参数）",
+            "en": "Per-rank effect 100 (pilot value)"
+          },
+          "cost": 1,
+          "tier": 0,
+          "column": 1,
+          "maxRank": 2,
+          "minTreePoints": 0,
+          "requires": [],
+          "effects": [
+            {
+              "type": "strategic.deploymentDiscountBps",
+              "value": 100
+            }
+          ]
+        },
+        {
+          "id": "command.specialist",
+          "name": {
+            "zh-CN": "战区专精",
+            "en": "Theater specialist"
+          },
+          "description": {
+            "zh-CN": "每级效果 200（试验参数）",
+            "en": "Per-rank effect 200 (pilot value)"
+          },
+          "cost": 1,
+          "tier": 2,
+          "column": 0,
+          "maxRank": 1,
+          "minTreePoints": 4,
+          "requires": [
+            {
+              "id": "command.preparation",
+              "rank": 3
+            }
+          ],
+          "effects": [
+            {
+              "type": "strategic.deploymentDiscountBps",
+              "value": 200
+            }
+          ]
+        }
+      ],
+      "layout": "tiered"
+    },
+    {
+      "id": "arsenal.general",
+      "scope": "arsenal",
+      "name": {
+        "zh-CN": "通用军备",
+        "en": "General arsenal"
+      },
+      "nodes": [
+        {
+          "id": "general.reserve",
+          "name": {
+            "zh-CN": "战术预备金",
+            "en": "Tactical reserve"
+          },
+          "description": {
+            "zh-CN": "实战验证目标：仅本人增加 2000 战术资金。",
+            "en": "Pilot target: +2000 credits to the single human house."
+          },
+          "cost": 2,
+          "requires": [],
+          "effects": [
+            {
+              "type": "battle.startingCredits",
+              "value": 2000
+            }
+          ],
+          "tier": 0,
+          "column": 0,
+          "maxRank": 1
+        },
+        {
+          "id": "general.vanguard",
+          "name": {
+            "zh-CN": "指挥官亲征",
+            "en": "Vanguard deployment"
+          },
+          "description": {
+            "zh-CN": "解锁测试指挥官单位；需要已验证的专用地图路点。",
+            "en": "Unlocks the prototype commander at a validated map waypoint."
+          },
+          "cost": 2,
+          "requires": [
+            "general.reserve"
+          ],
+          "effects": [
+            {
+              "type": "battle.commanderDeploy",
+              "value": 1
+            }
+          ],
+          "tier": 1,
+          "column": 0,
+          "maxRank": 1
+        }
+      ],
+      "arsenal": "general",
+      "layout": "tiered"
+    },
+    {
+      "id": "arsenal.allied",
+      "scope": "arsenal",
+      "name": {
+        "zh-CN": "盟军军备",
+        "en": "Allied arsenal"
+      },
+      "nodes": [
+        {
+          "id": "allied.reserve",
+          "name": {
+            "zh-CN": "盟军专属预备金",
+            "en": "Allied reserve"
+          },
+          "description": {
+            "zh-CN": "使用对应军备时额外 500 战术资金（测试参数）。",
+            "en": "+500 tactical credits only with this arsenal (test value)."
+          },
+          "cost": 1,
+          "requires": [
+            "general.reserve"
+          ],
+          "effects": [
+            {
+              "type": "battle.startingCredits",
+              "value": 500
+            }
+          ],
+          "tier": 0,
+          "column": 0,
+          "maxRank": 1
+        }
+      ],
+      "arsenal": "allied",
+      "layout": "tiered"
+    },
+    {
+      "id": "arsenal.soviet",
+      "scope": "arsenal",
+      "name": {
+        "zh-CN": "苏军军备",
+        "en": "Soviet arsenal"
+      },
+      "nodes": [
+        {
+          "id": "soviet.reserve",
+          "name": {
+            "zh-CN": "苏军专属预备金",
+            "en": "Soviet reserve"
+          },
+          "description": {
+            "zh-CN": "使用对应军备时额外 500 战术资金（测试参数）。",
+            "en": "+500 tactical credits only with this arsenal (test value)."
+          },
+          "cost": 1,
+          "requires": [
+            "general.reserve"
+          ],
+          "effects": [
+            {
+              "type": "battle.startingCredits",
+              "value": 500
+            }
+          ],
+          "tier": 0,
+          "column": 0,
+          "maxRank": 1
+        }
+      ],
+      "arsenal": "soviet",
+      "layout": "tiered"
+    },
+    {
+      "id": "arsenal.yuri",
+      "scope": "arsenal",
+      "name": {
+        "zh-CN": "尤里军备",
+        "en": "Yuri arsenal"
+      },
+      "nodes": [
+        {
+          "id": "yuri.reserve",
+          "name": {
+            "zh-CN": "尤里专属预备金",
+            "en": "Yuri reserve"
+          },
+          "description": {
+            "zh-CN": "使用对应军备时额外 500 战术资金（测试参数）。",
+            "en": "+500 tactical credits only with this arsenal (test value)."
+          },
+          "cost": 1,
+          "requires": [
+            "general.reserve"
+          ],
+          "effects": [
+            {
+              "type": "battle.startingCredits",
+              "value": 500
+            }
+          ],
+          "tier": 0,
+          "column": 0,
+          "maxRank": 1
+        }
+      ],
+      "arsenal": "yuri",
+      "layout": "tiered"
+    },
+    {
+      "id": "faction.industry",
+      "scope": "faction",
+      "name": {
+        "zh-CN": "势力天赋",
+        "en": "Faction"
+      },
+      "nodes": [
+        {
+          "id": "faction.engineering",
+          "name": {
+            "zh-CN": "联合工程",
+            "en": "Joint engineering"
+          },
+          "description": {
+            "zh-CN": "公共工程折扣 10%，待公共工程系统接入。",
+            "en": "10% public project discount; integration pending."
+          },
+          "cost": 2,
+          "requires": [],
+          "effects": [
+            {
+              "type": "strategic.projectDiscountBps",
+              "value": 1000
+            }
+          ],
+          "tier": 0,
+          "column": 0,
+          "maxRank": 1
+        },
+        {
+          "id": "faction.reserve",
+          "name": {
+            "zh-CN": "共同军备保障",
+            "en": "Shared reserves"
+          },
+          "description": {
+            "zh-CN": "所属成员对局增加 500 战术资金（测试参数）。",
+            "en": "+500 tactical credits for members (test value)."
+          },
+          "cost": 2,
+          "requires": [
+            "faction.engineering"
+          ],
+          "effects": [
+            {
+              "type": "battle.startingCredits",
+              "value": 500
+            }
+          ],
+          "tier": 1,
+          "column": 0,
+          "maxRank": 1
+        }
+      ],
+      "layout": "tiered"
+    },
+    {
+      "id": "commander.doctrine",
+      "scope": "commander",
+      "name": {
+        "zh-CN": "作战学说",
+        "en": "Doctrine"
+      },
+      "layout": "row-choice",
+      "requiresPreviousTier": true,
+      "nodes": [
+        {
+          "id": "doctrine.heavy",
+          "name": {
+            "zh-CN": "重装保障",
+            "en": "Heavy support"
+          },
+          "description": {
+            "zh-CN": "每级效果 200（试验参数）",
+            "en": "Per-rank effect 200 (pilot value)"
+          },
+          "cost": 1,
+          "tier": 0,
+          "column": 0,
+          "maxRank": 1,
+          "minTreePoints": 0,
+          "requires": [],
+          "effects": [
+            {
+              "type": "strategic.deploymentDiscountBps",
+              "value": 200
+            }
+          ]
+        },
+        {
+          "id": "doctrine.mobile",
+          "name": {
+            "zh-CN": "机动保障",
+            "en": "Mobile support"
+          },
+          "description": {
+            "zh-CN": "每级效果 300（试验参数）",
+            "en": "Per-rank effect 300 (pilot value)"
+          },
+          "cost": 1,
+          "tier": 0,
+          "column": 1,
+          "maxRank": 1,
+          "minTreePoints": 0,
+          "requires": [],
+          "effects": [
+            {
+              "type": "strategic.deploymentDiscountBps",
+              "value": 300
+            }
+          ]
+        },
+        {
+          "id": "doctrine.reserve",
+          "name": {
+            "zh-CN": "经济保障",
+            "en": "Economy support"
+          },
+          "description": {
+            "zh-CN": "每级效果 100（试验参数）",
+            "en": "Per-rank effect 100 (pilot value)"
+          },
+          "cost": 1,
+          "tier": 0,
+          "column": 2,
+          "maxRank": 1,
+          "minTreePoints": 0,
+          "requires": [],
+          "effects": [
+            {
+              "type": "strategic.deploymentDiscountBps",
+              "value": 100
+            }
+          ]
+        },
+        {
+          "id": "doctrine.steady",
+          "name": {
+            "zh-CN": "稳健战线",
+            "en": "Steady front"
+          },
+          "description": {
+            "zh-CN": "每级效果 200（试验参数）",
+            "en": "Per-rank effect 200 (pilot value)"
+          },
+          "cost": 1,
+          "tier": 1,
+          "column": 0,
+          "maxRank": 1,
+          "minTreePoints": 0,
+          "requires": [],
+          "effects": [
+            {
+              "type": "strategic.deploymentDiscountBps",
+              "value": 200
+            }
+          ]
+        },
+        {
+          "id": "doctrine.swift",
+          "name": {
+            "zh-CN": "快速响应",
+            "en": "Rapid response"
+          },
+          "description": {
+            "zh-CN": "每级效果 300（试验参数）",
+            "en": "Per-rank effect 300 (pilot value)"
+          },
+          "cost": 1,
+          "tier": 1,
+          "column": 1,
+          "maxRank": 1,
+          "minTreePoints": 0,
+          "requires": [],
+          "effects": [
+            {
+              "type": "strategic.deploymentDiscountBps",
+              "value": 300
+            }
+          ]
+        },
+        {
+          "id": "doctrine.depth",
+          "name": {
+            "zh-CN": "纵深保障",
+            "en": "Defense in depth"
+          },
+          "description": {
+            "zh-CN": "每级效果 100（试验参数）",
+            "en": "Per-rank effect 100 (pilot value)"
+          },
+          "cost": 1,
+          "tier": 1,
+          "column": 2,
+          "maxRank": 1,
+          "minTreePoints": 0,
+          "requires": [],
+          "effects": [
+            {
+              "type": "strategic.deploymentDiscountBps",
+              "value": 100
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "choiceGroups": [
+    {
+      "id": "doctrine.tradeoff",
+      "members": [
+        "command.specialist",
+        "doctrine.swift"
+      ]
+    }
+  ]
+}

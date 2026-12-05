@@ -1,0 +1,85 @@
+{
+  "cards": [
+    {
+      "id": "field-funding",
+      "arsenalId": null,
+      "profileIds": [
+        "land-random"
+      ],
+      "card": {
+        "kind": "support",
+        "startingCredits": 2000
+      }
+    },
+    {
+      "id": "red-reserve",
+      "arsenalId": "red-kit",
+      "profileIds": [
+        "land-random"
+      ],
+      "card": {
+        "kind": "support",
+        "startingCredits": 1000
+      }
+    },
+    {
+      "id": "blue-reserve",
+      "arsenalId": "blue-kit",
+      "profileIds": [
+        "land-random"
+      ],
+      "card": {
+        "kind": "support",
+        "startingCredits": 1000
+      }
+    },
+    {
+      "id": "city-strike",
+      "arsenalId": null,
+      "profileIds": [],
+      "card": {
+        "kind": "strategic"
+      }
+    }
+  ],
+  "initialCards": {
+    "field-funding": 1,
+    "red-reserve": 1,
+    "blue-reserve": 1,
+    "city-strike": 1
+  },
+  "poolCards": {
+    "field-funding": 20,
+    "red-reserve": 20,
+    "blue-reserve": 20,
+    "city-strike": 2
+  },
+  "standardReward": {
+    "win": 100,
+    "loss": 10,
+    "draw": 10
+  },
+  "standardCardRewards": {
+    "win": {
+      "field-funding": 1
+    },
+    "loss": {},
+    "draw": {}
+  },
+  "deploymentFees": {
+    "standard": 45
+  },
+  "maxSupportCards": 2,
+  "researchRewards": {
+    "standard": {
+      "win": 2,
+      "loss": 0,
+      "draw": 0
+    },
+    "site-action": {
+      "win": 1,
+      "loss": 0,
+      "draw": 0
+    }
+  }
+}
