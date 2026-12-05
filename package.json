@@ -1,6 +1,6 @@
 {
   "name": "openwdt-x",
-  "version": "0.0.32",
+  "version": "0.0.33",
   "private": true,
   "type": "module",
   "description": "A lightweight, data-driven shared campaign engine.",

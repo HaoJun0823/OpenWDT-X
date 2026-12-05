@@ -17,28 +17,56 @@
       "name": "Blue HQ / 蓝方指挥部",
       "campId": "blue",
       "arsenalId": "blue-kit",
-      "funds": 1800
+      "funds": 1800,
+      "identity": {
+        "colorId": "azure",
+        "emblem": {
+          "kind": "preset",
+          "id": "compass"
+        }
+      }
     },
     {
       "id": "blue-two",
       "name": "Blue Reserve / 蓝方后备队",
       "campId": "blue",
       "arsenalId": "red-kit",
-      "funds": 200
+      "funds": 200,
+      "identity": {
+        "colorId": "teal",
+        "emblem": {
+          "kind": "preset",
+          "id": "wing"
+        }
+      }
     },
     {
       "id": "red-one",
       "name": "Red Force / 红方部队",
       "campId": "red",
       "arsenalId": "red-kit",
-      "funds": 400
+      "funds": 400,
+      "identity": {
+        "colorId": "crimson",
+        "emblem": {
+          "kind": "preset",
+          "id": "spire"
+        }
+      }
     },
     {
       "id": "red-puppet",
       "name": "Reserved / 受控槽位",
       "campId": "red",
       "arsenalId": "red-kit",
-      "funds": 0
+      "funds": 0,
+      "identity": {
+        "colorId": "violet",
+        "emblem": {
+          "kind": "preset",
+          "id": "eye"
+        }
+      }
     }
   ],
   "actors": [

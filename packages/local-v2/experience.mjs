@@ -1,3 +1,4 @@
+import {callsignText} from '../core/identity-catalog.mjs';
 import {visibleHistory} from './review.mjs';
 // Local V2 experience: authored configuration, restricted narrative projection,
  // and save metadata. Never applies a tactical result or changes world state.
@@ -13,6 +14,14 @@ const validateScope=s=>{shape(s,['campaignId','actorId']);check(id(s.campaignId)
 const templateFields=t=>[...t.matchAll(/\{([A-Za-z][A-Za-z0-9_]*)\}/g)].map(m=>m[1]);
 
 // Only these fields, from the kernel's playerHistory projection, may be used.
+export const NEWS_CATEGORIES=['headquarters','frontline','correspondence','brief'];
+export function newsCategory(rule){
+ if(rule.category)return rule.category;
+ if(rule.eventType==='region.owner_changed'||rule.eventType==='battle.settled')return 'frontline';
+ if(rule.eventType==='camp.relation_changed'||rule.eventType==='actor.recovered')return 'correspondence';
+ if(rule.eventType.startsWith('campaign.')||rule.channel==='dialog')return 'headquarters';
+ return 'brief'
+}
 const projectedFields={
  'campaign.started':['campaignId'],
  'campaign.finished':['outcome'],
@@ -99,7 +108,7 @@ export function validateNarrative(def){
   }
   const ruleIds=[];
   for(const r of def.rules){
-    keys(r,["id","eventType","channel","titleKey","bodyKey","fields","when"],"narrative rule");
+    keys(r,["id","eventType","channel","titleKey","bodyKey","fields","when","category","article"],"narrative rule");
     check([r.id,r.eventType,r.titleKey,r.bodyKey].every(id),"rule ids");
     check(["news","dialog"].includes(r.channel),"channel");
     check(Array.isArray(r.fields)&&r.fields.every(f=>typeof f==="string"&&/^[A-Za-z][A-Za-z0-9_]*$/.test(f))&&unique(r.fields),"fields");
@@ -107,10 +116,15 @@ export function validateNarrative(def){
       obj(r.when,"narrative condition");
       check(Object.keys(r.when).length<=12&&Object.entries(r.when).every(([k,v])=>/^[A-Za-z][A-Za-z0-9_]*$/.test(k)&&(str(v)||Number.isSafeInteger(v))),"invalid narrative condition");
     }
+    if(own(r,'category'))check(NEWS_CATEGORIES.includes(r.category),'Invalid news category');
+    if(own(r,'article')){
+      shape(r.article,['authorKey','summaryKey','paragraphKeys']);
+      check(id(r.article.authorKey)&&id(r.article.summaryKey)&&Array.isArray(r.article.paragraphKeys)&&r.article.paragraphKeys.length>=1&&r.article.paragraphKeys.length<=12&&r.article.paragraphKeys.every(id),'Invalid article metadata');
+    }
     ruleIds.push(r.id);
     for(const table of Object.values(def.strings)){
       obj(table,"locale");
-      for(const k of [r.titleKey,r.bodyKey]){
+      for(const k of [r.titleKey,r.bodyKey,...(r.article?[r.article.authorKey,r.article.summaryKey,...r.article.paragraphKeys]:[])]){
         check(own(table,k)&&str(table[k]),"missing string");
         check(templateFields(table[k]).every(f=>r.fields.includes(f)),"undeclared placeholder");
         check(!/[{}]/.test(table[k].replace(/\{[A-Za-z][A-Za-z0-9_]*\}/g,"")),"invalid template");
@@ -232,7 +246,22 @@ export function narrativeView(pack,kernel,envelope,authorizedRows=null){
  const compatibleEvents=events.filter(e=>def.rules.filter(r=>r.eventType===e.type&&matches(r,e.args)).every(r=>r.fields.every(k=>own(e.args,k))));
  const journal=ingestNarrative(createJournal(scope),def,{scope,after:0,through,events:compatibleEvents});
  const read=new Set(meta.readIds),ack=new Set(meta.acknowledgedIds);
- const records=journal.records.map(r=>({...r,read:read.has(r.id),acknowledged:r.channel==='dialog'&&ack.has(r.id),text:{'zh-CN':renderRecord(r,def,'zh-CN'),en:renderRecord(r,def,'en')}}));
+ const bySeq=new Map(rows.map(e=>[e.sequence,e])),rules=new Map(def.rules.map(r=>[r.id,r]));
+ const records=journal.records.map(r=>{
+  const rule=rules.get(r.ruleId),source=bySeq.get(r.seq),p=source?.payload??{};
+  const localized=locale=>{
+   const args={...r.args};
+   if(own(args,'callsign')){
+    const npc=pack.commanders?.commanders.find(n=>n.actorId===p.actorId);
+    args.callsign=callsignText(p.callsignParts,locale)??npc?.callsign[locale]??args.callsign
+   }
+   const basic=renderRecord({...r,args},def,locale);
+   if(!rule.article)return basic;
+   const table=def.strings[locale],render=k=>table[k].replace(/\{([A-Za-z][A-Za-z0-9_]*)\}/g,(_,f)=>String(args[f]));
+   return {...basic,article:{author:render(rule.article.authorKey),summary:render(rule.article.summaryKey),paragraphs:rule.article.paragraphKeys.map(render)}}
+  };
+  return {...r,category:newsCategory(rule),...(typeof p.regionId==='string'?{regionId:p.regionId}:{}),read:read.has(r.id),acknowledged:r.channel==='dialog'&&ack.has(r.id),text:{'zh-CN':localized('zh-CN'),en:localized('en')}}
+ });
  return {launch:clone(meta.launch),records,unread:records.filter(r=>!r.read).length}
 }
 export function updateNarrativeFlags(pack,kernel,envelope,recordId,action){

@@ -1,0 +1,57 @@
+{
+  "maxProposals": 1000,
+  "maxAgreements": 1000,
+  "maxOpenProposals": 12,
+  "votesPerTick": 16,
+  "executionsPerTick": 4,
+  "relationBiasBps": 2000,
+  "proposalTicks": 8,
+  "officerMinExperience": 0,
+  "dailyBudget": 100,
+  "botYesBps": 8500,
+  "botFollowBps": 8500,
+  "initialOffices": {
+    "allied-command": {
+      "representative": "carville",
+      "officers": [
+        "black-crab"
+      ]
+    },
+    "allied-reserve": {
+      "representative": null,
+      "officers": []
+    },
+    "soviet-command": {
+      "representative": "vladimir",
+      "officers": []
+    },
+    "yuri-network": {
+      "representative": "violet-mantis",
+      "officers": []
+    }
+  },
+  "initialRelations": [
+    {
+      "a": "allied-command",
+      "b": "allied-reserve",
+      "level": "close"
+    }
+  ],
+  "intel": {
+    "adjacentScore": 25,
+    "confirmScore": 50,
+    "maxAge": 4,
+    "maxObservations": 5000
+  },
+  "shareablePermitTemplates": [
+    "special-factory"
+  ],
+  "recruitment": {
+    "modes": [
+      "solo"
+    ],
+    "maxPerTick": 1,
+    "cooldownTicks": 4,
+    "offerCrisis": true
+  }
+}

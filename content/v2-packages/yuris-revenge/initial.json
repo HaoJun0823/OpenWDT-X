@@ -22,42 +22,84 @@
       "name": "抵抗司令部 / Resistance",
       "campId": "allied",
       "arsenalId": "allied-kit",
-      "funds": 2400
+      "funds": 2400,
+      "identity": {
+        "colorId": "azure",
+        "emblem": {
+          "kind": "preset",
+          "id": "wing"
+        }
+      }
     },
     {
       "id": "allied-reserve",
       "name": "大西洋后备队 / Reserve",
       "campId": "allied",
       "arsenalId": "allied-kit",
-      "funds": 800
+      "funds": 800,
+      "identity": {
+        "colorId": "steel",
+        "emblem": {
+          "kind": "preset",
+          "id": "compass"
+        }
+      }
     },
     {
       "id": "soviet-command",
       "name": "东方司令部 / Eastern Command",
       "campId": "soviet",
       "arsenalId": "soviet-kit",
-      "funds": 2200
+      "funds": 2200,
+      "identity": {
+        "colorId": "crimson",
+        "emblem": {
+          "kind": "preset",
+          "id": "star"
+        }
+      }
     },
     {
       "id": "yuri-network",
       "name": "心灵网络 / Psychic Network",
       "campId": "yuri",
       "arsenalId": "yuri-kit",
-      "funds": 6000
+      "funds": 6000,
+      "identity": {
+        "colorId": "violet",
+        "emblem": {
+          "kind": "preset",
+          "id": "eye"
+        }
+      }
     },
     {
       "id": "puppet-allied",
       "name": "受控盟军 / Controlled Allied",
       "campId": "yuri",
       "arsenalId": "allied-kit",
-      "funds": 0
+      "funds": 0,
+      "identity": {
+        "colorId": "indigo",
+        "emblem": {
+          "kind": "preset",
+          "id": "chevron"
+        }
+      }
     },
     {
       "id": "puppet-soviet",
       "name": "受控苏军 / Controlled Soviet",
       "campId": "yuri",
       "arsenalId": "soviet-kit",
-      "funds": 0
+      "funds": 0,
+      "identity": {
+        "colorId": "burgundy",
+        "emblem": {
+          "kind": "preset",
+          "id": "chevron"
+        }
+      }
     }
   ],
   "actors": [

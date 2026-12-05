@@ -1,11 +1,11 @@
 {
   "title": {
-    "zh-CN": "尤里的复仇 · 第一章：抵抗",
-    "en": "Yuri's Revenge · Chapter I: Resistance"
+    "zh-CN": "心灵游戏 · 第一章：沉默的世界",
+    "en": "Mind Games · Chapter I: The Silent World"
   },
   "description": {
-    "zh-CN": "非官方同人战役。保卫最后的指挥部，完成补给、勘察和反攻任务。可主动推进战局或开启演习快进，观察BOT、战争点和剧情变化。战术结果为Mock。",
-    "en": "Unofficial fan campaign. Defend the last command, escort supplies, survey signals and counterattack. Advance by action or opt into rehearsal autoplay. Tactical battles use Mock."
+    "zh-CN": "心灵网络几乎控制了整个世界。抵抗者寻求生存与反击，东方司令部谋求自己的战略空间，而心灵网络试图维持控制。暂时的合作并不等于利益一致。第一章从保卫最后指挥部开始。战术结果当前使用明确标记的 Mock。",
+    "en": "The Psychic Network controls most of the world. Resistance seeks survival, Eastern Command pursues its own strategic space, and the Network seeks to retain control. Cooperation does not mean shared interests. Chapter I begins with the defense of the last command. Tactical results currently use explicit Mock."
   },
   "playerActorId": "black-crab",
   "atlasId": "earth",

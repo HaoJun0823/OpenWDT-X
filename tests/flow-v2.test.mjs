@@ -46,7 +46,7 @@ test('flow reports comparable visible changes and new offers, never hidden or st
 });
 test('opening logistics victory unlocks a real follow-up, pays funds and stock, and persists the news',t=>{
  const f=setup(t),v=f.initial;
- assert.equal(v.save.packageVersion,'0.4.0');
+ assert.equal(v.save.packageVersion,'0.5.0');
  assert.ok(v.view.missions.some(m=>m.id==='supply-convoy'));
  assert.ok(!v.view.missions.some(m=>m.id==='reinforcement-delivery'));
  const after=f.fight('supply-convoy');
@@ -87,7 +87,7 @@ test('guarded advance refuses issued deployments, pauses, stale revisions and no
 test('catalog offers only the newest YR package and keeps the original version for old saves',()=>{
  const c=readLocalCatalog(packageDir);
  assert.equal(c.errors.length,0);
- assert.equal(c.packages.get('yuris-revenge').manifest.packageVersion,'0.4.0');
+ assert.equal(c.packages.get('yuris-revenge').manifest.packageVersion,'0.5.0');
  assert.equal(c.revisions.get('yuris-revenge').get('0.3.0').manifest.packageVersion,'0.3.0');
  assert.equal([...c.packages.values()].filter(p=>p.presentation.edition==='official').length,1)
 });

@@ -1,3 +1,5 @@
+import {validParts,callsignText,isPaletteHex} from '../core/identity-catalog.mjs';
+import {validateCommanders,visibleCommanders} from './commanders.mjs';
 import {supportsRequest} from '../adapters/vera20k/v2.mjs';
 import {visibleHistory,reviewPage,campaignReport} from './review.mjs';
 import {validateExperience,launchOptions,normalizeLaunch,effectivePackage,newExperience,validateExperienceSave,narrativeView,updateNarrativeFlags} from './experience.mjs';
@@ -9,7 +11,7 @@ import {resolve,join,relative} from 'node:path';
 import {WorldKernel,loadKernelPackage,localSaveStore} from '../core/v2/index.mjs';
 import {requireThat as check,shape,id,text,int,record,digest,clone,own} from '../core/v2/model.mjs';
 
-const actors=new Set(['actor.rename','actor.leave','actor.set_intent','faction.create','squad.recruit','squad.release','proxy.enqueue','proxy.cancel','proposal.create','proposal.vote','proposal.execute','governance.daily','invitation.accept','invitation.decline','contract.fund','contract.cancel','region.occupy','region.nickname','world.wait','battle.claim','battle.abort']);
+const actors=new Set(['actor.rename','actor.leave','actor.set_intent','faction.create','faction.set_identity','squad.recruit','squad.release','proxy.enqueue','proxy.cancel','proposal.create','proposal.vote','proposal.execute','governance.daily','invitation.accept','invitation.decline','contract.fund','contract.cancel','region.occupy','region.nickname','world.wait','battle.claim','battle.abort']);
 const uuid=x=>typeof x==='string'&&/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/.test(x);
 const goodName=x=>text(x,80);
 const now=()=>new Date().toISOString();
@@ -58,6 +60,7 @@ function readLocalPack(folder,packageId,atlasRoot){
    // Validate the full definition before advertising the package.
    new WorldKernel({...pack,campaignId:'catalog-check'});
    const entryPack={...pack,presentation,digest:digest(d),atlas};
+   if(existsSync(join(folder,'commanders.json')))entryPack.commanders=validateCommanders(safeJson(folder,'commanders.json'),entryPack);
    if(existsSync(join(folder,'experience.json')))entryPack.experience=validateExperience(safeJson(folder,'experience.json'),entryPack);
    return entryPack
 }
@@ -103,7 +106,7 @@ export class LocalSession{
   this.#profiles=this.#profileStore.read()??{schemaVersion:1,users:[]};
   shape(this.#profiles,['schemaVersion','users']);
   check(this.#profiles.schemaVersion===1&&Array.isArray(this.#profiles.users)&&this.#profiles.users.length<=100&&new Set(this.#profiles.users.map(x=>x.id)).size===this.#profiles.users.length,'Invalid local user file','INVALID_STATE');
-  for(const u of this.#profiles.users){shape(u,['id','accountId','name','callsign']);check(uuid(u.id)&&u.accountId===null&&goodName(u.name)&&goodName(u.callsign),'Invalid local user','INVALID_STATE')}
+  for(const u of this.#profiles.users){shape(u,['id','accountId','name','callsign'],['callsignParts']);check(uuid(u.id)&&u.accountId===null&&goodName(u.name)&&goodName(u.callsign)&&(!own(u,'callsignParts')||validParts(u.callsignParts)&&u.callsign===callsignText(u.callsignParts)),'Invalid local user','INVALID_STATE')}
  }
  #user(k){const u=this.#profiles.users.find(u=>u.id===k);check(u,'Unknown user','NOT_FOUND');return u}
  #pack(k,version=null){const p=version===null?this.#catalog.packages.get(k):this.#catalog.revisions.get(k)?.get(version);check(p,'Package unavailable','NOT_FOUND');return p}
@@ -139,11 +142,11 @@ export class LocalSession{
   return clone({users:this.#profiles.users,saves,packages:[...this.#catalog.packages].map(([k,p])=>({id:k,version:p.manifest.packageVersion,title:p.presentation.title,description:p.presentation.description,edition:p.presentation.edition,launchOptions:p.presentation.tutorial?null:launchOptions(p)})),packageErrors:this.#catalog.errors.map(e=>({id:e.id,message:'Package validation failed'})),activeId:this.#active?.envelope.id??null})
  }
  createUser(a){
-  shape(a,['id','name','callsign']);check(uuid(a.id)&&goodName(a.name)&&goodName(a.callsign),'Invalid user');
+  shape(a,['id','name','callsign'],['callsignParts']);check(uuid(a.id)&&goodName(a.name)&&goodName(a.callsign)&&(!own(a,'callsignParts')||validParts(a.callsignParts)&&a.callsign===callsignText(a.callsignParts)),'Invalid user');
   const existing=this.#profiles.users.find(u=>u.id===a.id);
-  if(existing){check(existing.name===a.name.trim()&&existing.callsign===a.callsign.trim(),'User ID conflict','CONFLICT');return clone(existing)}
+  if(existing){check(existing.name===a.name.trim()&&existing.callsign===a.callsign.trim()&&digest(existing.callsignParts??null)===digest(a.callsignParts??null),'User ID conflict','CONFLICT');return clone(existing)}
   check(this.#profiles.users.length<100,'User capacity reached');
-  const user={id:a.id,accountId:null,name:a.name.trim(),callsign:a.callsign.trim()},next={schemaVersion:1,users:[...this.#profiles.users,user]};
+  const user={id:a.id,accountId:null,name:a.name.trim(),callsign:a.callsign.trim(),...(a.callsignParts?{callsignParts:clone(a.callsignParts)}:{})},next={schemaVersion:1,users:[...this.#profiles.users,user]};
   this.#profileStore.persist(next);this.#profiles=next;return clone(user)
  }
  create(a){
@@ -159,7 +162,7 @@ export class LocalSession{
   let committed=false;
   const persist=state=>{const next={...e,updatedAt:now(),state};if(committed)store.persist(next);Object.assign(e,next)};
   const kernel=new WorldKernel({...p,campaignId:e.id,persist});
-  kernel.playerDispatch({id:'local-initialize-name',type:'actor.rename',args:{actorId:e.actorId,name:u.name,callsign:u.callsign}},e.actorId);
+  kernel.playerDispatch({id:'local-initialize-name',type:'actor.rename',args:{actorId:e.actorId,name:u.name,callsign:u.callsign,...(u.callsignParts?{callsignParts:clone(u.callsignParts)}:{})}},e.actorId);
   store.persist(e);committed=true;this.#active={kernel,envelope:e,pack:p};return this.view(e.id)
  }
  load(k){
@@ -172,9 +175,9 @@ export class LocalSession{
  }
  view(k){
   const {kernel,envelope:e,pack}=this.#require(k);
-  const rows=visibleHistory(kernel,e.actorId);
-  const tutorial=tutorialProgress(pack,e.state);
-  return {...(tutorial?{tutorial}:{}),save:this.#summary(e),presentation:clone(pack.presentation),map:clone(pack.map),view:kernel.playerView(e.actorId),history:{items:rows.slice(0,500),next:rows.length>500?rows[499].sequence:null},recentHistory:reviewPage(rows,{limit:6}).items,experience:narrativeView(pack,kernel,e,rows)}
+  const rows=visibleHistory(kernel,e.actorId,pack);
+  const tutorial=tutorialProgress(pack,e.state),view=kernel.playerView(e.actorId);
+  return {...(tutorial?{tutorial}:{}),save:this.#summary(e),presentation:clone(pack.presentation),map:clone(pack.map),view,npcs:visibleCommanders(pack,view),history:{items:rows.slice(0,500),next:rows.length>500?rows[499].sequence:null},recentHistory:reviewPage(rows,{limit:6}).items,experience:narrativeView(pack,kernel,e,rows)}
  }
  // Inspect the saved snapshot without switching active campaigns, writing
  // metadata, starting a battle, or relaxing the player history audience.
@@ -186,7 +189,7 @@ export class LocalSession{
   const view=kernel.playerView(e.actorId);
   check(expectedRevision===null||int(expectedRevision),'Invalid review revision');
   check(expectedRevision===null||expectedRevision===view.revision,'Review snapshot changed; reload first','CONFLICT');
-  const rows=visibleHistory(kernel,e.actorId);
+  const rows=visibleHistory(kernel,e.actorId,pack);
   const tutorial=tutorialProgress(pack,e.state);
   return {...(tutorial?{tutorial:{...tutorial,lessons:pack.presentation.tutorial.steps.map(x=>clone(x.title))}}:{}),save:this.#summary(e),title:clone(pack.presentation.title),report:campaignReport(view,pack.presentation),history:reviewPage(rows,query)}
  }
@@ -260,6 +263,8 @@ export class LocalSession{
    const b=kernel.battle(a.battleId);check(b.actorId===e.actorId,'Battle not owned','FORBIDDEN');
    kernel.dispatch({id:body.id,type:'battle.settle',args:{battleId:b.id,requestDigest:b.requestDigest,source:'mock',outcome:'loss'}},{kind:'operator'})
   }else if(actors.has(body.type)){
+   if(body.type==='faction.create')check(isPaletteHex(a.color),'Select a standard palette color','INVALID_ARGUMENT');
+   if(body.type==='proposal.create'&&a.action?.type==='faction.independent')check(isPaletteHex(a.action.args?.color),'Select a standard palette color','INVALID_ARGUMENT');
    check(body.type!=='battle.claim'||a.source==='mock','Only Mock deployment is enabled','FORBIDDEN');
    kernel.playerDispatch({id:body.id,type:body.type,args:{...a,actorId:e.actorId}},e.actorId)
   }else if(body.type==='local.pause'||body.type==='local.resume'){

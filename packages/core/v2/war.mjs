@@ -186,7 +186,7 @@ function issue(ctx,{battleId,missionId,actorId,teammates,mcvId,orderId,cardIds,o
  const t=template(w,m.templateId),p=profile(w,t.profileId);
  const faction=a.factionId===null?s.factions[m.beneficiaryFactionId]:s.factions[a.factionId];
  const campId=a.factionId===null?null:faction.campId;
- const request={schemaVersion:1,campaignId:s.campaignId,scenarioId:s.scenarioId,scenarioVersion:s.scenarioVersion,contentDigest:s.contentDigest,battleId,missionId,templateId:t.id,regionId:m.regionId,target:clone(m.target),actorId,actorName:a.name,callsign:a.callsign,teammates:[...teammates],proxyOf:a.proxyOf,factionId:a.factionId,campId,arsenalId:faction.arsenalId,profile:clone(p),settlementPolicy:{reward:clone(t.reward),contribution:clone(t.contribution),experience:clone(t.experience),multiplier:a.kind==='human'&&s.mode==='solo'?w.soloMultiplier:1},seed:parseInt(digest([s.campaignId,battleId]).slice(0,8),16),source};
+ const request={schemaVersion:1,campaignId:s.campaignId,scenarioId:s.scenarioId,scenarioVersion:s.scenarioVersion,contentDigest:s.contentDigest,battleId,missionId,templateId:t.id,regionId:m.regionId,target:clone(m.target),actorId,actorName:a.name,callsign:a.callsign,...(a.callsignParts?{callsignParts:clone(a.callsignParts)}:{}),teammates:[...teammates],proxyOf:a.proxyOf,factionId:a.factionId,campId,arsenalId:faction.arsenalId,profile:clone(p),settlementPolicy:{reward:clone(t.reward),contribution:clone(t.contribution),experience:clone(t.experience),multiplier:a.kind==='human'&&s.mode==='solo'?w.soloMultiplier:1},seed:parseInt(digest([s.campaignId,battleId]).slice(0,8),16),source};
  prepareBattleEconomy(ctx,request,a,m,{mcvId,orderId,cardIds,optionIds});
  freezeFacilityLoadout(ctx,request,m);
  const b={id:battleId,missionId,actorId,proxyOf:a.proxyOf,actorStatus:a.status,factionId:a.factionId,campId,teammates:[...teammates],request,requestDigest:digest(request),source,status:'issued',issuedTick:s.tick,startedTick:null,worldEligible:true,reason:null,result:null,settlement:null};
@@ -267,7 +267,7 @@ function settle(ctx,b,result){
  stat(s.war.stats,a.id,result.outcome,appliedWP);
  if(b.proxyOf!==null)stat(s.war.proxyStats,b.proxyOf,result.outcome,appliedWP);
  b.status='settled';b.result=clone(result);b.worldEligible=false;b.reason=null;
- b.settlement={battleId:b.id,missionId:m.id,actorId:a.id,actorName:b.request.actorName,callsign:b.request.callsign,proxyOf:b.proxyOf,factionId:b.factionId,campId:b.campId,regionId:m.regionId,source:b.source,outcome:result.outcome,baseWP,multiplier,appliedWP,...payment,experience:gained,worldApplied:effective,captured,tick:s.tick};
+ b.settlement={battleId:b.id,missionId:m.id,actorId:a.id,actorName:b.request.actorName,callsign:b.request.callsign,...(b.request.callsignParts?{callsignParts:clone(b.request.callsignParts)}:{}),proxyOf:b.proxyOf,factionId:b.factionId,campId:b.campId,regionId:m.regionId,source:b.source,outcome:result.outcome,baseWP,multiplier,appliedWP,...payment,experience:gained,worldApplied:effective,captured,tick:s.tick};
  ctx.emit('battle.settled',b.settlement);
  reconcileWar(ctx);
  return true

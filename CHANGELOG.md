@@ -1,3 +1,12 @@
+## 0.0.33 — Mind Games, map-overlay HUD and correspondence dossier
+
+- Restore full-screen Earth backdrop beneath bounded floating HUD in all five workspaces; no central cropped map.
+- Recover V1 news archive categories, cycle and unread filtering, search, paging, article reading, read state and map navigation in the V2 game.
+- Rename story presentation to Mind Games, archive the original published revision; preserve underlying rules and IDs.
+- Standard faction palette, preset and bounded raster emblem uploads, authority and persistence.
+- Bilingual A/B callsign keys, optional local custom callsigns, fixed NPC authoring records and private/public split.
+- Keep one startup path; no new runtime dependency. Actual-browser offline fixture verification and engine regression tests.
+
 ## 0.0.32 — Shared Earth atlas and bounded workspaces
 
 - Training now uses the full shared atlas; archive original training revision.

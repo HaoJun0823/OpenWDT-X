@@ -1,3 +1,4 @@
+import {validIdentity,validParts,callsignText} from './identity.mjs';
 import {createHash} from 'node:crypto';
 export class KernelError extends Error {
  constructor(code,message){super(message);this.name='KernelError';this.code=code}
@@ -78,9 +79,9 @@ export function initialState(def,map,campaignId){
   contentDigest:digest(def),mapDigest:digest(map),mode:c.mode,tick:0,revision:0,sequence:0,status:'active',outcome:null,
   camps:{},factions:{},actors:{},regions:{},relations:{},flags:clone(i.flags),invitations:{},history:[],receipts:{},ruleRuns:{}};
  for(const x of Object.values(camps)){shape(x,['id','name','color']);s.camps[x.id]={...clone(x),status:'active'}}
- for(const x of Object.values(factions)){shape(x,['id','name','campId','arsenalId','funds']);s.factions[x.id]={...clone(x),status:'normal'}}
+ for(const x of Object.values(factions)){shape(x,['id','name','campId','arsenalId','funds'],['identity']);s.factions[x.id]={...clone(x),status:'normal'}}
  for(const x of Object.values(actors)){
-  shape(x,['id','kind','name','callsign','factionId','experience','funds','stock'],['locked','proxyOf']);
+  shape(x,['id','kind','name','callsign','factionId','experience','funds','stock'],['locked','proxyOf','callsignParts']);
   s.actors[x.id]={...clone(x),locked:x.locked??false,proxyOf:x.proxyOf??null,status:'normal',recoveryUntil:null,formerFactionId:null};
  }
  shape(i.owners,map.regions.map(r=>r.id));
@@ -106,6 +107,7 @@ export function assertState(s,def,map){
  const validFaction=f=>id(f)&&own(s.factions,f)&&live(s.factions[f]);
  for(const [k,f] of Object.entries(s.factions)){
   requireThat(k===f.id&&id(k)&&text(f.name)&&id(f.campId)&&own(s.camps,f.campId)&&c.arsenals.includes(f.arsenalId)&&int(f.funds)&&['normal','crisis','terminated'].includes(f.status),'Invalid faction','INVALID_STATE');
+  if(own(f,'identity'))requireThat(validIdentity(f.identity),'Invalid faction identity','INVALID_STATE');
  }
  const activeCamps=activeCampIds(s);
  for(const [k,g] of Object.entries(s.camps)){
@@ -123,6 +125,7 @@ export function assertState(s,def,map){
  const counts=Object.create(null);
  for(const [k,a] of Object.entries(s.actors)){
   requireThat(k===a.id&&id(k)&&['human','bot'].includes(a.kind)&&text(a.name)&&text(a.callsign)&&int(a.experience,0,1e9)&&int(a.funds)&&typeof a.locked==='boolean'&&record(a.stock)&&['normal','awaiting','out'].includes(a.status),'Invalid actor','INVALID_STATE');
+  if(own(a,'callsignParts'))requireThat(validParts(a.callsignParts)&&a.callsign===callsignText(a.callsignParts),'Invalid callsign keys','INVALID_STATE');
   requireThat(a.factionId===null||validFaction(a.factionId),'Invalid actor faction','INVALID_STATE');
   requireThat(a.formerFactionId===null||id(a.formerFactionId)&&own(s.factions,a.formerFactionId),'Invalid former faction','INVALID_STATE');
   requireThat(a.status==='awaiting'?a.factionId===null&&a.formerFactionId!==null&&int(a.recoveryUntil,s.tick+1):a.recoveryUntil===null,'Invalid recovery state','INVALID_STATE');

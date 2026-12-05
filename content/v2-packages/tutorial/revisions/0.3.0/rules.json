@@ -1,0 +1,534 @@
+[
+  {
+    "id": "training-open",
+    "trigger": {
+      "event": "campaign.started"
+    },
+    "policy": "once",
+    "priority": 0,
+    "when": {
+      "all": []
+    },
+    "commands": [
+      {
+        "type": "contest.open",
+        "args": {
+          "contestId": "training-front",
+          "regionId": "geo-g34-039-l",
+          "attackerFactionId": "blue-one",
+          "target": 10,
+          "progress": 0,
+          "ttl": 120
+        }
+      },
+      {
+        "type": "mission.publish",
+        "args": {
+          "missionId": "training-strike",
+          "templateId": "training-strike",
+          "target": {
+            "kind": "contest",
+            "contestId": "training-front",
+            "side": "attack"
+          },
+          "factionIds": [
+            "blue-one"
+          ],
+          "ttl": 120,
+          "maxCompletions": 100
+        }
+      }
+    ]
+  },
+  {
+    "id": "lesson-one",
+    "trigger": {
+      "event": "battle.settled"
+    },
+    "policy": "once",
+    "priority": 0,
+    "when": {
+      "all": [
+        {
+          "path": "state.flags.tutorial-step",
+          "op": "eq",
+          "value": 1
+        },
+        {
+          "path": "event.payload.actorId",
+          "op": "eq",
+          "value": "pilot"
+        },
+        {
+          "path": "event.payload.missionId",
+          "op": "eq",
+          "value": "training-strike"
+        },
+        {
+          "path": "event.payload.captured",
+          "op": "eq",
+          "value": true
+        }
+      ]
+    },
+    "commands": [
+      {
+        "type": "flag.set",
+        "args": {
+          "key": "tutorial-step",
+          "value": 2
+        }
+      },
+      {
+        "type": "mission.publish",
+        "args": {
+          "missionId": "training-patrol",
+          "templateId": "standard",
+          "target": {
+            "kind": "site",
+            "siteId": "training-patrol-site"
+          },
+          "factionIds": [
+            "blue-one"
+          ],
+          "ttl": 120,
+          "maxCompletions": 100
+        }
+      }
+    ]
+  },
+  {
+    "id": "lesson-payment",
+    "trigger": {
+      "event": "contract.paid"
+    },
+    "policy": "once",
+    "priority": 20,
+    "when": {
+      "all": [
+        {
+          "path": "state.flags.tutorial-step",
+          "op": "eq",
+          "value": 2
+        },
+        {
+          "path": "event.payload.payer",
+          "op": "eq",
+          "value": "actor:pilot"
+        }
+      ]
+    },
+    "commands": [
+      {
+        "type": "flag.set",
+        "args": {
+          "key": "tutorial-paid",
+          "value": true
+        }
+      }
+    ]
+  },
+  {
+    "id": "lesson-two",
+    "trigger": {
+      "event": "proxy.completed"
+    },
+    "policy": "once",
+    "priority": 0,
+    "when": {
+      "all": [
+        {
+          "path": "state.flags.tutorial-step",
+          "op": "eq",
+          "value": 2
+        },
+        {
+          "path": "event.payload.actorId",
+          "op": "eq",
+          "value": "pilot"
+        },
+        {
+          "path": "event.payload.missionId",
+          "op": "eq",
+          "value": "training-patrol"
+        },
+        {
+          "path": "state.flags.tutorial-paid",
+          "op": "eq",
+          "value": true
+        }
+      ]
+    },
+    "commands": [
+      {
+        "type": "mission.close",
+        "args": {
+          "missionId": "training-patrol",
+          "reason": "training_complete"
+        }
+      },
+      {
+        "type": "flag.set",
+        "args": {
+          "key": "tutorial-step",
+          "value": 3
+        }
+      }
+    ]
+  },
+  {
+    "id": "lesson-three",
+    "trigger": {
+      "event": "facility.completed"
+    },
+    "policy": "once",
+    "priority": 0,
+    "when": {
+      "all": [
+        {
+          "path": "state.flags.tutorial-step",
+          "op": "eq",
+          "value": 3
+        },
+        {
+          "path": "event.payload.regionId",
+          "op": "eq",
+          "value": "geo-g35-040-l"
+        },
+        {
+          "path": "event.payload.factionId",
+          "op": "eq",
+          "value": "blue-one"
+        },
+        {
+          "path": "event.payload.status",
+          "op": "eq",
+          "value": "active"
+        }
+      ]
+    },
+    "commands": [
+      {
+        "type": "flag.set",
+        "args": {
+          "key": "tutorial-step",
+          "value": 4
+        }
+      }
+    ]
+  },
+  {
+    "id": "lesson-four",
+    "trigger": {
+      "event": "diplomacy.intel_shared"
+    },
+    "policy": "once",
+    "priority": 0,
+    "when": {
+      "all": [
+        {
+          "path": "state.flags.tutorial-step",
+          "op": "eq",
+          "value": 4
+        },
+        {
+          "path": "event.payload.fromFactionId",
+          "op": "eq",
+          "value": "blue-one"
+        },
+        {
+          "path": "event.payload.toFactionId",
+          "op": "eq",
+          "value": "blue-two"
+        }
+      ]
+    },
+    "commands": [
+      {
+        "type": "flag.set",
+        "args": {
+          "key": "tutorial-step",
+          "value": 5
+        }
+      }
+    ]
+  },
+  {
+    "id": "lesson-remote-open",
+    "trigger": {
+      "event": "strategic.operation_opened"
+    },
+    "policy": "once",
+    "priority": 0,
+    "when": {
+      "all": [
+        {
+          "path": "state.flags.tutorial-step",
+          "op": "eq",
+          "value": 5
+        },
+        {
+          "path": "event.payload.factionId",
+          "op": "eq",
+          "value": "blue-one"
+        },
+        {
+          "path": "event.payload.regionId",
+          "op": "eq",
+          "value": "geo-g36-035-l"
+        },
+        {
+          "path": "event.payload.cost",
+          "op": "eq",
+          "value": 20
+        }
+      ]
+    },
+    "commands": [
+      {
+        "type": "flag.set",
+        "args": {
+          "key": "tutorial-remote",
+          "value": true
+        }
+      }
+    ]
+  },
+  {
+    "id": "lesson-five",
+    "trigger": {
+      "event": "region.captured"
+    },
+    "policy": "once",
+    "priority": 0,
+    "when": {
+      "all": [
+        {
+          "path": "state.flags.tutorial-step",
+          "op": "eq",
+          "value": 5
+        },
+        {
+          "path": "state.flags.tutorial-remote",
+          "op": "eq",
+          "value": true
+        },
+        {
+          "path": "event.payload.regionId",
+          "op": "eq",
+          "value": "geo-g36-035-l"
+        },
+        {
+          "path": "event.payload.factionId",
+          "op": "eq",
+          "value": "blue-one"
+        }
+      ]
+    },
+    "commands": [
+      {
+        "type": "flag.set",
+        "args": {
+          "key": "tutorial-step",
+          "value": 6
+        }
+      },
+      {
+        "type": "faction.terminate",
+        "args": {
+          "factionId": "blue-one",
+          "successorFactionId": "blue-two",
+          "reason": "training_evacuation"
+        }
+      },
+      {
+        "type": "invitation.issue",
+        "args": {
+          "invitationId": "training-reception",
+          "actorId": "pilot",
+          "factionId": "blue-two",
+          "requiresRescue": true
+        }
+      },
+      {
+        "type": "mission.publish",
+        "args": {
+          "missionId": "training-rescue",
+          "templateId": "site-action",
+          "target": {
+            "kind": "recovery",
+            "invitationId": "training-reception",
+            "regionId": "geo-g35-037-l"
+          },
+          "factionIds": [
+            "blue-two"
+          ],
+          "ttl": 12,
+          "maxCompletions": 1
+        }
+      }
+    ]
+  },
+  {
+    "id": "lesson-six",
+    "trigger": {
+      "event": "actor.recovered"
+    },
+    "policy": "once",
+    "priority": 0,
+    "when": {
+      "all": [
+        {
+          "path": "state.flags.tutorial-step",
+          "op": "eq",
+          "value": 6
+        },
+        {
+          "path": "event.payload.actorId",
+          "op": "eq",
+          "value": "pilot"
+        },
+        {
+          "path": "event.payload.factionId",
+          "op": "eq",
+          "value": "blue-two"
+        },
+        {
+          "path": "event.payload.invitationId",
+          "op": "eq",
+          "value": "training-reception"
+        }
+      ]
+    },
+    "commands": [
+      {
+        "type": "flag.set",
+        "args": {
+          "key": "tutorial-step",
+          "value": 7
+        }
+      },
+      {
+        "type": "campaign.finish",
+        "args": {
+          "outcome": "training-complete"
+        }
+      }
+    ]
+  },
+  {
+    "id": "training-out",
+    "trigger": {
+      "event": "actor.out"
+    },
+    "policy": "once",
+    "priority": 0,
+    "when": {
+      "all": [
+        {
+          "path": "event.payload.actorId",
+          "op": "eq",
+          "value": "pilot"
+        }
+      ]
+    },
+    "commands": [
+      {
+        "type": "campaign.finish",
+        "args": {
+          "outcome": "training-incomplete"
+        }
+      }
+    ]
+  },
+  {
+    "id": "expired-training-strike",
+    "trigger": {
+      "event": "mission.expired"
+    },
+    "policy": "once",
+    "priority": 10,
+    "when": {
+      "all": [
+        {
+          "path": "state.flags.tutorial-step",
+          "op": "eq",
+          "value": 1
+        },
+        {
+          "path": "event.payload.missionId",
+          "op": "eq",
+          "value": "training-strike"
+        }
+      ]
+    },
+    "commands": [
+      {
+        "type": "campaign.finish",
+        "args": {
+          "outcome": "training-incomplete"
+        }
+      }
+    ]
+  },
+  {
+    "id": "expired-training-patrol",
+    "trigger": {
+      "event": "mission.expired"
+    },
+    "policy": "once",
+    "priority": 10,
+    "when": {
+      "all": [
+        {
+          "path": "state.flags.tutorial-step",
+          "op": "eq",
+          "value": 2
+        },
+        {
+          "path": "event.payload.missionId",
+          "op": "eq",
+          "value": "training-patrol"
+        }
+      ]
+    },
+    "commands": [
+      {
+        "type": "campaign.finish",
+        "args": {
+          "outcome": "training-incomplete"
+        }
+      }
+    ]
+  },
+  {
+    "id": "expired-rescue",
+    "trigger": {
+      "event": "invitation.expired"
+    },
+    "policy": "once",
+    "priority": 10,
+    "when": {
+      "all": [
+        {
+          "path": "state.flags.tutorial-step",
+          "op": "eq",
+          "value": 6
+        },
+        {
+          "path": "event.payload.invitationId",
+          "op": "eq",
+          "value": "training-reception"
+        }
+      ]
+    },
+    "commands": [
+      {
+        "type": "campaign.finish",
+        "args": {
+          "outcome": "training-incomplete"
+        }
+      }
+    ]
+  }
+]

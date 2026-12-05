@@ -1,0 +1,150 @@
+{
+  "title": {
+    "zh-CN": "基础训练 · 双阵营教程",
+    "en": "Basic Training · Two-camp Tutorial"
+  },
+  "description": {
+    "zh-CN": "在正式地球沙盘完成六个循序渐进的训练步骤。战斗、代理、建设、外交、战略能力与恢复使用同一引擎和界面；训练战斗可使用明确标记的 Mock。",
+    "en": "Six guided lessons on the same Earth atlas and interface as the campaign. Train battles, proxies, construction, diplomacy, strategic abilities and recovery; explicitly labeled Mock combat is available in training."
+  },
+  "playerActorId": "pilot",
+  "objectives": [
+    "geo-g34-039-l",
+    "geo-g35-040-l",
+    "geo-g36-035-l"
+  ],
+  "edition": "tutorial",
+  "tutorial": {
+    "steps": [
+      {
+        "title": {
+          "zh-CN": "首次作战",
+          "en": "First battle"
+        },
+        "body": {
+          "zh-CN": "选择“前线要塞”的进攻任务。战前可选一辆红方 MCV（启动时消耗），签发请求、启动 Mock、提交胜利。观察战争点、领土、资金与周期；失败可以重试。",
+          "en": "Select the attack on Frontline Bastion. Optionally choose a Red MCV (consumed on start), issue, start and submit a Mock victory. Observe WP, ownership, funds and cycle; retry on defeat."
+        },
+        "tab": "world",
+        "regionId": "geo-g34-039-l",
+        "missionId": "training-strike"
+      },
+      {
+        "title": {
+          "zh-CN": "后勤与代理",
+          "en": "Logistics and proxies"
+        },
+        "body": {
+          "zh-CN": "选择巡逻任务，先点“个人投资 / 悬赏”并选择代理投资。再委派副手，推进一周期。观察队列与回款；未回款可重试委派。成功回款且代理完成一次行动后解锁下一关。",
+          "en": "Fund a proxy investment on the patrol, delegate your deputy, then advance one cycle. Check the order and payment. Retry if unpaid. A paid investment and completed proxy order unlock the next lesson."
+        },
+        "tab": "world",
+        "regionId": "geo-g34-041-l",
+        "missionId": "training-patrol"
+      },
+      {
+        "title": {
+          "zh-CN": "占领与建设",
+          "en": "Occupation and construction"
+        },
+        "body": {
+          "zh-CN": "点击无主“建设预留地”，占领后直接在地块情报中提出建设（推荐炼油基地）。在派系治理中投赞成票，推进周期等待表决、执行与完工。",
+          "en": "Occupy Construction Sector, then propose construction directly from its region panel (refinery recommended). Vote yes in Governance and advance for approval, execution and completion."
+        },
+        "tab": "world",
+        "regionId": "geo-g35-040-l"
+      },
+      {
+        "title": {
+          "zh-CN": "外交与情报",
+          "en": "Diplomacy and intelligence"
+        },
+        "body": {
+          "zh-CN": "在派系治理中提出“情报共享”，合作方选择蓝方后备队，选择任一已知战区。投赞成票后推进周期，等待协议生效。",
+          "en": "In Governance propose intelligence sharing with Blue Reserve for a known sector. Vote yes, then advance until the agreement is executed."
+        },
+        "tab": "politics"
+      },
+      {
+        "title": {
+          "zh-CN": "特殊能力与远距战线",
+          "en": "Special ability and remote front"
+        },
+        "body": {
+          "zh-CN": "在设施中定位“传送阵列基地”并激活传送阵列，目标为“远程中继站”；投票并推进至授权生效。再提出远距作战，选择传送阵列基地→远程中继站 及 −60 减免授权，批准后完成真实进攻，夺取远程中继站。随后开始预告的撤离演习。",
+          "en": "Activate the phase array at Phase Base targeting Distant Relay. Vote and advance until granted. Propose a remote operation Phase Base → Distant Relay with the −60 grant, approve it, then capture Distant Relay through actual battles. The announced evacuation drill follows."
+        },
+        "tab": "facilities",
+        "regionId": "geo-g36-035-l"
+      },
+      {
+        "title": {
+          "zh-CN": "撤离、救援与恢复",
+          "en": "Evacuation and recovery"
+        },
+        "body": {
+          "zh-CN": "本关由演习规则主动解散原指挥部，并发出后备队邀请。执行救援任务获胜后，在身份与归属中接受邀请。核对原指挥官、资产与副手，查看终局报告。",
+          "en": "The drill deliberately disbands HQ and issues a reserve invitation. Win the rescue mission, accept the invitation in Identity & affiliation, then check the same commander, assets, deputy and final report."
+        },
+        "tab": "world",
+        "regionId": "geo-g35-037-l",
+        "missionId": "training-rescue"
+      }
+    ]
+  },
+  "missionTitles": {
+    "training-strike": {
+      "zh-CN": "攻占前线要塞",
+      "en": "Capture Frontline Bastion"
+    },
+    "training-patrol": {
+      "zh-CN": "训练巡逻",
+      "en": "Training patrol"
+    },
+    "training-rescue": {
+      "zh-CN": "撤离与救援",
+      "en": "Evacuation and rescue"
+    }
+  },
+  "atlasId": "earth",
+  "focusRegionId": "geo-g34-039-l",
+  "initialZoom": 8,
+  "regionNames": {
+    "geo-g34-040-l": {
+      "zh-CN": "传送阵列基地",
+      "en": "Phase Base"
+    },
+    "geo-g35-037-l": {
+      "zh-CN": "后备指挥站",
+      "en": "Reserve HQ"
+    },
+    "geo-g34-039-l": {
+      "zh-CN": "前线要塞",
+      "en": "Frontline Bastion"
+    },
+    "geo-g34-039-w": {
+      "zh-CN": "训练海域",
+      "en": "Training Waters"
+    },
+    "geo-g36-035-l": {
+      "zh-CN": "远程中继站",
+      "en": "Distant Relay"
+    },
+    "geo-g34-041-l": {
+      "zh-CN": "巡逻基地",
+      "en": "Patrol Base"
+    },
+    "geo-g35-039-l": {
+      "zh-CN": "工程前哨",
+      "en": "Engineering Outpost"
+    },
+    "geo-g35-036-l": {
+      "zh-CN": "后备防区",
+      "en": "Reserve Sector"
+    },
+    "geo-g35-040-l": {
+      "zh-CN": "建设预留地",
+      "en": "Construction Sector"
+    }
+  }
+}

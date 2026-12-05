@@ -1,0 +1,92 @@
+{
+  "seed": "tutorial",
+  "autonomousMin": 4,
+  "maxOrders": 1000,
+  "fronts": {
+    "maxNewPerTick": 1,
+    "maxPerAttacker": 2,
+    "cooldownTicks": 3,
+    "policies": [
+      {
+        "domain": "land",
+        "targetWP": 30,
+        "ttl": 10,
+        "attackTemplateId": "standard",
+        "defenseTemplateId": "standard"
+      }
+    ],
+    "enabledFlag": "tutorial-dynamic-fronts"
+  },
+  "simulation": {
+    "drawBps": 0,
+    "defaultStrength": 100,
+    "defaultSkill": 100,
+    "defaultWeights": {
+      "attack": 100,
+      "defense": 100,
+      "site": 50,
+      "recovery": 200
+    },
+    "followBps": 4000,
+    "followBonus": 100,
+    "urgencyBonus": 60,
+    "factionStrength": {},
+    "botPolicies": {
+      "deputy": {
+        "enabled": false,
+        "skill": 1000,
+        "followBps": 0,
+        "weights": {
+          "attack": 100,
+          "defense": 100,
+          "site": 100,
+          "recovery": 100
+        }
+      },
+      "scout": {
+        "enabled": false,
+        "skill": 100,
+        "followBps": 0,
+        "weights": {
+          "attack": 100,
+          "defense": 100,
+          "site": 100,
+          "recovery": 100
+        }
+      },
+      "locked": {
+        "enabled": false,
+        "skill": 100,
+        "followBps": 0,
+        "weights": {
+          "attack": 100,
+          "defense": 100,
+          "site": 100,
+          "recovery": 100
+        }
+      },
+      "helper": {
+        "enabled": false,
+        "skill": 100,
+        "followBps": 0,
+        "weights": {
+          "attack": 100,
+          "defense": 100,
+          "site": 100,
+          "recovery": 100
+        }
+      },
+      "opposition": {
+        "enabled": true,
+        "skill": 100,
+        "followBps": 0,
+        "weights": {
+          "attack": 100,
+          "defense": 100,
+          "site": 100,
+          "recovery": 100
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,64 @@
+{
+  "maxOperations": 1000,
+  "maxGrants": 1000,
+  "maxControls": 1000,
+  "baseSimulationCapacity": 1,
+  "routes": [
+    {
+      "id": "distant-land",
+      "originRegionIds": [
+        "geo-g34-040-l"
+      ],
+      "targetRegionIds": [
+        "geo-g36-035-l"
+      ],
+      "domain": "land",
+      "maxDistance": 3,
+      "relayId": "long-range-route",
+      "cost": 80,
+      "targetWP": 20,
+      "ttl": 40,
+      "attackTemplateId": "standard",
+      "defenseTemplateId": "standard"
+    }
+  ],
+  "abilities": [
+    {
+      "abilityId": "phase-transfer",
+      "kind": "route",
+      "routeId": "distant-land",
+      "ttl": 15,
+      "discount": 60
+    },
+    {
+      "abilityId": "influence-wave",
+      "kind": "control",
+      "targetRegionIds": [
+        "geo-g35-037-l"
+      ],
+      "puppetByArsenal": {
+        "red-kit": "red-puppet"
+      },
+      "maxActivePerFacility": 1,
+      "liberation": {
+        "targetWP": 10,
+        "ttl": 8,
+        "attackTemplateId": "standard",
+        "defenseTemplateId": "standard",
+        "alternateFactionIds": [
+          "blue-one"
+        ]
+      }
+    }
+  ],
+  "secretTemplates": [
+    {
+      "templateId": "restricted-scout",
+      "allowProxy": true
+    }
+  ],
+  "initialClearances": [
+    "pilot",
+    "locked"
+  ]
+}

@@ -386,3 +386,14 @@
 - Faction nicknames are persisted via authorized engine commands. Stable region IDs and geometry never change because of a nickname.
 - Keep the approved command-terminal art and five main tabs. Fixed viewport layout; scroll long content within its own panel. Controls must remain accessible at desktop and mobile sizes. Do not grow page or map bounds in response to list length or long names.
 - Report actual validation results, source baseline and unavailable historical code separately. Never present a CSS fixture or Mock contract as a real playtest.
+
+
+## 0.0.33 superseding product constraints
+
+- The approved strategy-game UI uses the world map as the full-screen layer underneath floating HUD, not as a central card. Keep the map mounted across the five workspaces. Stable panel sizes and internal scroll are required, not a reason to crop the map.
+- Before migrating or replacing UI, audit the old working implementation against the new one. Preserve news dossier categories, cycle/unread filters, article reading, pagination, and map links, plus existing battle, governance and facility controls.
+- One application and one startup entry. Default to the player's normal game experience; tests and debug aids must not become separate products.
+- Faction appearance uses a validated shared color palette and bounded raster/preset emblem. Keep identity separate from affiliation; do not accept arbitrary player RGB, SVG, paths or URLs.
+- Player A/B word IDs and stable actor/user IDs are distinct. NPC localized files are keyed by actual authored actorId; private author metadata must never enter the player projection.
+- Story titles may be localized independently of stable pack IDs. Preserve released pack revisions; no claim that renaming removes third-party rights or that a narrative change implements new gameplay.
+- UI regression verification should exercise real DOM/modules with actual engine projections where possible; distinguish fixture-based browser tests from real HTTP or external game acceptance.

@@ -1,3 +1,4 @@
+import {validIdentity,validParts,callsignText} from './identity.mjs';
 import {cityCommands} from './cities.mjs';
 import {authorizationCommands} from './authorizations.mjs';
 import {runAutonomy} from './autonomy.mjs';
@@ -117,16 +118,25 @@ const registry={
   }
  },
  'faction.create':{
-  actor:true,validate:a=>fields(a,{actorId:identifier,factionId:identifier,name,campId:identifier,campName:name,color,arsenalId:identifier}),
+  actor:true,validate:a=>{shape(a,['actorId','factionId','name','campId','campName','color','arsenalId'],['identity']);for(const k of ['actorId','factionId','campId','arsenalId'])identifier(a[k]);name(a.name);name(a.campName);color(a.color);if(own(a,'identity'))check(validIdentity(a.identity),'Invalid faction identity') },
   execute:(ctx,a)=>{
    const h=normal(ctx.s,a.actorId);check(h.factionId===null,'Leave your faction before creating one','CONFLICT');
    check(!own(ctx.s.factions,a.factionId)&&Object.keys(ctx.s.factions).length<ctx.c.limits.factions&&ctx.c.arsenals.includes(a.arsenalId),'Faction ID/capacity/arsenal conflict');
    check(ctx.c.creation.enabled&&h.experience>=ctx.c.creation.minExperience,'Faction founding unavailable','FORBIDDEN');
    check(h.funds>=ctx.c.creation.cost,'Insufficient personal funds','CONFLICT');
    newCamp(ctx,a.campId,a.campName,a.color);spendFunds(ctx,'actor',h.id,ctx.c.creation.cost,'faction_creation',a.factionId);
-   ctx.s.factions[a.factionId]={id:a.factionId,name:a.name,campId:a.campId,arsenalId:a.arsenalId,funds:0,status:'normal',...(ctx.f?{stock:{}}:{})};
+   ctx.s.factions[a.factionId]={id:a.factionId,name:a.name,campId:a.campId,arsenalId:a.arsenalId,funds:0,status:'normal',...(ctx.f?{stock:{}}:{}),...(a.identity?{identity:a.identity}:{})};
    ctx.emit('faction.created',{factionId:a.factionId,campId:a.campId,actorId:h.id,cost:ctx.c.creation.cost});
    setFaction(ctx,h,a.factionId);closeOffers(ctx,h.id,'joined')
+  }
+ },
+ 'faction.set_identity':{
+  actor:true,rule:false,validate:a=>{shape(a,['actorId','identity']);identifier(a.actorId);check(validIdentity(a.identity),'Invalid faction identity')},
+  execute:(ctx,a)=>{
+   const h=normal(ctx.s,a.actorId),f=h.factionId,office=f===null?null:ctx.s.governance?.offices[f];
+   check(office&&(office.representative===h.id||office.officers.includes(h.id))&&h.experience>=ctx.g.officerMinExperience,'Faction representative or officer required','FORBIDDEN');
+   ctx.s.factions[f].identity=a.identity;
+   ctx.emit('faction.identity_changed',{factionId:f,actorId:h.id,colorId:a.identity.colorId,emblemKind:a.identity.emblem.kind})
   }
  },
  'faction.independent':{
@@ -194,8 +204,13 @@ const registry={
   }
  },
  'actor.rename':{
-  actor:true,validate:a=>fields(a,{actorId:identifier,name,callsign:name}),
-  execute:(ctx,a)=>{const h=human(ctx.s,a.actorId);if(h.name===a.name&&h.callsign===a.callsign)return;const previous={name:h.name,callsign:h.callsign};h.name=a.name;h.callsign=a.callsign;ctx.emit('actor.renamed',{actorId:h.id,previous,name:h.name,callsign:h.callsign})}
+  actor:true,validate:a=>{shape(a,['actorId','name','callsign'],['callsignParts']);identifier(a.actorId);name(a.name);name(a.callsign);if(own(a,'callsignParts'))check(validParts(a.callsignParts)&&a.callsign===callsignText(a.callsignParts),'Invalid callsign word keys')},
+  execute:(ctx,a)=>{
+   const h=human(ctx.s,a.actorId);if(h.name===a.name&&h.callsign===a.callsign&&JSON.stringify(h.callsignParts??null)===JSON.stringify(a.callsignParts??null))return;
+   const previous={name:h.name,callsign:h.callsign};h.name=a.name;h.callsign=a.callsign;
+   if(a.callsignParts)h.callsignParts=a.callsignParts;else delete h.callsignParts;
+   ctx.emit('actor.renamed',{actorId:h.id,previous,name:h.name,callsign:h.callsign})
+  }
  },
  'actor.leave':{
   actor:true,validate:a=>fields(a,{actorId:identifier}),

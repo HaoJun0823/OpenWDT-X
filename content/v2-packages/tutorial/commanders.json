@@ -1,0 +1,220 @@
+{
+  "schemaVersion": 1,
+  "commanders": [
+    {
+      "actorId": "deputy",
+      "name": {
+        "zh-CN": "回声",
+        "en": "Deputy"
+      },
+      "callsign": {
+        "zh-CN": "回声",
+        "en": "Deputy"
+      },
+      "portrait": "shield",
+      "tags": [],
+      "biography": {
+        "zh-CN": "",
+        "en": ""
+      },
+      "attributes": {
+        "gender": {
+          "label": {
+            "zh-CN": "性别",
+            "en": "Gender"
+          },
+          "value": {
+            "zh-CN": "",
+            "en": ""
+          }
+        },
+        "birthday": {
+          "label": {
+            "zh-CN": "生日（月日）",
+            "en": "Birthday (month/day)"
+          },
+          "value": {
+            "zh-CN": "",
+            "en": ""
+          }
+        }
+      },
+      "private": {
+        "voiceNotes": "",
+        "designerNotes": ""
+      }
+    },
+    {
+      "actorId": "scout",
+      "name": {
+        "zh-CN": "侦察员",
+        "en": "Scout"
+      },
+      "callsign": {
+        "zh-CN": "侦察",
+        "en": "Scout"
+      },
+      "portrait": "shield",
+      "tags": [],
+      "biography": {
+        "zh-CN": "",
+        "en": ""
+      },
+      "attributes": {
+        "gender": {
+          "label": {
+            "zh-CN": "性别",
+            "en": "Gender"
+          },
+          "value": {
+            "zh-CN": "",
+            "en": ""
+          }
+        },
+        "birthday": {
+          "label": {
+            "zh-CN": "生日（月日）",
+            "en": "Birthday (month/day)"
+          },
+          "value": {
+            "zh-CN": "",
+            "en": ""
+          }
+        }
+      },
+      "private": {
+        "voiceNotes": "",
+        "designerNotes": ""
+      }
+    },
+    {
+      "actorId": "locked",
+      "name": {
+        "zh-CN": "指挥官",
+        "en": "Director"
+      },
+      "callsign": {
+        "zh-CN": "指挥",
+        "en": "Director"
+      },
+      "portrait": "shield",
+      "tags": [],
+      "biography": {
+        "zh-CN": "",
+        "en": ""
+      },
+      "attributes": {
+        "gender": {
+          "label": {
+            "zh-CN": "性别",
+            "en": "Gender"
+          },
+          "value": {
+            "zh-CN": "",
+            "en": ""
+          }
+        },
+        "birthday": {
+          "label": {
+            "zh-CN": "生日（月日）",
+            "en": "Birthday (month/day)"
+          },
+          "value": {
+            "zh-CN": "",
+            "en": ""
+          }
+        }
+      },
+      "private": {
+        "voiceNotes": "",
+        "designerNotes": ""
+      }
+    },
+    {
+      "actorId": "helper",
+      "name": {
+        "zh-CN": "后备指挥官",
+        "en": "Helper"
+      },
+      "callsign": {
+        "zh-CN": "后备",
+        "en": "Helper"
+      },
+      "portrait": "shield",
+      "tags": [],
+      "biography": {
+        "zh-CN": "",
+        "en": ""
+      },
+      "attributes": {
+        "gender": {
+          "label": {
+            "zh-CN": "性别",
+            "en": "Gender"
+          },
+          "value": {
+            "zh-CN": "",
+            "en": ""
+          }
+        },
+        "birthday": {
+          "label": {
+            "zh-CN": "生日（月日）",
+            "en": "Birthday (month/day)"
+          },
+          "value": {
+            "zh-CN": "",
+            "en": ""
+          }
+        }
+      },
+      "private": {
+        "voiceNotes": "",
+        "designerNotes": ""
+      }
+    },
+    {
+      "actorId": "opposition",
+      "name": {
+        "zh-CN": "对抗指挥官",
+        "en": "Opposition"
+      },
+      "callsign": {
+        "zh-CN": "对抗",
+        "en": "Opposition"
+      },
+      "portrait": "shield",
+      "tags": [],
+      "biography": {
+        "zh-CN": "",
+        "en": ""
+      },
+      "attributes": {
+        "gender": {
+          "label": {
+            "zh-CN": "性别",
+            "en": "Gender"
+          },
+          "value": {
+            "zh-CN": "",
+            "en": ""
+          }
+        },
+        "birthday": {
+          "label": {
+            "zh-CN": "生日（月日）",
+            "en": "Birthday (month/day)"
+          },
+          "value": {
+            "zh-CN": "",
+            "en": ""
+          }
+        }
+      },
+      "private": {
+        "voiceNotes": "",
+        "designerNotes": ""
+      }
+    }
+  ]
+}

@@ -1,3 +1,4 @@
+import {paletteColor} from '../../packages/core/identity-catalog.mjs';
 import {Geoscape} from '../web/geoscape.mjs';
 const NS='http://www.w3.org/2000/svg';
 function node(tag,attrs={}){const e=document.createElementNS(NS,tag);for(const [k,v] of Object.entries(attrs))e.setAttribute(k,String(v));return e}
@@ -82,7 +83,7 @@ export class AtlasController{
   map.sites=[...new Set([...markerIds,...knownFacilities.keys()])].map(k=>defs.get(k)).filter(Boolean).map(r=>({
    id:r.id,regionId:r.id,lat:r.lat,lon:r.lon,regionMarker:true,facility:knownFacilities.get(r.id)??null,objective:markerIds.has(r.id)
   }));
-  const factions=v.governance.directory.map(f=>({id:f.id,color:f.campColor}));
+  const factions=v.governance.directory.map(f=>({id:f.id,color:paletteColor(f.identity?.colorId)??f.campColor}));
   this.renderer.setState({campaignId:data.save.id,revision:v.revision,regions:Object.fromEntries(v.regions.map(r=>[r.regionId,r])),factions},selected);
   if(focus&&selected){if(this.renderer.zoom<4)this.renderer.setZoom(6);this.renderer.focus(selected)}
   this.renderer.resize()

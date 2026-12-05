@@ -1,0 +1,58 @@
+{
+  "title": {
+    "zh-CN": "尤里的复仇 · 第一章：抵抗",
+    "en": "Yuri's Revenge · Chapter I: Resistance"
+  },
+  "description": {
+    "zh-CN": "非官方同人战役。保卫最后的指挥部，完成补给、勘察和反攻任务。可主动推进战局或开启演习快进，观察BOT、战争点和剧情变化。战术结果为Mock。",
+    "en": "Unofficial fan campaign. Defend the last command, escort supplies, survey signals and counterattack. Advance by action or opt into rehearsal autoplay. Tactical battles use Mock."
+  },
+  "playerActorId": "black-crab",
+  "atlasId": "earth",
+  "focusRegionId": "geo-g37-030-3l",
+  "initialZoom": 6,
+  "objectives": [
+    "geo-g37-030-3l",
+    "geo-g37-034-l",
+    "geo-g33-065-l"
+  ],
+  "edition": "official",
+  "missionTitles": {
+    "defend-command": {
+      "zh-CN": "保卫最后的指挥部",
+      "en": "Hold the last command"
+    },
+    "assault-command": {
+      "zh-CN": "指挥部争夺战",
+      "en": "Assault the command post"
+    },
+    "strike-relay": {
+      "zh-CN": "夺回西部心灵中继",
+      "en": "Seize the western relay"
+    },
+    "defend-western-relay": {
+      "zh-CN": "西部中继防御",
+      "en": "Defend the western relay"
+    },
+    "eastern-offensive": {
+      "zh-CN": "夺回东部心灵中继",
+      "en": "Seize the eastern relay"
+    },
+    "eastern-defense": {
+      "zh-CN": "东部中继防御",
+      "en": "Defend the eastern relay"
+    },
+    "supply-convoy": {
+      "zh-CN": "护送补给车队",
+      "en": "Escort the supply convoy"
+    },
+    "survey-front": {
+      "zh-CN": "前线信号勘察",
+      "en": "Survey frontline signals"
+    },
+    "reinforcement-delivery": {
+      "zh-CN": "接收后续军备",
+      "en": "Receive reinforcements"
+    }
+  }
+}

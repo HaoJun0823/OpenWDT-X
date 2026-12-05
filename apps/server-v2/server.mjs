@@ -8,8 +8,8 @@ import {VeraJobs} from '../../packages/local-v2/vera-jobs.mjs';
 import {requireThat as check,shape,int} from '../../packages/core/v2/model.mjs';
 
 const root=fileURLToPath(new URL('../../',import.meta.url));
-const assets={'/':'index.html','/app.mjs':'app.mjs','/style.css':'style.css','/atlas.mjs':'atlas.mjs','/flow.mjs':'flow.mjs','/web/geoscape.mjs':'../web/geoscape.mjs'};
-const mime={'index.html':'text/html; charset=utf-8','app.mjs':'text/javascript; charset=utf-8','style.css':'text/css; charset=utf-8','atlas.mjs':'text/javascript; charset=utf-8','flow.mjs':'text/javascript; charset=utf-8','../web/geoscape.mjs':'text/javascript; charset=utf-8'};
+const assets={'/':'index.html','/app.mjs':'app.mjs','/style.css':'style.css','/atlas.mjs':'atlas.mjs','/flow.mjs':'flow.mjs','/web/geoscape.mjs':'../web/geoscape.mjs','/packages/core/identity-catalog.mjs':'../../packages/core/identity-catalog.mjs'};
+const mime={'index.html':'text/html; charset=utf-8','app.mjs':'text/javascript; charset=utf-8','style.css':'text/css; charset=utf-8','atlas.mjs':'text/javascript; charset=utf-8','flow.mjs':'text/javascript; charset=utf-8','../web/geoscape.mjs':'text/javascript; charset=utf-8','../../packages/core/identity-catalog.mjs':'text/javascript; charset=utf-8'};
 const actorErrors={INVALID_ARGUMENT:400,FORBIDDEN:403,NOT_FOUND:404,CONFLICT:409,INVALID_STATE:409,BUDGET_EXCEEDED:409};
 const body=async req=>{
  let size=0;const chunks=[];

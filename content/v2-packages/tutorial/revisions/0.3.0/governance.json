@@ -1,0 +1,53 @@
+{
+  "maxProposals": 1000,
+  "maxAgreements": 1000,
+  "maxOpenProposals": 12,
+  "votesPerTick": 16,
+  "executionsPerTick": 4,
+  "relationBiasBps": 2000,
+  "proposalTicks": 15,
+  "officerMinExperience": 0,
+  "dailyBudget": 100,
+  "botYesBps": 10000,
+  "botFollowBps": 10000,
+  "initialOffices": {
+    "blue-one": {
+      "representative": "pilot",
+      "officers": [
+        "locked"
+      ]
+    },
+    "blue-two": {
+      "representative": "helper",
+      "officers": []
+    },
+    "red-one": {
+      "representative": "opposition",
+      "officers": []
+    }
+  },
+  "initialRelations": [
+    {
+      "a": "blue-one",
+      "b": "blue-two",
+      "level": "close"
+    }
+  ],
+  "intel": {
+    "adjacentScore": 25,
+    "confirmScore": 50,
+    "maxAge": 4,
+    "maxObservations": 5000
+  },
+  "shareablePermitTemplates": [
+    "special-factory"
+  ],
+  "recruitment": {
+    "modes": [
+      "solo"
+    ],
+    "maxPerTick": 0,
+    "cooldownTicks": 4,
+    "offerCrisis": false
+  }
+}

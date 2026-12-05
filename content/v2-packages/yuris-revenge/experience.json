@@ -42,7 +42,16 @@
         "channel": "dialog",
         "titleKey": "opening.title",
         "bodyKey": "opening.body",
-        "fields": []
+        "fields": [],
+        "category": "headquarters",
+        "article": {
+          "authorKey": "opening.article.author",
+          "summaryKey": "opening.article.summary",
+          "paragraphKeys": [
+            "opening.article.p1",
+            "opening.article.p2"
+          ]
+        }
       },
       {
         "id": "contact",
@@ -55,6 +64,15 @@
           "a": "allied",
           "b": "soviet",
           "status": "cooperative"
+        },
+        "category": "correspondence",
+        "article": {
+          "authorKey": "contact.article.author",
+          "summaryKey": "contact.article.summary",
+          "paragraphKeys": [
+            "contact.article.p1",
+            "contact.article.p2"
+          ]
         }
       },
       {
@@ -67,7 +85,16 @@
           "regionId",
           "fromFactionId",
           "factionId"
-        ]
+        ],
+        "category": "frontline",
+        "article": {
+          "authorKey": "territory.article.author",
+          "summaryKey": "territory.article.summary",
+          "paragraphKeys": [
+            "territory.article.p1",
+            "territory.article.p2"
+          ]
+        }
       },
       {
         "id": "collapse",
@@ -188,6 +215,14 @@
         "when": {
           "missionId": "supply-convoy",
           "outcome": "win"
+        },
+        "category": "frontline",
+        "article": {
+          "authorKey": "convoy-arrived.article.author",
+          "summaryKey": "convoy-arrived.article.summary",
+          "paragraphKeys": [
+            "convoy-arrived.article.p1"
+          ]
         }
       },
       {
@@ -202,6 +237,14 @@
         "when": {
           "missionId": "survey-front",
           "outcome": "win"
+        },
+        "category": "frontline",
+        "article": {
+          "authorKey": "survey-finished.article.author",
+          "summaryKey": "survey-finished.article.summary",
+          "paragraphKeys": [
+            "survey-finished.article.p1"
+          ]
         }
       },
       {
@@ -216,15 +259,23 @@
         "when": {
           "missionId": "reinforcement-delivery",
           "outcome": "win"
+        },
+        "category": "brief",
+        "article": {
+          "authorKey": "reinforcements.article.author",
+          "summaryKey": "reinforcements.article.summary",
+          "paragraphKeys": [
+            "reinforcements.article.p1"
+          ]
         }
       }
     ],
     "strings": {
       "zh-CN": {
         "opening.title": "世界沉默之日",
-        "opening.body": "卡维利将军紧急通报：心灵网络接管了世界绝大多数战区。指挥官，保住最后的指挥部。在三次防御任务中取胜，才能打开反攻窗口。",
+        "opening.body": "抵抗司令部紧急通报：心灵网络接管了世界绝大多数战区。指挥官，保住最后的指挥部，在三次防御行动中取胜才能打开反攻窗口。东方势力尚未沉默，但不要把共同的敌人误认为共同的未来。",
         "contact.title": "来自东方的声音",
-        "contact.body": "盟军与苏军的合作关系已经建立。维拉迪摩的指挥网络尚存。共同敌人的存在，迫使我们重新考虑下一步。",
+        "contact.body": "抵抗方与东方势力的合作关系已经建立。共同敌人迫使双方联手，但双方对战后秩序的设想并不相同。请关注情报共享、公共提案与战区控制权。",
         "territory.title": "战区通讯",
         "territory.body": "已知战区 {regionId} 的控制权由 {fromFactionId} 转为 {factionId}。",
         "collapse.title": "抵抗指挥网络失联",
@@ -252,13 +303,34 @@
         "survey-finished.title": "信号勘察完成",
         "survey-finished.body": "{callsign} 完成了前线勘察，勘察战果已经登记。",
         "reinforcements.title": "军备到达",
-        "reinforcements.body": "{callsign} 完成后续军备行动。按结算规则发放奖励，请检查库存。"
+        "reinforcements.body": "{callsign} 完成后续军备行动。按结算规则发放奖励，请检查库存。",
+        "opening.article.author": "抵抗司令部",
+        "opening.article.summary": "世界沉默后，抵抗力量发出第一份指挥通告。",
+        "opening.article.p1": "眼下的首要任务不是全面反攻，而是守住仍能发号施令的据点。保持指挥链，才有机会组织下一轮行动。",
+        "opening.article.p2": "东方指挥网络仍然存在。它与抵抗方可能合作，但各自的资源、军备和政治目标必须由实际战局决定。",
+        "contact.article.author": "战地通讯社",
+        "contact.article.summary": "共同敌人使两个阵营建立合作关系。",
+        "contact.article.p1": "对抵抗方而言，合作能够提供情报、后勤和新的作战机会。东方司令部则希望保留独立判断。",
+        "contact.article.p2": "这份通讯只确认合作关系已经建立。具体援助、设施使用和联合行动仍须经过游戏中的相应授权。",
+        "territory.article.author": "前线通讯处",
+        "territory.article.summary": "已确认战区控制权发生变化。",
+        "territory.article.p1": "战区 {regionId} 由 {fromFactionId} 转为 {factionId} 控制。控制权改变将影响后续任务及可使用的地区设施。",
+        "territory.article.p2": "通讯以目前可获得的战区记录为依据。未被侦察的相邻地区不因此自动成为已知情报。",
+        "convoy-arrived.article.author": "后勤通讯处",
+        "convoy-arrived.article.summary": "已登记一项补给车队行动的胜利。",
+        "convoy-arrived.article.p1": "指挥官 {callsign} 完成了补给车队任务。请核对结算记录中的实际奖励和后续任务。",
+        "survey-finished.article.author": "情报通讯处",
+        "survey-finished.article.summary": "前线勘察结果已登记。",
+        "survey-finished.article.p1": "指挥官 {callsign} 完成前线勘察。情报应以战区面板中的可见观测和时效为准。",
+        "reinforcements.article.author": "军备通讯处",
+        "reinforcements.article.summary": "后续军备行动已经结算。",
+        "reinforcements.article.p1": "指挥官 {callsign} 完成相关行动。请查看自己的军备库存与合法部署选择。"
       },
       "en": {
         "opening.title": "The day the world fell silent",
-        "opening.body": "General Carville: the psychic network has taken most sectors. Commander, hold the last command post. Three defensive victories will open our counterattack window.",
+        "opening.body": "Resistance Command reports that the Psychic Network has taken most of the world. Commander, hold the last headquarters: win three defensive actions to open a counterattack window. The Eastern forces are not silent, but a shared enemy is not a shared future.",
         "contact.title": "A voice from the East",
-        "contact.body": "Allied–Soviet cooperation is now confirmed. Vladimir’s command network survives. A common enemy forces us to reconsider the next move.",
+        "contact.body": "Cooperation between the Resistance and Eastern forces is established. A common adversary brings them together, but their visions for the postwar order differ. Watch intelligence sharing, public proposals, and regional control.",
         "territory.title": "Sector dispatch",
         "territory.body": "Known sector {regionId} has changed hands: {fromFactionId} → {factionId}.",
         "collapse.title": "Command network lost",
@@ -286,7 +358,28 @@
         "survey-finished.title": "Survey completed",
         "survey-finished.body": "{callsign} completed the frontline survey. The result has been recorded.",
         "reinforcements.title": "Reinforcements received",
-        "reinforcements.body": "{callsign} completed the delivery. Check the inventory for settlement rewards."
+        "reinforcements.body": "{callsign} completed the delivery. Check the inventory for settlement rewards.",
+        "opening.article.author": "Resistance Command",
+        "opening.article.summary": "Following the silence, Resistance Command issues its first directive.",
+        "opening.article.p1": "The priority is not a sweeping offensive, but preserving a functioning command post. Keep the command chain intact to organize the next operation.",
+        "opening.article.p2": "The Eastern network still exists. Cooperation is possible, but resources, arsenals and political aims remain governed by the evolving campaign.",
+        "contact.article.author": "Field Correspondence Bureau",
+        "contact.article.summary": "A common adversary has led two camps to establish cooperation.",
+        "contact.article.p1": "For the Resistance, cooperation offers intelligence, logistics and new operational opportunities. Eastern Command seeks to retain independent judgment.",
+        "contact.article.p2": "This dispatch confirms cooperation only. Assistance, facility access and joint actions still require their respective in-game authorizations.",
+        "territory.article.author": "Frontline Bureau",
+        "territory.article.summary": "A confirmed change of regional control has been reported.",
+        "territory.article.p1": "Sector {regionId} changed control from {fromFactionId} to {factionId}. Control affects later operations and eligible regional facilities.",
+        "territory.article.p2": "This report is based on available regional records. Unscouted neighboring sectors do not automatically become known.",
+        "convoy-arrived.article.author": "Logistics Bureau",
+        "convoy-arrived.article.summary": "A successful convoy operation has been recorded.",
+        "convoy-arrived.article.p1": "Commander {callsign} completed the convoy mission. Check the settlement for actual rewards and subsequent operations.",
+        "survey-finished.article.author": "Intelligence Bureau",
+        "survey-finished.article.summary": "Frontline reconnaissance results have been registered.",
+        "survey-finished.article.p1": "Commander {callsign} completed reconnaissance. Use the sector panel for the current observations and their age.",
+        "reinforcements.article.author": "Arsenal Bureau",
+        "reinforcements.article.summary": "A reinforcement operation has been settled.",
+        "reinforcements.article.p1": "Commander {callsign} completed the operation. Consult your inventory and eligible deployment options."
       }
     }
   }
