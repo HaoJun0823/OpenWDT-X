@@ -1,0 +1,133 @@
+{
+  "soloMultiplier": 10,
+  "limits": {
+    "activeContests": 12,
+    "activeMissions": 24,
+    "records": 3000,
+    "simulationsPerTick": 8,
+    "simulationsPerContest": 2
+  },
+  "occupationCost": 10,
+  "profiles": [
+    {
+      "id": "land-random",
+      "backendId": "test-backend",
+      "domains": [
+        "land"
+      ],
+      "mapSource": {
+        "kind": "generated",
+        "resourceId": "land-generator"
+      },
+      "rulesId": "standard-rules"
+    },
+    {
+      "id": "site-fixed",
+      "backendId": "test-backend",
+      "domains": [
+        "land"
+      ],
+      "mapSource": {
+        "kind": "fixed",
+        "resourceId": "site-map"
+      },
+      "rulesId": "standard-rules"
+    }
+  ],
+  "templates": [
+    {
+      "id": "standard",
+      "profileId": "land-random",
+      "reward": {
+        "win": 120,
+        "loss": 20,
+        "draw": 40
+      },
+      "contribution": {
+        "win": 1,
+        "loss": 0,
+        "draw": 0
+      },
+      "experience": {
+        "win": 1,
+        "loss": 1,
+        "draw": 1
+      },
+      "allowBot": true
+    },
+    {
+      "id": "site-action",
+      "profileId": "site-fixed",
+      "reward": {
+        "win": 50,
+        "loss": 0,
+        "draw": 0
+      },
+      "contribution": {
+        "win": 0,
+        "loss": 0,
+        "draw": 0
+      },
+      "experience": {
+        "win": 1,
+        "loss": 0,
+        "draw": 0
+      },
+      "allowBot": false
+    },
+    {
+      "id": "restricted-scout",
+      "profileId": "site-fixed",
+      "reward": {
+        "win": 50,
+        "loss": 0,
+        "draw": 0
+      },
+      "contribution": {
+        "win": 0,
+        "loss": 0,
+        "draw": 0
+      },
+      "experience": {
+        "win": 1,
+        "loss": 0,
+        "draw": 0
+      },
+      "allowBot": true
+    },
+    {
+      "id": "training-strike",
+      "profileId": "land-random",
+      "reward": {
+        "win": 120,
+        "loss": 20,
+        "draw": 40
+      },
+      "contribution": {
+        "win": 1,
+        "loss": 0,
+        "draw": 0
+      },
+      "experience": {
+        "win": 1,
+        "loss": 1,
+        "draw": 1
+      },
+      "allowBot": false
+    }
+  ],
+  "sites": [
+    {
+      "id": "relay-site",
+      "regionId": "zone-b"
+    },
+    {
+      "id": "secret-site",
+      "regionId": "zone-e"
+    },
+    {
+      "id": "training-patrol-site",
+      "regionId": "zone-f"
+    }
+  ]
+}

@@ -1,8 +1,8 @@
 {
   "schemaVersion": 2,
   "id": "tutorial",
-  "packageVersion": "0.1.0",
-  "mapId": "training-grid",
+  "packageVersion": "0.3.0",
+  "mapId": "earth-sphere",
   "files": {
     "config": "config.json",
     "initial": "initial.json",

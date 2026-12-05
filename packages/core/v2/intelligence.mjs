@@ -1,7 +1,7 @@
 import {strategicView} from './strategic.mjs';
 // Observation belongs to a faction, never to the region itself. Direct
 // observations are kept separate from received shares (no recursive relay).
-import {requireThat as check,shape,id,int,record,own,get,clone,digest,rankFor} from './model.mjs';
+import {requireThat as check,shape,id,int,record,own,get,clone,digest,rankFor,text} from './model.mjs';
 import {strategicFacilityEffects} from './facilities.mjs';
 import {missionEligible} from './war.mjs';
 import {governanceView,publicProjectView} from './governance.mjs';
@@ -35,7 +35,7 @@ function index(s){
  return {facilities,contests}
 }
 function observation(s,i,k,level){
- return {level,observedAt:s.tick,observedRevision:s.revision,ownerFactionId:s.regions[k].ownerFactionId,...(level===2?{facility:at(i.facilities,k,null),contest:at(i.contests,k,null),...(s.war.cities&&own(s.war.cities,k)?{cityIntegrity:cityHealth(s,k)}:{})}:{})}
+ return {level,observedAt:s.tick,observedRevision:s.revision,ownerFactionId:s.regions[k].ownerFactionId,...(s.regions[k].nicknames?.[s.regions[k].ownerFactionId]?{nickname:s.regions[k].nicknames[s.regions[k].ownerFactionId]}:{}),...(level===2?{facility:at(i.facilities,k,null),contest:at(i.contests,k,null),...(s.war.cities&&own(s.war.cities,k)?{cityIntegrity:cityHealth(s,k)}:{})}:{})}
 }
 export function refreshIntelligence(s,def,map){
  if(!def.governance)return;
@@ -131,7 +131,8 @@ export function playerProjection(s,def,map,actorId){
 
 function assertObservation(s,def,k,r){
  check(own(s.regions,k)&&record(r)&&[1,2].includes(r.level)&&int(r.observedAt,0,s.tick)&&s.tick-r.observedAt<=def.governance.intel.maxAge&&int(r.observedRevision,0,s.revision)&&(r.ownerFactionId===null||own(s.factions,r.ownerFactionId)),'Invalid observation','INVALID_STATE');
- shape(r,['level','observedAt','observedRevision','ownerFactionId'],r.level===2?['facility','contest',...(s.war.cities&&own(s.war.cities,k)?['cityIntegrity']:[])]:[]);
+ shape(r,['level','observedAt','observedRevision','ownerFactionId'],['nickname',...(r.level===2?['facility','contest',...(s.war.cities&&own(s.war.cities,k)?['cityIntegrity']:[])]:[])]);
+ if(own(r,'nickname'))check(r.ownerFactionId!==null&&text(r.nickname,40),'Invalid observed nickname','INVALID_STATE');
  if(r.level===2){
   check(own(r,'facility')&&own(r,'contest'),'Incomplete confirmed observation','INVALID_STATE');
   if(s.war.cities&&own(s.war.cities,k))check(int(r.cityIntegrity,0,100),'Invalid city observation','INVALID_STATE');

@@ -16,7 +16,7 @@ const body=async req=>{
  for await(const b of req){size+=b.length;check(size<=128*1024,'Request too large');chunks.push(b)}
  try{return JSON.parse(Buffer.concat(chunks).toString('utf8'))}catch{check(false,'Invalid JSON')}
 };
-export function createLocalServer({dataDir=resolve(root,'data/v2'),packageDir=resolve(root,'content/v2-packages'),atlasRoot}={}){
+export function createLocalServer({dataDir=resolve(root,'data/v2'),packageDir=resolve(root,'content/v2-packages'),atlasRoot,debug=false}={}){
  const session=new LocalSession({dataDir,packageDir,atlasRoot}),token=randomBytes(32).toString('hex');
  const vera=new VeraJobs({dataDir,session});
  const server=createServer(async(req,res)=>{
@@ -32,7 +32,7 @@ export function createLocalServer({dataDir=resolve(root,'data/v2'),packageDir=re
    const u=new URL(req.url,`http://${host}`),path=u.pathname;
    if(req.method==='GET'&&Object.hasOwn(assets,path)){
     const name=assets[path];let data=readFileSync(join(root,'apps/web-v2',name));
-    if(name==='index.html')data=data.toString().replace('__LOCAL_TOKEN__',token);
+    if(name==='index.html')data=data.toString().replace('__LOCAL_TOKEN__',token).replace('__DEBUG_MODE__',debug?'1':'0');
     res.writeHead(200,{'Content-Type':mime[name]});res.end(data);return
    }
    const supplied=req.headers['x-owdt-token'];
@@ -79,7 +79,9 @@ export function createLocalServer({dataDir=resolve(root,'data/v2'),packageDir=re
  return server
 }
 if(process.argv[1]&&import.meta.url===pathToFileURL(resolve(process.argv[1])).href){
- const dataDir=resolve(process.env.OWDT_V2_DATA_DIR??join(root,'data/v2'));
+ const debug=process.argv.includes('--debug');
+ check(process.argv.slice(2).every(a=>a==='--debug'),'Unknown startup argument');
+ const dataDir=resolve(process.env.OWDT_V2_DATA_DIR??join(root,debug?'data/v2-debug':'data/v2'));
  // Prevent two local service processes writing the same campaign directory.
  mkdirSync(dataDir,{recursive:true});
  const lock=join(dataDir,'.writer-lock');
@@ -88,7 +90,7 @@ if(process.argv[1]&&import.meta.url===pathToFileURL(resolve(process.argv[1])).hr
 
  const port=Number(process.env.OWDT_V2_PORT??4790);
  check(int(port,1,65535),'Invalid port');
- const server=createLocalServer({dataDir});
+ const server=createLocalServer({dataDir,debug});
  let stopping=false;
  const stop=async()=>{
   if(stopping)return;
@@ -98,5 +100,5 @@ if(process.argv[1]&&import.meta.url===pathToFileURL(resolve(process.argv[1])).hr
   process.exit(0)
  };
  process.on('SIGINT',stop);process.on('SIGTERM',stop);
- server.listen(port,'127.0.0.1',()=>console.log(`OpenWDT-X V2: http://127.0.0.1:${port}`))
+ server.listen(port,'127.0.0.1',()=>console.log(`OpenWDT-X V2${debug?' / DEBUG':''}: http://127.0.0.1:${port}`))
 }

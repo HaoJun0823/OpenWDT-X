@@ -116,7 +116,10 @@ export function assertState(s,def,map){
  for(const a of camps)for(const b of camps)if(a<b)requireThat(own(s.relations,pair(a,b))&&RELATIONS.includes(s.relations[pair(a,b)]),'Invalid relation','INVALID_STATE');
  const regionIds=map.regions.map(r=>r.id);
  requireThat(Object.keys(s.regions).length===regionIds.length&&regionIds.every(r=>own(s.regions,r)),'Invalid region coverage','INVALID_STATE');
- for(const r of Object.values(s.regions))requireThat(record(r)&&(r.ownerFactionId===null||validFaction(r.ownerFactionId)),'Invalid region ownership','INVALID_STATE');
+ for(const r of Object.values(s.regions)){
+  requireThat(record(r)&&(r.ownerFactionId===null||validFaction(r.ownerFactionId)),'Invalid region ownership','INVALID_STATE');
+  if(own(r,'nicknames'))requireThat(record(r.nicknames)&&Object.keys(r.nicknames).length<=c.limits.factions&&Object.entries(r.nicknames).every(([k,v])=>id(k)&&own(s.factions,k)&&text(v,40)),'Invalid faction region nicknames','INVALID_STATE');
+ }
  const counts=Object.create(null);
  for(const [k,a] of Object.entries(s.actors)){
   requireThat(k===a.id&&id(k)&&['human','bot'].includes(a.kind)&&text(a.name)&&text(a.callsign)&&int(a.experience,0,1e9)&&int(a.funds)&&typeof a.locked==='boolean'&&record(a.stock)&&['normal','awaiting','out'].includes(a.status),'Invalid actor','INVALID_STATE');

@@ -4,52 +4,14 @@
     "en": "Basic Training · Two-camp Tutorial"
   },
   "description": {
-    "zh-CN": "六个循序渐进的实战教学步骤。学习战斗、代理、经济、建设、外交、战略能力及恢复。固定教学配置；战术使用 Mock。",
-    "en": "Six guided lessons covering combat, proxies, economy, construction, diplomacy, strategic abilities and recovery. Fixed training settings; Mock battles."
+    "zh-CN": "在正式地球沙盘完成六个循序渐进的训练步骤。战斗、代理、建设、外交、战略能力与恢复使用同一引擎和界面；训练战斗可使用明确标记的 Mock。",
+    "en": "Six guided lessons on the same Earth atlas and interface as the campaign. Train battles, proxies, construction, diplomacy, strategic abilities and recovery; explicitly labeled Mock combat is available in training."
   },
   "playerActorId": "pilot",
-  "layout": {
-    "zone-a": [
-      1,
-      2
-    ],
-    "zone-b": [
-      2,
-      2
-    ],
-    "zone-c": [
-      3,
-      2
-    ],
-    "zone-d": [
-      3,
-      3
-    ],
-    "zone-e": [
-      4,
-      2
-    ],
-    "zone-f": [
-      1,
-      1
-    ],
-    "zone-g": [
-      0,
-      1
-    ],
-    "zone-h": [
-      2,
-      1
-    ],
-    "zone-i": [
-      0,
-      2
-    ]
-  },
   "objectives": [
-    "zone-c",
-    "zone-i",
-    "zone-e"
+    "geo-g34-039-l",
+    "geo-g35-040-l",
+    "geo-g36-035-l"
   ],
   "edition": "tutorial",
   "tutorial": {
@@ -60,11 +22,11 @@
           "en": "First battle"
         },
         "body": {
-          "zh-CN": "选择攻占 C 的任务。战前可选一辆红方 MCV（启动时消耗），签发请求、启动 Mock、提交胜利。观察战争点、领土、资金与周期；失败可以重试。",
-          "en": "Select the attack on C. Optionally choose a Red MCV (consumed on start), issue, start and submit a Mock victory. Observe WP, ownership, funds and cycle; retry on defeat."
+          "zh-CN": "选择“前线要塞”的进攻任务。战前可选一辆红方 MCV（启动时消耗），签发请求、启动 Mock、提交胜利。观察战争点、领土、资金与周期；失败可以重试。",
+          "en": "Select the attack on Frontline Bastion. Optionally choose a Red MCV (consumed on start), issue, start and submit a Mock victory. Observe WP, ownership, funds and cycle; retry on defeat."
         },
         "tab": "world",
-        "regionId": "zone-c",
+        "regionId": "geo-g34-039-l",
         "missionId": "training-strike"
       },
       {
@@ -77,7 +39,7 @@
           "en": "Fund a proxy investment on the patrol, delegate your deputy, then advance one cycle. Check the order and payment. Retry if unpaid. A paid investment and completed proxy order unlock the next lesson."
         },
         "tab": "world",
-        "regionId": "zone-f",
+        "regionId": "geo-g34-041-l",
         "missionId": "training-patrol"
       },
       {
@@ -86,11 +48,11 @@
           "en": "Occupation and construction"
         },
         "body": {
-          "zh-CN": "点击无主 I 区，占领后打开设施面板，在 I 区提出建设（推荐炼油基地）。在派系治理中投赞成票，推进周期等待表决、执行与完工。",
-          "en": "Select unowned I and occupy it. In Facilities propose construction there (refinery recommended). Vote yes in Governance and advance for approval, execution and completion."
+          "zh-CN": "点击无主“建设预留地”，占领后直接在地块情报中提出建设（推荐炼油基地）。在派系治理中投赞成票，推进周期等待表决、执行与完工。",
+          "en": "Occupy Construction Sector, then propose construction directly from its region panel (refinery recommended). Vote yes in Governance and advance for approval, execution and completion."
         },
         "tab": "world",
-        "regionId": "zone-i"
+        "regionId": "geo-g35-040-l"
       },
       {
         "title": {
@@ -109,11 +71,11 @@
           "en": "Special ability and remote front"
         },
         "body": {
-          "zh-CN": "在设施中激活 A 区传送阵列，目标 E；投票并推进至授权生效。再提出远距作战，选择 A→E 及 −60 减免授权，批准后完成真实进攻，夺取 E。随后开始预告的撤离演习。",
-          "en": "Activate the phase array at A targeting E. Vote and advance until granted. Propose a remote operation A→E with the −60 grant, approve it, then capture E through actual battles. The announced evacuation drill follows."
+          "zh-CN": "在设施中定位“传送阵列基地”并激活传送阵列，目标为“远程中继站”；投票并推进至授权生效。再提出远距作战，选择传送阵列基地→远程中继站 及 −60 减免授权，批准后完成真实进攻，夺取远程中继站。随后开始预告的撤离演习。",
+          "en": "Activate the phase array at Phase Base targeting Distant Relay. Vote and advance until granted. Propose a remote operation Phase Base → Distant Relay with the −60 grant, approve it, then capture Distant Relay through actual battles. The announced evacuation drill follows."
         },
         "tab": "facilities",
-        "regionId": "zone-e"
+        "regionId": "geo-g36-035-l"
       },
       {
         "title": {
@@ -125,15 +87,15 @@
           "en": "The drill deliberately disbands HQ and issues a reserve invitation. Win the rescue mission, accept the invitation in Identity & affiliation, then check the same commander, assets, deputy and final report."
         },
         "tab": "world",
-        "regionId": "zone-b",
+        "regionId": "geo-g35-037-l",
         "missionId": "training-rescue"
       }
     ]
   },
   "missionTitles": {
     "training-strike": {
-      "zh-CN": "攻占 C 区",
-      "en": "Capture sector C"
+      "zh-CN": "攻占前线要塞",
+      "en": "Capture Frontline Bastion"
     },
     "training-patrol": {
       "zh-CN": "训练巡逻",
@@ -142,6 +104,47 @@
     "training-rescue": {
       "zh-CN": "撤离与救援",
       "en": "Evacuation and rescue"
+    }
+  },
+  "atlasId": "earth",
+  "focusRegionId": "geo-g34-039-l",
+  "initialZoom": 8,
+  "regionNames": {
+    "geo-g34-040-l": {
+      "zh-CN": "传送阵列基地",
+      "en": "Phase Base"
+    },
+    "geo-g35-037-l": {
+      "zh-CN": "后备指挥站",
+      "en": "Reserve HQ"
+    },
+    "geo-g34-039-l": {
+      "zh-CN": "前线要塞",
+      "en": "Frontline Bastion"
+    },
+    "geo-g34-039-w": {
+      "zh-CN": "训练海域",
+      "en": "Training Waters"
+    },
+    "geo-g36-035-l": {
+      "zh-CN": "远程中继站",
+      "en": "Distant Relay"
+    },
+    "geo-g34-041-l": {
+      "zh-CN": "巡逻基地",
+      "en": "Patrol Base"
+    },
+    "geo-g35-039-l": {
+      "zh-CN": "工程前哨",
+      "en": "Engineering Outpost"
+    },
+    "geo-g35-036-l": {
+      "zh-CN": "后备防区",
+      "en": "Reserve Sector"
+    },
+    "geo-g35-040-l": {
+      "zh-CN": "建设预留地",
+      "en": "Construction Sector"
     }
   }
 }

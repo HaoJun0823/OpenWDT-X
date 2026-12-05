@@ -195,28 +195,28 @@
     {
       "id": "phase-origin",
       "templateId": "phase-array",
-      "regionId": "zone-a",
+      "regionId": "geo-g34-040-l",
       "status": "active",
       "grantPermitOnControl": false
     },
     {
       "id": "original-factory",
       "templateId": "special-factory",
-      "regionId": "zone-b",
+      "regionId": "geo-g35-037-l",
       "status": "active",
       "grantPermitOnControl": true
     },
     {
       "id": "relay-origin",
       "templateId": "relay",
-      "regionId": "zone-f",
+      "regionId": "geo-g34-041-l",
       "status": "active",
       "grantPermitOnControl": false
     },
     {
       "id": "command-origin",
       "templateId": "command-post",
-      "regionId": "zone-g",
+      "regionId": "geo-g35-039-l",
       "status": "active",
       "grantPermitOnControl": false
     }

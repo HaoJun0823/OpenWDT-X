@@ -1,3 +1,11 @@
+## 0.0.32 — Shared Earth atlas and bounded workspaces
+
+- Training now uses the full shared atlas; archive original training revision.
+- Map-first facility inspection and construction, eleven geographic navigation groups, deterministic generator presets, faction-authorized sector nicknames.
+- Fixed desktop/mobile workspaces with bounded diplomacy, mission, and intel panels; keep existing command-terminal visual identity.
+- Single V2 startup chain, explicit Debug data directory. No expansion of external battle support.
+- Baseline is the supplied `66a0212` repository, not the unavailable full v0.0.31 release.
+
 # Changelog
 
 ## 0.0.30 — VERA20K V2 local bridge

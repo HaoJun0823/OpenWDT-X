@@ -428,10 +428,18 @@ export class Geoscape{
   const pointCopies=pt=>offsets.map(n=>this.screenPoint([pt[0]+n,pt[1]])).filter(([x,y])=>x>4&&x<this.w-4&&y>4&&y<this.h-4);
   // Objective nodes, never geographic or city names. Node identity is shown
   // in the region intelligence panel on selection, not on the map itself.
-  for(const site of this.map.sites??[])for(const [x,y] of pointCopies(project(site.lat,site.lon,this.projection))){
+  for(const site of this.map.sites??[])for(const [x,y] of pointCopies(site.regionMarker&&this.defs.has(site.regionId)?this.centerOf(this.defs.get(site.regionId)):project(site.lat,site.lon,this.projection))){
    markers.push({x,y,regionId:site.regionId,siteId:site.id});
    const color=colors[this.state?.siteControl?.[site.id]?.ownerFactionId]??'var(--background)';
-   labels.push(node('rect',{x:x-4.5,y:y-4.5,width:9,height:9,rx:1,fill:color,stroke:'var(--glow)','stroke-width':1.3}),
+   if(site.facility){
+    const f=site.facility,active=f.status==='active'&&!f.stale,building=f.status==='building'&&!f.stale;
+    const symbol=({refinery:'R','radar-matrix':'D','phase-array':'P','mind-array':'M','special-factory':'F','command-post':'C',relay:'L'})[f.templateId]??'F';
+    const fx=x+(site.objective?9:0),fy=y-(site.objective?9:0);
+    markers.push({x:fx,y:fy,regionId:site.regionId,siteId:site.id});
+    labels.push(node('rect',{x:fx-6,y:fy-6,width:12,height:12,fill:'var(--background)',stroke:active?'var(--glow)':building?'var(--accent)':'#9caaac','stroke-dasharray':f.stale?'2 2':building?'3 1':'none','stroke-width':1.5,opacity:f.stale?.6:1}));
+    const mark=node('text',{x:fx,y:fy+3.3,'font-size':9,'text-anchor':'middle','font-weight':700,fill:active?'var(--glow)':'var(--text)',opacity:f.stale?.6:1});mark.textContent=symbol;labels.push(mark);
+   }
+   if(!site.facility||site.objective)labels.push(node('rect',{x:x-4.5,y:y-4.5,width:9,height:9,rx:1,fill:color,stroke:site.regionMarker?'var(--accent)':'var(--glow)','stroke-width':1.3}),
     node('path',{d:`M${x-2.4} ${y}h4.8M${x} ${y-2.4}v4.8`,fill:'none',stroke:'var(--text)','stroke-width':1.1}));
   }
   for(const id of highlightIds){

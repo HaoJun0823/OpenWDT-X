@@ -76,7 +76,12 @@ export class AtlasController{
   if(!this.renderer.map)return;
   const v=data.view,map=this.renderer.map,defs=this.renderer.defs;
   const markerIds=new Set([...data.presentation.objectives,...v.missions.map(m=>m.regionId)]);
-  map.sites=[...markerIds].map(k=>defs.get(k)).filter(Boolean).map(r=>({id:r.id,regionId:r.id,lat:r.lat,lon:r.lon}));
+  const knownFacilities=new Map(v.regions.filter(r=>r.level===2&&r.facility).map(r=>[r.regionId,{...r.facility,stale:r.stale}]));
+  for(const f of v.ownedFacilities)knownFacilities.set(f.regionId,{...f,stale:false});
+  // A facility never acquires a new location from a UI marker. Use authoritative regionId.
+  map.sites=[...new Set([...markerIds,...knownFacilities.keys()])].map(k=>defs.get(k)).filter(Boolean).map(r=>({
+   id:r.id,regionId:r.id,lat:r.lat,lon:r.lon,regionMarker:true,facility:knownFacilities.get(r.id)??null,objective:markerIds.has(r.id)
+  }));
   const factions=v.governance.directory.map(f=>({id:f.id,color:f.campColor}));
   this.renderer.setState({campaignId:data.save.id,revision:v.revision,regions:Object.fromEntries(v.regions.map(r=>[r.regionId,r])),factions},selected);
   if(focus&&selected){if(this.renderer.zoom<4)this.renderer.setZoom(6);this.renderer.focus(selected)}

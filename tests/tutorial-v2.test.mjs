@@ -47,23 +47,23 @@ function fixture(t,modify=null){
   assert.equal(v.tutorial.step,3)
  }
  function build(){
-  act('region.occupy',{regionId:'zone-i'});
-  propose('facility.build',{facilityId:'refinery-i',factionId:'blue-one',regionId:'zone-i',templateId:'refinery'});
+  act('region.occupy',{regionId:'geo-g35-040-l'});
+  propose('facility.build',{facilityId:'refinery-i',factionId:'blue-one',regionId:'geo-g35-040-l',templateId:'refinery'});
   for(let i=0;i<6&&v.tutorial.step===3;i++)act('world.wait');
   assert.equal(v.tutorial.step,4)
  }
  function share(){
-  propose('diplomacy.intel_share',{shareId:'intel-training',fromFactionId:'blue-one',toFactionId:'blue-two',regionIds:['zone-a'],ttl:10});
+  propose('diplomacy.intel_share',{shareId:'intel-training',fromFactionId:'blue-one',toFactionId:'blue-two',regionIds:['geo-g34-040-l'],ttl:10});
   assert.equal(v.tutorial.step,5)
  }
  function remote(){
-  propose('facility.activate',{facilityId:'phase-origin',targetRegionId:'zone-e'});
+  propose('facility.activate',{facilityId:'phase-origin',targetRegionId:'geo-g36-035-l'});
   const grant=v.view.strategic.grants.find(g=>g.status==='open');
   assert.ok(grant);
-  propose('strategic.open_operation',{operationId:'remote-training',policyId:'distant-land',factionId:'blue-one',originRegionId:'zone-a',targetRegionId:'zone-e',grantId:grant.id});
+  propose('strategic.open_operation',{operationId:'remote-training',policyId:'distant-land',factionId:'blue-one',originRegionId:'geo-g34-040-l',targetRegionId:'geo-g36-035-l',grantId:grant.id});
   assert.equal(snapshot().strategic.grants[grant.id].status,'used');
   for(let i=0;i<12&&v.tutorial.step===5;i++){
-   const m=v.view.missions.find(m=>m.regionId==='zone-e');assert.ok(m);
+   const m=v.view.missions.find(m=>m.regionId==='geo-g36-035-l');assert.ok(m);
    fight(m.id)
   }
   assert.equal(v.tutorial.step,6)
@@ -76,7 +76,7 @@ function fixture(t,modify=null){
 test('tutorial is a separate public package with two camps, fixed setup and exactly six public lessons',()=>{
  const c=readLocalCatalog(packageDir),p=c.packages.get('tutorial');
  assert.equal(c.errors.length,0);assert.equal(p.presentation.edition,'tutorial');
- assert.equal(p.map.regions.length,9);assert.equal(p.definition.initial.camps.length,2);
+ assert.equal(p.map.regions.length,4123);assert.equal(p.atlas.id,'earth');assert.equal(p.map.id,c.packages.get('yuris-revenge').map.id);assert.equal(c.revisions.get('tutorial').get('0.1.0').map.regions.length,9);assert.equal(p.definition.initial.camps.length,2);
  assert.equal(p.definition.config.limits.camps,2);
  assert.equal(p.presentation.tutorial.steps.length,6);
  assert.equal(p.definition.initial.actors.filter(a=>a.kind==='human').length,1);
@@ -94,13 +94,13 @@ test('six lessons complete via real player commands, not a skip or injected sett
  assert.equal(f.v.tutorial.step,2);assert.equal(f.v.view.tick,1);
  assert.equal(f.v.view.commander.stock['red-mcv'],1);
  assert.equal(f.v.view.commander.funds,620);
- assert.equal(f.snapshot().regions['zone-c'].ownerFactionId,'blue-one');
+ assert.equal(f.snapshot().regions['geo-g34-039-l'].ownerFactionId,'blue-one');
  f.finishPatrol();
  assert.ok(f.v.view.orders.some(o=>o.status==='completed'));
  assert.ok(f.snapshot().history.some(e=>e.type==='contract.paid'));
  f.build();
  assert.equal(f.snapshot().facilities.instances['refinery-i'].status,'active');
- assert.equal(f.snapshot().regions['zone-i'].ownerFactionId,'blue-one');
+ assert.equal(f.snapshot().regions['geo-g35-040-l'].ownerFactionId,'blue-one');
  const reloaded=f.v,bytes=readFileSync(f.file);
  assert.deepEqual(f.reload(),reloaded);assert.deepEqual(readFileSync(f.file),bytes);
  f.share();assert.ok(f.v.view.governance.intelShares.some(s=>s.id==='intel-training'&&s.status==='open'));
@@ -145,7 +145,7 @@ test('loss, draw and canceled deployment cannot advance first lesson; gear is co
  f.fight('training-strike','loss','red-mcv');
  assert.equal(f.v.tutorial.step,1);assert.equal(stock(),1);
  f.fight('training-strike','draw');
- assert.equal(f.v.tutorial.step,1);assert.equal(f.snapshot().regions['zone-c'].ownerFactionId,'red-one');
+ assert.equal(f.v.tutorial.step,1);assert.equal(f.snapshot().regions['geo-g34-039-l'].ownerFactionId,'red-one');
  f.fight('training-strike');assert.equal(f.v.tutorial.step,2)
 });
 test('proxy completion without investment does not unlock next lesson, and no skip command exists',t=>{

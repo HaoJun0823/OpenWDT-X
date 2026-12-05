@@ -147,6 +147,20 @@ const registry={
   validate:a=>fields(a,{factionId:identifier,status:v=>choice(v,['normal','crisis'])}),
   execute:(ctx,a)=>{const f=live(ctx.s,a.factionId);if(f.status===a.status)return;const oldStatus=f.status;f.status=a.status;ctx.emit('faction.status_changed',{factionId:f.id,oldStatus,status:a.status})}
  },
+ 'region.nickname':{
+  actor:true,rule:false,validate:a=>fields(a,{actorId:identifier,regionId:identifier,nickname:v=>check(v===''||text(v,40),'Invalid region nickname')}),
+  execute:(ctx,a)=>{
+   const h=normal(ctx.s,a.actorId),r=get(ctx.s.regions,a.regionId,'Region'),f=h.factionId;
+   check(f!==null&&r.ownerFactionId===f,'Only the controlling faction may name a region','FORBIDDEN');
+   const office=ctx.s.governance?.offices[f];
+   check(office&&(office.representative===h.id||office.officers.includes(h.id))&&h.experience>=ctx.g.officerMinExperience,'Faction representative or officer required','FORBIDDEN');
+   const nickname=a.nickname.trim(),old=r.nicknames?.[f]??'';
+   if(old===nickname)return;
+   if(nickname){r.nicknames??={};r.nicknames[f]=nickname}
+   else if(r.nicknames){delete r.nicknames[f];if(!Object.keys(r.nicknames).length)delete r.nicknames}
+   ctx.emit('region.renamed',{regionId:a.regionId,factionId:f,actorId:h.id,nickname})
+  }
+ },
  'region.set_owner':{
   validate:a=>fields(a,{regionId:identifier,factionId:nullableId,reason:name}),
   execute:(ctx,a)=>owner(ctx,a.regionId,a.factionId,a.reason)

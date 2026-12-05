@@ -14,7 +14,7 @@
         "type": "contest.open",
         "args": {
           "contestId": "training-front",
-          "regionId": "zone-c",
+          "regionId": "geo-g34-039-l",
           "attackerFactionId": "blue-one",
           "target": 10,
           "progress": 0,
@@ -193,7 +193,7 @@
         {
           "path": "event.payload.regionId",
           "op": "eq",
-          "value": "zone-i"
+          "value": "geo-g35-040-l"
         },
         {
           "path": "event.payload.factionId",
@@ -275,7 +275,7 @@
         {
           "path": "event.payload.regionId",
           "op": "eq",
-          "value": "zone-e"
+          "value": "geo-g36-035-l"
         },
         {
           "path": "event.payload.cost",
@@ -316,7 +316,7 @@
         {
           "path": "event.payload.regionId",
           "op": "eq",
-          "value": "zone-e"
+          "value": "geo-g36-035-l"
         },
         {
           "path": "event.payload.factionId",
@@ -358,7 +358,7 @@
           "target": {
             "kind": "recovery",
             "invitationId": "training-reception",
-            "regionId": "zone-b"
+            "regionId": "geo-g35-037-l"
           },
           "factionIds": [
             "blue-two"

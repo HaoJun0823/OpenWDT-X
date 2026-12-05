@@ -7,10 +7,10 @@
     {
       "id": "distant-land",
       "originRegionIds": [
-        "zone-a"
+        "geo-g34-040-l"
       ],
       "targetRegionIds": [
-        "zone-e"
+        "geo-g36-035-l"
       ],
       "domain": "land",
       "maxDistance": 3,
@@ -34,7 +34,7 @@
       "abilityId": "influence-wave",
       "kind": "control",
       "targetRegionIds": [
-        "zone-b"
+        "geo-g35-037-l"
       ],
       "puppetByArsenal": {
         "red-kit": "red-puppet"

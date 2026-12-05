@@ -119,15 +119,15 @@
   "sites": [
     {
       "id": "relay-site",
-      "regionId": "zone-b"
+      "regionId": "geo-g35-037-l"
     },
     {
       "id": "secret-site",
-      "regionId": "zone-e"
+      "regionId": "geo-g36-035-l"
     },
     {
       "id": "training-patrol-site",
-      "regionId": "zone-f"
+      "regionId": "geo-g34-041-l"
     }
   ]
 }

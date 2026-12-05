@@ -374,3 +374,15 @@
 - Retain local-only Mock boundary, exact save compatibility and no new
   runtime dependencies. Next setup, narrative/news, recovery and complete
   experience; official content last. VERA20K stays untouched.
+
+
+## Product constraints: shared map and stable UI (0.0.32)
+
+- Treat the player as a player, not the repository maintainer. Implement the normal game before adding developer diagnostics.
+- One startup chain: start.bat / npm start → V2. --debug uses the same application and isolated default data directory. No new standalone pilots or parallel launchers.
+- Tutorials and new story campaigns share the Earth atlas; differences are content rules, ownership and instruction metadata. Preserve old content revisions.
+- Facility locations are authoritative regionId references, not independent UI coordinates or assets. All map markers and construction actions respect fog of war and control permissions.
+- Seven continents and four oceans are approximate geographic navigation groups. Do not imply political boundaries. Synthetic map-generation defaults are not real-world facts or current campaign statistics.
+- Faction nicknames are persisted via authorized engine commands. Stable region IDs and geometry never change because of a nickname.
+- Keep the approved command-terminal art and five main tabs. Fixed viewport layout; scroll long content within its own panel. Controls must remain accessible at desktop and mobile sizes. Do not grow page or map bounds in response to list length or long names.
+- Report actual validation results, source baseline and unavailable historical code separately. Never present a CSS fixture or Mock contract as a real playtest.
