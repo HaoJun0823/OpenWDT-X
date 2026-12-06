@@ -1,3 +1,6 @@
+Authoring integration record (historical, v0.0.38; campaign 0.6.0).
+See current npm run check:authoring output for present validation.
+
 OpenWDT-X v0.0.38 / campaign 0.6.0 integration
 Baseline: 6a7882d (uploaded v0.0.36)
 PASS: node --test --test-concurrency=6 — 511/511, zero failures.

@@ -1,6 +1,6 @@
 {
   "name": "openwdt-x",
-  "version": "0.0.38",
+  "version": "0.0.39",
   "private": true,
   "type": "module",
   "description": "A lightweight, data-driven shared campaign engine.",
@@ -8,10 +8,13 @@
     "node": ">=22"
   },
   "scripts": {
-    "start": "node apps/server-v2/server.mjs",
+    "start": "node apps/server/server.mjs",
     "test": "node --test",
-    "check": "node scripts/check-content.mjs && node scripts/kernel-lab.mjs --check && node scripts/kernel-lab.mjs tests/fixtures/war-v2 --check && node scripts/kernel-lab.mjs tests/fixtures/director-v2 --check && node scripts/kernel-lab.mjs tests/fixtures/economy-v2 --check && node scripts/kernel-lab.mjs tests/fixtures/facilities-v2 --check && node scripts/kernel-lab.mjs tests/fixtures/governance-v2 --check && node scripts/kernel-lab.mjs tests/fixtures/strategic-v2 --check && node scripts/kernel-lab.mjs content/v2-packages/frontier-lab --check && node scripts/local-catalog-check.mjs",
-    "test:kernel": "node --test tests/kernel-v2.test.mjs tests/war-v2.test.mjs tests/director-v2.test.mjs tests/economy-v2.test.mjs tests/facilities-v2.test.mjs tests/governance-v2.test.mjs tests/strategic-v2.test.mjs tests/cards-v2.test.mjs tests/regional-v2.test.mjs tests/operations-v2.test.mjs tests/autonomy-v2.test.mjs",
-    "test:local": "node --test tests/local-v2.test.mjs tests/atlas-v2.test.mjs tests/experience-v2.test.mjs tests/review-v2.test.mjs tests/yuris-revenge-v2.test.mjs tests/flow-v2.test.mjs tests/tutorial-v2.test.mjs tests/vera-bridge-v2.test.mjs"
+    "check": "node scripts/check-legacy-content.mjs && node scripts/kernel-lab.mjs --check && node scripts/kernel-lab.mjs tests/fixtures/war --check && node scripts/kernel-lab.mjs tests/fixtures/director --check && node scripts/kernel-lab.mjs tests/fixtures/economy --check && node scripts/kernel-lab.mjs tests/fixtures/facilities --check && node scripts/kernel-lab.mjs tests/fixtures/governance --check && node scripts/kernel-lab.mjs tests/fixtures/strategic --check && node scripts/kernel-lab.mjs content/packages/frontier-lab --check && node scripts/local-catalog-check.mjs && npm run check:authoring",
+    "test:kernel": "node --test tests/kernel.test.mjs tests/war.test.mjs tests/director.test.mjs tests/economy.test.mjs tests/facilities.test.mjs tests/governance.test.mjs tests/strategic.test.mjs tests/cards.test.mjs tests/regional.test.mjs tests/operations.test.mjs tests/autonomy.test.mjs",
+    "test:local": "node --test tests/layout.test.mjs tests/local.test.mjs tests/atlas.test.mjs tests/experience.test.mjs tests/review.test.mjs tests/yuris-revenge.test.mjs tests/flow.test.mjs tests/tutorial.test.mjs tests/vera-bridge.test.mjs tests/campaign-merger.test.mjs tests/identity-dossier.test.mjs tests/dispatch-ui.test.mjs tests/map-command.test.mjs tests/realtime.test.mjs tests/sector-experience.test.mjs",
+    "test:legacy": "node --test tests/legacy-*.test.mjs",
+    "check:legacy": "node scripts/check-legacy-content.mjs",
+    "check:authoring": "node authoring/scripts/fixed-roster.mjs check content/packages/yuris-revenge authoring/factions/bindings.runtime.json"
   }
 }

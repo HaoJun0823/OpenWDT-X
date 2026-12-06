@@ -2,10 +2,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {CampaignEngine,validateContent} from '../packages/core/engine.mjs';
+import {CampaignEngine,validateContent} from '../legacy/packages/core/engine.mjs';
 import {VIEW,viewFor,project,unproject,projectedCells,pickRegion} from '../apps/web/geoscape.mjs';
 const read=p=>JSON.parse(readFileSync(new URL('../'+p,import.meta.url)));
-const map=read('content/maps/earth/planet.json'),source=read('content/scenarios/operation-zero.json');
+const map=read('content/maps/earth/planet.json'),source=read('content/legacy/scenarios/operation-zero.json');
 const shanghai=map.sites.find(s=>s.id==='shanghai').regionId;
 const legacy=read('content/maps/earth/planet-v006.json');
 const make=(mode='solo',options={})=>{

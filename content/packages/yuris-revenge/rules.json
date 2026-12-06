@@ -4,231 +4,157 @@
     "trigger": {
       "event": "campaign.started"
     },
+    "policy": "once",
+    "priority": 0,
     "when": {
       "all": []
     },
-    "policy": "once",
-    "priority": 0,
     "commands": [
       {
         "type": "contest.open",
         "args": {
+          "contestId": "last-command-front",
           "regionId": "geo-g37-030-3l",
-          "contestId": "last-command",
-          "attackerFactionId": "yuri",
+          "attackerFactionId": "yuri-network",
           "target": 40,
-          "initialProgress": 12
+          "progress": 12,
+          "ttl": 30
         }
       },
       {
         "type": "mission.publish",
         "args": {
-          "offerId": "defend-command",
-          "templateId": "frontline",
-          "regionId": "geo-g37-030-3l",
-          "contestId": "last-command",
-          "factionId": "allied",
-          "expiresAtTick": 30,
-          "name": "Defend the last command",
-          "nameZh": "保卫最后的指挥部",
-          "nameKey": "scenario.yuris-revenge.mission.defend-command"
+          "missionId": "assault-command",
+          "templateId": "standard",
+          "target": {
+            "kind": "contest",
+            "contestId": "last-command-front",
+            "side": "attack"
+          },
+          "factionIds": [
+            "yuri-network"
+          ],
+          "ttl": 30,
+          "maxCompletions": 1000
         }
       },
       {
-        "type": "order.publish",
+        "type": "mission.publish",
         "args": {
-          "orderId": "hold-command",
-          "scope": {
-            "factionId": "allied"
+          "missionId": "defend-command",
+          "templateId": "command-defense",
+          "target": {
+            "kind": "contest",
+            "contestId": "last-command-front",
+            "side": "defense"
           },
-          "contestId": "last-command",
-          "criteria": {
-            "metric": "wins",
-            "regionIds": [
-              "geo-g37-030-3l"
-            ],
-            "templateIds": [
-              "frontline"
-            ]
-          },
-          "target": 3,
-          "expiresAtTick": 30,
-          "priority": 40,
-          "name": "The last command",
-          "nameZh": "最后的指挥部",
-          "nameKey": "scenario.yuris-revenge.order.hold-command"
-        }
-      },
-      {
-        "type": "news.publish",
-        "args": {
-          "text": "HQ // The psychic network has taken control. All remaining commanders, report in.",
-          "textZh": "总部通报 // 心灵网络已控制大部分战区。残存指挥官立即报到。",
-          "messageKey": "scenario.yuris-revenge.news.opening",
-          "priority": "high",
-          "regionId": "geo-g37-030-3l"
+          "factionIds": [
+            "allied-command"
+          ],
+          "ttl": 30,
+          "maxCompletions": 3
         }
       },
       {
         "type": "contest.open",
         "args": {
+          "contestId": "eastern-relay-front",
           "regionId": "geo-g33-065-l",
-          "contestId": "eastern-relay",
-          "attackerFactionId": "soviet",
-          "target": 8,
-          "initialProgress": 2
+          "attackerFactionId": "soviet-command",
+          "target": 20,
+          "progress": 2,
+          "ttl": 60
         }
       },
       {
         "type": "mission.publish",
         "args": {
-          "offerId": "eastern-offensive",
-          "templateId": "frontline",
-          "regionId": "geo-g33-065-l",
-          "contestId": "eastern-relay",
-          "factionId": "soviet",
-          "expiresAtTick": 60,
-          "name": "Advance on the eastern relay",
-          "nameZh": "进攻东部中继",
-          "nameKey": "scenario.yuris-revenge.mission.eastern-offensive"
+          "missionId": "eastern-offensive",
+          "templateId": "standard",
+          "target": {
+            "kind": "contest",
+            "contestId": "eastern-relay-front",
+            "side": "attack"
+          },
+          "factionIds": [
+            "soviet-command"
+          ],
+          "ttl": 60,
+          "maxCompletions": 1000
         }
       },
       {
         "type": "mission.publish",
         "args": {
-          "offerId": "eastern-defense",
-          "templateId": "frontline",
-          "regionId": "geo-g33-065-l",
-          "contestId": "eastern-relay",
-          "factionId": "yuri",
-          "expiresAtTick": 60,
-          "name": "Defend the eastern relay",
-          "nameZh": "防御东部中继",
-          "nameKey": "scenario.yuris-revenge.mission.eastern-defense"
+          "missionId": "eastern-defense",
+          "templateId": "standard",
+          "target": {
+            "kind": "contest",
+            "contestId": "eastern-relay-front",
+            "side": "defense"
+          },
+          "factionIds": [
+            "yuri-network"
+          ],
+          "ttl": 60,
+          "maxCompletions": 1000
         }
-      }
-    ]
-  },
-  {
-    "id": "pressure-command",
-    "trigger": {
-      "event": "world.ticked",
-      "everyTicks": 2
-    },
-    "when": {
-      "all": [
-        {
-          "path": "state.regions.geo-g37-030-3l.contest.id",
-          "op": "eq",
-          "value": "last-command"
-        }
-      ]
-    },
-    "policy": "per_event",
-    "priority": 0,
-    "commands": [
+      },
       {
-        "type": "contest.adjust",
+        "type": "mission.publish",
         "args": {
-          "regionId": "geo-g37-030-3l",
-          "contestId": "last-command",
-          "delta": 2
+          "missionId": "supply-convoy",
+          "templateId": "field-logistics",
+          "target": {
+            "kind": "site",
+            "siteId": "supply-depot"
+          },
+          "factionIds": [
+            "allied-command"
+          ],
+          "ttl": 10,
+          "maxCompletions": 1
         }
       }
     ]
   },
   {
-    "id": "hold-command",
+    "id": "command-held",
     "trigger": {
-      "event": "order.completed"
-    },
-    "when": {
-      "all": [
-        {
-          "path": "event.orderId",
-          "op": "eq",
-          "value": "hold-command"
-        },
-        {
-          "path": "state.regions.geo-g37-030-3l.contest.id",
-          "op": "eq",
-          "value": "last-command"
-        }
-      ]
+      "event": "mission.completed"
     },
     "policy": "once",
     "priority": 10,
+    "when": {
+      "all": [
+        {
+          "path": "state.flags.phase",
+          "op": "eq",
+          "value": 1
+        },
+        {
+          "path": "event.payload.missionId",
+          "op": "eq",
+          "value": "defend-command"
+        },
+        {
+          "path": "state.war.contests.last-command-front.status",
+          "op": "eq",
+          "value": "open"
+        },
+        {
+          "path": "state.regions.geo-g37-034-l.ownerFactionId",
+          "op": "eq",
+          "value": "yuri-network"
+        }
+      ]
+    },
     "commands": [
       {
         "type": "contest.close",
         "args": {
-          "regionId": "geo-g37-030-3l",
-          "contestId": "last-command",
+          "contestId": "last-command-front",
           "reason": "defense-success"
-        }
-      }
-    ]
-  },
-  {
-    "id": "command-deadline",
-    "trigger": {
-      "event": "world.ticked"
-    },
-    "when": {
-      "all": [
-        {
-          "path": "state.regions.geo-g37-030-3l.contest.id",
-          "op": "eq",
-          "value": "last-command"
-        },
-        {
-          "path": "event.tick",
-          "op": "gte",
-          "value": 30
-        }
-      ]
-    },
-    "policy": "once",
-    "priority": 20,
-    "commands": [
-      {
-        "type": "contest.close",
-        "args": {
-          "regionId": "geo-g37-030-3l",
-          "contestId": "last-command",
-          "reason": "deadline"
-        }
-      }
-    ]
-  },
-  {
-    "id": "activate-counterattack",
-    "trigger": {
-      "event": "contest.closed"
-    },
-    "when": {
-      "all": [
-        {
-          "path": "event.contestId",
-          "op": "eq",
-          "value": "last-command"
-        },
-        {
-          "path": "event.reason",
-          "op": "eq",
-          "value": "defense-success"
-        }
-      ]
-    },
-    "policy": "once",
-    "priority": 10,
-    "commands": [
-      {
-        "type": "faction.set_relation",
-        "args": {
-          "a": "allied",
-          "b": "soviet",
-          "status": "cooperative"
         }
       },
       {
@@ -241,251 +167,462 @@
       {
         "type": "contest.open",
         "args": {
+          "contestId": "western-relay-front",
           "regionId": "geo-g37-034-l",
-          "contestId": "psychic-relay",
-          "attackerFactionId": "allied",
+          "attackerFactionId": "allied-command",
           "target": 50,
-          "initialProgress": 0
+          "progress": 0,
+          "ttl": 60
         }
       },
       {
         "type": "mission.publish",
         "args": {
-          "offerId": "strike-relay",
-          "templateId": "frontline",
-          "regionId": "geo-g37-034-l",
-          "contestId": "psychic-relay",
-          "factionId": "allied",
-          "expiresAtTick": 60,
-          "name": "Strike the psychic relay",
-          "nameZh": "突袭心灵中继",
-          "nameKey": "scenario.yuris-revenge.mission.strike-relay"
+          "missionId": "strike-relay",
+          "templateId": "standard",
+          "target": {
+            "kind": "contest",
+            "contestId": "western-relay-front",
+            "side": "attack"
+          },
+          "factionIds": [
+            "allied-command"
+          ],
+          "ttl": 60,
+          "maxCompletions": 1000
         }
       },
       {
-        "type": "news.publish",
+        "type": "mission.publish",
         "args": {
-          "text": "HQ // Contact with the Soviet command restored. A counterattack on the psychic relay is authorized.",
-          "textZh": "总部通报 // 与苏军指挥部恢复联系。心灵中继反攻行动获准。",
-          "messageKey": "scenario.yuris-revenge.news.contact",
-          "priority": "high",
-          "regionId": "geo-g37-034-l"
+          "missionId": "defend-western-relay",
+          "templateId": "standard",
+          "target": {
+            "kind": "contest",
+            "contestId": "western-relay-front",
+            "side": "defense"
+          },
+          "factionIds": [
+            "yuri-network"
+          ],
+          "ttl": 60,
+          "maxCompletions": 1000
+        }
+      },
+      {
+        "type": "flag.set",
+        "args": {
+          "key": "open-fronts",
+          "value": true
         }
       }
     ]
   },
   {
-    "id": "command-defeat",
+    "id": "western-victory",
     "trigger": {
-      "event": "contest.closed"
+      "event": "region.owner_changed"
     },
+    "policy": "once",
+    "priority": 20,
     "when": {
       "all": [
         {
-          "path": "event.contestId",
+          "path": "state.flags.phase",
           "op": "eq",
-          "value": "last-command"
+          "value": 2
         },
         {
-          "path": "event.reason",
-          "op": "neq",
-          "value": "defense-success"
+          "path": "state.regions.geo-g37-034-l.ownerFactionId",
+          "op": "eq",
+          "value": "allied-command"
+        },
+        {
+          "path": "event.payload.regionId",
+          "op": "eq",
+          "value": "geo-g37-034-l"
         }
       ]
     },
-    "policy": "once",
-    "priority": 0,
     "commands": [
-      {
-        "type": "news.publish",
-        "args": {
-          "text": "HQ // The initial resistance operation has failed.",
-          "textZh": "总部通报 // 首次抵抗行动未能完成。",
-          "messageKey": "scenario.yuris-revenge.news.defeat-command",
-          "priority": "high",
-          "regionId": "geo-g37-030-3l"
-        }
-      },
       {
         "type": "campaign.finish",
         "args": {
-          "outcome": "defeat",
-          "reason": "resistance-command-failed"
+          "outcome": "first-light"
         }
       }
     ]
   },
   {
-    "id": "relay-deadline",
+    "id": "western-collapse",
     "trigger": {
-      "event": "world.ticked"
+      "event": "region.owner_changed"
     },
+    "policy": "once",
+    "priority": 30,
     "when": {
       "all": [
         {
-          "path": "state.regions.geo-g37-034-l.contest.id",
-          "op": "eq",
-          "value": "psychic-relay"
+          "path": "state.flags.phase",
+          "op": "in",
+          "value": [
+            1,
+            2
+          ]
         },
         {
-          "path": "event.tick",
+          "path": "event.payload.regionId",
+          "op": "eq",
+          "value": "geo-g37-030-3l"
+        },
+        {
+          "path": "state.regions.geo-g37-030-3l.ownerFactionId",
+          "op": "eq",
+          "value": "yuri-network"
+        },
+        {
+          "path": "state.factions.allied-command.status",
+          "op": "neq",
+          "value": "terminated"
+        }
+      ]
+    },
+    "commands": [
+      {
+        "type": "flag.set",
+        "args": {
+          "key": "phase",
+          "value": 3
+        }
+      },
+      {
+        "type": "flag.set",
+        "args": {
+          "key": "open-fronts",
+          "value": true
+        }
+      },
+      {
+        "type": "faction.terminate",
+        "args": {
+          "factionId": "allied-command",
+          "successorFactionId": "allied-reserve",
+          "reason": "last_command_lost"
+        }
+      }
+    ]
+  },
+  {
+    "id": "eastern-arrival",
+    "trigger": {
+      "event": "actor.recovered"
+    },
+    "policy": "once",
+    "priority": 20,
+    "when": {
+      "all": [
+        {
+          "path": "state.flags.phase",
+          "op": "eq",
+          "value": 3
+        },
+        {
+          "path": "event.payload.actorId",
+          "op": "eq",
+          "value": "black-crab"
+        },
+        {
+          "path": "event.payload.factionId",
+          "op": "eq",
+          "value": "soviet-command"
+        },
+        {
+          "path": "state.regions.geo-g33-065-l.ownerFactionId",
+          "op": "eq",
+          "value": "soviet-command"
+        }
+      ]
+    },
+    "commands": [
+      {
+        "type": "campaign.finish",
+        "args": {
+          "outcome": "eastern-refuge"
+        }
+      }
+    ]
+  },
+  {
+    "id": "eastern-victory",
+    "trigger": {
+      "event": "region.owner_changed"
+    },
+    "policy": "once",
+    "priority": 20,
+    "when": {
+      "all": [
+        {
+          "path": "state.flags.phase",
+          "op": "eq",
+          "value": 3
+        },
+        {
+          "path": "event.payload.regionId",
+          "op": "eq",
+          "value": "geo-g33-065-l"
+        },
+        {
+          "path": "state.regions.geo-g33-065-l.ownerFactionId",
+          "op": "eq",
+          "value": "soviet-command"
+        },
+        {
+          "path": "state.actors.black-crab.factionId",
+          "op": "eq",
+          "value": "soviet-command"
+        }
+      ]
+    },
+    "commands": [
+      {
+        "type": "campaign.finish",
+        "args": {
+          "outcome": "eastern-refuge"
+        }
+      }
+    ]
+  },
+  {
+    "id": "defense-deadline",
+    "trigger": {
+      "event": "world.ticked"
+    },
+    "policy": "once",
+    "priority": 0,
+    "when": {
+      "all": [
+        {
+          "path": "state.flags.phase",
+          "op": "eq",
+          "value": 1
+        },
+        {
+          "path": "state.tick",
+          "op": "gte",
+          "value": 30
+        }
+      ]
+    },
+    "commands": [
+      {
+        "type": "campaign.finish",
+        "args": {
+          "outcome": "command-deadline"
+        }
+      }
+    ]
+  },
+  {
+    "id": "counterattack-deadline",
+    "trigger": {
+      "event": "world.ticked"
+    },
+    "policy": "once",
+    "priority": 0,
+    "when": {
+      "all": [
+        {
+          "path": "state.flags.phase",
+          "op": "eq",
+          "value": 2
+        },
+        {
+          "path": "state.tick",
           "op": "gte",
           "value": 60
         }
       ]
     },
-    "policy": "once",
-    "priority": 20,
     "commands": [
-      {
-        "type": "contest.close",
-        "args": {
-          "regionId": "geo-g37-034-l",
-          "contestId": "psychic-relay",
-          "reason": "deadline"
-        }
-      }
-    ]
-  },
-  {
-    "id": "relay-victory",
-    "trigger": {
-      "event": "contest.closed"
-    },
-    "when": {
-      "all": [
-        {
-          "path": "event.contestId",
-          "op": "eq",
-          "value": "psychic-relay"
-        },
-        {
-          "path": "event.reason",
-          "op": "eq",
-          "value": "captured"
-        }
-      ]
-    },
-    "policy": "once",
-    "priority": 0,
-    "commands": [
-      {
-        "type": "news.publish",
-        "args": {
-          "text": "HQ // Psychic relay secured. The first resistance chapter is complete.",
-          "textZh": "总部通报 // 心灵中继已夺回，抵抗战役第一章完成。",
-          "messageKey": "scenario.yuris-revenge.news.victory",
-          "priority": "high",
-          "regionId": "geo-g37-034-l"
-        }
-      },
       {
         "type": "campaign.finish",
         "args": {
-          "outcome": "victory",
-          "reason": "first-resistance-chapter"
+          "outcome": "relay-deadline"
         }
       }
     ]
   },
   {
-    "id": "relay-defeat",
-    "trigger": {
-      "event": "contest.closed"
-    },
-    "when": {
-      "all": [
-        {
-          "path": "event.contestId",
-          "op": "eq",
-          "value": "psychic-relay"
-        },
-        {
-          "path": "event.reason",
-          "op": "neq",
-          "value": "captured"
-        }
-      ]
-    },
-    "policy": "once",
-    "priority": 0,
-    "commands": [
-      {
-        "type": "news.publish",
-        "args": {
-          "text": "HQ // The relay operation has failed.",
-          "textZh": "总部通报 // 心灵中继行动未能完成。",
-          "messageKey": "scenario.yuris-revenge.news.defeat-relay",
-          "priority": "high",
-          "regionId": "geo-g37-034-l"
-        }
-      },
-      {
-        "type": "campaign.finish",
-        "args": {
-          "outcome": "defeat",
-          "reason": "relay-operation-failed"
-        }
-      }
-    ]
-  },
-  {
-    "id": "eastern-deadline",
+    "id": "recovery-deadline",
     "trigger": {
       "event": "world.ticked"
     },
+    "policy": "once",
+    "priority": 0,
     "when": {
       "all": [
         {
-          "path": "state.regions.geo-g33-065-l.contest.id",
+          "path": "state.flags.phase",
           "op": "eq",
-          "value": "eastern-relay"
+          "value": 3
         },
         {
-          "path": "event.tick",
+          "path": "state.tick",
           "op": "gte",
           "value": 60
         }
       ]
     },
-    "policy": "once",
-    "priority": 20,
     "commands": [
       {
-        "type": "contest.close",
+        "type": "campaign.finish",
         "args": {
-          "regionId": "geo-g33-065-l",
-          "contestId": "eastern-relay",
-          "reason": "deadline"
+          "outcome": "resistance-deadline"
         }
       }
     ]
   },
   {
-    "id": "eastern-relay-captured",
+    "id": "restore-allied-soviet-contact",
     "trigger": {
-      "event": "region.captured"
+      "event": "mission.completed"
     },
+    "policy": "once",
+    "priority": 9,
     "when": {
       "all": [
         {
-          "path": "event.contestId",
+          "path": "state.flags.phase",
           "op": "eq",
-          "value": "eastern-relay"
+          "value": 2
+        },
+        {
+          "path": "event.payload.missionId",
+          "op": "eq",
+          "value": "defend-command"
+        },
+        {
+          "path": "state.camps.allied.status",
+          "op": "eq",
+          "value": "active"
+        },
+        {
+          "path": "state.camps.soviet.status",
+          "op": "eq",
+          "value": "active"
         }
       ]
     },
-    "policy": "once",
-    "priority": 0,
     "commands": [
       {
-        "type": "news.publish",
+        "type": "camp.set_relation",
         "args": {
-          "text": "FRONTLINE // Soviet forces secured the eastern relay.",
-          "textZh": "前线通讯 // 苏军夺回了东部中继。",
-          "messageKey": "scenario.yuris-revenge.news.eastern-captured",
-          "priority": "high",
-          "regionId": "geo-g33-065-l"
+          "a": "allied",
+          "b": "soviet",
+          "status": "cooperative"
+        }
+      }
+    ]
+  },
+  {
+    "id": "survey-arrival",
+    "trigger": {
+      "event": "world.ticked"
+    },
+    "policy": "once",
+    "priority": 5,
+    "when": {
+      "all": [
+        {
+          "path": "state.tick",
+          "op": "gte",
+          "value": 2
+        },
+        {
+          "path": "state.flags.phase",
+          "op": "eq",
+          "value": 1
+        },
+        {
+          "path": "state.factions.allied-command.status",
+          "op": "neq",
+          "value": "terminated"
+        },
+        {
+          "path": "state.regions.geo-g37-031-l.ownerFactionId",
+          "op": "eq",
+          "value": "allied-command"
+        }
+      ]
+    },
+    "commands": [
+      {
+        "type": "mission.publish",
+        "args": {
+          "missionId": "survey-front",
+          "templateId": "site-action",
+          "target": {
+            "kind": "site",
+            "siteId": "survey-post"
+          },
+          "factionIds": [
+            "allied-command"
+          ],
+          "ttl": 10,
+          "maxCompletions": 1
+        }
+      }
+    ]
+  },
+  {
+    "id": "logistics-followup",
+    "trigger": {
+      "event": "mission.completed"
+    },
+    "policy": "once",
+    "priority": 5,
+    "when": {
+      "all": [
+        {
+          "path": "event.payload.missionId",
+          "op": "eq",
+          "value": "supply-convoy"
+        },
+        {
+          "path": "state.flags.phase",
+          "op": "in",
+          "value": [
+            1,
+            2
+          ]
+        },
+        {
+          "path": "state.factions.allied-command.status",
+          "op": "neq",
+          "value": "terminated"
+        },
+        {
+          "path": "state.regions.geo-g36-033-l.ownerFactionId",
+          "op": "eq",
+          "value": "allied-command"
+        }
+      ]
+    },
+    "commands": [
+      {
+        "type": "mission.publish",
+        "args": {
+          "missionId": "reinforcement-delivery",
+          "templateId": "site-action",
+          "target": {
+            "kind": "site",
+            "siteId": "supply-depot"
+          },
+          "factionIds": [
+            "allied-command"
+          ],
+          "ttl": 12,
+          "maxCompletions": 1
         }
       }
     ]

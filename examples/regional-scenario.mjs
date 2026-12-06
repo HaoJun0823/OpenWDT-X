@@ -1,12 +1,12 @@
 import {readFileSync} from 'node:fs';
 import {fileURLToPath} from 'node:url';
-import {WorldKernel,loadKernelPackage} from '../packages/core/v2/index.mjs';
+import {WorldKernel,loadKernelPackage} from '../packages/core/index.mjs';
 import {clock,actor,cmd,claim,start,settle,abort,wait,state,wallet,hold} from './economy-scenario.mjs';
 const read=u=>JSON.parse(readFileSync(new URL(u,import.meta.url),'utf8'));
 export {clock,actor,cmd,claim,start,settle,abort,wait,state,wallet,hold};
 export function regionalDefinition(){
- const dir=fileURLToPath(new URL('../tests/fixtures/governance-v2/',import.meta.url));
- const map=read('../tests/fixtures/governance-v2/map.json'),pkg=loadKernelPackage(dir,map),d=structuredClone(pkg.definition);
+ const dir=fileURLToPath(new URL('../tests/fixtures/governance/',import.meta.url));
+ const map=read('../tests/fixtures/governance/map.json'),pkg=loadKernelPackage(dir,map),d=structuredClone(pkg.definition);
  d.director.fronts.maxNewPerTick=0;
  for(const b of d.initial.actors.filter(a=>a.kind==='bot'))d.director.simulation.botPolicies[b.id]={enabled:false,skill:100,followBps:0,weights:{attack:100,defense:100,site:100,recovery:100}};
  d.governance.botYesBps=10000;d.governance.botFollowBps=0;

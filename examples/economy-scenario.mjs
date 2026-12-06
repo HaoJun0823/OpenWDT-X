@@ -1,11 +1,11 @@
 // Reference fixture only. Values are not the final YR balance.
 import {readFileSync} from 'node:fs';
 import {fileURLToPath} from 'node:url';
-import {loadKernelPackage,WorldKernel} from '../packages/core/v2/index.mjs';
+import {loadKernelPackage,WorldKernel} from '../packages/core/index.mjs';
 const json=url=>JSON.parse(readFileSync(new URL(url,import.meta.url),'utf8'));
 export function exampleDefinition({facilities=false}={}){
- const dir=fileURLToPath(new URL(`../tests/fixtures/${facilities?'facilities':'economy'}-v2/`,import.meta.url));
- const map=json(`../tests/fixtures/${facilities?'facilities':'economy'}-v2/map.json`),pkg=loadKernelPackage(dir,map),d=structuredClone(pkg.definition);
+ const dir=fileURLToPath(new URL(`../tests/fixtures/${facilities?'facilities':'economy'}/`,import.meta.url));
+ const map=json(`../tests/fixtures/${facilities?'facilities':'economy'}/map.json`),pkg=loadKernelPackage(dir,map),d=structuredClone(pkg.definition);
  d.director.fronts.maxNewPerTick=0;
  for(const b of d.initial.actors.filter(a=>a.kind==='bot'))d.director.simulation.botPolicies[b.id]={enabled:false,skill:100,followBps:0,weights:{attack:100,defense:100,site:100,recovery:100}};
  const rules=json('./economy-rules.json');

@@ -38,7 +38,7 @@ function unique(rows,key,label,validator=engineId){
 }
 function packageData(path){
   const root=realpathSync(path), manifest=load(within(root,'manifest.json'));
-  check(manifest.schemaVersion===2&&obj(manifest.files),'Expected a V2 scenario package');
+  check(manifest.schemaVersion===2&&obj(manifest.files),'Expected a schema-2 scenario package');
   const initial=load(within(root,manifest.files.initial)), config=load(within(root,manifest.files.config));
   const camps=unique(initial.camps,'id','camps'), factions=unique(initial.factions,'id','factions'), actors=unique(initial.actors,'id','actors');
   check(integer(config.limits?.actors,1,4096),'Unsupported or invalid actor limit');

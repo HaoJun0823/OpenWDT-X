@@ -2,10 +2,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {CampaignEngine,validateContent} from '../packages/core/engine.mjs';
+import {CampaignEngine,validateContent} from '../legacy/packages/core/engine.mjs';
 import {pickRegion,pickProjected,parsePath,project} from '../apps/web/geoscape.mjs';
 const read=p=>JSON.parse(readFileSync(new URL('../'+p,import.meta.url)));
-const m=read('content/maps/earth/planet.json'),sc=read('content/scenarios/operation-zero.json');
+const m=read('content/maps/earth/planet.json'),sc=read('content/legacy/scenarios/operation-zero.json');
 const byId=new Map(m.regions.map(r=>[r.id,r]));
 test('physical game atlas: only opaque geographic sectors and actual vector paths; complete area',()=>{
  assert.equal(validateContent(m,sc),true);

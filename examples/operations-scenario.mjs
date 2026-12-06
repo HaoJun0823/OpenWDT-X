@@ -1,5 +1,5 @@
 import {readFileSync} from 'node:fs';
-import {WorldKernel} from '../packages/core/v2/index.mjs';
+import {WorldKernel} from '../packages/core/index.mjs';
 import {regionalDefinition,cmd,claim,start,settle,abort,wait,state,wallet,hold,actor,control,advance} from './regional-scenario.mjs';
 export {cmd,claim,start,settle,abort,wait,state,wallet,hold,actor,control,advance};
 export function operationsDefinition(change=()=>{}){

@@ -1,37 +1,18 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "id": "yuris-revenge",
-  "packageVersion": "0.2.0",
-  "map": "maps/earth/planet.json",
-  "themeId": "yuri-violet",
-  "sortOrder": 0,
-  "icon": "network",
-  "variants": [
-    {
-      "id": "yr-solo",
-      "mode": "solo",
-      "default": false
-    }
-  ],
+  "packageVersion": "0.6.0",
+  "mapId": "earth-sphere",
   "files": {
-    "world": "world.json",
-    "actors": "actors.json",
-    "missions": "missions.json",
+    "config": "config.json",
+    "initial": "initial.json",
     "rules": "rules.json",
-    "nodes": "nodes.json",
-    "briefing": "briefing.json",
-    "locales": {
-      "en": "locales/en.json",
-      "zh-CN": "locales/zh-CN.json"
-    },
-    "events": "events.json",
-    "news": "news.json",
-    "setup": "setup.json",
-    "forces": "forces.json"
-  },
-  "modRefs": [],
-  "edition": "official",
-  "revisions": {
-    "1.0.0": "revisions/1.0.0.json"
+    "war": "war.json",
+    "director": "director.json",
+    "economy": "economy.json",
+    "facilities": "facilities.json",
+    "governance": "governance.json",
+    "strategic": "strategic.json",
+    "personages": "personages.json"
   }
 }

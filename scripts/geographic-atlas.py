@@ -207,5 +207,5 @@ def main():
  print('Sectors',len(regs),'land',sum(r['domain']=='land' for r in regs),'islands',len(islandparts),'edges',len(edges),'area',sum(r['areaSteradians'] for r in regs))
  print('Front mappings',remap,'city cores',len(sites),'isolated',sum(not r['neighbors'] for r in regs))
  assert len(regs)<=5000
- save('content/maps/earth/planet.json',new);save('content/scenarios/operation-zero.json',sc)
+ save('content/maps/earth/planet.json',new);save('content/legacy/scenarios/operation-zero.json',sc)
 if __name__=='__main__':main()

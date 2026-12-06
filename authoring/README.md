@@ -1,11 +1,11 @@
-# OpenWDT-X 内容制作工作区 · 1.2 / v0.0.38 整合
-本目录是作者侧资料，不是独立启动程序。当前心灵游戏0.6.0已包含30名固定指挥官和4名关键人物。
-正式文件：`content/v2-packages/yuris-revenge/{initial,commanders,personages,presentation}.json`。
-作者文件保留稳定ID和双语资料；`factions/bindings.runtime.json`将作者势力ID映射到现有剧本ID。
-在仓库根目录执行：
-```sh
-node authoring/scripts/fixed-roster.mjs check content/v2-packages/yuris-revenge authoring/factions/bindings.runtime.json
-```
-暂存脚本不会覆写正式剧本。编辑作者数据后须按实际运行时格式审阅合并，更新内容版本并归档旧版。
-四名关键人物的正式驻地/效果已在 `personages.json` 中实现；作者侧 `effectDraft` 仅保留设计记录。
-头像暂用预设徽标，未附原游戏素材。旧版通用指南可能含历史示例，运行时校验优先。
+# OpenWDT-X 内容制作工作区
+
+本目录属于正式仓库，但不属于游戏启动链。
+当前《心灵游戏》0.6.0 含 30 名固定指挥官、4 名关键人物。
+
+- 正式运行数据：`content/packages/yuris-revenge/`
+- 作者资料：`commanders/`、`personages/`、`factions/`、`portraits/`、`templates/`
+- `npm run check:authoring`：核对固定名册、双语资料、重复 ID 与运行时势力映射。
+- 新增普通指挥官使用独立作者模板，检查、暂存并审阅合并；不自动修改正式剧本。
+
+详见 [内容制作手册](docs/CONTENT_AUTHORING.md) 与 [固定名册](docs/FIXED_ROSTER.md)。

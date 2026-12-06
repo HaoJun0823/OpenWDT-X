@@ -1,9 +1,9 @@
 import {readFileSync} from 'node:fs';
 import {join} from 'node:path';
 import {fileURLToPath} from 'node:url';
-import {WorldKernel,loadKernelPackage} from '../packages/core/v2/index.mjs';
+import {WorldKernel,loadKernelPackage} from '../packages/core/index.mjs';
 
-const dir=process.argv[2]??fileURLToPath(new URL('../tests/fixtures/war-v2/',import.meta.url));
+const dir=process.argv[2]??fileURLToPath(new URL('../tests/fixtures/war/',import.meta.url));
 const read=name=>JSON.parse(readFileSync(join(dir,name),'utf8'));
 const pack=loadKernelPackage(dir,read('map.json'));
 const k=new WorldKernel({...pack,campaignId:'war-lab-demo',clock:()=>1700000000000});
@@ -11,7 +11,7 @@ const spec=read('demo.json');
 const operator={kind:'operator'};
 let seq=0;
 const command=(type,args,principal=operator)=>k.dispatch({id:`demo-${++seq}`,type,args},principal);
-console.log('WORLD KERNEL V2 // WAR LAB (trusted test outcomes only)');
+console.log('WORLD KERNEL // WAR LAB (trusted test outcomes only)');
 for(const step of spec.steps){
  if(step.kind==='command'){command(step.type,step.args,step.actorId?{kind:'actor',actorId:step.actorId}:operator);continue}
  if(step.kind!=='fight')throw Error('Unknown lab step');

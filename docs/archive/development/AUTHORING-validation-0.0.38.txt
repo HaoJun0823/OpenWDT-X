@@ -1,0 +1,9 @@
+OpenWDT-X v0.0.38 / campaign 0.6.0 integration
+Baseline: 6a7882d (uploaded v0.0.36)
+PASS: node --test --test-concurrency=6 — 511/511, zero failures.
+PASS: npm run check — content, kernel fixtures, all 4 local packages.
+PASS: fixed-roster.mjs check with bindings.runtime.json — 30 existing fixed Actor IDs, no duplicates.
+PASS: v0.5.0 archived package files byte-for-byte match baseline.
+PASS: direct reconnaissance spends exactly 10 personal funds.
+PASS: specialized tests cover calendar/save restore, personage transfer/capture/rescue/bonus.
+Not tested here: interactive Windows UI, actual VERA20K battle integration, long-running balance. Tactical maps and special factories are not activated by this release.
