@@ -16,21 +16,30 @@ if(mode==='--probe'&&args[1]==='--version'){
 }else if(mode==='--probe'){
  assert.equal(get('--ares'),'Off');assert.equal(get('--ra2-dir'),retail);assert.ok(args.includes('--no-mod'));
  if(kind==='probe-error')process.exit(1);
- const p={version,build_identity,rules_digest:rules,generate_map:true,countries:[{index:0,side:0,selectable:true},{index:8,side:1,selectable:true}],colors:[{index:2},{index:1}],game_modes:[{id:1,rules_digest:rules}]};
- if(args.includes('--map')){const map=readFileSync(get('--map'));p.map={source_sha256:sha(map),byte_length:map.length};p.max_start_waypoints=2}
+ const p={version,build_identity,rules_digest:rules,generate_map:true,countries:[{index:0,side:0,selectable:true},{index:8,side:1,selectable:true},{index:9,side:2,selectable:true}],colors:[{index:2},{index:1},{index:3}],game_modes:[{id:1,rules_digest:rules}]};
+ if(args.includes('--map')){const map=readFileSync(get('--map'));p.map={source_sha256:sha(map),byte_length:map.length};p.max_start_waypoints=+map.toString().match(/^Players=(\d+)$/m)[1]}
  out(p)
 }else if(mode==='--generate-map'){
  assert.ok(args.includes('--no-mod'));
- const sed=readFileSync(get('--sed'),'utf8'),seed=+sed.match(/^Seed=(\d+)$/m)[1];assert.match(sed,/^NumPlayers=2$/m);
- const map=Buffer.from(`[Map]\nTestOnly=yes\nSeed=${seed}\n`);
+ const sed=readFileSync(get('--sed'),'utf8'),seed=+sed.match(/^Seed=(\d+)$/m)[1];const players=+sed.match(/^NumPlayers=(\d+)$/m)[1];assert.ok([2,3].includes(players));
+ const map=Buffer.from(`[Map]\nTestOnly=yes\nSeed=${seed}\nPlayers=${players}\n`);
  writeFileSync(get('--output'),map,{flag:'wx'});
- out({code:'VR1-TEST-ONLY',sha256:sha(map),byte_length:map.length,seed,players:2})
+ out({code:'VR1-TEST-ONLY',sha256:sha(map),byte_length:map.length,seed,players})
 }else if(mode==='-SPAWN'){
  assert.deepEqual(args,['-SPAWN','--no-mod']);
  const ini=readFileSync('spawn.ini','utf8'),request=JSON.parse(readFileSync('request.json','utf8'));
  assert.match(ini,/^SpecialHouseIsAlly=No$/m);assert.match(ini,/^IsSinglePlayer=No$/m);
- assert.match(ini,/^PlayerCount=1$/m);assert.match(ini,/^AIPlayers=1$/m);
- assert.match(ini,/^Side=0$/m);assert.match(ini,/^Multi2=8$/m);
+ assert.match(ini,/^PlayerCount=1$/m);const teamed=request.request.teammates.length===1;
+ assert.match(ini,teamed?/^AIPlayers=2$/m:/^AIPlayers=1$/m);
+ assert.match(ini,/^Side=0$/m);
+ const opponent=request.request.execution?.opponentBinding??'soviet';
+ assert.match(ini,new RegExp('^Multi2='+({allied:0,soviet:8,yuri:9}[opponent])+'$','m'));
+ if(teamed){
+  assert.match(ini,/\[HouseTeams\]\nMulti1=0\nMulti2=1\nMulti3=0\n/);
+  assert.match(ini,/\[SpawnLocations\]\nMulti1=0\nMulti2=1\nMulti3=2/);
+  assert.match(ini,/\[HouseCountries\]\nMulti2=\d+\nMulti3=0/);
+  assert.equal(request.slots.allyActorId,request.request.teammates[0]);
+ }
  assert.match(ini,/^ExpectedVersion=0\.4\.5:/m);
  assert.match(ini,/^ExpectedRulesDigest=b{64}$/m);
  assert.ok(ini.includes('ExpectedMapDigest='+sha(readFileSync('spawnmap.ini'))));

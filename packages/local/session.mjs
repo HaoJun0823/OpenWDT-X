@@ -1,7 +1,7 @@
 import {randomUUID} from 'node:crypto';
 import {validParts,callsignText,isPaletteHex} from '../core/identity-catalog.mjs';
 import {validateCommanders,visibleCommanders} from './commanders.mjs';
-import {supportsRequest} from '../adapters/vera20k/index.mjs';
+import {validateTacticalPolicy,routePlan} from '../runtime/policy.mjs';
 import {dispatchFeed,visibleHistory,reviewPage,campaignReport} from './review.mjs';
 import {validateExperience,launchOptions,normalizeLaunch,effectivePackage,newExperience,validateExperienceSave,narrativeView,updateNarrativeFlags} from './experience.mjs';
 import {earthAtlas} from './atlas.mjs';
@@ -64,6 +64,7 @@ function readLocalPack(folder,packageId,atlasRoot){
    const entryPack={...pack,presentation,digest:digest(d),atlas};
    if(existsSync(join(folder,'commanders.json')))entryPack.commanders=validateCommanders(safeJson(folder,'commanders.json'),entryPack);
    if(existsSync(join(folder,'experience.json')))entryPack.experience=validateExperience(safeJson(folder,'experience.json'),entryPack);
+   if(existsSync(join(folder,'tactical.json')))entryPack.tactical=validateTacticalPolicy(safeJson(folder,'tactical.json'),entryPack);
    return entryPack
 }
 export function readLocalCatalog(root,{atlasRoot}={}){
@@ -186,7 +187,8 @@ export class LocalSession{
   const eligible=!pack.presentation.tutorial&&state.mode==='solo';
   const busyBattle=Object.values(state.war.battles).some(b=>['issued','running'].includes(b.status)&&b.actorId===e.actorId);
   const migrationBlocked=!state.war.realtime&&(busyBattle||state.war.pendingAdvance);
-  const hold=!eligible?'guided-training':state.status!=='active'?'finished':state.actors[e.actorId].status==='out'?'commander-out':migrationBlocked?'legacy-deployment':state.war.paused?'kernel-paused':this.#clockMemo.story?'story':null;
+  const externalBattle=Object.values(state.war.battles).some(b=>b.actorId===e.actorId&&b.source==='external'&&['issued','running'].includes(b.status));
+  const hold=!eligible?'guided-training':state.status!=='active'?'finished':state.actors[e.actorId].status==='out'?'commander-out':migrationBlocked?'legacy-deployment':externalBattle?'tactical-battle':state.war.paused?'kernel-paused':this.#clockMemo.story?'story':null;
   return {campaignId:e.id,revision:state.revision,tick:state.tick,...(pack.definition.config.calendar?{calendar:{...pack.definition.config.calendar,hour:state.calendarHour}}:{}),eligible,realtime:!!state.war.realtime,hold}
  }
  enableRealtime(k){
@@ -233,24 +235,35 @@ export class LocalSession{
   return tileId===null?pack.atlas.overview:pack.atlas.tile(tileId)
  }
  history(k,after=0,limit=100){const {kernel,envelope:e}=this.#require(k);return kernel.playerHistory(e.actorId,{after,limit})}
- latestExternalBattle(campaignId){
+ latestExternalBattle(campaignId,backendId=null){
   const {envelope:e}=this.#require(campaignId);
-  const b=Object.values(e.state.war.battles).filter(b=>b.source==='external'&&b.actorId===e.actorId).at(-1);
+  const b=Object.values(e.state.war.battles).filter(b=>b.source==='external'&&b.actorId===e.actorId&&(!backendId||(b.request.execution?.backendId??'vera20k')===backendId)).at(-1);
   return b?clone(b):null
  }
- externalMissionIds(campaignId,projection=null){
+ // Server-owned routing derived from the active mission and actual opposing faction.
+ executionPlan(campaignId,missionId,backendId,teammates=0,projection=null){
   const {kernel,envelope:e,pack}=this.#require(campaignId),v=projection??kernel.playerView(e.actorId);
-  if(pack.manifest.id!=='tutorial'||!v.faction)return [];
-  return v.missions.filter(m=>supportsRequest({scenarioId:pack.manifest.id,profile:v.profiles.find(p=>p.id===v.templates.find(t=>t.id===m.templateId)?.profileId),target:m.target,arsenalId:v.faction.arsenalId,teammates:[]})).map(m=>m.id)
+  const m=v.missions.find(x=>x.id===missionId);
+  if(!m||!v.faction||m.target.kind!=='contest'||e.state.war.missions[m.id]?.secret||!m.allowsTeammates||pack.map.regions.find(r=>r.id===m.regionId)?.domain!=='land')return null;
+  const c=e.state.war.contests[m.target.contestId],enemy=e.state.factions[m.target.side==='attack'?c.defenderFactionId:c.attackerFactionId];
+  return routePlan(pack.tactical,backendId,v.profiles.find(p=>p.id===v.templates.find(t=>t.id===m.templateId)?.profileId),m.target,v.faction.arsenalId,enemy.arsenalId,teammates)
  }
- claimExternal(body){
-  shape(body,['campaignId','id','battleId','missionId']);
+ externalMissionIds(campaignId,projection=null,backendId='vera20k',supports=()=>true){
+  const {kernel,envelope:e}=this.#require(campaignId),v=projection??kernel.playerView(e.actorId);
+  // Compute against the same authoritative snapshot, without exposing enemy state.
+  return v.missions.filter(m=>{const plan=this.executionPlan(e.id,m.id,backendId,0,v);return plan&&supports({execution:plan,profile:v.profiles.find(p=>p.id===v.templates.find(t=>t.id===m.templateId)?.profileId),target:m.target,teammates:[]})}).map(m=>m.id)
+ }
+ claimExternal(body,backendId='vera20k',supports=()=>true){
+  shape(body,['campaignId','id','battleId','missionId'],['teammates','guestIds']);
   const {kernel,envelope:e}=this.#require(body.campaignId);
   check(id(body.id)&&id(body.battleId)&&id(body.missionId),'Invalid deployment IDs');
-  // Use the same command receipt on HTTP retry, even if the mission changed.
+  const teammates=body.teammates??[],guestIds=body.guestIds??[];
+  check(Array.isArray(teammates)&&Array.isArray(guestIds)&&teammates.length+guestIds.length<=1&&[...teammates,...guestIds].every(id),'At most one invited commander');
   const existing=own(e.state.war.battles,body.battleId)?e.state.war.battles[body.battleId]:null;
-  check(existing?existing.source==='external'&&existing.actorId===e.actorId&&existing.missionId===body.missionId:this.externalMissionIds(e.id).includes(body.missionId),'Unsupported real battle mission','FORBIDDEN');
-  kernel.playerDispatch({id:body.id,type:'battle.claim',args:{actorId:e.actorId,battleId:body.battleId,missionId:body.missionId,teammates:[],source:'external'}},e.actorId);
+  const plan=existing?existing.request.execution:this.executionPlan(e.id,body.missionId,backendId,teammates.length+guestIds.length);
+  check(existing?existing.source==='external'&&existing.actorId===e.actorId&&existing.missionId===body.missionId&&(!existing.request.execution||existing.request.execution.backendId===backendId):!!plan,'Unsupported real battle mission','FORBIDDEN');
+  if(!existing){const v=kernel.playerView(e.actorId),m=v.missions.find(x=>x.id===body.missionId),profile=v.profiles.find(p=>p.id===v.templates.find(t=>t.id===m.templateId)?.profileId);check(supports({execution:plan,profile,target:m.target,teammates:[...teammates,...guestIds]}),'Backend does not support this deployment','FORBIDDEN')}
+  kernel.playerDispatch({id:body.id,type:'battle.claim',args:{actorId:e.actorId,battleId:body.battleId,missionId:body.missionId,teammates,source:'external',...(guestIds.length?{guestIds}:{}),...(plan?{execution:plan}:{})}},e.actorId);
   return this.view(e.id)
  }
  externalBattle(campaignId,battleId){
@@ -280,7 +293,7 @@ export class LocalSession{
   const {kernel,envelope:e,pack}=this.#require(body.campaignId),a=clone(body.args);
   check(!own(a,'actorId'),'Actor principal is assigned by local session','FORBIDDEN');
   const external=Object.values(e.state.war.battles).find(b=>b.actorId===e.actorId&&b.source==='external'&&['issued','running'].includes(b.status));
-  if(external)check(['local.news_read','local.event_ack'].includes(body.type),'Use VERA20K deployment controls','CONFLICT');
+  if(external)check(['local.news_read','local.event_ack'].includes(body.type),'Use tactical deployment controls','CONFLICT');
   if(own(body,'expectedRevision')){
    check(body.type==='world.wait'&&int(body.expectedRevision),'Revision guard is only for cycle advance');
    const current=kernel.playerView(e.actorId);
@@ -299,7 +312,7 @@ export class LocalSession{
   }else if(actors.has(body.type)){
    if(body.type==='faction.create')check(isPaletteHex(a.color),'Select a standard palette color','INVALID_ARGUMENT');
    if(body.type==='proposal.create'&&a.action?.type==='faction.independent')check(isPaletteHex(a.action.args?.color),'Select a standard palette color','INVALID_ARGUMENT');
-   check(body.type!=='battle.claim'||a.source==='mock','Only Mock deployment is enabled','FORBIDDEN');
+   check(body.type!=='battle.claim'||a.source==='mock'&&!own(a,'execution'),'Only Mock deployment is enabled','FORBIDDEN');
    kernel.playerDispatch({id:body.id,type:body.type,args:{...a,actorId:e.actorId}},e.actorId)
   }else if(body.type==='local.pause'||body.type==='local.resume'){
    shape(a,[]);

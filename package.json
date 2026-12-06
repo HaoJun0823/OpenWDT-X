@@ -1,6 +1,6 @@
 {
   "name": "openwdt-x",
-  "version": "0.0.39",
+  "version": "0.0.40",
   "private": true,
   "type": "module",
   "description": "A lightweight, data-driven shared campaign engine.",
@@ -12,7 +12,7 @@
     "test": "node --test",
     "check": "node scripts/check-legacy-content.mjs && node scripts/kernel-lab.mjs --check && node scripts/kernel-lab.mjs tests/fixtures/war --check && node scripts/kernel-lab.mjs tests/fixtures/director --check && node scripts/kernel-lab.mjs tests/fixtures/economy --check && node scripts/kernel-lab.mjs tests/fixtures/facilities --check && node scripts/kernel-lab.mjs tests/fixtures/governance --check && node scripts/kernel-lab.mjs tests/fixtures/strategic --check && node scripts/kernel-lab.mjs content/packages/frontier-lab --check && node scripts/local-catalog-check.mjs && npm run check:authoring",
     "test:kernel": "node --test tests/kernel.test.mjs tests/war.test.mjs tests/director.test.mjs tests/economy.test.mjs tests/facilities.test.mjs tests/governance.test.mjs tests/strategic.test.mjs tests/cards.test.mjs tests/regional.test.mjs tests/operations.test.mjs tests/autonomy.test.mjs",
-    "test:local": "node --test tests/layout.test.mjs tests/local.test.mjs tests/atlas.test.mjs tests/experience.test.mjs tests/review.test.mjs tests/yuris-revenge.test.mjs tests/flow.test.mjs tests/tutorial.test.mjs tests/vera-bridge.test.mjs tests/campaign-merger.test.mjs tests/identity-dossier.test.mjs tests/dispatch-ui.test.mjs tests/map-command.test.mjs tests/realtime.test.mjs tests/sector-experience.test.mjs",
+    "test:local": "node --test tests/layout.test.mjs tests/local.test.mjs tests/atlas.test.mjs tests/experience.test.mjs tests/review.test.mjs tests/yuris-revenge.test.mjs tests/flow.test.mjs tests/tutorial.test.mjs tests/vera-bridge.test.mjs tests/campaign-merger.test.mjs tests/identity-dossier.test.mjs tests/dispatch-ui.test.mjs tests/map-command.test.mjs tests/realtime.test.mjs tests/sector-experience.test.mjs tests/tactical-runtime.test.mjs",
     "test:legacy": "node --test tests/legacy-*.test.mjs",
     "check:legacy": "node scripts/check-legacy-content.mjs",
     "check:authoring": "node authoring/scripts/fixed-roster.mjs check content/packages/yuris-revenge authoring/factions/bindings.runtime.json"

@@ -6,7 +6,8 @@ import {fileURLToPath,pathToFileURL} from 'node:url';
 import {localDataDirectory,localPort} from '../../packages/local/paths.mjs';
 import {LocalSession} from '../../packages/local/session.mjs';
 import {RealtimeClock} from '../../packages/local/realtime.mjs';
-import {VeraJobs} from '../../packages/local/vera-jobs.mjs';
+import {TacticalRuntime} from '../../packages/runtime/index.mjs';
+import {veraAdapter} from '../../packages/adapters/vera20k/descriptor.mjs';
 import {requireThat as check,shape,int} from '../../packages/core/model.mjs';
 
 const root=fileURLToPath(new URL('../../',import.meta.url));
@@ -19,9 +20,9 @@ const body=async req=>{
  for await(const b of req){size+=b.length;check(size<=128*1024,'Request too large');chunks.push(b)}
  try{return JSON.parse(Buffer.concat(chunks).toString('utf8'))}catch{check(false,'Invalid JSON')}
 };
-export function createLocalServer({debug=false,dataDir=localDataDirectory(root,{debug}),packageDir=resolve(root,'content/packages'),atlasRoot}={}){
+export function createLocalServer({debug=false,dataDir=localDataDirectory(root,{debug}),packageDir=resolve(root,'content/packages'),atlasRoot,adapters=[veraAdapter]}={}){
  const session=new LocalSession({dataDir,packageDir,atlasRoot}),token=randomBytes(32).toString('hex');
- const vera=new VeraJobs({dataDir,session}),clock=new RealtimeClock(session);
+ const tactical=new TacticalRuntime({dataDir,session,adapters}),clock=new RealtimeClock(session);
  const timer=setInterval(()=>clock.pump(),250);timer.unref();
  const server=createServer(async(req,res)=>{
   res.setHeader('Cache-Control','no-store');res.setHeader('X-Content-Type-Options','nosniff');
@@ -55,24 +56,24 @@ export function createLocalServer({debug=false,dataDir=localDataDirectory(root,{
      return send(200,session.review(q.get('campaignId'),{before:num('before'),limit:num('limit')??50,category:q.get('category')??'all',search:q.get('search')??''},num('revision')))
     }
     if(path==='/api/clock')return send(200,clock.status());
-    if(path==='/api/library')return send(200,{...session.library(),veraSettings:vera.settings()});
-    if(path==='/api/vera/settings')return send(200,vera.settings());
-    if(path==='/api/view')return send(200,vera.view(session.view(u.searchParams.get('campaignId'))));
+    if(path==='/api/library')return send(200,tactical.library(session.library()));
+    if(path==='/api/tactical/backends')return send(200,tactical.descriptors());
+    if(path==='/api/vera/settings')return send(200,tactical.get('vera20k').settings());
+    if(path==='/api/view')return send(200,tactical.view(session.view(u.searchParams.get('campaignId'))));
     if(path==='/api/history')return send(200,session.history(u.searchParams.get('campaignId'),Number(u.searchParams.get('after')??0),Number(u.searchParams.get('limit')??100)))
    }
    if(req.method==='POST'){
     check(req.headers['content-type']?.split(';')[0]==='application/json','JSON required');
     const a=await body(req);
-    if(path==='/api/clock'){shape(a,['campaignId','speed']);const state=clock.configure(a);return send(200,{clock:state,snapshot:vera.view(session.view(a.campaignId))})}
+    if(path==='/api/clock'){shape(a,['campaignId','speed']);const state=clock.configure(a);return send(200,{clock:state,snapshot:tactical.view(session.view(a.campaignId))})}
     if(path==='/api/users')return send(200,session.createUser(a));
-    if(path==='/api/campaigns')return send(200,vera.view(session.create(a)));
-    if(path==='/api/load'){shape(a,['id']);return send(200,vera.view(session.load(a.id)))}
-    if(path==='/api/action')return send(200,vera.view(session.action(a)));
-    if(path==='/api/vera/settings')return send(200,vera.configure(a));
-    if(path==='/api/vera/probe'){shape(a,[]);return send(200,await vera.probe())}
-    if(path==='/api/vera/claim')return send(200,vera.claim(a));
-    if(path==='/api/vera/start')return send(200,vera.start(a));
-    if(path==='/api/vera/recover')return send(200,vera.recover(a))
+    if(path==='/api/campaigns')return send(200,tactical.view(session.create(a)));
+    if(path==='/api/load'){shape(a,['id']);return send(200,tactical.view(session.load(a.id)))}
+    if(path==='/api/action')return send(200,tactical.view(session.action(a)));
+    const route=path.match(/^\/api\/tactical\/([A-Za-z0-9_-]+)\/(settings|probe|claim|start|recover)$/);
+    if(route)return send(200,await tactical.command(route[1],route[2],a));
+    const legacy=path.match(/^\/api\/vera\/(settings|probe|claim|start|recover)$/);
+    if(legacy)return send(200,await tactical.command('vera20k',legacy[1],a))
    }
    send(404,{error:'NOT_FOUND',message:'Route unavailable'})
   }catch(e){
@@ -82,7 +83,8 @@ export function createLocalServer({debug=false,dataDir=localDataDirectory(root,{
   }
  });
  server.on('close',()=>clearInterval(timer));
- server.shutdownVera=()=>{clearInterval(timer);return vera.shutdown()};
+ server.shutdownTactical=()=>{clearInterval(timer);return tactical.shutdown()};
+ server.shutdownVera=server.shutdownTactical;
  return server
 }
 if(process.argv[1]&&import.meta.url===pathToFileURL(resolve(process.argv[1])).href){
@@ -103,7 +105,7 @@ if(process.argv[1]&&import.meta.url===pathToFileURL(resolve(process.argv[1])).hr
   if(stopping)return;
   stopping=true;
   server.close();
-  await server.shutdownVera();
+  await server.shutdownTactical();
   process.exit(0)
  };
  process.on('SIGINT',stop);process.on('SIGTERM',stop);

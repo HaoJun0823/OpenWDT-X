@@ -28,3 +28,5 @@
 修改已发布内容时，将旧版完整内容归档在包内 `revisions/<packageVersion>/`，提高内容版本，再运行 `npm run check` 和 `npm test`。
 旧战役继续读取已归档修订，新内容不会自动注入旧存档。
 现有角色 ID、剧本 ID、地图 ID、schema 版本不能因为目录或中文显示名修改而重编。
+
+普通陆地歼灭任务可通过可选 `tactical.json` 声明受验证的外部执行路线、军备映射和随队上限；示例见 [战术运行时](TACTICAL_RUNTIME.md)。它是数据而非可执行插件。

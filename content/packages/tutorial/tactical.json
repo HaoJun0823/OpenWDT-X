@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "routes": [
+    {
+      "backendId": "vera20k",
+      "profileIds": [
+        "land-random"
+      ],
+      "objective": "annihilation",
+      "arsenalBindings": {
+        "blue-kit": "allied",
+        "red-kit": "soviet"
+      },
+      "maxGuests": 1
+    }
+  ]
+}

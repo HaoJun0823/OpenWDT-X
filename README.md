@@ -10,7 +10,9 @@ Windows 双击 `start.bat`，浏览器访问 http://127.0.0.1:4790。
 调试模式使用同一入口：`start.bat --debug`（或 `npm start -- --debug`）。
 
 首次游玩推荐“基础训练”。正式战役采用同一张 4,123 战区地图。
-真实 VERA20K 路径在主菜单配置；当前真实战术支持范围仍为基础军备随机陆战 1 对 1，其他行动明确使用 Mock。
+在主菜单「战术环境」配置 VERA20K 0.4.5 程序、零售游戏资源目录和默认战术速度。
+《心灵游戏》及基础训练的普通陆地交战任务可选择真实战术后端：单人 1v1，或邀请一名符合资格的同势力指挥官组成 2v1。当前仅支持基础军备、随机地图和原版歼灭战（ShortGame=Yes），其他任务仍明确标记 Mock。
+VERA20K 0.4.5 实机验收须在玩家的 Windows 环境完成；0.4.4 二进制不能通过现行契约。详见 [首次实战操作](docs/TACTICAL_RUNTIME.md)。
 
 ## 仓库结构
 
@@ -20,6 +22,7 @@ Windows 双击 `start.bat`，浏览器访问 http://127.0.0.1:4790。
 | `apps/web/` | 唯一正式网页客户端、地图、交互和美术 |
 | `packages/core/` | 通用战略内核与天赋系统 |
 | `packages/local/` | 战役库、存档、实时钟、情报投影及战术任务协调 |
+| `packages/runtime/` | 通用战术注册、路由、部署日志与恢复 |
 | `packages/adapters/` | 外部战术游戏适配器 |
 | `content/packages/` | 正式数据驱动剧本及可读取的内容修订 |
 | `content/maps/`、`content/mods/` | 地理图集与外部军备资源 |
@@ -53,6 +56,7 @@ Windows 双击 `start.bat`，浏览器访问 http://127.0.0.1:4790。
 ## 当前文档
 
 - [架构与目录职责](docs/ARCHITECTURE.md)
+- [战术运行时与首次实战](docs/TACTICAL_RUNTIME.md)
 - [游戏规则与交互概览](docs/GAMEPLAY.md)
 - [剧本和人物制作](docs/CONTENT.md)
 - [运行、开发与更新](docs/DEVELOPMENT.md)
