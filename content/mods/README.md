@@ -29,11 +29,12 @@ Missing files or mismatched versions are reported in the scenario
 briefing. The catalog only checks manifest identity and payload presence,
 not game compatibility, content digest, licensing or safety.
 
-**The current runtime does not activate these mods.** The local adapter
-owner must determine the actual VERA20K `-mod` resource format, safe
-installation/working directory and compatibility handshake before
-implementing execution. Existing mock/no-mod behavior is unchanged.
-No raw CLI arguments or executable scripts are accepted as a mod reference.
+The active VERA20K adapter supports the optional Mind Games route declared
+in `content/packages/yuris-revenge/tactical.json`. The local `modMode=scenario`
+setting activates the referenced mod in a per-match isolated directory.
+Stock is the default for compatibility. See [Mind Games workspace](vera20k/mind-games/README.md).
+Only a validated ID/version and allowed local file types are accepted. The
+scenario cannot specify arbitrary command lines, paths or executable scripts.
 
 Payload directories are ignored by Git by default to avoid accidentally
 redistributing proprietary files. To distribute licensed content, review

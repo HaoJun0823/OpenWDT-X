@@ -268,12 +268,37 @@
             "reinforcements.article.p1"
           ]
         }
+      },
+      {
+        "id": "sortie-captured",
+        "eventType": "region.owner_changed",
+        "channel": "news",
+        "titleKey": "sortie-captured.title",
+        "bodyKey": "sortie-captured.body",
+        "fields": [],
+        "when": {
+          "regionId": "geo-g38-031-l",
+          "factionId": "allied-command"
+        },
+        "category": "frontline"
+      },
+      {
+        "id": "sortie-ended",
+        "eventType": "mission.expired",
+        "channel": "news",
+        "titleKey": "sortie-ended.title",
+        "bodyKey": "sortie-ended.body",
+        "fields": [],
+        "when": {
+          "missionId": "opening-sortie"
+        },
+        "category": "frontline"
       }
     ],
     "strings": {
       "zh-CN": {
         "opening.title": "世界沉默之日",
-        "opening.body": "抵抗司令部紧急通报：心灵网络接管了世界绝大多数战区。指挥官，保住最后的指挥部，在三次防御行动中取胜才能打开反攻窗口。东方势力尚未沉默，但不要把共同的敌人误认为共同的未来。",
+        "opening.body": "抵抗司令部紧急通报：心灵网络控制了世界绝大多数战区。指挥官，三次防御胜利仍是打开全面反攻窗口的关键。若前线允许，也可先参加北部通讯走廊的有限反击（可选），邀请一名符合资格的指挥官并肩作战。不要因这次机会放弃司令部防线。东方势力尚未沉默，但共同敌人不等于共同未来。",
         "contact.title": "来自东方的声音",
         "contact.body": "抵抗方与东方势力的合作关系已经建立。共同敌人迫使双方联手，但双方对战后秩序的设想并不相同。请关注情报共享、公共提案与战区控制权。",
         "territory.title": "战区通讯",
@@ -324,11 +349,15 @@
         "survey-finished.article.p1": "指挥官 {callsign} 完成前线勘察。情报应以战区面板中的可见观测和时效为准。",
         "reinforcements.article.author": "军备通讯处",
         "reinforcements.article.summary": "后续军备行动已经结算。",
-        "reinforcements.article.p1": "指挥官 {callsign} 完成相关行动。请查看自己的军备库存与合法部署选择。"
+        "reinforcements.article.p1": "指挥官 {callsign} 完成相关行动。请查看自己的军备库存与合法部署选择。",
+        "sortie-captured.title": "北部通讯恢复",
+        "sortie-captured.body": "北部通讯走廊已经纳入欧洲抵抗力量的控制。局部胜利为指挥链争取了新的空间，但司令部防御仍是当前首要目标。",
+        "sortie-ended.title": "有限反击窗口关闭",
+        "sortie-ended.body": "北部通讯走廊行动的期限已到。司令部将继续执行现有防御与反攻计划；未能完成此可选行动不直接宣告战役失败。"
       },
       "en": {
         "opening.title": "The day the world fell silent",
-        "opening.body": "Resistance Command reports that the Psychic Network has taken most of the world. Commander, hold the last headquarters: win three defensive actions to open a counterattack window. The Eastern forces are not silent, but a shared enemy is not a shared future.",
+        "opening.body": "Resistance Command reports that the Psychic Network controls most sectors. Three defensive victories remain essential to opening the wider offensive. If the front permits, you may also attempt the optional Northern Signal Corridor counterattack with one eligible commander. Do not abandon the headquarters defense. The Eastern forces are not silent, but a shared enemy is not a shared future.",
         "contact.title": "A voice from the East",
         "contact.body": "Cooperation between the Resistance and Eastern forces is established. A common adversary brings them together, but their visions for the postwar order differ. Watch intelligence sharing, public proposals, and regional control.",
         "territory.title": "Sector dispatch",
@@ -379,7 +408,11 @@
         "survey-finished.article.p1": "Commander {callsign} completed reconnaissance. Use the sector panel for the current observations and their age.",
         "reinforcements.article.author": "Arsenal Bureau",
         "reinforcements.article.summary": "A reinforcement operation has been settled.",
-        "reinforcements.article.p1": "Commander {callsign} completed the operation. Consult your inventory and eligible deployment options."
+        "reinforcements.article.p1": "Commander {callsign} completed the operation. Consult your inventory and eligible deployment options.",
+        "sortie-captured.title": "Northern communications restored",
+        "sortie-captured.body": "The Northern Signal Corridor is now held by the European resistance. This local victory buys room for the command chain, but headquarters defense remains the primary objective.",
+        "sortie-ended.title": "Limited offensive window closed",
+        "sortie-ended.body": "The operation at the Northern Signal Corridor has expired. The command continues its existing defense and counterattack plan; missing this optional operation does not itself end the campaign."
       }
     }
   }

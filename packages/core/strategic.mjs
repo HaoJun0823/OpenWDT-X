@@ -260,7 +260,7 @@ const resultFields={
  'region.renamed':['regionId','factionId','actorId','nickname'],
  'city.integrity_changed':['actionId','actorId','sourceFactionId','factionId','siteId','regionId','cardId','before','after'],
  'facility.card_authorized':['actionId','actorId','factionId','facilityId','itemId','cost'],
- 'battle.settled':['battleId','missionId','actorId','actorName','callsign','callsignParts','proxyOf','factionId','campId','regionId','source','outcome','appliedWP','captured','worldApplied'],
+ 'battle.settled':['battleId','missionId','actorId','actorName','callsign','callsignParts','proxyOf','factionId','campId','regionId','source','backendId','teammates','outcome','appliedWP','captured','worldApplied'],
  'region.owner_changed':['regionId','fromFactionId','factionId'],
  'region.captured':['regionId','contestId','fromFactionId','factionId'],
  'region.ownership_batch_changed':['regionIds','fromFactionId','factionId'],

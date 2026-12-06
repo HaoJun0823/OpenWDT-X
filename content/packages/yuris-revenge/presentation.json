@@ -4,8 +4,8 @@
     "en": "Mind Games · Chapter I: The Silent World"
   },
   "description": {
-    "zh-CN": "心灵网络几乎控制了整个世界。抵抗者寻求生存与反击，东方司令部谋求自己的战略空间，而心灵网络试图维持控制。暂时的合作并不等于利益一致。第一章从保卫最后指挥部开始。战术结果当前使用明确标记的 Mock。",
-    "en": "The Psychic Network controls most of the world. Resistance seeks survival, Eastern Command pursues its own strategic space, and the Network seeks to retain control. Cooperation does not mean shared interests. Chapter I begins with the defense of the last command. Tactical results currently use explicit Mock."
+    "zh-CN": "2001年8月30日，世界在心灵网络的控制下陷入沉默。欧洲抵抗司令部必须守住最后的指挥链；与此同时，北部通讯走廊为一场有限反击提供了机会。与符合资格的虚拟指挥官并肩作战，积累战争点、巩固防线、等待全面反攻。普通陆地交战支持真实歼灭战；其他行动仍为明确标记的测试模拟。",
+    "en": "On 30 August 2001 the world falls silent under the Psychic Network. Europe must hold its last command chain, while a northern signal corridor offers an optional limited counterattack. Fight with eligible virtual commanders, build war points, and prepare the wider offensive. Ordinary land contests support external annihilation matches; other actions retain an explicitly marked test simulation."
   },
   "playerActorId": "black-crab",
   "atlasId": "earth",
@@ -53,6 +53,10 @@
     "reinforcement-delivery": {
       "zh-CN": "接收后续军备",
       "en": "Receive reinforcements"
+    },
+    "opening-sortie": {
+      "zh-CN": "北部通讯走廊 · 有限反击",
+      "en": "Northern Signal Corridor · Limited counterattack"
     }
   },
   "locations": [
@@ -305,6 +309,15 @@
       "name": {
         "zh-CN": "中东前线指挥站",
         "en": "Middle East field command"
+      },
+      "kind": "site"
+    },
+    {
+      "id": "northern-signal-corridor",
+      "regionId": "geo-g38-031-l",
+      "name": {
+        "zh-CN": "北部通讯走廊",
+        "en": "Northern Signal Corridor"
       },
       "kind": "site"
     }

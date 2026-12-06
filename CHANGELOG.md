@@ -1,3 +1,18 @@
+# v0.0.41 — Allied operations verification / Mind Games mod
+
+- Explicit solo/team deployment intent, frozen invitation IDs checked at claim and start,
+  independent checks of the serialized VERA spawn roster, and seat receipts in battle control.
+- Preserve the successful stock launch/result contract. Scenario Mod mode stages one isolated
+  copy for both probes, map generation and execution, with file hashes and no silent fallback.
+- Mind Games 0.7.0 adds the optional Northern Signal Corridor offensive and localized
+  campaign messages; existing 0.6.0 saves retain their archived package.
+- Add Mind Games mod metadata and local payload workspace. Original retail INIs are kept
+  out of Git; no custom WASM is supplied.
+- Bilingual README, proposed noncommercial reciprocal source license, independent
+  project-name policy, third-party notices and contribution guidance.
+- Real 0.0.40 launch and result reception reported by the maintainer; missing allied AI
+  not yet reproduced in a real VERA match. Contract regression is not Windows acceptance.
+
 # v0.0.40 — 可选战术环境与协同歼灭战
 
 - 抽离通用 `packages/runtime/`（适配器注册、内容路线、部署日志和恢复）；新增战术环境设置页，按适配器描述显示字段。保留历史 API、设置及日志路径。

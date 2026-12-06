@@ -1,67 +1,94 @@
 # OpenWDT-X
 
-轻量、面向数据驱动的战略战役引擎。当前正式剧本：**心灵游戏 · 第一章：沉默的世界**。
+**EA has not endorsed and does not support this product.**
 
-## 开始游戏
+[English](README.en.md) | 简体中文
 
-Windows 双击 `start.bat`，浏览器访问 http://127.0.0.1:4790。
-需要 Node.js 22 或更新版本，无额外运行时第三方依赖。
-其他系统在仓库根目录运行 `npm start`。
-调试模式使用同一入口：`start.bat --debug`（或 `npm start -- --debug`）。
+**一个以数据包驱动的非商业、源码可获取的战略战争游戏引擎。**
+OpenWDT-X 将世界地图、战略任务、虚拟指挥官、派系治理、经济与战役历史连接起来；
+真实战术游戏由独立适配器调用，而非内核的强制依赖。
+当前项目附带的同人战役为《心灵游戏 · 第一章：沉默的世界》。
 
-首次游玩推荐“基础训练”。正式战役采用同一张 4,123 战区地图。
-在主菜单「战术环境」配置 VERA20K 0.4.5 程序、零售游戏资源目录和默认战术速度。
-《心灵游戏》及基础训练的普通陆地交战任务可选择真实战术后端：单人 1v1，或邀请一名符合资格的同势力指挥官组成 2v1。当前仅支持基础军备、随机地图和原版歼灭战（ShortGame=Yes），其他任务仍明确标记 Mock。
-VERA20K 0.4.5 实机验收须在玩家的 Windows 环境完成；0.4.4 二进制不能通过现行契约。详见 [首次实战操作](docs/TACTICAL_RUNTIME.md)。
+> 本项目不是 EA 或 VERA20K 的官方产品，不包含游戏本体。游戏、角色及第三方
+> 资源权利归其各自权利人所有。请阅读 [第三方授权与来源](THIRD_PARTY_NOTICES.md)。
+
+## 快速开始
+
+需要 Node.js 22 或以上，无需额外运行时第三方依赖。
+
+- Windows：双击 `start.bat`；其他系统运行 `npm start`。
+- 浏览器访问 http://127.0.0.1:4790；开发调试使用 `start.bat --debug`。
+- 主菜单新建战役。推荐先体验基础训练或《心灵游戏》。
+- 不配置外部战术后端也能进入战略世界；现阶段无外部后端的战斗仍为明确标记的
+  Mock 测试路径，正式内置战斗正在开发。
+
+## VERA20K 战术环境（可选）
+
+1. 独立取得 [VERA20K](https://github.com/YuriPlanet/vera20k) 0.4.5 兼容构建
+   与合法的《红色警戒2：尤里的复仇》零售游戏数据。
+2. 主菜单 → 战术环境 → VERA20K：填写可执行程序与零售资源绝对路径；
+   选择默认战术速度并保存、检查兼容性。原版模式作为可靠 A/B 基线。
+3. 选择战区与普通陆地交战任务。选择「单独作战 · 1v1」或「邀请一名指挥官 ·
+   2v1」，确认队友名单。签发、启动并在战术窗口游玩。
+4. 战斗结束，OpenWDT-X 验证进程报告和退出码，自动保存并结算战争点、资金
+   与经验。邀请模式不会因名单丢失而自动降为 1v1。
+5. 组队时 VERA20K 使用一个人类席位与两个 AI 席位，三处独立出生点。受邀者暂由
+   普通 AI 驱动，在 VERA20K 中可能显示为 Computer2，而不是战略人物名字。
+   战斗指挥室显示实际写入配置的角色、颜色、出生点、团队及 Mod。
+
+## 心灵游戏 v0.7.0
+
+架空时间 2001-08-30。三阵营、七初始势力，30 名固定指挥官和四名关键人物。
+新战役开局除原有司令部防御外，还可参加「北部通讯走廊 · 有限反击」，
+在同一战略规则下选择真实歼灭战。局部占领不替代主线三次防御目标；
+主线仍按战争点与剧本目标推动。旧版 0.6.0 内容保留供旧存档加载。
+
+### 剧本 Mod 工作区
+
+路径：`content/mods/vera20k/mind-games/`。在 `payload/` 放置自行合法取得的
+完整 INI 文件，后续可添加原创 rules.wasm / ui.wasm。`payload/` 不进 Git，
+公开仓库不会附带原版文件。模组元数据与原创新增源码在可追踪目录。
+
+将模组模式改为「使用剧本 Mod」后，正式剧本路线指定 `mind-games@0.1.0`，
+每局独立复制并以同一 Mod 生成地图、探测、启动；缺少文件时拒绝启动。
+教程仍使用原版。当前 Mod 仅是基线工作区，未提供自定义 WASM。
 
 ## 仓库结构
 
-| 路径 | 职责 |
+| Path | Responsibility |
 |---|---|
-| `apps/server/` | 唯一正式本地 HTTP 服务 |
-| `apps/web/` | 唯一正式网页客户端、地图、交互和美术 |
-| `packages/core/` | 通用战略内核与天赋系统 |
-| `packages/local/` | 战役库、存档、实时钟、情报投影及战术任务协调 |
-| `packages/runtime/` | 通用战术注册、路由、部署日志与恢复 |
-| `packages/adapters/` | 外部战术游戏适配器 |
-| `content/packages/` | 正式数据驱动剧本及可读取的内容修订 |
-| `content/maps/`、`content/mods/` | 地理图集与外部军备资源 |
-| `authoring/` | 指挥官、关键人物、势力、地点的作者资料与工具 |
-| `tests/`、`scripts/`、`examples/` | 自动化测试与开发辅助工具 |
-| `legacy/`、`content/legacy/` | 已退役实现与旧数据，仅供历史回归 |
-| `docs/` | 现行规范；`docs/archive/` 保留历史开发记录 |
+| `apps/server/`, `apps/web/` | 唯一正式服务、Web 战略界面 |
+| `packages/core/` | 通用战略内核（与具体战术游戏分离） |
+| `packages/local/` | 本地存档、时钟、战役会话与情报 |
+| `packages/runtime/` | 通用战术注册、路由、启动日志、恢复 |
+| `packages/adapters/` | 外部游戏适配器 |
+| `content/packages/` | 正式数据包、历史内容修订、战术路由 |
+| `content/maps/`, `content/mods/` | 地理图集及隔离的外部游戏模组工作区 |
+| `authoring/` | 指挥官、关键人物、势力与地点制作资料 |
+| `tests/`, `scripts/`, `examples/` | 测试、校验和开发辅助 |
+| `legacy/`, `content/legacy/` | 退役实现与历史数据 |
+| `docs/` | 现行开发规范与归档 |
 
-## 保存与更新
+## 开发与更新
 
-普通新存档默认放在 `data/local/`，调试存档在 `data/local-debug/`。
-如果只存在原来的 `data/v2/`（或 `data/v2-debug/`），程序直接沿用该目录，
-不复制、不自动升级存档格式。如两种目录同时存在，程序要求通过 `OWDT_DATA_DIR`
-指定要使用的存档目录，避免读取错误的战役。旧环境变量继续兼容。
-更新前关闭程序并备份整个 `data/`；不建议把新 ZIP 直接覆盖旧目录，因为会留下已迁移的旧源码。
+`npm test`：自动化回归；`npm run check`：内容校验；`npm run test:local`：
+本地应用回归。运行前关闭旧服务，备份 `data/`。普通存档默认在 `data/local/`，
+调试在 `data/local-debug/`；旧目录沿用规则见 [兼容策略](docs/COMPATIBILITY.md)。
+应用、剧本、模组及外部协议版本独立管理。
 
-应用版本以 `package.json` 为准；内容包版本、存档 schema、地图版本及外部协议版本独立管理。
+- [架构](docs/ARCHITECTURE.md) · [玩法](docs/GAMEPLAY.md) · [剧本制作](docs/CONTENT.md)
+- [战术运行时](docs/TACTICAL_RUNTIME.md) · [更新及诊断](docs/ALLIED_OPERATIONS.md)
+- [开发](docs/DEVELOPMENT.md) · [版本历史](CHANGELOG.md) · [贡献规范](CONTRIBUTING.md)
 
-## 开发与内容制作
+## 授权与项目名称
 
-- `npm test`：全部自动化回归（含历史兼容测试）
-- `npm run check`：内容、内核、正式剧本、作者名册与旧包验证
-- `npm run test:kernel` / `npm run test:local`：按模块运行
-- `npm run test:legacy`：历史实现回归，不是另一套游戏入口
-- `npm run check:authoring`：核对固定指挥官与关键人物制作名册
+OpenWDT-X 原创部分拟采用 [OpenWDT-X Noncommercial Source License 1.0](LICENSE.md)
+（[中文说明](LICENSE.zh-CN.md)），允许非商业使用、研究、修改及免费分发；
+二次分发必须提供完整对应源码并沿用相同许可。商业使用须另行获得权利人事先书面许可。
+未经项目名称权利人许可，修改版、Fork 或二次打包不得继续以 OpenWDT-X 名义发布，
+详见 [项目品牌政策](BRANDING.md)。由于禁止商用，该许可属于 source-available，
+不是 OSI 定义的开源许可。实际权利人应在公开发布前确认采用及已有贡献的授权范围。
 
-编辑《心灵游戏》：`content/packages/yuris-revenge/`。
-编辑作者资料：`authoring/`，先检查、暂存，再审阅合并正式剧本；不要直接修改个人存档。
-内部 `yuris-revenge` 是稳定包 ID，不是玩家显示标题。
-
-## 当前文档
-
-- [架构与目录职责](docs/ARCHITECTURE.md)
-- [战术运行时与首次实战](docs/TACTICAL_RUNTIME.md)
-- [游戏规则与交互概览](docs/GAMEPLAY.md)
-- [剧本和人物制作](docs/CONTENT.md)
-- [运行、开发与更新](docs/DEVELOPMENT.md)
-- [版本及兼容策略](docs/COMPATIBILITY.md)
-- [历史版本记录](CHANGELOG.md)
-
-本仓库不包含个人存档、原游戏资源、外部游戏程序或本机配置。
-当前为本地离线引擎，尚非生产级在线服务。更名不等同于取得第三方素材或角色授权。
+VERA20K 使用独立的 GPLv3 及其附加条款；其项目非商业请求不改变 GPLv3 授予的
+商业使用权。OpenWDT-X 不重新授权或限制其原有许可。所有 EA 原版数据和其他第三方
+材料均遵循各自适用条款。详细来源与限制见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。

@@ -1,3 +1,4 @@
+import {rosterIntent,sameRoster} from './deployment.mjs';
 import {updateDispatchState,readDispatch,DISPATCH_TOAST_MS} from './dispatch.mjs';
 import {PALETTE,WORD_A,WORD_B,EMBLEMS,callsignText,paletteColor} from '../../packages/core/identity-catalog.mjs';
 import {AtlasController} from './atlas.mjs';
@@ -82,7 +83,7 @@ async function perform(path,payload,after,{automatic=false,afterSuccess=null,kee
  // Disable existing controls while in flight, without resetting an open form.
  const buttons=[...document.querySelectorAll('button:not(:disabled)')];buttons.forEach(b=>b.disabled=true);
  try{const r=await api(path,payload);await after(r);success=true;if(!automatic){closeDialog();if(!silent)notify(L('操作完成','Action completed'))}}
- catch(e){if(automatic)stopRehearsal();if(e.network&&!automatic){retry=()=>perform(path,payload,after,{automatic,afterSuccess,keepContext,silent})}notify((errors[e.code]?L(...errors[e.code]):e.message),true);if(retry){notice.append(E('div','',B(L('重试相同请求','Retry same request'),()=>retry(),'',false)));const feedback=modalBody.querySelector('.dialog-feedback');if(feedback)feedback.append(E('div','',B(L('重试相同请求','Retry same request'),()=>retry(),'',false)))}}
+ catch(e){if(automatic)stopRehearsal();if(e.network&&!automatic){retry=()=>perform(path,payload,after,{automatic,afterSuccess,keepContext,silent})}notify((path.startsWith('/api/tactical/')?e.message:errors[e.code]?L(...errors[e.code]):e.message),true);if(retry){notice.append(E('div','',B(L('重试相同请求','Retry same request'),()=>retry(),'',false)));const feedback=modalBody.querySelector('.dialog-feedback');if(feedback)feedback.append(E('div','',B(L('重试相同请求','Retry same request'),()=>retry(),'',false)))}}
  finally{
   busy=false;buttons.forEach(b=>b.disabled=false);render();
   if(success&&!automatic&&data?.save.id===scope){
@@ -145,7 +146,7 @@ function paintWorldClock(){
  el.textContent=!x?L('时钟连接中','Connecting clock'):x.error?L('时钟已保护性停止','Clock stopped safely'):x.hold==='tactical-battle'?L('战术对局期间暂停战略时钟','Strategic clock held during tactical deployment'):x.hold==='story'?L('等待剧情确认','Story briefing'):x.hold==='finished'?L('战役结束','Campaign ended'):x.hold==='commander-out'?L('指挥官出局','Commander out'):x.speed===0?L('已暂停','Paused'):L('下次补给周期 ','Next logistics cycle ')+x.secondsToCycle+'s';
 }
 async function pollWorldClock(){
- if(!data||data.tutorial||busy||clockPolling||clockInitPending)return;
+ if(!data||data.tutorial||busy||clockPolling||clockInitPending||modal.open&&['deployment','invite','confirm'].includes(dialogFrame?.kind))return;
  const scope=data.save.id;clockPolling=true;
  try{
   const x=await api('/api/clock');if(!data||data.save.id!==scope||busy||x.campaignId!==scope)return;
@@ -363,7 +364,7 @@ function tacticalSettingsPanel(){
   ...backends.map(b=>{
    const inputs=b.fields.map(f=>{
     const current=b.settings[f.key]??f.default??'';
-    const control=f.type==='select'?select(f.options.map(x=>[String(x),String(x)]),String(current)):input(current,'text',2048);
+    const control=f.type==='select'?select(f.options.map(x=>[String(x),String(x)]),String(current)):f.type==='choice'?select(f.options.map(x=>[x.value,x.label[language]]),String(current)):input(current,'text',2048);
     if(f.type==='path')control.required=false;
     return {f,control,node:field(f.label[language],control)}
    });
@@ -373,7 +374,7 @@ function tacticalSettingsPanel(){
    const report=tacticalProbes[b.id];
    return E('div','chamber',spread(E('strong','',b.label+' '+b.version),chip(b.configured?L('已配置','Configured'):L('未配置','Not configured'))),
     ...inputs.map(x=>x.node),
-    small(L('速度值使用该游戏自己的选项索引，开局时写入配置；不是战略世界倍速。','Speed uses the game’s own option index at launch; not the strategic world speed.')),
+    small(L('速度使用战术游戏的选项索引。兼容性检查探测原版；剧本 Mod 在实际部署时另行检查。','Speed is the tactical game option index. Compatibility probe checks stock; scenario Mods are checked during deployment.')),
     row(B(L('保存配置','Save profile'),()=>perform(path+'/settings',settings(),saved),'primary'),
      B(L('保存并检查兼容性','Save & probe'),()=>perform(path+'/settings',settings(),async r=>{await saved(r);tacticalProbes[b.id]=await api(path+'/probe',{})}))),
     report?E('div','notice-block',E('strong','',L('兼容性探测通过（并非实机对局通过）','Compatibility probe passed (not a match test)')),small(report.version??''),report.bindings?small(L('可用军备：','Available sides: ')+report.bindings.join(' / ')):null,report.teamSeats!==undefined?small(report.teamSeats?L('至少三个可用颜色，可准备组队席位','Three distinct colors available for team seats'):L('颜色不足，不能组队','Not enough colors for a team match')):null):null)
@@ -552,7 +553,13 @@ function gearSelect(m){
 }
 function tacticalAction(backendId,path,args){
  stopRehearsal();
- return perform('/api/tactical/'+backendId+'/'+path,{campaignId:data.save.id,...args},applySnapshot,{silent:true})
+ return perform('/api/tactical/'+backendId+'/'+path,{campaignId:data.save.id,...args},r=>{
+  applySnapshot(r);
+  if(path==='claim'&&args.expectedRoster){
+   const battle=r.view.activeBattles.find(b=>b.id===args.battleId);
+   if(!battle||!sameRoster(battle.request.teammates,args.expectedRoster))throw Error(L('服务端参战名单与确认名单不符。请取消部署后重新选择；不要启动。','Server roster differs from the confirmed roster. Cancel and reselect; do not launch.'));
+  }
+ },{silent:true})
 }
 function tacticalBattlePanel(b){
  const backendId=b.request.execution?.backendId??'vera20k',status=tacticalStatus(backendId),j=status?.job,v=data.view,backendName=tacticalName(backendId);
@@ -563,18 +570,19 @@ function tacticalBattlePanel(b){
   E('h2','',regionName(b.request.regionId)),small(b.id.slice(0,8)+' · '+label(b.status)),
   small((b.request.teammates.length?'2v1':'1v1')+' · '+L('歼灭战 · 基础军备 · 随机地图','Annihilation · Base arsenal · Random map')),
    ...b.request.teammates.map(k=>small(L('友军指挥官：','Allied commander: ')+localizedCallsign({id:k}))),
-  j?E('div','flow-summary',E('strong','',phases[j.phase]??j.phase),j.error?small(j.error):null,j.result?small(j.result.reason??j.result.status):null):null,
+  j?.launch?E('div','notice-block',E('strong','',L('已写入的战术席位','Prepared tactical seats')+' · '+j.launch.playerCount+' + '+j.launch.aiCount+' AI'),small(j.launch.roster.map(r=>r.slot+' '+(r.role==='ally'?L('友军','Ally'):r.role==='enemy'?L('敌军','Enemy'):L('玩家','Player'))+(r.actorId?' · '+localizedCallsign({id:r.actorId}):'')+' / T'+r.team+' / C'+r.color+' / S'+r.start).join(' | ')),small(L('地图出生点：','Map starts: ')+j.launch.mapPlayers+' · '+(j.launch.modId??'STOCK'))):null,
+   j?E('div','flow-summary',E('strong','',phases[j.phase]??j.phase),j.error?small(j.error):null,j.result?small(j.result.reason??j.result.status):null):null,
   j?.live?stack(E('p','muted',L('请在战术游戏窗口进行游戏，结束后返回本页。刷新不影响对局。','Play in the tactical game window. Return here after the match; refresh is safe.')),B(L('刷新状态','Refresh status'),refresh,'quiet')):
-   stack(b.status==='issued'&&!j?B(L('启动真实对局','Launch real match'),()=>tacticalAction(backendId,'start',{battleId:b.id}),'primary',v.paused||isFinished()||!status?.configured):null,
+   stack(b.status==='issued'&&!j?B(L('启动真实对局','Launch real match'),()=>tacticalAction(backendId,'start',{battleId:b.id,expectedRoster:[...b.request.teammates]}),'primary',v.paused||isFinished()||!status?.configured):null,
     j?.processMayBeAlive?small(L('旧进程可能仍在运行，请先退出该游戏。','Previous game may still be running. Close it first.')):null,
     B(b.status==='issued'?L('取消未启动部署','Cancel unstarted deployment'):L('恢复中断的结算','Recover interrupted match'),recover,'quiet',!!j?.processMayBeAlive),
     B(L('刷新状态','Refresh status'),refresh,'quiet'))
  ),chip('EXTERNAL'),'detail')
 }
 function veraLastResult(){
- const r=Object.values(data?.tactical??{}).find(x=>x.lastResult?.result)?.lastResult?.result;
+ const last=Object.values(data?.tactical??{}).find(x=>x.lastResult?.result)?.lastResult,r=last?.result;
  if(!r)return null;
- return E('div','notice-block',E('strong','',L('上次真实对局','Last real match')+' · '+(r.outcome?label(r.outcome):L('未产生战果','No settlement'))),small(r.status),r.reason?small(r.reason):null)
+ return E('div','notice-block',E('strong','',L('上次真实对局','Last real match')+' · '+(r.outcome?label(r.outcome):L('未产生战果','No settlement'))),small(r.status),last.launch?small((last.launch.aiCount===2?'2v1':'1v1')+' · '+last.launch.roster.filter(x=>x.role==='ally').map(x=>localizedCallsign({id:x.actorId})).join(' / ')+' · '+(last.launch.modId??'STOCK')+' · '+last.battleId):null,r.reason?small(r.reason):null)
 }
 function nicknameDialog(r){
  const n=input(r.nickname??'','text',40);n.required=false;
@@ -628,7 +636,7 @@ function inviteCommanderDialog(m,selected,onApply,limit=128){
  }
  search.addEventListener('input',paint);group.addEventListener('change',paint);
  paint();
- const body=E('div','invite-layout',E('p','muted',L('邀请仅用于这次任务。独立指挥官接受符合资格的临时协作，不改变派系或小队归属。','Invitations apply to this operation only. Eligible independent commanders accept a temporary assignment without changing faction or squad.')),E('div','invite-tools',search,group),list,E('div','invite-footer',summary,B(L('确认邀请名单','Confirm invited commanders'),()=>{onApply([...draft]);backDialog()},'primary')));
+ const body=E('div','invite-layout',E('p','muted',L('邀请仅用于这次任务。独立指挥官接受符合资格的临时协作，不改变派系或小队归属。','Invitations apply to this operation only. Eligible independent commanders accept a temporary assignment without changing faction or squad.')),E('div','invite-tools',search,group),list,E('div','invite-footer',summary,B(L('确认邀请名单','Confirm invited commanders'),()=>{if(busy)return;const confirmed=[...draft];backDialog();onApply(confirmed)},'primary')));
  showDialog(L('邀请参战指挥官','Invite commanders'),body,{kind:'invite'})
 }
 function openMissionDialog(id,draft=null){
@@ -642,36 +650,44 @@ function openMissionDialog(id,draft=null){
  if(!mode.value)mode.value='mock';
  const gear=gearSelect(m);if(draft?.gear&&[...gear.options].some(o=>o.value===draft.gear))gear.value=draft.gear;
  const roster=E('div','deploy-roster'),readiness=E('div','deploy-readiness'),selection=new Set(draft?.teammates??[]);
+ const formation=select([['solo',L('单独作战 · 1v1','Solo · 1v1')],['team',L('邀请一名指挥官 · 2v1','With a commander · 2v1')]],selection.size?'team':'solo');
  const people=new Map([...a.proxies,...v.recruitable,...(v.commanderRoster??[])].map(p=>[p.id,p]));
  const candidates=()=>mode.value==='mock'?(m.guestCandidates??[]):(m.humanLedGuestCandidates??m.guestCandidates??[]);
  const guestIds=()=>new Set(candidates().filter(x=>x.status==='ready').map(x=>x.id));
  const eligibleIds=()=>new Set([...a.proxies.filter(p=>(a.teammateAvailability?.[p.id]??'ready')==='ready').map(x=>x.id),...guestIds()]);
  const submit=E('button','primary');submit.type='button';
  const currentLimit=()=>mode.value==='mock'?128:(tacticalStatus(mode.value)?.guestLimits?.[id]??0);
- const invite=B(L('＋ 邀请指挥官','+ Invite commanders'),()=>inviteCommanderDialog({...m,guestCandidates:candidates()},selection,ids=>{selection.clear();ids.filter(x=>eligibleIds().has(x)).slice(0,currentLimit()).forEach(x=>selection.add(x));paintRoster()},currentLimit()),'primary');
+ const invite=B(L('＋ 邀请指挥官','+ Invite commanders'),()=>{if(busy)return;inviteCommanderDialog({...m,guestCandidates:candidates()},selection,ids=>{selection.clear();ids.forEach(x=>selection.add(x));if(mode.value!=='mock'&&ids.length)formation.value='team';paintRoster()},currentLimit())},'primary');
  function paintRoster(){
   const external=mode.value!=='mock',status=tacticalStatus(mode.value),limit=currentLimit(),allowed=limit>0&&m.allowsTeammates!==false;
-  gear.disabled=external;invite.disabled=!allowed||!usable;
-  for(const k of selection)if(!eligibleIds().has(k))selection.delete(k);
-  for(const k of [...selection].slice(allowed?limit:0))selection.delete(k);
+  gear.disabled=external;formation.disabled=!external;formation.hidden=!external;invite.disabled=!allowed||!usable;
+  const intent=rosterIntent(external?formation.value:'mock',selection,eligibleIds(),guestIds(),allowed?limit:0);
   roster.replaceChildren(...(allowed&&selection.size?[...selection].map(k=>{
    const person=people.get(k)??{id:k};
-   return E('div','deploy-person',E('div','fill',E('strong','',localizedCallsign(person)),small(guestIds().has(k)?L('本次临时协作','Temporary guest'):L('直属小队','Own squad'))),B('×',()=>{selection.delete(k);paintRoster()},'quiet'))
+   return E('div','deploy-person',E('div','fill',E('strong','',localizedCallsign(person)),small(!eligibleIds().has(k)?L('资格已变化，请重新邀请','Availability changed; reselect'):guestIds().has(k)?L('本次临时协作','Temporary guest'):L('直属小队','Own squad'))),B('×',()=>{selection.delete(k);paintRoster()},'quiet'))
   }):[empty(allowed?L('尚未邀请其他指挥官','No commanders invited yet'):L('此任务不允许随队人员','No companions for this mission'))]));
   const count=allowed?selection.size:0;
   readiness.replaceChildren(spread(small(L('部署人员','Participants')),E('strong','mono',String(1+count))),small(external?(count?'2v1':'1v1')+' · '+L('歼灭战；启动后退出按失败。','Annihilation; quitting after launch is defeat.'):L('Mock 测试战斗；参加者占用本次行动预算。','Mock test battle; participants consume action availability.')));
   submit.textContent=external?L('签发真实对局','Issue real match'):L('签发 Mock 部署','Issue Mock deployment');
-  submit.disabled=!usable||(external&&!status?.configured);
+  submit.disabled=!usable||!intent||(external&&!status?.configured);
+  if(!intent)readiness.append(small(L('参战名单尚未确认或资格已变化。组队模式必须选择一名指挥官，不会自动退回单人战。','Roster incomplete or stale. Team mode requires one confirmed commander; it never falls back to solo.')));
   if(external&&!status?.configured)readiness.append(small(L('请先在主菜单「战术环境」配置该游戏。','Configure this game under Tactical environments first.')))
  }
  submit.addEventListener('click',()=>{
-  const ids=m.allowsTeammates===false?[]:[...selection],teammates=ids.filter(x=>!guestIds().has(x)),guests=ids.filter(x=>guestIds().has(x));
-  if(mode.value!=='mock')confirmAction((ids.length?'2v1':'1v1')+' · '+L('签发基础军备歼灭战？','Issue base-arsenal annihilation match?'),()=>tacticalAction(mode.value,'claim',{id:uid(),battleId:uid(),missionId:id,teammates,guestIds:guests}));
-  else command('battle.claim',{battleId:uid(),missionId:id,teammates,...(guests.length?{guestIds:guests}:{}),source:'mock',...(gear.value?{mcvId:gear.value}:{})})
+  if(busy)return;
+  const backend=mode.value,external=backend!=='mock',intent=rosterIntent(external?formation.value:'mock',selection,eligibleIds(),guestIds(),m.allowsTeammates===false?0:currentLimit());
+  if(!intent){notify(L('请重新确认参战名单。','Confirm the participant roster again.'),true);return}
+  const {teammates,guestIds:guests,expectedRoster}=intent;
+  if(external){
+   const payload={id:uid(),battleId:uid(),missionId:id,teammates,guestIds:guests,expectedRoster};
+   const rosterText=expectedRoster.map(k=>localizedName(people.get(k)??{id:k})).join('、');
+   confirmAction((expectedRoster.length?'2v1':'1v1')+' · '+L('签发歼灭战？','Issue annihilation match?')+' '+(rosterText?L('友军：','Ally: ')+rosterText:L('无友军。','No allied AI.')),()=>tacticalAction(backend,'claim',payload));
+  }else command('battle.claim',{battleId:uid(),missionId:id,teammates,...(guests.length?{guestIds:guests}:{}),source:'mock',...(gear.value?{mcvId:gear.value}:{})})
  });
- mode.addEventListener('change',paintRoster);paintRoster();
+ formation.addEventListener('change',()=>{if(formation.value==='solo')selection.clear();paintRoster()});
+ mode.addEventListener('change',()=>{if(mode.value!=='mock'&&selection.size)formation.value='team';paintRoster()});paintRoster();
  const overview=stack(E('div','deploy-section-label','01 / '+L('任务简报','BRIEFING')),missionOverview(m),B(L('在地图中定位','Locate on map'),()=>locateRegion(m.regionId),'quiet'),B(L('其他行动 / 悬赏','Other actions / funding'),()=>sectorActionDialog(m.regionId,'personal',m.id),'quiet',isFinished()));
- const configuration=stack(E('div','deploy-section-label','02 / '+L('部署配置','DEPLOYMENT')),field(L('战术后端','Tactical backend'),mode),field(L('战前军备','Loadout'),gear),spread(E('strong','',L('本次参战名单','Operation roster')),chip(L('仅本次','This operation'))),roster,invite,small(L('邀请不改变小队编制。','Invitations do not change the permanent squad.')));
+ const configuration=stack(E('div','deploy-section-label','02 / '+L('部署配置','DEPLOYMENT')),field(L('战术后端','Tactical backend'),mode),field(L('编队','Formation'),formation),field(L('战前军备','Loadout'),gear),spread(E('strong','',L('本次参战名单','Operation roster')),chip(L('仅本次','This operation'))),roster,invite,small(L('邀请不改变小队编制。','Invitations do not change the permanent squad.')));
  showDialog(L('作战筹备','Operation preparation'),E('div','deploy-layout',E('div','deploy-columns',E('section','deploy-brief',overview),E('section','deploy-config',configuration)),E('div','deploy-footer',readiness,submit)),{kind:'deployment'})
 }
 function markerModeControl(){

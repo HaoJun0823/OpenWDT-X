@@ -1,7 +1,7 @@
 import {mkdirSync,existsSync,mkdtempSync,rmSync,readdirSync} from 'node:fs';
 import {join,resolve,isAbsolute} from 'node:path';
 import {localSaveStore} from '../core/index.mjs';
-import {requireThat as check,shape,id,text,clone} from '../core/model.mjs';
+import {requireThat as check,shape,id,text,clone,digest,own} from '../core/model.mjs';
 const active=b=>['issued','running'].includes(b.status);
 const msg=e=>String(e?.message??e).slice(0,1500);
 const stamp=()=>new Date().toISOString();
@@ -57,7 +57,7 @@ export class BattleJobs{
  }
  #summary(j,live){
   if(!j)return null;
-  return {battleId:j.battleId,phase:j.phase,live,error:j.error??null,result:j.decision??null,processMayBeAlive:!live&&alive(j.pid)}
+  return {battleId:j.battleId,phase:j.phase,live,error:j.error??null,result:j.decision??null,launch:j.launch?.summary?clone(j.launch.summary):null,processMayBeAlive:!live&&alive(j.pid)}
  }
  status(v){
   const b=v.view.activeBattles.find(x=>x.request.source==='external'&&this.owns(x.request));
@@ -80,9 +80,10 @@ export class BattleJobs{
   return this.view(this.#session.claimExternal(body,this.#adapter.id,this.#adapter.supportsRequest))
  }
  start(body){
-  shape(body,['campaignId','battleId']);
+  shape(body,['campaignId','battleId'],['expectedRoster']);
   const c=body.campaignId,b=this.#session.externalBattle(c,body.battleId);
   check(this.owns(b.request),'Battle belongs to another backend','FORBIDDEN');
+  if(own(body,'expectedRoster'))check(Array.isArray(body.expectedRoster)&&digest(body.expectedRoster)===digest(b.request.teammates),'Frozen invitation roster mismatch','CONFLICT');
   if(this.#jobs.has(c)){
    check(this.#jobs.get(c).battleId===b.id,'Different launch in progress','CONFLICT');return this.view(this.#session.view(c))
   }

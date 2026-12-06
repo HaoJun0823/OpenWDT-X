@@ -1,0 +1,312 @@
+{
+  "title": {
+    "zh-CN": "心灵游戏 · 第一章：沉默的世界",
+    "en": "Mind Games · Chapter I: The Silent World"
+  },
+  "description": {
+    "zh-CN": "心灵网络几乎控制了整个世界。抵抗者寻求生存与反击，东方司令部谋求自己的战略空间，而心灵网络试图维持控制。暂时的合作并不等于利益一致。第一章从保卫最后指挥部开始。战术结果当前使用明确标记的 Mock。",
+    "en": "The Psychic Network controls most of the world. Resistance seeks survival, Eastern Command pursues its own strategic space, and the Network seeks to retain control. Cooperation does not mean shared interests. Chapter I begins with the defense of the last command. Tactical results currently use explicit Mock."
+  },
+  "playerActorId": "black-crab",
+  "atlasId": "earth",
+  "focusRegionId": "geo-g37-030-3l",
+  "initialZoom": 6,
+  "objectives": [
+    "geo-g37-030-3l",
+    "geo-g37-034-l",
+    "geo-g33-065-l"
+  ],
+  "edition": "official",
+  "missionTitles": {
+    "defend-command": {
+      "zh-CN": "保卫最后的指挥部",
+      "en": "Hold the last command"
+    },
+    "assault-command": {
+      "zh-CN": "指挥部争夺战",
+      "en": "Assault the command post"
+    },
+    "strike-relay": {
+      "zh-CN": "夺回西部心灵中继",
+      "en": "Seize the western relay"
+    },
+    "defend-western-relay": {
+      "zh-CN": "西部中继防御",
+      "en": "Defend the western relay"
+    },
+    "eastern-offensive": {
+      "zh-CN": "夺回东部心灵中继",
+      "en": "Seize the eastern relay"
+    },
+    "eastern-defense": {
+      "zh-CN": "东部中继防御",
+      "en": "Defend the eastern relay"
+    },
+    "supply-convoy": {
+      "zh-CN": "护送补给车队",
+      "en": "Escort the supply convoy"
+    },
+    "survey-front": {
+      "zh-CN": "前线信号勘察",
+      "en": "Survey frontline signals"
+    },
+    "reinforcement-delivery": {
+      "zh-CN": "接收后续军备",
+      "en": "Receive reinforcements"
+    }
+  },
+  "locations": [
+    {
+      "id": "los-angeles",
+      "regionId": "geo-g33-013-l",
+      "name": {
+        "zh-CN": "洛杉矶",
+        "en": "Los Angeles"
+      },
+      "kind": "city"
+    },
+    {
+      "id": "new-york",
+      "regionId": "geo-g34-021-l",
+      "name": {
+        "zh-CN": "纽约",
+        "en": "New York"
+      },
+      "kind": "city"
+    },
+    {
+      "id": "chicago",
+      "regionId": "geo-g35-017-l",
+      "name": {
+        "zh-CN": "芝加哥",
+        "en": "Chicago"
+      },
+      "kind": "city"
+    },
+    {
+      "id": "mexico-city",
+      "regionId": "geo-g29-020-l",
+      "name": {
+        "zh-CN": "墨西哥城",
+        "en": "Mexico City"
+      },
+      "kind": "city"
+    },
+    {
+      "id": "sao-paulo",
+      "regionId": "geo-g17-032-l",
+      "name": {
+        "zh-CN": "圣保罗",
+        "en": "São Paulo"
+      },
+      "kind": "city"
+    },
+    {
+      "id": "buenos-aires",
+      "regionId": "geo-g14-026-l",
+      "name": {
+        "zh-CN": "布宜诺斯艾利斯",
+        "en": "Buenos Aires"
+      },
+      "kind": "city"
+    },
+    {
+      "id": "london",
+      "regionId": "geo-g37-030-0l",
+      "name": {
+        "zh-CN": "伦敦",
+        "en": "London"
+      },
+      "kind": "city"
+    },
+    {
+      "id": "paris",
+      "regionId": "geo-g37-030-3l",
+      "name": {
+        "zh-CN": "巴黎",
+        "en": "Paris"
+      },
+      "kind": "city"
+    },
+    {
+      "id": "berlin",
+      "regionId": "geo-g38-030-l",
+      "name": {
+        "zh-CN": "柏林",
+        "en": "Berlin"
+      },
+      "kind": "city"
+    },
+    {
+      "id": "moscow",
+      "regionId": "geo-g38-033-l",
+      "name": {
+        "zh-CN": "莫斯科",
+        "en": "Moscow"
+      },
+      "kind": "city"
+    },
+    {
+      "id": "cairo",
+      "regionId": "geo-g32-048-l",
+      "name": {
+        "zh-CN": "开罗",
+        "en": "Cairo"
+      },
+      "kind": "city"
+    },
+    {
+      "id": "nairobi",
+      "regionId": "geo-g23-057-l",
+      "name": {
+        "zh-CN": "内罗毕",
+        "en": "Nairobi"
+      },
+      "kind": "city"
+    },
+    {
+      "id": "cape-town",
+      "regionId": "geo-g14-042-l",
+      "name": {
+        "zh-CN": "开普敦",
+        "en": "Cape Town"
+      },
+      "kind": "city"
+    },
+    {
+      "id": "istanbul",
+      "regionId": "geo-g34-042-l",
+      "name": {
+        "zh-CN": "伊斯坦布尔",
+        "en": "Istanbul"
+      },
+      "kind": "city"
+    },
+    {
+      "id": "mumbai",
+      "regionId": "geo-g29-063-l",
+      "name": {
+        "zh-CN": "孟买",
+        "en": "Mumbai"
+      },
+      "kind": "city"
+    },
+    {
+      "id": "beijing",
+      "regionId": "geo-g34-060-l",
+      "name": {
+        "zh-CN": "北京",
+        "en": "Beijing"
+      },
+      "kind": "city"
+    },
+    {
+      "id": "shanghai",
+      "regionId": "geo-g32-068-l",
+      "name": {
+        "zh-CN": "上海",
+        "en": "Shanghai"
+      },
+      "kind": "city"
+    },
+    {
+      "id": "taipei",
+      "regionId": "geo-i0062",
+      "name": {
+        "zh-CN": "台北",
+        "en": "Taipei"
+      },
+      "kind": "city"
+    },
+    {
+      "id": "tokyo",
+      "regionId": "geo-g33-069-l",
+      "name": {
+        "zh-CN": "东京",
+        "en": "Tokyo"
+      },
+      "kind": "city"
+    },
+    {
+      "id": "singapore",
+      "regionId": "geo-g24-075-l",
+      "name": {
+        "zh-CN": "新加坡",
+        "en": "Singapore"
+      },
+      "kind": "city"
+    },
+    {
+      "id": "sydney",
+      "regionId": "geo-g14-071-l",
+      "name": {
+        "zh-CN": "悉尼",
+        "en": "Sydney"
+      },
+      "kind": "city"
+    },
+    {
+      "id": "auckland",
+      "regionId": "geo-g14-076-l",
+      "name": {
+        "zh-CN": "奥克兰",
+        "en": "Auckland"
+      },
+      "kind": "city"
+    },
+    {
+      "id": "washington-dc",
+      "regionId": "geo-g34-021-l",
+      "name": {
+        "zh-CN": "华盛顿",
+        "en": "Washington, D.C."
+      },
+      "kind": "city"
+    },
+    {
+      "id": "pacific-field-command",
+      "regionId": "geo-g33-068-l",
+      "name": {
+        "zh-CN": "亚太前线指挥站",
+        "en": "Pacific field command"
+      },
+      "kind": "site"
+    },
+    {
+      "id": "american-airbase",
+      "regionId": "geo-g34-020-l",
+      "name": {
+        "zh-CN": "美国空军基地（虚构）",
+        "en": "American airbase (fictional)"
+      },
+      "kind": "site"
+    },
+    {
+      "id": "eastern-field-command",
+      "regionId": "geo-g31-070-l",
+      "name": {
+        "zh-CN": "东方前线指挥站",
+        "en": "Eastern field command"
+      },
+      "kind": "site"
+    },
+    {
+      "id": "soviet-field-command",
+      "regionId": "geo-g37-036-l",
+      "name": {
+        "zh-CN": "苏联前线指挥站",
+        "en": "Soviet field command"
+      },
+      "kind": "site"
+    },
+    {
+      "id": "desert-field-command",
+      "regionId": "geo-g31-049-l",
+      "name": {
+        "zh-CN": "中东前线指挥站",
+        "en": "Middle East field command"
+      },
+      "kind": "site"
+    }
+  ]
+}

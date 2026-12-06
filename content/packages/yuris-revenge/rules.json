@@ -115,6 +115,34 @@
           "ttl": 10,
           "maxCompletions": 1
         }
+      },
+      {
+        "type": "contest.open",
+        "args": {
+          "contestId": "northern-sortie-front",
+          "regionId": "geo-g38-031-l",
+          "attackerFactionId": "allied-command",
+          "target": 10,
+          "progress": 0,
+          "ttl": 16
+        }
+      },
+      {
+        "type": "mission.publish",
+        "args": {
+          "missionId": "opening-sortie",
+          "templateId": "opening-sortie",
+          "target": {
+            "kind": "contest",
+            "contestId": "northern-sortie-front",
+            "side": "attack"
+          },
+          "factionIds": [
+            "allied-command"
+          ],
+          "ttl": 16,
+          "maxCompletions": 1000
+        }
       }
     ]
   },

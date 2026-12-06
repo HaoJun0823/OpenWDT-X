@@ -10,23 +10,25 @@ assert.match(config,/^settings_dir = "\."$/m);
 assert.ok(!Object.keys(process.env).some(k=>k.toUpperCase().startsWith('VERA20K_')));
 const kind=existsSync(join(retail,'fixture-outcome.txt'))?readFileSync(join(retail,'fixture-outcome.txt'),'utf8').trim():'won';
 const get=k=>args[args.indexOf(k)+1],out=x=>console.log(JSON.stringify(x)),sha=b=>createHash('sha256').update(b).digest('hex');
+const modId=args.includes('--mod')?get('--mod'):null;
+function verifyMod(){if(modId){assert.equal(modId,'mind-games');assert.ok(existsSync(join('Mods',modId,'mod.ini')));assert.ok(existsSync(join('Mods',modId,'rulesmd.ini')));assert.ok(!args.includes('--no-mod'))}else assert.ok(args.includes('--no-mod'))}
 const build_identity={package_version:'0.4.5',network_build:'a'.repeat(64),commit:'bf27f83b39d82c92076d04da758f1a6a201d76a0'};
 if(mode==='--probe'&&args[1]==='--version'){
  assert.deepEqual(args,['--probe','--version']);out({version,build_identity})
 }else if(mode==='--probe'){
- assert.equal(get('--ares'),'Off');assert.equal(get('--ra2-dir'),retail);assert.ok(args.includes('--no-mod'));
+ assert.equal(get('--ares'),'Off');assert.equal(get('--ra2-dir'),retail);verifyMod();
  if(kind==='probe-error')process.exit(1);
  const p={version,build_identity,rules_digest:rules,generate_map:true,countries:[{index:0,side:0,selectable:true},{index:8,side:1,selectable:true},{index:9,side:2,selectable:true}],colors:[{index:2},{index:1},{index:3}],game_modes:[{id:1,rules_digest:rules}]};
  if(args.includes('--map')){const map=readFileSync(get('--map'));p.map={source_sha256:sha(map),byte_length:map.length};p.max_start_waypoints=+map.toString().match(/^Players=(\d+)$/m)[1]}
  out(p)
 }else if(mode==='--generate-map'){
- assert.ok(args.includes('--no-mod'));
+ verifyMod();
  const sed=readFileSync(get('--sed'),'utf8'),seed=+sed.match(/^Seed=(\d+)$/m)[1];const players=+sed.match(/^NumPlayers=(\d+)$/m)[1];assert.ok([2,3].includes(players));
  const map=Buffer.from(`[Map]\nTestOnly=yes\nSeed=${seed}\nPlayers=${players}\n`);
  writeFileSync(get('--output'),map,{flag:'wx'});
  out({code:'VR1-TEST-ONLY',sha256:sha(map),byte_length:map.length,seed,players})
 }else if(mode==='-SPAWN'){
- assert.deepEqual(args,['-SPAWN','--no-mod']);
+ verifyMod();assert.deepEqual(args,modId?['-SPAWN','--mod',modId]:['-SPAWN','--no-mod']);
  const ini=readFileSync('spawn.ini','utf8'),request=JSON.parse(readFileSync('request.json','utf8'));
  assert.match(ini,/^SpecialHouseIsAlly=No$/m);assert.match(ini,/^IsSinglePlayer=No$/m);
  assert.match(ini,/^PlayerCount=1$/m);const teamed=request.request.teammates.length===1;

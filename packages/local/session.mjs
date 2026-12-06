@@ -254,12 +254,14 @@ export class LocalSession{
   return v.missions.filter(m=>{const plan=this.executionPlan(e.id,m.id,backendId,0,v);return plan&&supports({execution:plan,profile:v.profiles.find(p=>p.id===v.templates.find(t=>t.id===m.templateId)?.profileId),target:m.target,teammates:[]})}).map(m=>m.id)
  }
  claimExternal(body,backendId='vera20k',supports=()=>true){
-  shape(body,['campaignId','id','battleId','missionId'],['teammates','guestIds']);
+  shape(body,['campaignId','id','battleId','missionId'],['teammates','guestIds','expectedRoster']);
   const {kernel,envelope:e}=this.#require(body.campaignId);
   check(id(body.id)&&id(body.battleId)&&id(body.missionId),'Invalid deployment IDs');
   const teammates=body.teammates??[],guestIds=body.guestIds??[];
   check(Array.isArray(teammates)&&Array.isArray(guestIds)&&teammates.length+guestIds.length<=1&&[...teammates,...guestIds].every(id),'At most one invited commander');
+  if(own(body,'expectedRoster'))check(Array.isArray(body.expectedRoster)&&digest(body.expectedRoster)===digest([...teammates,...guestIds]),'Invitation roster changed; confirm deployment again','CONFLICT');
   const existing=own(e.state.war.battles,body.battleId)?e.state.war.battles[body.battleId]:null;
+  if(existing)check(digest(existing.request.teammates)===digest([...teammates,...guestIds]),'Frozen invitation roster mismatch','CONFLICT');
   const plan=existing?existing.request.execution:this.executionPlan(e.id,body.missionId,backendId,teammates.length+guestIds.length);
   check(existing?existing.source==='external'&&existing.actorId===e.actorId&&existing.missionId===body.missionId&&(!existing.request.execution||existing.request.execution.backendId===backendId):!!plan,'Unsupported real battle mission','FORBIDDEN');
   if(!existing){const v=kernel.playerView(e.actorId),m=v.missions.find(x=>x.id===body.missionId),profile=v.profiles.find(p=>p.id===v.templates.find(t=>t.id===m.templateId)?.profileId);check(supports({execution:plan,profile,target:m.target,teammates:[...teammates,...guestIds]}),'Backend does not support this deployment','FORBIDDEN')}

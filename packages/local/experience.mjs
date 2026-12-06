@@ -31,6 +31,7 @@ const projectedFields={
  'actor.recovered':['actorId','factionId','invitationId'],
  'actor.out':['actorId','reason'],
  'actor.promoted':['actorId','rankId','proxySlots'],
+ 'mission.expired':['missionId'],
  'battle.settled':['missionId','callsign','regionId','outcome','source','appliedWP']
 };
 export function validateExperience(def,pack){

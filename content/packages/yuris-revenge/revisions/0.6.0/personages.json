@@ -1,0 +1,90 @@
+{
+  "rescueTemplateId": "personage-rescue",
+  "rescueTTL": 12,
+  "people": [
+    {
+      "id": "ra3-yoshiro",
+      "name": {
+        "zh-CN": "芳朗",
+        "en": "Emperor Yoshiro"
+      },
+      "role": {
+        "zh-CN": "政治领袖",
+        "en": "Political leader"
+      },
+      "biography": {
+        "zh-CN": "原帝国天皇；在本架空剧本中留任亚太政治顾问，不直接参与普通任务。",
+        "en": "The former Imperial emperor serves as a political adviser to Asia-Pacific rather than as a field commander."
+      },
+      "factionId": "allied-asia-pacific",
+      "siteId": "tokyo",
+      "effects": {
+        "facilityIncomeBps": 0,
+        "simulationCapacity": 0
+      }
+    },
+    {
+      "id": "dugan",
+      "name": {
+        "zh-CN": "迈克尔·杜根",
+        "en": "Michael Dugan"
+      },
+      "role": {
+        "zh-CN": "政治领袖",
+        "en": "Political leader"
+      },
+      "biography": {
+        "zh-CN": "美国总统，负责抵抗时期的政治协调与社会动员。",
+        "en": "The US president coordinates political affairs and mobilization during the resistance."
+      },
+      "factionId": "allied-reserve",
+      "siteId": "new-york",
+      "effects": {
+        "facilityIncomeBps": 0,
+        "simulationCapacity": 1
+      }
+    },
+    {
+      "id": "einstein",
+      "name": {
+        "zh-CN": "阿尔伯特·爱因斯坦",
+        "en": "Albert Einstein"
+      },
+      "role": {
+        "zh-CN": "科学顾问",
+        "en": "Scientific adviser"
+      },
+      "biography": {
+        "zh-CN": "与欧洲科研体系合作的物理学家，帮助恢复被战争破坏的设施。",
+        "en": "A physicist working with European researchers to restore facilities damaged by the war."
+      },
+      "factionId": "allied-command",
+      "siteId": "paris",
+      "effects": {
+        "facilityIncomeBps": 1000,
+        "simulationCapacity": 0
+      }
+    },
+    {
+      "id": "ra3-zelinsky",
+      "name": {
+        "zh-CN": "格里戈尔·塞林斯基",
+        "en": "Gregor Zelinsky"
+      },
+      "role": {
+        "zh-CN": "科学顾问",
+        "en": "Scientific adviser"
+      },
+      "biography": {
+        "zh-CN": "原作时空技术研究者；本剧本暂留苏联科研体系，未来可随人物机制流转。",
+        "en": "A time-technology researcher who initially remains with the Soviet scientific network in this campaign and may later transfer."
+      },
+      "factionId": "soviet-command",
+      "siteId": "moscow",
+      "effects": {
+        "facilityIncomeBps": 1000,
+        "simulationCapacity": 0
+      }
+    }
+  ]
+}

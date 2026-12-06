@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "id": "yuris-revenge",
-  "packageVersion": "0.6.0",
+  "packageVersion": "0.7.0",
   "mapId": "earth-sphere",
   "files": {
     "config": "config.json",

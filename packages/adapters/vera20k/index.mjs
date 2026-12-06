@@ -4,6 +4,7 @@ import {readFile,writeFile,stat,realpath,open} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
 import {join,isAbsolute,relative,sep} from 'node:path';
 import {randomSed} from './random-map.mjs';
+import {stageMod,modArgs} from './mod.mjs';
 const exec=promisify(execFile);
 const check=(ok,msg)=>{if(!ok)throw Error(msg)};
 const hex=x=>typeof x==='string'&&/^[a-f0-9]{64}$/i.test(x);
@@ -40,7 +41,7 @@ async function config(dir,ra2){
  check(rel==='..'||rel.startsWith('..'+sep)||isAbsolute(rel),'Battle working directory must be outside retail directory');
  await writeFile(join(dir,'config.toml'),`[paths]\nra2_dir = ${JSON.stringify(ra2)}\nsettings_dir = "."\n\n[ini]\nprofile = "yr"\n`,{flag:'wx',mode:0o600})
 }
-const probeArgs=(ra2,map)=>['--probe','--ra2-dir',ra2,...(map?['--map',map]:[]),'--no-mod','--ares','Off'];
+const probeArgs=(ra2,map,modId)=>['--probe','--ra2-dir',ra2,...(map?['--map',map]:[]),...modArgs(modId),'--ares','Off'];
 const sideIndex={allied:0,soviet:1,yuri:2};
 const oldBindings={'blue-kit':'allied','red-kit':'soviet'};
 function binding(r){
@@ -76,6 +77,34 @@ export function spawnIniV2({version,rulesDigest,mapDigest,seed,slots:s,gameSpeed
  // changing alliances during play, not the fixed initial teams.
  return `[Settings]\nName=Commander\nPlayerCount=1\nAIPlayers=${teamed?2:1}\nIsSinglePlayer=No\nSpecialHouseIsAlly=No\nScenario=spawnmap.ini\nGameMode=1\nSide=${s.human}\nColor=${s.humanColor}\nSeed=${seed|0}\nExpectedVersion=${version}\nExpectedRulesDigest=${rulesDigest}\nExpectedMapDigest=${mapDigest}\nAres=Off\nCredits=10000\nUnitCount=0\nTechLevel=10\nGameSpeed=${gameSpeed}\nAIDifficulty=1\nShortGame=Yes\nBases=Yes\nAlliesAllowed=No\nSuperweapons=No\nCrates=No\n\n[HouseHandicaps]\nMulti2=1\n${teamed?'Multi3=1\n':''}[HouseCountries]\nMulti2=${s.ai}\n${teamed?`Multi3=${s.ally}\n`:''}[HouseColors]\nMulti2=${s.aiColor}\n${teamed?`Multi3=${s.allyColor}\n`:''}[SpawnLocations]\nMulti1=0\nMulti2=1\n${teamed?'Multi3=2\n\n[HouseTeams]\nMulti1=0\nMulti2=1\nMulti3=0\n':''}`
 }
+// Independently parse the actual file, not merely the JS slot object. This prevents
+// a missing AI row, incorrect team, duplicated start or count from silently becoming 1v1.
+export function verifySpawnRoster(ini,request,slots,players){
+ const sections=new Map();let current=null;
+ for(const raw of ini.split(/\r?\n/)){
+  const l=raw.trim();if(!l||l.startsWith(';'))continue;
+  if(/^\[[^\]]+\]$/.test(l)){const k=l.slice(1,-1);check(!sections.has(k),'Duplicate spawn section');current=new Map();sections.set(k,current);continue}
+  const split=l.indexOf('=');check(current&&split>0,'Invalid spawn line');const k=l.slice(0,split);
+  check(!current.has(k),'Duplicate spawn key: '+k);current.set(k,l.slice(split+1));
+ }
+ const section=k=>sections.get(k)??new Map();
+ const expected=2+request.teammates.length,team=expected===3;
+ check(expected===players&&[2,3].includes(players)&&section('Settings').get('PlayerCount')==='1'&&section('Settings').get('AIPlayers')===String(players-1),'Spawn roster count mismatch');
+ const rows=[{slot:'Multi1',role:'player',actorId:request.actorId,team:0,country:slots.human,color:slots.humanColor,start:0},{slot:'Multi2',role:'enemy',actorId:null,team:1,country:slots.ai,color:slots.aiColor,start:1}];
+ if(team){
+  check(slots.allyActorId===request.teammates[0],'Invited actor does not match AI slot');
+  rows.push({slot:'Multi3',role:'ally',actorId:slots.allyActorId,team:0,country:slots.ally,color:slots.allyColor,start:2});
+ }
+ check(section('HouseHandicaps').size===players-1&&section('HouseCountries').size===players-1&&section('HouseColors').size===players-1&&section('SpawnLocations').size===players,'Missing or excess spawn rows');
+ check(section('Settings').get('Side')===String(slots.human)&&section('Settings').get('Color')===String(slots.humanColor),'Human slot mismatch');
+ check(section('HouseTeams').size===(team?3:0),'Unexpected team rows');
+ for(const r of rows){
+  check(section('SpawnLocations').get(r.slot)===String(r.start),'Spawn start mismatch');
+  if(r.role!=='player')check(section('HouseHandicaps').get(r.slot)==='1'&&section('HouseCountries').get(r.slot)===String(r.country)&&section('HouseColors').get(r.slot)===String(r.color),'AI seat mismatch');
+  if(team)check(section('HouseTeams').get(r.slot)===String(r.team),'Team assignment mismatch');
+ }
+ return {playerCount:1,aiCount:players-1,mapPlayers:players,roster:rows}
+}
 export async function probeInstallation(settings,dir,{signal}={}){
  const {exe,ra2}=await installation(settings);await config(dir,ra2);
  const version=versionReport(await jsonCommand(exe,['--probe','--version'],dir,signal));
@@ -84,26 +113,28 @@ export async function probeInstallation(settings,dir,{signal}={}){
  check(bindings.includes('allied')&&bindings.includes('soviet'),'Stock Allied/Soviet countries unavailable');
  return {version,commit:p.build_identity?.commit??null,rulesDigest:p.rules_digest,generateMap:true,bindings,teamSeats:new Set(p.colors.filter(c=>Number.isInteger(c.index)&&c.index>=0&&c.index<=7).map(c=>c.index)).size>=3}
 }
-export async function prepareBattle(settings,battle,dir,{signal}={}){
+export async function prepareBattle(settings,battle,dir,{signal,modRoot}={}){
  const r=battle.request;check(battle.source==='external'&&supportsRequest(r),'Unsupported external battle profile');
  const {exe,ra2}=await installation(settings);await config(dir,ra2);
  const version=versionReport(await jsonCommand(exe,['--probe','--version'],dir,signal));
- const before=probe(await jsonCommand(exe,probeArgs(ra2),dir,signal),version);
+ const mod=await stageMod(settings,r,dir,{modRoot}),modId=mod?.id??null;
+ const before=probe(await jsonCommand(exe,probeArgs(ra2,undefined,modId),dir,signal),version);
  const sed=join(dir,'battle.sed'),map=join(dir,'spawnmap.ini');
  const players=2+r.teammates.length;
  await writeFile(sed,randomSed(r.seed,players),{flag:'wx'});
- const generated=await jsonCommand(exe,['--generate-map','--sed',sed,'--output',map,'--no-mod'],dir,signal);
+ const generated=await jsonCommand(exe,['--generate-map','--sed',sed,'--output',map,...modArgs(modId)],dir,signal);
  check((await stat(map)).size<=64*1024*1024,'Generated map exceeds size limit');
  const bytes=await readFile(map),mapDigest=sha(bytes);
  check(generated.sha256===mapDigest&&generated.byte_length===bytes.length&&generated.seed===(r.seed&65535)&&generated.players===players,'Generated map identity mismatch');
- const p=probe(await jsonCommand(exe,probeArgs(ra2,map),dir,signal),version);
+ const p=probe(await jsonCommand(exe,probeArgs(ra2,map,modId),dir,signal),version);
  check(p.rules_digest===before.rules_digest&&p.map?.source_sha256===mapDigest&&p.map.byte_length===bytes.length&&Number.isInteger(p.max_start_waypoints)&&p.max_start_waypoints>=players,'Map or rules changed during preparation');
- const manifest={campaignId:r.campaignId,battleId:battle.id,requestDigest:battle.requestDigest,version,rulesDigest:p.rules_digest,mapDigest,seed:r.seed,slots:slots(p,r),gameSpeed:settings.gameSpeed??3};
+ const manifest={campaignId:r.campaignId,battleId:battle.id,requestDigest:battle.requestDigest,version,rulesDigest:p.rules_digest,mapDigest,seed:r.seed,slots:slots(p,r),gameSpeed:settings.gameSpeed??3,mod};
  const ini=spawnIniV2(manifest);
- manifest.launchDigest=sha(Buffer.from(JSON.stringify({requestDigest:battle.requestDigest,version,rulesDigest:p.rules_digest,mapDigest,ini}))); // separate from VERA's own RulesDigest
+ manifest.summary={...verifySpawnRoster(ini,r,manifest.slots,players),modId};
+ manifest.launchDigest=sha(Buffer.from(JSON.stringify({requestDigest:battle.requestDigest,version,rulesDigest:p.rules_digest,mapDigest,modDigest:mod?.digest??null,ini}))); // separate from VERA's own RulesDigest
  await writeFile(join(dir,'spawn.ini'),ini,{flag:'wx',mode:0o600});
  await writeFile(join(dir,'request.json'),JSON.stringify({request:r,...manifest},null,2),{flag:'wx',mode:0o600});
- return {exe,dir,manifest}
+ return {exe,dir,manifest,modId}
 }
 // Strict local single-match report. Quit is loss after a committed launch,
 // not a successful return. A proven pre-match startup refusal is no result.
@@ -117,12 +148,23 @@ export function interpretOfflineResult(r,code){
  return {outcome,status:r.result,frames:r.frames,durationSeconds:r.duration_seconds,reason:typeof r.reason==='string'?r.reason.slice(0,500):null}
 }
 export async function executePrepared(prepared,{onSpawn=()=>{},onChild=()=>{},timeout=7200000}={}){
- const {exe,dir}=prepared,stdout=await open(join(dir,'spawn.stdout.log'),'wx');
+ const {exe,dir,manifest,modId}=prepared;
+ // Verify on-disk launch inputs again immediately before spawning. The stock
+ // path for old prepared objects is retained only for compatibility tests.
+ if(manifest?.summary){
+  const actual=await readFile(join(dir,'spawn.ini'),'utf8');
+  const receipt=JSON.parse(await readFile(join(dir,'request.json'),'utf8'));
+  verifySpawnRoster(actual,receipt.request,manifest.slots,manifest.summary.mapPlayers);
+  check(sha(Buffer.from(JSON.stringify({requestDigest:manifest.requestDigest,version:manifest.version,rulesDigest:manifest.rulesDigest,mapDigest:manifest.mapDigest,modDigest:manifest.mod?.digest??null,ini:actual})))===manifest.launchDigest,'Prepared spawn file changed');
+  check(sha(await readFile(join(dir,'spawnmap.ini')))===manifest.mapDigest,'Prepared map changed');
+  if(manifest.mod)for(const f of manifest.mod.files)check(sha(await readFile(join(dir,'Mods',manifest.mod.id,f.name)))===f.sha256,'Prepared Mod changed: '+f.name);
+ }
+ const stdout=await open(join(dir,'spawn.stdout.log'),'wx');
  let stderr,started=false;
  try{
   stderr=await open(join(dir,'spawn.stderr.log'),'wx');
   const code=await new Promise((resolve,reject)=>{
-   const child=spawn(exe,['-SPAWN','--no-mod'],{cwd:dir,env:env(),shell:false,windowsHide:false,stdio:['ignore',stdout.fd,stderr.fd]});
+   const child=spawn(exe,['-SPAWN',...modArgs(modId)],{cwd:dir,env:env(),shell:false,windowsHide:false,stdio:['ignore',stdout.fd,stderr.fd]});
    const timer=setTimeout(()=>child.kill(),timeout);
    child.once('spawn',()=>{started=true;try{onSpawn(child.pid)}catch(e){child.kill()}});
    child.once('error',e=>{clearTimeout(timer);reject(e)});

@@ -12,7 +12,11 @@
         "soviet-kit": "soviet",
         "yuri-kit": "yuri"
       },
-      "maxGuests": 1
+      "maxGuests": 1,
+      "modRef": {
+        "id": "mind-games",
+        "version": "0.1.0"
+      }
     }
   ]
 }

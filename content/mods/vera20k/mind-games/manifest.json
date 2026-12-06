@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "backendId": "vera20k",
+  "id": "mind-games",
+  "version": "0.1.0",
+  "name": "Mind Games",
+  "nameZh": "心灵游戏",
+  "payload": "payload",
+  "requiredFiles": [
+    "rulesmd.ini",
+    "artmd.ini",
+    "aimd.ini",
+    "mpmodesmd.ini",
+    "MPBattleMD.ini"
+  ]
+}

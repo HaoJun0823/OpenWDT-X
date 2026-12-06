@@ -154,6 +154,26 @@
         "draw": 1
       },
       "allowBot": false
+    },
+    {
+      "id": "opening-sortie",
+      "profileId": "land-random",
+      "reward": {
+        "win": 100,
+        "loss": 20,
+        "draw": 40
+      },
+      "contribution": {
+        "win": 1,
+        "loss": 0,
+        "draw": 0
+      },
+      "experience": {
+        "win": 1,
+        "loss": 1,
+        "draw": 1
+      },
+      "allowBot": false
     }
   ],
   "sites": [
