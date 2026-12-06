@@ -40,5 +40,10 @@
       "soviet-middle-east": 100
     },
     "botPolicies": {}
+  },
+  "routine": {
+    "reconBps": 3500,
+    "patrolBps": 2500,
+    "maxReconPerFaction": 2
   }
 }

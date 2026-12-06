@@ -6,7 +6,7 @@
 |---|---|
 | 应用版本 | `package.json` 是唯一版本源，服务端将版本注入网页 |
 | 源码路径 | 正式路径无 v1/v2 后缀；旧实现集中在 `legacy/` |
-| 剧本版本 | 独立管理 `manifest.packageVersion`，心灵游戏当前 0.7.0，0.6.0 已归档 |
+| 剧本版本 | 独立管理 `manifest.packageVersion`，心灵游戏当前 0.8.0，0.6.0/0.7.0 已归档 |
 | JSON schema | 保持所有现有 schemaVersion 数值，含档案 schema 1 与内核包 schema 2 |
 | 地图数据 | 保留历史几何文件版本、`render-v008`、哈希与地理 ID |
 | 版本化协议 | 保留实际 VERA20K 0.4.5 校验、持久化格式、渲染契约 |

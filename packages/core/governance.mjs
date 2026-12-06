@@ -45,7 +45,8 @@ export function validateGovernance(g,def,map){
  shape(g.recruitment,['modes','maxPerTick','cooldownTicks','offerCrisis'],['recoveryPreference']);
  if(own(g.recruitment,'recoveryPreference'))check(Array.isArray(g.recruitment.recoveryPreference)&&new Set(g.recruitment.recoveryPreference).size===g.recruitment.recoveryPreference.length&&g.recruitment.recoveryPreference.every(k=>def.initial.factions.some(f=>f.id===k)),'Invalid recovery preference');
  check(Array.isArray(g.recruitment.modes)&&new Set(g.recruitment.modes).size===g.recruitment.modes.length&&g.recruitment.modes.every(k=>['solo','coop'].includes(k))&&int(g.recruitment.maxPerTick,0,16)&&int(g.recruitment.cooldownTicks,1,10000)&&typeof g.recruitment.offerCrisis==='boolean','Invalid recruitment policy');
- shape(g.intel,['adjacentScore','confirmScore','maxAge','maxObservations']);
+ shape(g.intel,['adjacentScore','confirmScore','maxAge','maxObservations'],['alliedVision']);
+ check(!own(g.intel,'alliedVision')||typeof g.intel.alliedVision==='boolean','Invalid allied vision policy');
  check(int(g.intel.adjacentScore,0,99)&&int(g.intel.confirmScore,1,100)&&int(g.intel.maxAge,1,100000)&&int(g.intel.maxObservations,map.regions.length,500000),'Invalid intelligence policy')
 }
 export function initialGovernance(g){

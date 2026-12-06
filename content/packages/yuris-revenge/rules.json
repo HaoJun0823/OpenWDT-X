@@ -143,6 +143,118 @@
           "ttl": 16,
           "maxCompletions": 1000
         }
+      },
+      {
+        "type": "mission.publish",
+        "args": {
+          "missionId": "europe-support",
+          "templateId": "regional-support",
+          "target": {
+            "kind": "site",
+            "siteId": "supply-depot"
+          },
+          "factionIds": [
+            "allied-command"
+          ],
+          "ttl": 60,
+          "maxCompletions": 60
+        }
+      },
+      {
+        "type": "mission.publish",
+        "args": {
+          "missionId": "american-support",
+          "templateId": "regional-support",
+          "target": {
+            "kind": "site",
+            "siteId": "american-airbase"
+          },
+          "factionIds": [
+            "allied-reserve"
+          ],
+          "ttl": 60,
+          "maxCompletions": 60
+        }
+      },
+      {
+        "type": "mission.publish",
+        "args": {
+          "missionId": "pacific-support",
+          "templateId": "regional-support",
+          "target": {
+            "kind": "site",
+            "siteId": "pacific-field-command"
+          },
+          "factionIds": [
+            "allied-asia-pacific"
+          ],
+          "ttl": 60,
+          "maxCompletions": 60
+        }
+      },
+      {
+        "type": "mission.publish",
+        "args": {
+          "missionId": "china-support",
+          "templateId": "regional-support",
+          "target": {
+            "kind": "site",
+            "siteId": "eastern-field-command"
+          },
+          "factionIds": [
+            "soviet-china"
+          ],
+          "ttl": 60,
+          "maxCompletions": 60
+        }
+      },
+      {
+        "type": "mission.publish",
+        "args": {
+          "missionId": "soviet-support",
+          "templateId": "regional-support",
+          "target": {
+            "kind": "site",
+            "siteId": "soviet-field-command"
+          },
+          "factionIds": [
+            "soviet-command"
+          ],
+          "ttl": 60,
+          "maxCompletions": 60
+        }
+      },
+      {
+        "type": "mission.publish",
+        "args": {
+          "missionId": "middle-east-support",
+          "templateId": "regional-support",
+          "target": {
+            "kind": "site",
+            "siteId": "desert-field-command"
+          },
+          "factionIds": [
+            "soviet-middle-east"
+          ],
+          "ttl": 60,
+          "maxCompletions": 60
+        }
+      },
+      {
+        "type": "mission.publish",
+        "args": {
+          "missionId": "yuri-support",
+          "templateId": "regional-support",
+          "target": {
+            "kind": "site",
+            "siteId": "node-13"
+          },
+          "factionIds": [
+            "yuri-network"
+          ],
+          "ttl": 60,
+          "maxCompletions": 60
+        }
       }
     ]
   },

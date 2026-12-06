@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "routes": [
+    {
+      "backendId": "vera20k",
+      "profileIds": [
+        "land-random"
+      ],
+      "objective": "annihilation",
+      "arsenalBindings": {
+        "allied-kit": "allied",
+        "soviet-kit": "soviet",
+        "yuri-kit": "yuri"
+      },
+      "maxGuests": 1,
+      "modRef": {
+        "id": "mind-games",
+        "version": "0.1.0"
+      }
+    }
+  ]
+}

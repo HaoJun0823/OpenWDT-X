@@ -1,3 +1,11 @@
+# v0.0.42 — Living allied world / Mind Games 0.8.0
+
+- Optional, non-transitive allied live vision and limited non-secret allied battle report audiences; no borrowed raw observations stored.
+- Independent BOT routine assignments each cycle, real capped reconnaissance reports, seeded fair task selection, and per-faction autonomous-only logistics missions.
+- Commander roster, sector activity, map marker and intelligence source presentation; simulated results remain distinct from live deployments.
+- Add Ackerman, Romanov and Cherdenko as noncombat personages, retain Dugan, Einstein, Zelinsky and Yoshiro. Archive the exact 0.7.0 revision.
+- Bilingual README and actual scenario status/demo guide. VERA20K bridge protocol and optional Mod workspace unchanged.
+
 # v0.0.41 — Allied operations verification / Mind Games mod
 
 - Explicit solo/team deployment intent, frozen invitation IDs checked at claim and start,

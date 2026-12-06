@@ -61,8 +61,8 @@ test('an independent BOT result is generated between logistics ticks while the p
  const battleId=randomUUID();act('battle.claim',{battleId,missionId:'defend-command',source:'mock',teammates:[]});act('local.mock_start',{battleId});
  assert.equal(s.clockStep(id,'world.advance'),true);
  v=s.view(id);assert.equal(v.view.tick,1);assert.equal(v.dispatches.items.filter(r=>r.type==='battle.settled').length,0);
- assert.equal(s.clockStep(id,'world.pulse'),true);
- v=s.view(id);assert.equal(v.view.tick,1);
- assert.ok(v.dispatches.items.some(r=>r.type==='battle.settled'&&r.payload.source==='simulated'&&r.payload.actorId==='blue-falcon'));
+ const allyResult=()=>v.dispatches.items.some(r=>r.type==='battle.settled'&&r.payload.source==='simulated'&&['allied-command','allied-reserve','allied-asia-pacific'].includes(r.payload.factionId));
+ for(let i=0;i<12&&!allyResult();i++){if(!s.clockStep(id,'world.pulse'))break;v=s.view(id)}
+ assert.equal(v.view.tick,1);assert.ok(allyResult());
  assert.equal(v.view.activeBattles[0].status,'running')
 });

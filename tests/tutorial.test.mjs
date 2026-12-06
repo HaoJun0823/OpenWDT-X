@@ -81,7 +81,7 @@ test('tutorial is a separate public package with two camps, fixed setup and exac
  assert.equal(p.presentation.tutorial.steps.length,6);
  assert.equal(p.definition.initial.actors.filter(a=>a.kind==='human').length,1);
  assert.equal(c.packages.get('yuris-revenge').presentation.edition,'official');
- assert.equal(c.packages.get('yuris-revenge').manifest.packageVersion,'0.7.0')
+ assert.equal(c.packages.get('yuris-revenge').manifest.packageVersion,'0.8.0')
 });
 test('six lessons complete via real player commands, not a skip or injected settlement',t=>{
  const f=fixture(t),initial=f.v;

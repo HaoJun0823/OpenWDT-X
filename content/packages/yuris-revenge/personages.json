@@ -30,15 +30,15 @@
         "en": "Michael Dugan"
       },
       "role": {
-        "zh-CN": "政治领袖",
-        "en": "Political leader"
+        "zh-CN": "抵抗时期总统",
+        "en": "President of the resistance"
       },
       "biography": {
-        "zh-CN": "美国总统，负责抵抗时期的政治协调与社会动员。",
-        "en": "The US president coordinates political affairs and mobilization during the resistance."
+        "zh-CN": "原作《红色警戒2》的美国总统。在本架空时间线中，他领导美国抵抗政府，负责政治协调和动员；与前总统阿克曼并非同时担任现任总统。",
+        "en": "US president in Red Alert 2. In this alternate timeline, he leads the US resistance government and coordinates mobilization. Ackerman is not a co-incumbent."
       },
       "factionId": "allied-reserve",
-      "siteId": "new-york",
+      "siteId": "washington-dc",
       "effects": {
         "facilityIncomeBps": 0,
         "simulationCapacity": 1
@@ -76,13 +76,76 @@
         "en": "Scientific adviser"
       },
       "biography": {
-        "zh-CN": "原作时空技术研究者；本剧本暂留苏联科研体系，未来可随人物机制流转。",
-        "en": "A time-technology researcher who initially remains with the Soviet scientific network in this campaign and may later transfer."
+        "zh-CN": "原作《红色警戒3》的时空技术研究者格里戈尔·塞林斯基。在本架空时间线中与爱因斯坦同时存在，留在苏联科研网络，不参与普通指挥官任务。",
+        "en": "Gregor Zelinsky, the time-technology scientist from Red Alert 3, coexists with Einstein in this alternate timeline and serves the Soviet research network, not field command."
       },
       "factionId": "soviet-command",
       "siteId": "moscow",
       "effects": {
         "facilityIncomeBps": 1000,
+        "simulationCapacity": 0
+      }
+    },
+    {
+      "id": "ra3-ackerman",
+      "name": {
+        "zh-CN": "霍华德·T·阿克曼",
+        "en": "Howard T. Ackerman"
+      },
+      "role": {
+        "zh-CN": "前总统 · 国防顾问",
+        "en": "Former president · Defense adviser"
+      },
+      "biography": {
+        "zh-CN": "原作《红色警戒3》的美国总统。本剧本将其设定为曾任总统、现负责美国航空基地动员的顾问；保留与杜根的战略理念分歧，不沿用原作替身情节。",
+        "en": "The US president in Red Alert 3. This scenario recasts him as a former president and airbase defense adviser with views distinct from Dugan; the original android plot is not carried over."
+      },
+      "factionId": "allied-reserve",
+      "siteId": "american-airbase",
+      "effects": {
+        "facilityIncomeBps": 0,
+        "simulationCapacity": 0
+      }
+    },
+    {
+      "id": "ra2-romanov",
+      "name": {
+        "zh-CN": "亚历山大·罗曼诺夫",
+        "en": "Alexander Romanov"
+      },
+      "role": {
+        "zh-CN": "苏联政治协调人",
+        "en": "Soviet political coordinator"
+      },
+      "biography": {
+        "zh-CN": "原作《红色警戒2》的苏联总理。本架空剧本中负责抵抗时期的政治动员及各司令部联络，不直接参与战术任务。",
+        "en": "The Soviet premier in Red Alert 2. In this alternate scenario, he coordinates political mobilization and communications rather than commanding tactical battles."
+      },
+      "factionId": "soviet-command",
+      "siteId": "moscow",
+      "effects": {
+        "facilityIncomeBps": 0,
+        "simulationCapacity": 1
+      }
+    },
+    {
+      "id": "ra3-cherdenko",
+      "name": {
+        "zh-CN": "阿纳托利·查丹科",
+        "en": "Anatoly Cherdenko"
+      },
+      "role": {
+        "zh-CN": "前总理 · 战略事务顾问",
+        "en": "Former premier · Strategic adviser"
+      },
+      "biography": {
+        "zh-CN": "原作《红色警戒3》的苏联总理。本架空剧本将其设定为苏联战略事务顾问，与罗曼诺夫及军方共事，不再兼任现任总理或独立作战指挥官。",
+        "en": "The Soviet premier in Red Alert 3. Here he serves as a strategic adviser alongside Romanov and the military rather than a second incumbent premier or field commander."
+      },
+      "factionId": "soviet-command",
+      "siteId": "soviet-field-command",
+      "effects": {
+        "facilityIncomeBps": 0,
         "simulationCapacity": 0
       }
     }

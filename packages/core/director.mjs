@@ -21,7 +21,8 @@ function tuning(v,initial,kind,fn){
 }
 export function validateDirector(d,w,initial){
  check(w,'Director requires war definition');
- shape(d,['seed','autonomousMin','maxOrders','fronts','simulation']);
+ shape(d,['seed','autonomousMin','maxOrders','fronts','simulation'],['routine']);
+ if(d.routine){shape(d.routine,['reconBps','patrolBps','maxReconPerFaction']);n(d.routine.reconBps,0,10000);n(d.routine.patrolBps,0,10000);n(d.routine.maxReconPerFaction,0,16);check(d.routine.reconBps+d.routine.patrolBps<=10000,'Invalid routine probabilities')}
  identifier(d.seed);n(d.autonomousMin,1,w.limits.simulationsPerTick);n(d.maxOrders,1,100000);
  shape(d.fronts,['maxNewPerTick','maxPerAttacker','cooldownTicks','policies','enabledFlag']);
  n(d.fronts.maxNewPerTick,0,w.limits.activeContests);n(d.fronts.maxPerAttacker,1,w.limits.activeContests);n(d.fronts.cooldownTicks,0,100000);
@@ -45,8 +46,8 @@ export function validateDirector(d,w,initial){
   shape(v,['enabled','skill','followBps','weights']);check(typeof v.enabled==='boolean','Invalid BOT policy');n(v.skill,1,1000);n(v.followBps,0,10000);weights(v.weights)
  });
 }
-export function initialDirector(){
- return {lastCycle:0,nextId:0,orders:{},intents:{},lastAction:{},lastFront:{},lastSummary:null}
+export function initialDirector(d){
+ return {lastCycle:0,nextId:0,orders:{},intents:{},lastAction:{},lastFront:{},lastSummary:null,...(d?.routine?{activities:{}}:{})}
 }
 function policy(ctx){check(ctx.d,'Director not enabled','CONFLICT');return ctx.d}
 function actorIntent(ctx,a,kind){
@@ -185,16 +186,26 @@ function chooseMission(ctx,b,index,missions){
  return choices[0]?.m??null
 }
 function runBattle(ctx,b,m,orderId){
- const battleId=nextId(ctx,'battle');
+ const battleId=nextId(ctx,'battle'),factionId=b.factionId,independent=b.proxyOf===null;
  const result=execute(ctx,'battle.simulate',{battleId,actorId:b.id,missionId:m.id,outcome:outcome(ctx,b,m),...(ctx.e&&orderId!==undefined?{orderId}:{})});
  ctx.s.director.lastAction[b.id]=ctx.s.tick;
+ if(ctx.d.routine&&independent)ctx.s.director.activities[b.id]={actorId:b.id,factionId,kind:'battle',regionId:m.regionId,tick:ctx.s.tick,missionId:m.id,battleId,outcome:result.outcome};
  return {battleId,result}
 }
 function autoOne(ctx){
  const {s}=ctx,index=simulationIndex(ctx),missions=sorted(s.war.missions).filter(m=>m.status==='open');
  if(index.blocked||!missions.length)return false;
  const candidates=sorted(s.actors).filter(b=>b.kind==='bot'&&b.proxyOf===null&&b.status==='normal'&&validFaction(s,b.factionId)&&botPolicy(ctx,b).enabled).sort((a,b)=>at(s.director.lastAction,a.id,-1)-at(s.director.lastAction,b.id,-1)||cmp(a.id,b.id));
- for(const b of candidates){const m=chooseMission(ctx,b,index,missions);if(m){runBattle(ctx,b,m);ctx.drain();return true}}
+ // Additional routine contracts are lower priority than actual fronts and
+ // authored objectives. Only lend spare capacity to these contracts.
+ const supportTemplates=new Set(ctx.w.templates.filter(t=>t.autonomousOnly).map(t=>t.id));
+ const primary=missions.filter(m=>!supportTemplates.has(m.templateId));
+ const support=missions.filter(m=>supportTemplates.has(m.templateId));
+ for(const b of candidates){const m=chooseMission(ctx,b,index,primary);if(m){runBattle(ctx,b,m);ctx.drain();return true}}
+ if(support.length){
+  const order=[...candidates].sort((a,b)=>(index.byFaction.get(a.factionId)??0)-(index.byFaction.get(b.factionId)??0)||at(s.director.lastAction,a.id,-1)-at(s.director.lastAction,b.id,-1)||draw(ctx,'initiative',a.id)-draw(ctx,'initiative',b.id)||cmp(a.id,b.id));
+  for(const b of order){const m=chooseMission(ctx,b,index,support);if(m){runBattle(ctx,b,m);ctx.drain();return true}}
+ }
  return false
 }
 function proxyOne(ctx){
@@ -214,6 +225,42 @@ function proxyOne(ctx){
  }
  return false
 }
+// Every available independent commander receives one seeded routine assignment.
+// Scouting/patrols actually acquire reports through the trusted intelligence
+// command. Training and logistics are explicitly noncombat status, not rewards.
+// The next combat settlement replaces the routine status for that cycle.
+function runRoutines(ctx){
+ const {s,d,map,g}=ctx;if(!d.routine)return;
+ const activities=s.director.activities={};
+ if(s.status!=='active'||s.war.paused)return;
+ const byFaction=new Map(),border=new Map(),reports=new Map(),busy=simulationIndex(ctx).busy;
+ for(const r of map.regions){
+  const f=s.regions[r.id].ownerFactionId;
+  if(!validFaction(s,f)||r.domain!=='land')continue;
+  if(!byFaction.has(f))byFaction.set(f,[]);byFaction.get(f).push(r.id);
+  if(!border.has(f))border.set(f,new Set());
+  for(const k of r.neighbors)if(s.regions[k].ownerFactionId!==f)border.get(f).add(k)
+ }
+ for(const b of sorted(s.actors).filter(b=>b.kind==='bot'&&b.proxyOf===null&&b.status==='normal'&&validFaction(s,b.factionId)&&botPolicy(ctx,b).enabled&&!busy.has(b.id)&&!(own(s.war.botUsedThrough,b.id)&&s.war.botUsedThrough[b.id]>=s.tick)).sort((a,b)=>draw(ctx,'routine-order',a.id)-draw(ctx,'routine-order',b.id)||cmp(a.id,b.id))){
+  const f=b.factionId,home=byFaction.get(f)??[];
+  if(!home.length)continue;
+  const roll=draw(ctx,'routine-kind',b.id),neighbors=[...(border.get(f)??[])].sort();
+  let kind=roll<d.routine.reconBps?'recon':roll<d.routine.reconBps+d.routine.patrolBps?'patrol':draw(ctx,'routine-support',b.id)<5000?'logistics':'training';
+  let regionId=home[draw(ctx,'routine-home',b.id)%home.length];
+  if(g&&['recon','patrol'].includes(kind)&&neighbors.length&&(reports.get(f)??0)<d.routine.maxReconPerFaction){
+   const existing=s.intelligence.reports[f]??{};
+   const candidates=neighbors.filter(k=>!own(existing,k)||existing[k].observedAt!==s.tick);
+   if(candidates.length){
+    const k=candidates[draw(ctx,'routine-target',b.id)%candidates.length];
+    if(own(existing,k)||Object.keys(existing).length<g.intel.maxObservations){
+     execute(ctx,'intelligence.observe',{factionId:f,regionId:k,level:kind==='recon'?2:1});
+     reports.set(f,(reports.get(f)??0)+1);regionId=k
+    }else kind='logistics'
+   }else kind='training'
+  }else if(kind==='recon'||kind==='patrol')kind='training';
+  activities[b.id]={actorId:b.id,factionId:f,kind,regionId,tick:s.tick}
+ }
+}
 export function initializeDirector(ctx){
  if(ctx.d&&ctx.s.status==='active')generateFronts(ctx)
 }
@@ -225,6 +272,7 @@ export function runDirector(ctx){
  try{
   x.lastCycle=s.tick;
   const opened=generateFronts(ctx);
+  runRoutines(ctx);
   if(s.war.realtime){
    // Economy/front cycle remains atomic. Actual BOT results are emitted by
    // independent clock pulses, using the same per-cycle simulation limits.
@@ -277,7 +325,8 @@ export function pulseDirector(ctx){
 }
 export function assertDirector(s,d,w,map){
  if(!d){check(!own(s,'director'),'Unexpected director state','INVALID_STATE');return}
- const x=s.director;shape(x,['lastCycle','nextId','orders','intents','lastAction','lastFront','lastSummary']);
+ const x=s.director;shape(x,['lastCycle','nextId','orders','intents','lastAction','lastFront','lastSummary'],d.routine?['activities']:[]);
+ if(d.routine){check(record(x.activities)&&Object.keys(x.activities).length<=Object.keys(s.actors).length,'Invalid routine state','INVALID_STATE');for(const [k,a] of Object.entries(x.activities)){shape(a,['actorId','factionId','kind','regionId','tick'],a.kind==='battle'?['missionId','battleId','outcome']:[]);check(a.actorId===k&&s.actors[k]?.kind==='bot'&&own(s.factions,a.factionId)&&own(s.regions,a.regionId)&&a.tick===x.lastCycle&&['recon','patrol','logistics','training','battle'].includes(a.kind),'Invalid routine activity','INVALID_STATE');if(a.kind==='battle'){const b=s.war.battles[a.battleId];check(b?.actorId===k&&b.missionId===a.missionId&&b.request.regionId===a.regionId&&b.settlement?.outcome===a.outcome&&b.startedTick===a.tick,'Invalid routine battle reference','INVALID_STATE')}}}
  check(int(x.lastCycle,0,s.tick)&&(s.status!=='active'||x.lastCycle===s.tick)&&int(x.nextId),'Invalid director counters','INVALID_STATE');
  for(const k of ['orders','intents','lastAction','lastFront'])check(record(x[k]),'Invalid director records','INVALID_STATE');
  check(Object.keys(x.orders).length<=d.maxOrders,'Too many orders','INVALID_STATE');

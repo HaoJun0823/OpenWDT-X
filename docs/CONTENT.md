@@ -30,3 +30,10 @@
 现有角色 ID、剧本 ID、地图 ID、schema 版本不能因为目录或中文显示名修改而重编。
 
 普通陆地歼灭任务可通过可选 `tactical.json` 声明受验证的外部执行路线、军备映射和随队上限；示例见 [战术运行时](TACTICAL_RUNTIME.md)。它是数据而非可执行插件。
+
+## 自主世界扩展字段（0.8.0）
+
+- `governance.intel.alliedVision`：可选布尔值。默认不启用，旧包行为不变。
+- `director.routine`：可选对象，`reconBps` 与 `patrolBps` 为万分比，合计不超过 10000；`maxReconPerFaction` 为每势力每周期的实际报告上限（0–16）。其余权重在后勤/训练间分配。
+- 战争模板可选 `autonomousOnly: true`，须同时设 `allowBot: true`。只允许独立 BOT 领取；不隐式授权玩家或代理。
+- 以上机制不绑定具体 Red Alert 名称或剧本 ID。人物新增与政策更新通过新剧本修订发布；历史包不得静默改变。

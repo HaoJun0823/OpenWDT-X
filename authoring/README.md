@@ -1,7 +1,7 @@
 # OpenWDT-X 内容制作工作区
 
 本目录属于正式仓库，但不属于游戏启动链。
-当前《心灵游戏》0.6.0 含 30 名固定指挥官、4 名关键人物。
+当前《心灵游戏》0.8.0 含 30 名固定指挥官、7 名关键人物。
 
 - 正式运行数据：`content/packages/yuris-revenge/`
 - 作者资料：`commanders/`、`personages/`、`factions/`、`portraits/`、`templates/`

@@ -283,7 +283,7 @@ const resultFields={
  'squad.recruited':['actorId','botId'],'squad.released':['actorId','botId']
 };
 const ownActorEvents=new Set(['actor.promoted','actor.recovered','actor.recovery_started','actor.out','actor.joined','actor.left','squad.recruited','squad.released']);
-export function recordAudience(s,event){
+export function recordAudience(s,event,{alliedVision=false}={}){
  if(!s.strategic)return;
  const {type,payload:p,sequence}=event;
  if(own(publicFields,type)){s.strategic.audiences[sequence]={public:true,actorIds:[],secretMissionId:null};return}
@@ -294,6 +294,12 @@ export function recordAudience(s,event){
  if(!ownActorEvents.has(type)&&!(type==='facility.card_authorized'&&p.actorId!==null)){
   const affected=(m&&type!=='battle.settled')||secret?m.factionIds:[p.factionId,p.fromFactionId,p.holderFactionId,p.originalFactionId,p.puppetFactionId,...(type==='city.integrity_changed'&&p.actorId===null?[p.sourceFactionId]:[])];
   for(const a of Object.values(s.actors))if(a.kind==='human'&&a.status==='normal'&&a.factionId!==null&&affected.includes(a.factionId)&&(!secret||isCleared(s,a.id)))recipients.add(a.id)
+ }
+ // Cooperation can grant access to the limited, non-secret battle report.
+ // This is a historical audience snapshot, not a recursive intelligence relay.
+ if(alliedVision&&type==='battle.settled'&&!secret&&live(s,p.factionId)){
+  const origin=s.factions[p.factionId].campId;
+  for(const a of Object.values(s.actors))if(a.kind==='human'&&a.status==='normal'&&live(s,a.factionId)&&relation(s,origin,s.factions[a.factionId].campId)==='cooperative')recipients.add(a.id);
  }
  s.strategic.audiences[sequence]={public:false,actorIds:[...recipients].sort(),secretMissionId:secret}
 }

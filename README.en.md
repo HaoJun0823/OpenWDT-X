@@ -27,9 +27,11 @@ Mind Games, Chapter I: The Silent World.
 - Play the external match; the strategic runtime verifies its result,
   settles it once and saves the campaign.
 
-Mind Games 0.7.0 adds an optional opening counterattack at the Northern Signal
-Corridor while retaining the main headquarters defense and later offensive.
-The old 0.6.0 revision remains available for existing saves.
+Mind Games 0.8.0 retains the optional Northern Signal Corridor counterattack and
+main defense story. It adds direct allied live vision, bounded routine activity,
+independent BOT support missions across all seven factions, and seven noncombat
+personages alongside 30 fixed commanders. Earlier 0.6.0 and 0.7.0 revisions
+remain available to existing saves. See [scenario status](docs/MIND_GAMES_STATUS.md).
 
 ## Scenario mod development
 

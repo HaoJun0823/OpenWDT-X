@@ -78,7 +78,8 @@
     "adjacentScore": 25,
     "confirmScore": 50,
     "maxAge": 4,
-    "maxObservations": 5000
+    "maxObservations": 5000,
+    "alliedVision": true
   },
   "shareablePermitTemplates": [
     "special-factory"

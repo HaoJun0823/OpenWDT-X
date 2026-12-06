@@ -71,7 +71,8 @@ class IntelGeoscape extends Geoscape{
      const n=new Set(site.activity.flatMap(a=>a.commanderIds)).size;
      const active=site.activity.some(a=>a.status==='running');
      const queued=site.activity.every(a=>a.status==='queued');
-     symbol(site,x,y-23,'activity',(active?'▶ ':queued?'… ':'→ ')+n,'#d8c58c');
+     const cycle=site.activity.every(a=>a.status==='cycle');
+     symbol(site,x,y-23,'activity',(active?'▶ ':queued?'… ':cycle?'· ':'→ ')+n,cycle?'#8fbcab':'#d8c58c');
     }
     if(site.objective)symbol(site,x,y,'mission',site.missionCount||'◇','#e3c38c');
     if(site.city)symbol(site,x-17,y-16,'city','◆','#d4ddcf',site.city.stale);

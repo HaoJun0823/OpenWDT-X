@@ -72,6 +72,12 @@ export const intelligenceCommands={
   ctx.emit('intelligence.observed',{factionId:a.factionId,regionId:a.regionId,level:a.level})
  }}
 };
+// Cooperative sharing uses current camp relationships, not cached alliance data.
+export function visionPartners(s,def,factionId){
+ if(!def.governance.intel.alliedVision||!live(s,factionId))return [];
+ const camp=s.factions[factionId].campId;
+ return activeFactions(s).filter(f=>f.id!==factionId&&(f.campId===camp||s.relations[pair(camp,f.campId)]==='cooperative')&&Object.keys(s.intelligence.observations[f.id]??{}).length>0).map(f=>f.id).sort()
+}
 export function visibleRegions(s,def,map,factionId){
  const result={},rows=s.intelligence.observations,reports=s.intelligence.reports,ttl=def.governance.intel.maxAge;
  function source(f,k){
@@ -89,6 +95,12 @@ export function visibleRegions(s,def,map,factionId){
   const r=source(g.fromFactionId,k);
   if(r)result[k]=freshest(result[k],r)
  }
+ // A live alliance grants current direct visibility only. It neither
+ // imports stale reconnaissance nor forwards intelligence from other alliances.
+ for(const donor of visionPartners(s,def,factionId))for(const [k,o] of Object.entries(at(rows,donor,{}))){
+  if(o.observedRevision!==s.revision)continue;
+  result[k]=freshest(result[k],{...o,sourceFactionId:donor,sourceKind:'allied'})
+ }
  return map.regions.map(r=>{
   const v=at(result,r.id,null);
   if(!v||s.tick-v.observedAt>ttl)return {regionId:r.id,domain:r.domain,level:0};
@@ -98,7 +110,7 @@ export function visibleRegions(s,def,map,factionId){
 export function playerProjection(s,def,map,actorId){
  const a=get(s.actors,actorId,'Actor');check(a.kind==='human','Human actor required','FORBIDDEN');
  const factionId=a.status==='normal'?a.factionId:null,f=live(s,factionId)?s.factions[factionId]:null;
- const regions=visibleRegions(s,def,map,factionId);
+ const regions=visibleRegions(s,def,map,factionId),partners=visionPartners(s,def,factionId),alliedFactions=new Set(f?[f.id,...partners]:[]);
  // An entitled task can disclose its own objective, not the entire enemy
  // state. Awaiting actors only receive their eligible recovery tasks.
  const ctx={s,w:def.war,map,f:def.facilities,e:def.economy,x:def.strategic};
@@ -121,6 +133,13 @@ export function playerProjection(s,def,map,actorId){
  for(const o of Object.values(s.director?.orders??{}))if(o.actorId===a.id&&o.status==='queued'){
   const m=s.war.missions[o.missionId];if(m)ownActivity.push({id:o.id,regionId:m.regionId,missionId:o.missionId,status:'queued',commanderIds:[o.botId]})
  }
+ // Latest cycle activity is a separate projection; it does not pretend that
+ // instant simulated engagements are live deployments, nor expose secret operations.
+ const alliedActivity=Object.values(s.director?.activities??{}).filter(x=>{
+  const bot=s.actors[x.actorId];
+  return s.status==='active'&&x.tick===s.tick&&bot?.status==='normal'&&bot.proxyOf===null&&bot.factionId===x.factionId&&alliedFactions.has(x.factionId)&&!occupied.has(x.actorId)&&
+   (x.kind!=='battle'||!s.war.missions[x.missionId]?.secret)
+ });
  const missionIds=new Set(missions.map(m=>m.id));
  const templates=def.war.templates.filter(t=>missions.some(m=>m.templateId===t.id));
  const profiles=def.war.profiles.filter(p=>templates.some(t=>t.profileId===p.id));
@@ -134,7 +153,7 @@ export function playerProjection(s,def,map,actorId){
   commander:{...a,proxies,teammateAvailability,invitations,rankId:rank.id,proxyCapacity:rank.proxySlots,voteWeight:rank.voteWeight},faction:f?{id:f.id,name:f.name,campId:f.campId,arsenalId:f.arsenalId,funds:f.funds,stock:f.stock,status:f.status,...(f.identity?{identity:f.identity}:{})}:null,
   commanderRoster:f?Object.values(s.actors).filter(b=>b.kind==='bot'&&b.status==='normal'&&b.factionId!==null&&live(s,b.factionId)&&(b.factionId===f.id||s.factions[b.factionId].campId===f.campId||s.relations[pair(f.campId,s.factions[b.factionId].campId)]==='cooperative')).map(b=>({id:b.id,name:b.name,callsign:b.callsign,factionId:b.factionId,rankId:rankFor(def.config,b.experience).id})):[],
   ...(def.personages?{personages:personageView(s,def,factionId)}:{}),
-  regions,missions,ownActivity,...(s.war.cities?{cities:cityView(s,regions)}:{}),personalBattles,recruitable,ownedFacilities,templates,profiles,contracts,facilityShares,shareablePermits,canDaily:!!canDaily,dailyUsed,policy:{...(def.config.regionalActions?{regionalActions:def.config.regionalActions,frontsUnlocked:!def.director?.fronts?.enabledFlag||s.flags[def.director.fronts.enabledFlag]===true}:{}),ranks:def.config.ranks,arsenals:def.config.arsenals,creation:def.config.creation,occupationCost:def.war.occupationCost,soloMultiplier:def.war.soloMultiplier,dailyBudget:def.governance.dailyBudget,proposalTicks:def.governance.proposalTicks},
+  regions,missions,ownActivity,...(def.governance.intel.alliedVision?{alliedVision:{partners,regions:regions.filter(r=>r.sourceKind==='allied').length},alliedActivity}:{}),...(s.war.cities?{cities:cityView(s,regions)}:{}),personalBattles,recruitable,ownedFacilities,templates,profiles,contracts,facilityShares,shareablePermits,canDaily:!!canDaily,dailyUsed,policy:{...(def.config.regionalActions?{regionalActions:def.config.regionalActions,frontsUnlocked:!def.director?.fronts?.enabledFlag||s.flags[def.director.fronts.enabledFlag]===true}:{}),ranks:def.config.ranks,arsenals:def.config.arsenals,creation:def.config.creation,occupationCost:def.war.occupationCost,soloMultiplier:def.war.soloMultiplier,dailyBudget:def.governance.dailyBudget,proposalTicks:def.governance.proposalTicks},
   facilityTemplates:def.facilities.templates,
   buildPermits:f?(s.facilities.permits[f.id]??[]):[],
   gearItems:def.economy.items,

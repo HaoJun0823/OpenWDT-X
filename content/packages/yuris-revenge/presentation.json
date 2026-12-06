@@ -4,8 +4,8 @@
     "en": "Mind Games · Chapter I: The Silent World"
   },
   "description": {
-    "zh-CN": "2001年8月30日，世界在心灵网络的控制下陷入沉默。欧洲抵抗司令部必须守住最后的指挥链；与此同时，北部通讯走廊为一场有限反击提供了机会。与符合资格的虚拟指挥官并肩作战，积累战争点、巩固防线、等待全面反攻。普通陆地交战支持真实歼灭战；其他行动仍为明确标记的测试模拟。",
-    "en": "On 30 August 2001 the world falls silent under the Psychic Network. Europe must hold its last command chain, while a northern signal corridor offers an optional limited counterattack. Fight with eligible virtual commanders, build war points, and prepare the wider offensive. Ordinary land contests support external annihilation matches; other actions retain an explicitly marked test simulation."
+    "zh-CN": "2001年8月30日，心灵网络控制世界。抵抗者守卫指挥链，并可参加北部通讯走廊的有限反击。结盟后共享当前地图情报；独立指挥官每周期进行侦察、巡逻、整备及可用任务的模拟执行。普通陆地交战可调用真实战术游戏，其他行动仍为战略模拟或明确标记的 Mock。",
+    "en": "On 30 August 2001, the Psychic Network controls the world. Defend the command chain and optionally counterattack at the Northern Signal Corridor. Allied factions share current map intelligence; independent commanders scout, patrol, prepare supplies and simulate eligible missions. Land contests may launch external tactical matches."
   },
   "playerActorId": "black-crab",
   "atlasId": "earth",
@@ -57,6 +57,34 @@
     "opening-sortie": {
       "zh-CN": "北部通讯走廊 · 有限反击",
       "en": "Northern Signal Corridor · Limited counterattack"
+    },
+    "europe-support": {
+      "zh-CN": "欧洲 · 后勤整备",
+      "en": "Europe · Logistics readiness"
+    },
+    "american-support": {
+      "zh-CN": "美国 · 航空基地保障",
+      "en": "United States · Airbase support"
+    },
+    "pacific-support": {
+      "zh-CN": "亚太 · 联络网恢复",
+      "en": "Asia-Pacific · Communications support"
+    },
+    "china-support": {
+      "zh-CN": "中国 · 前线补给",
+      "en": "China · Frontline supplies"
+    },
+    "soviet-support": {
+      "zh-CN": "苏联 · 指挥网络整备",
+      "en": "Soviet Union · Command readiness"
+    },
+    "middle-east-support": {
+      "zh-CN": "中东 · 沙漠补给线",
+      "en": "Middle East · Desert supply"
+    },
+    "yuri-support": {
+      "zh-CN": "尤里 · 网络维护",
+      "en": "Yuri · Network maintenance"
     }
   },
   "locations": [

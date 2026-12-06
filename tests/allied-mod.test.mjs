@@ -65,11 +65,11 @@ test('modded 2v1 contract double: one isolated mod for map generation, both prob
  assert.match(readFileSync(join(dir,'battle.sed'),'utf8'),/^NumPlayers=3$/m);
  const result=await executePrepared(prepared);assert.equal(result.outcome,'win');
 });
-test('new campaign opens with optional offensive and preserves the 0.6.0 revision',t=>{
+test('new campaign opens with optional offensive and preserves the 0.6.0 and 0.7.0 revisions',t=>{
  const p=root(t),s=new LocalSession({dataDir:p,packageDir}),u=randomUUID(),c=randomUUID();
  s.createUser({id:u,name:'Player',callsign:'Blue Pine'});
  let v=s.create({id:c,userId:u,name:'Mind Games',packageId:'yuris-revenge'});
- assert.equal(v.save.packageVersion,'0.7.0');
+ assert.equal(v.save.packageVersion,'0.8.0');
  const m=v.view.missions.find(m=>m.id==='opening-sortie');assert.equal(m.target.side,'attack');assert.equal(m.contest.target,10);
  const route=s.executionPlan(c,m.id,'vera20k',1);assert.equal(route.modRef.id,'mind-games');
  const guest=m.humanLedGuestCandidates.find(x=>x.status==='ready');assert.ok(guest);

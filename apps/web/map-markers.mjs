@@ -16,6 +16,9 @@ export function markerSites(data,defs,mode='all',language='en'){
   for(const f of v.ownedFacilities??[]){const x=get(f.regionId);if(x)x.facility={...f,stale:false}}
   for(const c of v.cities??[]){if(c.integrity!==null&&c.integrity!==undefined){const x=get(c.regionId);if(x)x.city={...c}}}
  }
- if(mode!=='places')for(const action of v.ownActivity??[]){const x=get(action.regionId);if(x)x.activity.push(action)}
+ if(mode!=='places'){
+  for(const action of v.ownActivity??[]){const x=get(action.regionId);if(x)x.activity.push(action)}
+  for(const action of v.alliedActivity??[]){const x=get(action.regionId);if(x)x.activity.push({id:'cycle-'+action.actorId,regionId:action.regionId,status:'cycle',kind:action.kind,commanderIds:[action.actorId]})}
+ }
  return [...sites.values()].filter(x=>x.objective||x.city||x.facility||x.personages?.length||x.activity.length)
 }

@@ -1,0 +1,97 @@
+{
+  "maxProposals": 1000,
+  "maxAgreements": 1000,
+  "maxOpenProposals": 12,
+  "votesPerTick": 16,
+  "executionsPerTick": 4,
+  "relationBiasBps": 2000,
+  "proposalTicks": 8,
+  "officerMinExperience": 0,
+  "dailyBudget": 100,
+  "botYesBps": 8500,
+  "botFollowBps": 8500,
+  "initialOffices": {
+    "allied-command": {
+      "representative": "ra3-robert-bingham",
+      "officers": [
+        "black-crab"
+      ]
+    },
+    "allied-reserve": {
+      "representative": "carville",
+      "officers": []
+    },
+    "soviet-command": {
+      "representative": "vladimir",
+      "officers": []
+    },
+    "yuri-network": {
+      "representative": "violet-mantis",
+      "officers": []
+    },
+    "allied-asia-pacific": {
+      "representative": "ra3-tatsu",
+      "officers": []
+    },
+    "soviet-china": {
+      "representative": "zh-leang",
+      "officers": []
+    },
+    "soviet-middle-east": {
+      "representative": "zh-mohmar-deathstrike",
+      "officers": []
+    }
+  },
+  "initialRelations": [
+    {
+      "a": "allied-command",
+      "b": "allied-reserve",
+      "level": "close"
+    },
+    {
+      "a": "allied-asia-pacific",
+      "b": "allied-reserve",
+      "level": "close"
+    },
+    {
+      "a": "allied-asia-pacific",
+      "b": "allied-command",
+      "level": "close"
+    },
+    {
+      "a": "soviet-china",
+      "b": "soviet-command",
+      "level": "close"
+    },
+    {
+      "a": "soviet-china",
+      "b": "soviet-middle-east",
+      "level": "close"
+    },
+    {
+      "a": "soviet-command",
+      "b": "soviet-middle-east",
+      "level": "close"
+    }
+  ],
+  "intel": {
+    "adjacentScore": 25,
+    "confirmScore": 50,
+    "maxAge": 4,
+    "maxObservations": 5000
+  },
+  "shareablePermitTemplates": [
+    "special-factory"
+  ],
+  "recruitment": {
+    "modes": [
+      "solo"
+    ],
+    "maxPerTick": 1,
+    "cooldownTicks": 4,
+    "offerCrisis": true,
+    "recoveryPreference": [
+      "soviet-command"
+    ]
+  }
+}

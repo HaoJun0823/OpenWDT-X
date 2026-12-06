@@ -10,13 +10,13 @@ const p=catalog.packages.get('yuris-revenge');
 const fresh=()=>new WorldKernel({...p,campaignId:randomUUID()});
 const op=(k,type,args={})=>k.dispatch({id:randomUUID(),type,args},{kind:'operator'});
 const actor=(k,type,args={})=>k.dispatch({id:randomUUID(),type,args:{actorId:'black-crab',...args}},{kind:'actor',actorId:'black-crab'});
-test('merged campaign loads with seven visible factions, 30 fixed profiles and four separate personages',()=>{
+test('merged campaign loads with seven visible factions, 30 fixed profiles and seven separate personages',()=>{
  assert.equal(catalog.errors.length,0);
- assert.equal(p.manifest.packageVersion,'0.7.0');
+ assert.equal(p.manifest.packageVersion,'0.8.0');
  assert.equal(p.definition.initial.factions.filter(x=>!x.id.startsWith('puppet-')).length,7);
  const k=fresh(),s=k.snapshot();
  assert.equal(Object.keys(s.actors).length,39);
- assert.equal(Object.keys(s.personages).length,4);
+ assert.equal(Object.keys(s.personages).length,7);
  assert.equal(personageIncomeBps(s,'allied-command'),1000);
  assert.equal(personageCapacity(s,'allied-reserve'),1);
  assert.equal(personageIncomeBps(s,'soviet-command'),1000);

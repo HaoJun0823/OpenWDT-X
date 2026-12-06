@@ -36,7 +36,7 @@
       },
       "fixedCommanderCount": 5,
       "legacyCandidateId": "allied-reserve",
-      "personageCount": 1
+      "personageCount": 2
     },
     {
       "id": "allied-europe",
@@ -60,7 +60,7 @@
       },
       "fixedCommanderCount": 6,
       "legacyCandidateId": "soviet-command",
-      "personageCount": 1
+      "personageCount": 3
     },
     {
       "id": "soviet-middle-east",

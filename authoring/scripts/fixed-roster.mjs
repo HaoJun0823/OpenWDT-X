@@ -20,7 +20,7 @@ try{
  const plan=load(join(root,'factions/roster.json')), roster=load(join(root,'commanders/roster.json')), personages=load(join(root,'personages/roster.json'));
  const fs=plan.factions, cs=roster.commanders, ns=personages.personages;
  ok(plan.schemaVersion===1&&roster.schemaVersion===1&&personages.schemaVersion===1&&personages.authoringOnly===true,'Unsupported authoring format');
- ok(fs.length===7&&cs.length===30&&ns.length===4,'Expected 7 factions, 30 commanders, 4 personages');
+ ok(fs.length===7&&cs.length===30&&ns.length===7,'Expected 7 factions, 30 commanders, 7 personages');
  const ids=unique(fs,'id');unique([...cs,...ns],'id');
  const expected={allied:16,soviet:14,yuri:0}, totals={allied:0,soviet:0,yuri:0};
  for(const f of fs){
@@ -36,7 +36,7 @@ try{
  const cut=cs.filter(c=>c.attributes?.['source-status']?.value?.en==='Cut boss challenge').map(c=>c.id).sort();
  ok(JSON.stringify(cut)===JSON.stringify(['zh-ironside','zh-mohmar-deathstrike']),'Cut boss labels wrong');
  ok(cs.filter(c=>c.id.startsWith('ra3-')).length===16&&cs.filter(c=>c.id.startsWith('zh-')).length===12&&cs.some(c=>c.id==='carville')&&cs.some(c=>c.id==='vladimir'),'Source counts/legacy IDs wrong');
- console.log('Design OK: 7 factions; 30 fixed commanders (16 Allied / 14 Soviet / 0 Yuri); 4 separate personages; no duplicate IDs or callsigns.');
+ console.log('Design OK: 7 factions; 30 fixed commanders (16 Allied / 14 Soviet / 0 Yuri); 7 separate personages; no duplicate IDs or callsigns.');
  const [mode='check',pkg,a,b,...extra]=process.argv.slice(2);
  ok(!extra.length&&['check','stage'].includes(mode),'Usage: check [package] [bindings.json] | stage <package> <new-output-dir> [bindings.json]');
  if(!pkg){ok(mode==='check'&&!a&&!b,'Provide package');process.exit(0)}
@@ -89,7 +89,7 @@ try{
    save(join(dest,'commanders.entries.json'),all.map(({id:actorId,factionId,experience,...profile})=>({actorId,...profile,tags:profile.tags.map(t=>({'zh-CN':profile.attributes?.specialty?.value?.['zh-CN']??t,en:profile.attributes?.specialty?.value?.en??t}))})));
    save(join(dest,'personages.authoring.json'),{...personages,personages:ns.map(n=>({...n,factionId:map[n.factionId]}))});
    save(join(dest,'review.json'),{packageId:manifest.id,basePackageVersion:manifest.packageVersion,newActorIds:newRows.map(c=>c.id),reusedActorIds:reused,warnings,personagesAreAuthoringOnly:true,action:'Review existing profile identities, offices, lock status, personage IDs/regions/effects, and all actual runtime schemas. Do not copy over a newer package. Archive and bump content version before merging.'});
-   console.log('Staged all 30 profile entries and 4 authoring-only personages; reused actor records unchanged.');
+   console.log('Staged all 30 profile entries and 7 authoring-only personages; reused actor records unchanged.');
   }
  }finally{rmSync(temp,{recursive:true,force:true})}
 }catch(e){console.error('FIXED ROSTER ERROR: '+e.message);process.exitCode=1}

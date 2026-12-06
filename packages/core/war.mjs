@@ -41,7 +41,8 @@ export function validateWar(w,map){
   shape(p.mapSource,['kind','resourceId']);choice(p.mapSource.kind,['generated','fixed']);identifier(p.mapSource.resourceId)
  }
  for(const t of Object.values(templates)){
-  shape(t,['id','profileId','reward','contribution','experience','allowBot']);check(own(profiles,t.profileId),'Unknown profile');
+  shape(t,['id','profileId','reward','contribution','experience','allowBot'],['autonomousOnly']);
+  if(own(t,'autonomousOnly'))check(typeof t.autonomousOnly==='boolean'&&(!t.autonomousOnly||t.allowBot),'Invalid autonomous-only mission template');check(own(profiles,t.profileId),'Unknown profile');
   points(t.reward,1e6);points(t.contribution,1e4);points(t.experience,1e6);boolean(t.allowBot)
  }
  for(const x of Object.values(sites)){shape(x,['id','regionId']);check(map.regions.some(r=>r.id===x.regionId),'Unknown site region')}
@@ -98,7 +99,7 @@ function supports(s,m,factionId){
 }
 function eligible(ctx,m,a,humanLed=false){
  if(!a||a.status==='out'||!targetLive(ctx,m)||m.status!=='open'||m.expiresAt<=ctx.s.tick||m.completed>=m.maxCompletions)return false;
- const t=template(ctx.w,m.templateId);if(a.kind==='bot'&&!t.allowBot&&!humanLed||!secretEligible(ctx.s,m,a))return false;
+ const t=template(ctx.w,m.templateId);if(t.autonomousOnly&&(a.kind!=='bot'||a.proxyOf!==null)||a.kind==='bot'&&!t.allowBot&&!humanLed||!secretEligible(ctx.s,m,a))return false;
  if(a.status==='awaiting'){
   if(m.target.kind!=='recovery')return false;
   const o=ctx.s.invitations[m.target.invitationId];return o.actorId===(a.proxyOf??a.id)

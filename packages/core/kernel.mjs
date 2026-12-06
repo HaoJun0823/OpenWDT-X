@@ -72,7 +72,7 @@ export class WorldKernel{
   check(id(campaignId),'Invalid campaign ID');const initial=initialState(this.#def,this.#map,campaignId);
   if(this.#def.war)initial.war=initialWar(initial);
   initializeCities(initial,this.#def);
-  if(this.#def.director)initial.director=initialDirector();
+  if(this.#def.director)initial.director=initialDirector(this.#def.director);
   if(this.#def.economy)initial.economy=initialEconomy(this.#def.economy);
   if(this.#def.facilities)initialFacilities(this.#def.facilities,initial);
   if(this.#def.governance){initial.governance=initialGovernance(this.#def.governance);initial.intelligence=initialIntelligence()}
@@ -104,7 +104,7 @@ export class WorldKernel{
     },notePlayerIntent:(a,m)=>notePlayerIntent(ctx,a,m),emit:(type,payload)=>{
     check(eventTypes.has(type)&&++eventCount<=c.limits.eventsPerTransaction,'Event budget exceeded','BUDGET_EXCEEDED');
     const event={sequence:++s.sequence,tick:s.tick,...(this.#def.config.calendar?{campaignHour:s.calendarHour}:{}),occurredAt:new Date(this.#clock()).toISOString(),type,payload:clone(payload)};
-    s.history.push(event);recordAudience(s,event);queue.push(event)
+    s.history.push(event);recordAudience(s,event,{alliedVision:this.#def.governance?.intel.alliedVision===true});queue.push(event)
    },drain:()=>{
     while(cursor<queue.length){
      const e=queue[cursor++];
