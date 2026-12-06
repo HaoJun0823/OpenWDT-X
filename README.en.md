@@ -4,11 +4,11 @@
 
 [简体中文](README.md) | English
 
-OpenWDT-X is a noncommercial, source-available, data-driven strategic campaign
+OpenWDT-X is a GPLv3-licensed, open-source, data-driven strategic campaign
 engine. It models a world map, missions, virtual commanders, diplomacy, resources
 and persistent war history. External tactical games are optional adapters,
 not hardwired strategic-engine dependencies. The included fan scenario is
-Mind Games, Chapter I: The Silent World.
+Mind Games, Chapter I: The Silent World, a separately licensed noncommercial fan scenario.
 
 ## Getting started
 
@@ -56,20 +56,32 @@ Run `npm test` and `npm run check`. Back up `data/` before upgrading.
 See [tactical runtime](docs/TACTICAL_RUNTIME.md), [diagnostics](docs/ALLIED_OPERATIONS.md),
 [architecture](docs/ARCHITECTURE.md), [content](docs/CONTENT.md), and [changelog](CHANGELOG.md).
 
-## Licensing and identity
+## Licensing and legal notice
 
-The proposed [OpenWDT-X Noncommercial Source License 1.0](LICENSE.md) governs
-only original material its licensors have rights to license. Noncommercial use,
-modification and free redistribution are allowed under its terms; redistribution
-requires corresponding source under the same terms. Modified releases and
-forks must use different names and branding absent prior written permission
-from the project-name holder. See [BRANDING.md](BRANDING.md).
+The repository contains separately licensed components. **The engine is
+open source; independently licensable original scenario content is noncommercial.**
 
-Because commercial use is restricted, this is **source-available**, not an
-OSI-approved open-source license. The actual rightsholders should review and
-adopt the license before public release and verify rights to earlier contributions.
-VERA20K is separately licensed under GPLv3 and its applicable additional terms;
-the upstream noncommercial request does not remove GPL rights. Neither VERA20K
-nor EA retail resources are distributed here. Fan-scenario characters and
-third-party materials remain subject to their respective owners' rights.
-See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) and [CONTRIBUTING.md](CONTRIBUTING.md).
+| Component | License / policy |
+| --- | --- |
+| Original engine and its Corresponding Source | [GNU GPLv3 (GPL-3.0-only)](LICENSE.md) |
+| Mind Games original scenario material | [CC BY-NC-SA 4.0](content/packages/yuris-revenge/LICENSE.md) |
+| Other independently licensable scenario material | [Content license](content/LICENSE.md) |
+| GPL compliance, scope and legal notice | [LEGAL.md](LEGAL.md) |
+| Project name and branding | [BRANDING.md](BRANDING.md) |
+| VERA20K | [Upstream GPLv3](https://github.com/YuriPlanet/vera20k/blob/main/LICENSE-GPL) · [Upstream legal notice](https://github.com/YuriPlanet/vera20k/blob/main/LEGAL.md) |
+| Electronic Arts / C&C | [C&C Modding Guidelines](https://www.ea.com/games/command-and-conquer/news/modding-faq) · [EA Content Policy](https://help.ea.com/en/articles/security-and-rules/ea-content-policy/) |
+| Third-party material and geographic sources | [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) |
+
+GPLv3 permits commercial use of the engine under its terms. CC BY-NC-SA's
+noncommercial condition applies only to the independent content licensed
+under it, not to GPL-covered software or rights granted by another license.
+Independent scenario creators may select their own lawful licenses.
+No trademark or official branding rights are granted by the code license.
+
+The respective copyright holders reserve applicable enforcement remedies
+under GPLv3 and law, as explained in [LEGAL.md](LEGAL.md), without imposing
+additional GPL restrictions. Historical licenses and third-party rights
+remain unaffected.
+
+[Chinese explanation](LICENSE.zh-CN.md) · [Contributing](CONTRIBUTING.md)
+· [Authoring license](authoring/LICENSE.md)

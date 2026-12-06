@@ -8,13 +8,15 @@ OpenWDT-X 的版本或项目名称改变而变化。许可证只覆盖实际权�
 
 | Component | Ownership and licensing boundary |
 |---|---|
-| OpenWDT-X original engine, UI and original data | The original copyright holders and contributors; `LICENSE.md` applies only to works they can lawfully license. |
-| VERA20K external engine | Halvor Nikolai Rusten and VERA20K contributors. Its supplied 0.4.5 source `README.md`, `LICENSE-GPL`, `LEGAL.md` identify GPLv3 plus permitted additional terms and a separate naming policy. |
-| VERA20K original art (if any) | The supplied upstream legal notice identifies CC BY-NC-SA 4.0 unless otherwise stated. That does not cover EA artwork. |
+| OpenWDT-X original engine and its Corresponding Source | [GPL-3.0-only](LICENSE.md), to the extent the respective copyright holders can license it. |
+| Independently licensable original scenario material | [CC BY-NC-SA 4.0](content/LICENSE.md). The CC restriction does not apply to GPL-covered software or its Corresponding Source. |
+| VERA20K external engine | Halvor Nikolai Rusten and VERA20K contributors. Its current upstream `LICENSE-GPL` and `LEGAL.md` describe GPLv3, additional terms and a separate naming policy; the terms for the version used control. |
+| VERA20K original art (if any) | Current upstream notice: original non-branding art generally CC BY-NC-SA 4.0 unless otherwise stated; standalone branding artwork separately reserved. Integrated desktop branding resources have distinct treatment. Neither grants rights in EA artwork or the VERA20K name. |
 | VERA20K's Ares / Phobos / Kratos ports and dependencies | Consult the upstream license files and component notices, including `LICENSES/Ares.txt`, `LICENSES/KratosPP.txt`, `docs/phobos.md` and `docs/kratos.md`. They are not incorporated here as source dependencies. |
 | Electronic Arts Command & Conquer games and retail INIs/assets | EA and other applicable rights holders. No retail assets, executable or original INIs are included in the publicly distributable repository; users supply legally obtained files locally. |
 | Mind Games fan scenario and other adapted scenarios | Original scenario configuration and writing only, to the extent independently copyrightable; borrowed fictional characters, settings, titles, units and other IP remain subject to their owners' rights. No permission to relicense them is implied. |
-| Earth geography | Geometry derived from Natural Earth (public-domain map data); see scripts/build-earth.py and https://www.naturalearthdata.com/about/terms-of-use/. Generated outputs may contain original processing and other contributions; the underlying public-domain data remains public domain. |
+| Earth geography — Natural Earth | Public-domain source data, see `scripts/build-earth.py` and https://www.naturalearthdata.com/about/terms-of-use/. Underlying public-domain inputs remain public domain. |
+| Physical coastline / basemap-data 2.0.0 and GSHHG/GSHHS | The repository includes original binary inputs and derived physical data. Preserve the applicable LGPL-3.0-or-later and other upstream notices in [third_party/basemap-data](third_party/basemap-data/README.md), including [COPYING](third_party/basemap-data/COPYING), [COPYING.LESSER](third_party/basemap-data/COPYING.LESSER), and [LICENSE.mit](third_party/basemap-data/LICENSE.mit). No new CC noncommercial condition is imposed. |
 
 ## VERA20K
 
@@ -24,11 +26,15 @@ OpenWDT-X 的版本或项目名称改变而变化。许可证只覆盖实际权�
 - Official releases: https://github.com/YuriPlanet/vera20k/releases
 - GPLv3: https://www.gnu.org/licenses/gpl-3.0.en.html
 
-The upstream legal notice for the supplied 0.4.5 source distinguishes its
-request against commercial exploitation from the GPLv3 rights granted in its
-code license. GPLv3 allows commercial use and redistribution under its terms.
+The upstream legal notice (main branch, reviewed 2026-12-06) distinguishes its
+noncommercial project request from the GPLv3 rights granted in its code license.
+The actual upstream terms accompanying the particular installed or redistributed
+version control. GPLv3 allows commercial use and redistribution under its terms.
 Upstream naming and permitted GPL section 7 conditions must be respected.
 OpenWDT-X does not add a noncommercial restriction to VERA20K's GPL-covered code.
+The current upstream notice also distinguishes standalone branding from
+other original art and from integrated GPL-covered desktop resources.
+Do not assume that every VERA20K asset shares its code license.
 
 OpenWDT-X uses independently implemented process orchestration and the
 documented CLI/INI/JSON interface. It does not include VERA20K source or
@@ -79,4 +85,15 @@ Before public distribution:
    intellectual-property counsel before release where rights or license
    compatibility are uncertain.
 
-License classification reference: https://opensource.org/osd (section 6).
+## Geographic provenance
+
+`third_party/basemap-data/` contains the exact upstream data and license notices
+described in its README. The source inputs and generated atlas derivatives
+remain subject to their applicable licenses. The project's generation scripts
+are separately licensed as software. Refer to `scripts/refine-atlas.py`,
+`scripts/vector-atlas.py` and `scripts/build-earth.py` for reproducibility;
+do not remove upstream notices or treat the generated maps as universally
+noncommercial because they are distributed beside Mind Games.
+
+See [LEGAL.md](LEGAL.md), [GPLv3](LICENSE.md) and
+[scenario content scope](content/LICENSE.md).

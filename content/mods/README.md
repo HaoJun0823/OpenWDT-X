@@ -39,3 +39,12 @@ scenario cannot specify arbitrary command lines, paths or executable scripts.
 Payload directories are ignored by Git by default to avoid accidentally
 redistributing proprietary files. To distribute licensed content, review
 its license and intentionally package the permitted files separately.
+
+## Licensing / 授权
+
+Independently licensable original scenario data and creative material follow
+[CC BY-NC-SA 4.0](../LICENSE.md). Original executable modules or other software
+forming part of the GPL-covered engine and corresponding source use GPLv3;
+independent future modules must carry their own compatible license.
+The local retail INI payload and third-party SDK/code/assets retain their
+applicable upstream terms. No local retail file is relicensed by this notice.

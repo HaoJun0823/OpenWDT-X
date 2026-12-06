@@ -17,5 +17,5 @@
     "check:legacy": "node scripts/check-legacy-content.mjs",
     "check:authoring": "node authoring/scripts/fixed-roster.mjs check content/packages/yuris-revenge authoring/factions/bindings.runtime.json"
   },
-  "license": "SEE LICENSE IN LICENSE.md"
+  "license": "GPL-3.0-only"
 }

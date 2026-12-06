@@ -1,17 +1,27 @@
-# Contributing
+# Contributing / 贡献规范
 
-Contributions should be original or submitted with an explicit compatible
-license and provenance. Do not submit EA retail game data, game binaries,
-private configuration, credentials or any other files you are not authorized
-to distribute. Use `content/mods/**/payload/` only for local development.
+Submit only original contributions or material you have authority to
+contribute under a compatible license. Identify provenance and preserve
+all applicable third-party notices.
 
-By intentionally submitting an original contribution for inclusion in a release
-that uses LICENSE.md, you offer that contribution under the same license,
-unless agreed otherwise in writing. You retain your own copyright. Existing
-contributions are not retroactively relicensed by this policy. Explicitly
-identify separately licensed material and preserve its notices.
+- Original contributions to the engine, generic tools, and their corresponding
+  source are offered under [GPL-3.0-only](LICENSE.md), unless a separately
+  identified compatible license is agreed.
+- Independently licensable original scenario-content contributions are offered
+  under [CC BY-NC-SA 4.0](content/LICENSE.md), unless separately agreed.
+- Contributions remain owned by their respective authors unless a separate
+  agreement says otherwise. This policy does not retroactively relicense
+  earlier contributions.
+
+Do not submit proprietary EA retail game data, game binaries, private
+configuration, credentials, or other material you cannot lawfully distribute.
+Keep locally supplied INIs in the ignored `content/mods/**/payload/`.
+Do not import a third-party engine's GPL code, assets, or SDK without preserving
+its applicable license and checking compatibility.
 
 Before proposing changes, run `npm test` and `npm run check`; add regression
-tests for any changed contract and disclose which tests use substitutes.
-Keep game-specific launch details out of the core; content packages are
-declarative and must not specify arbitrary executables or shell commands.
+tests for changed contracts. Keep game-specific launch details out of the core;
+data packages must not specify arbitrary executables or shell commands.
+
+See [LEGAL.md](LEGAL.md), [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)
+and [BRANDING.md](BRANDING.md).

@@ -4,13 +4,13 @@
 
 [English](README.en.md) | 简体中文
 
-**一个以数据包驱动的非商业、源码可获取的战略战争游戏引擎。**
+**一个以数据包驱动的 GPLv3 开源战略战争游戏引擎。**
 OpenWDT-X 将世界地图、战略任务、虚拟指挥官、派系治理、经济与战役历史连接起来；
 真实战术游戏由独立适配器调用，而非内核的强制依赖。
-当前项目附带的同人战役为《心灵游戏 · 第一章：沉默的世界》。
+当前项目附带的独立非商业同人剧本为《心灵游戏 · 第一章：沉默的世界》。
 
 > 本项目不是 EA 或 VERA20K 的官方产品，不包含游戏本体。游戏、角色及第三方
-> 资源权利归其各自权利人所有。请阅读 [第三方授权与来源](THIRD_PARTY_NOTICES.md)。
+> 资源权利归其各自权利人所有。请阅读 [法律声明](LEGAL.md) 与 [第三方授权与来源](THIRD_PARTY_NOTICES.md)。
 
 ## 快速开始
 
@@ -80,15 +80,30 @@ OpenWDT-X 将世界地图、战略任务、虚拟指挥官、派系治理、经�
 - [战术运行时](docs/TACTICAL_RUNTIME.md) · [更新及诊断](docs/ALLIED_OPERATIONS.md)
 - [开发](docs/DEVELOPMENT.md) · [版本历史](CHANGELOG.md) · [贡献规范](CONTRIBUTING.md)
 
-## 授权与项目名称
+## 开源许可与法律声明
 
-OpenWDT-X 原创部分拟采用 [OpenWDT-X Noncommercial Source License 1.0](LICENSE.md)
-（[中文说明](LICENSE.zh-CN.md)），允许非商业使用、研究、修改及免费分发；
-二次分发必须提供完整对应源码并沿用相同许可。商业使用须另行获得权利人事先书面许可。
-未经项目名称权利人许可，修改版、Fork 或二次打包不得继续以 OpenWDT-X 名义发布，
-详见 [项目品牌政策](BRANDING.md)。由于禁止商用，该许可属于 source-available，
-不是 OSI 定义的开源许可。实际权利人应在公开发布前确认采用及已有贡献的授权范围。
+本仓库采用按组成部分划分的许可。**引擎开源，独立原创剧本内容非商业授权。**
 
-VERA20K 使用独立的 GPLv3 及其附加条款；其项目非商业请求不改变 GPLv3 授予的
-商业使用权。OpenWDT-X 不重新授权或限制其原有许可。所有 EA 原版数据和其他第三方
-材料均遵循各自适用条款。详细来源与限制见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。
+| 组成 | 许可与声明 |
+| --- | --- |
+| OpenWDT-X 原创引擎及其完整对应源码 | [GNU GPLv3（GPL-3.0-only）](LICENSE.md) |
+| 《心灵游戏》可独立授权的原创内容 | [CC BY-NC-SA 4.0](content/packages/yuris-revenge/LICENSE.md) |
+| 其他独立原创剧本及制作资料 | [剧本内容许可](content/LICENSE.md) |
+| 项目法律声明与 GPL 违规追责 | [LEGAL.md](LEGAL.md) |
+| 名称与品牌 | [BRANDING.md](BRANDING.md) |
+| VERA20K | [上游 GPLv3](https://github.com/YuriPlanet/vera20k/blob/main/LICENSE-GPL) · [上游法律声明](https://github.com/YuriPlanet/vera20k/blob/main/LEGAL.md) |
+| Electronic Arts / C&C | [C&C 模组指南](https://www.ea.com/games/command-and-conquer/news/modding-faq) · [EA 内容政策](https://help.ea.com/en/articles/security-and-rules/ea-content-policy/) |
+| 其他第三方软件与地图数据 | [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) |
+
+GPLv3 允许引擎代码的商业使用、修改与分发，分发时须履行 GPL 对应源码等义务。
+独立剧本采用 CC 署名—非商业性使用—相同方式共享 4.0 国际许可；
+该非商业限制不适用于 GPL 引擎，也不限制任何第三方原有许可授予的权利。
+用户可以为引擎制作并独立授权其他剧本。项目名称与品牌并不随代码许可自动授权。
+
+本项目保留依法追究 GPL 违规与著作权侵权的权利，具体见 [LEGAL.md](LEGAL.md)。
+该声明不增加 GPLv3 的额外限制，不因身份或其他项目的历史争议剥夺依法取得的 GPL 权利。
+
+[许可证中文说明](LICENSE.zh-CN.md) · [贡献规范](CONTRIBUTING.md) · [作者制作资料许可](authoring/LICENSE.md)
+
+发布内容仅授权相关版权人实际有权授权的部分。外部游戏与原版素材不随本仓库提供；
+请遵守其各自条款。本项目不声称已经获得 EA 或 VERA20K 的官方认可。

@@ -1,3 +1,12 @@
+# Licensing update — v0.0.42
+
+- Separate original engine software (GPL-3.0-only) from independently
+  licensable original scenario content (CC BY-NC-SA 4.0).
+- Add LEGAL.md, GPL compliance and rights-reservation notice, updated
+  branding and contribution policies, and explicit third-party provenance.
+- Update both README pages and content/authoring license notices.
+- No runtime, scenario revision, map-generator, or executable version change.
+
 # 未发布 — VERA20K 0.4.5+ 启动契约 / 地块驱动的随机地图
 
 - 桥接对局的 `settings_dir` 保持每局独立战局目录，不读取玩家全局 VERA.INI。全局 INI 的 `OriginalAI` / `BuildingProductionQueue` 会改变运行时规则摘要，而 `--probe` 报告 stock 摘要；实测读取全局 INI 会让 `ExpectedRulesDigest` 与本地摘要不匹配（0.4.8 实机启动被拒），故回退该尝试。开局资金由 `spawn.ini` 固定为 10000。
