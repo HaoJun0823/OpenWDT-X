@@ -6,7 +6,7 @@ import {join} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {LocalSession} from '../packages/local/session.mjs';
 import {VeraJobs} from '../packages/local/vera-jobs.mjs';
-import {spawnIniV2,interpretOfflineResult,supportsRequest} from '../packages/adapters/vera20k/index.mjs';
+import {spawnIniV2,interpretOfflineResult,supportsRequest,versionReport} from '../packages/adapters/vera20k/index.mjs';
 import {createLocalServer} from '../apps/server/server.mjs';
 const packageDir=fileURLToPath(new URL('../content/packages/',import.meta.url));
 const fixtureFile=fileURLToPath(new URL('./fixtures/vera20k-045-contract-double.mjs',import.meta.url));
@@ -31,6 +31,19 @@ function fixture(t,kind='won'){
  const saved=()=>JSON.parse(readFileSync(join(dataDir,'campaigns',c+'.json'),'utf8')).state;
  return {dir,dataDir,retail,settings,options,s,jobs,initial,claim,start,view,done,saved,journal:b=>join(dataDir,'vera20k-battles',c,b,'job.json')}
 }
+test('launch contract accepts self-consistent 0.4.5+ builds and rejects stale or malformed identities',()=>{
+ const identity=(version,network_build)=>({version:version+':'+network_build,build_identity:{package_version:version,network_build}});
+ for(const v of ['0.4.5','0.4.8','0.5.0','1.0.0']){
+  const id='a'.repeat(64),value=v+':'+id;
+  assert.equal(versionReport(identity(v,id)),value);
+  const ini=spawnIniV2({version:value,rulesDigest:'b'.repeat(64),mapDigest:'c'.repeat(64),seed:1,slots:{human:0,ai:8,humanColor:2,aiColor:1}});
+  assert.match(ini,new RegExp('^ExpectedVersion='+value.replace(/\./g,'\\.')+'$','m'));
+ }
+ for(const r of [identity('0.4.4','a'.repeat(64)),identity('0.4.8','x'.repeat(64)),identity('0.4.8','a'.repeat(63)),{version:'0.4.8:'+'a'.repeat(64),build_identity:{package_version:'0.4.5',network_build:'a'.repeat(64)}},{version:'0.4.8:'+'a'.repeat(64),build_identity:{package_version:'0.4.8'}},null])
+  assert.throws(()=>versionReport(r));
+ assert.throws(()=>spawnIniV2({version:'0.4.4:'+'a'.repeat(64),rulesDigest:'b'.repeat(64),mapDigest:'c'.repeat(64),seed:1,slots:{human:0,ai:8,humanColor:2,aiColor:1}}));
+ assert.throws(()=>spawnIniV2({version:'0.4.8:'+'a'.repeat(63),rulesDigest:'b'.repeat(64),mapDigest:'c'.repeat(64),seed:1,slots:{human:0,ai:8,humanColor:2,aiColor:1}}));
+});
 test('source-compatible signed seeds, required spawn flag and strict offline exit/result mapping',()=>{
  const ini=spawnIniV2({version:'0.4.5:'+'a'.repeat(64),rulesDigest:'b'.repeat(64),mapDigest:'c'.repeat(64),seed:0xffffffff,slots:{human:0,ai:8,humanColor:2,aiColor:1}});
  assert.match(ini,/^Seed=-1$/m);assert.match(ini,/^SpecialHouseIsAlly=No$/m);

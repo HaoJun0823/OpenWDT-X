@@ -3,8 +3,9 @@ import {promisify} from 'node:util';
 import {readFile,writeFile,stat,realpath,open} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
 import {join,isAbsolute,relative,sep} from 'node:path';
-import {randomSed} from './random-map.mjs';
+import {randomSed,regionSliders} from './random-map.mjs';
 import {stageMod,modArgs} from './mod.mjs';
+import {earthAtlas} from '../../local/atlas.mjs';
 const exec=promisify(execFile);
 const check=(ok,msg)=>{if(!ok)throw Error(msg)};
 const hex=x=>typeof x==='string'&&/^[a-f0-9]{64}$/i.test(x);
@@ -23,8 +24,14 @@ async function jsonCommand(exe,args,cwd,signal){
  const {stdout}=await exec(exe,args,{cwd,env:env(),encoding:'utf8',timeout:120000,maxBuffer:8*1024*1024,windowsHide:true,shell:false,signal});
  const r=JSON.parse(stdout.trim());check(r&&typeof r==='object'&&!Array.isArray(r),'Invalid VERA20K JSON output');return r
 }
-function versionReport(v){
- check(v.build_identity?.package_version==='0.4.5'&&hex(v.build_identity.network_build)&&v.version==='0.4.5:'+v.build_identity.network_build,'Expected VERA20K 0.4.5 source-compatible build');
+// 0.4.5 起 --probe / --generate-map / -SPAWN 的启动契约保持稳定。
+// 只要求版本不低于 0.4.5 且身份自洽；上游若改动启动契约，再提高这个下限。
+const MIN_VERSION=[0,4,5];
+const versionTuple=x=>{const m=/^(\d+)\.(\d+)\.(\d+)$/.exec(x);return m?[+m[1],+m[2],+m[3]]:null};
+const compareVersion=(a,b)=>a[0]-b[0]||a[1]-b[1]||a[2]-b[2];
+export function versionReport(v){
+ const b=v?.build_identity,p=b?.package_version,n=p&&versionTuple(p);
+ check(n&&compareVersion(n,MIN_VERSION)>=0&&hex(b.network_build)&&v.version===p+':'+b.network_build,'Expected VERA20K 0.4.5+ build with a self-consistent signed identity');
  return v.version
 }
 function probe(p,version){
@@ -36,12 +43,28 @@ function probe(p,version){
  check(mode&&mode.rules_digest===p.rules_digest,'Default Battle mode 1 is unavailable or differs');
  return p
 }
+// settings_dir stays in the per-battle directory. A shared user VERA.INI is
+// deliberately NOT used: its OriginalAI / BuildingProductionQueue switches are
+// folded into VERA's runtime rules digest, while --probe reports the stock
+// digest. Reading such an INI at launch therefore makes ExpectedRulesDigest
+// mismatch and VERA refuses to start. Keeping settings_dir="." also preserves
+// per-battle isolation and reproducibility.
 async function config(dir,ra2){
  const d=await realpath(dir),rel=relative(ra2,d);
  check(rel==='..'||rel.startsWith('..'+sep)||isAbsolute(rel),'Battle working directory must be outside retail directory');
  await writeFile(join(dir,'config.toml'),`[paths]\nra2_dir = ${JSON.stringify(ra2)}\nsettings_dir = "."\n\n[ini]\nprofile = "yr"\n`,{flag:'wx',mode:0o600})
 }
 const probeArgs=(ra2,map,modId)=>['--probe','--ra2-dir',ra2,...(map?['--map',map]:[]),...modArgs(modId),'--ares','Off'];
+// A region's public game profile drives neutral content on its tactical map.
+// Lookup is best-effort: a battle whose region is absent from the shared atlas
+// keeps the generator's original behaviour rather than failing to launch.
+function regionMapSliders(regionId){
+ if(typeof regionId!=='string'||!regionId)return null;
+ try{
+  const r=earthAtlas().overview.regions.find(x=>x.id===regionId);
+  return r?regionSliders({...r.profile,domain:r.domain}):null
+ }catch{return null}
+}
 const sideIndex={allied:0,soviet:1,yuri:2};
 const oldBindings={'blue-kit':'allied','red-kit':'soviet'};
 function binding(r){
@@ -67,7 +90,8 @@ export function supportsRequest(r){
   !r.economy?.mcvId&&!r.economy?.cards?.startingCredits&&!r.tactical&&(!r.facilityCapabilities||r.facilityCapabilities.length===0))
 }
 export function spawnIniV2({version,rulesDigest,mapDigest,seed,slots:s,gameSpeed=3}){
- check(/^0\.4\.5:[a-f0-9]{64}$/i.test(version)&&hex(rulesDigest)&&hex(mapDigest),'Invalid launch expectations');
+ const vn=versionTuple(version?.replace(/:[a-f0-9]{64}$/i,''));
+ check(vn&&compareVersion(vn,MIN_VERSION)>=0&&/^\d+\.\d+\.\d+:[a-f0-9]{64}$/i.test(version)&&hex(rulesDigest)&&hex(mapDigest),'Invalid launch expectations');
  check(Number.isInteger(seed)&&seed>=0&&seed<=0xffffffff,'Invalid battle seed');
  check([0,1,2,3,4,5,6,8].includes(gameSpeed),'Invalid game speed');
  const teamed=Object.hasOwn(s,'ally'),countries=[s.human,s.ai,...(teamed?[s.ally]:[])],colors=[s.humanColor,s.aiColor,...(teamed?[s.allyColor]:[])];
@@ -121,14 +145,15 @@ export async function prepareBattle(settings,battle,dir,{signal,modRoot}={}){
  const before=probe(await jsonCommand(exe,probeArgs(ra2,undefined,modId),dir,signal),version);
  const sed=join(dir,'battle.sed'),map=join(dir,'spawnmap.ini');
  const players=2+r.teammates.length;
- await writeFile(sed,randomSed(r.seed,players),{flag:'wx'});
+ const sliders=regionMapSliders(r.regionId);
+ await writeFile(sed,randomSed(r.seed,players,sliders),{flag:'wx'});
  const generated=await jsonCommand(exe,['--generate-map','--sed',sed,'--output',map,...modArgs(modId)],dir,signal);
  check((await stat(map)).size<=64*1024*1024,'Generated map exceeds size limit');
  const bytes=await readFile(map),mapDigest=sha(bytes);
  check(generated.sha256===mapDigest&&generated.byte_length===bytes.length&&generated.seed===(r.seed&65535)&&generated.players===players,'Generated map identity mismatch');
  const p=probe(await jsonCommand(exe,probeArgs(ra2,map,modId),dir,signal),version);
  check(p.rules_digest===before.rules_digest&&p.map?.source_sha256===mapDigest&&p.map.byte_length===bytes.length&&Number.isInteger(p.max_start_waypoints)&&p.max_start_waypoints>=players,'Map or rules changed during preparation');
- const manifest={campaignId:r.campaignId,battleId:battle.id,requestDigest:battle.requestDigest,version,rulesDigest:p.rules_digest,mapDigest,seed:r.seed,slots:slots(p,r),gameSpeed:settings.gameSpeed??3,mod};
+ const manifest={campaignId:r.campaignId,battleId:battle.id,requestDigest:battle.requestDigest,version,rulesDigest:p.rules_digest,mapDigest,seed:r.seed,slots:slots(p,r),gameSpeed:settings.gameSpeed??3,mod,regionId:r.regionId??null,regionSliders:sliders};
  const ini=spawnIniV2(manifest);
  manifest.summary={...verifySpawnRoster(ini,r,manifest.slots,players),modId};
  manifest.launchDigest=sha(Buffer.from(JSON.stringify({requestDigest:battle.requestDigest,version,rulesDigest:p.rules_digest,mapDigest,modDigest:mod?.digest??null,ini}))); // separate from VERA's own RulesDigest

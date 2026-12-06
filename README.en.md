@@ -19,7 +19,8 @@ Mind Games, Chapter I: The Silent World.
   Mock test path, not a finished native combat engine.
 - Optional real play: install VERA20K separately and supply legally obtained
   Red Alert 2: Yuri's Revenge retail resources. In Tactical environments,
-  configure the compatible 0.4.5 executable, retail folder and tactical speed.
+  configure a 0.4.5-or-newer executable (verified with 0.4.8), retail folder
+  and tactical speed.
 - In a land contest, choose solo (1v1) or a single eligible allied commander
   (2v1). Confirm the roster before launching. A missing or changed roster
   must not silently downgrade a team match. The prepared seats are displayed

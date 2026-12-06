@@ -32,4 +32,4 @@ npm run check:authoring
 4. 运行 `npm run check`、`npm test`，然后通过 `start.bat` 验收主菜单和旧战役。
 
 不要仅覆盖旧源码文件：文件夹迁移时会遗留退役路径。不要在正常运行时启动 `legacy/apps/server/`。
-目前 `docs/reference/` 中的旧 VERA20K CLI 说明仅作历史协议参考；以现行适配器的 0.4.5 契约为准。
+目前 `docs/reference/` 中的旧 VERA20K CLI 说明仅作历史协议参考；以现行适配器的 0.4.5+ 契约（已验证 0.4.8）为准。

@@ -4,8 +4,8 @@
 
 ## 玩家操作（Windows）
 
-1. 先确认 VERA20K 的可执行文件确为 0.4.5 源码兼容构建。根据桥接研究，旧 0.4.4 文件必须重新编译。保留原有正版零售数据；游戏资源不随本仓库分发。
-2. 双击 OpenWDT-X 的 `start.bat`。主菜单 → 战术环境 → VERA20K，填写程序及零售资源的绝对路径，选择默认战术速度，保存并检查兼容性。
+1. 先确认 VERA20K 的可执行文件为 0.4.5 及以上构建（已用 0.4.8 验证 probe、随机地图生成与 spawn.ini 准备）。旧 0.4.4 仍不兼容，必须重新编译。启动契约假定 0.4.5 起保持稳定；上游若改动 --probe/--generate-map/-SPAWN 需重新审计并更新下限。保留原有正版零售数据；游戏资源不随本仓库分发。
+2. 双击 OpenWDT-X 的 `start.bat`。主菜单 → 战术环境 → VERA20K，填写程序及零售资源的绝对路径，选择默认战术速度，保存并检查兼容性。每局使用独立战局目录作为 `settings_dir`，不读取玩家在 `%LOCALAPPDATA%/VERA20k` 的全局 VERA.INI：其中 `OriginalAI` / `BuildingProductionQueue` 等键会改变运行时规则摘要，而 `--probe` 报告的是 stock 摘要，读取会导致 `ExpectedRulesDigest` 不匹配、VERA 在开局前拒绝启动。
 3. 新建或继续《心灵游戏》当前战役。默认玩家在欧洲势力（盟军）。确认剧情提示。
 4. 打开「守卫司令部」陆地交战任务，选择 VERA20K，点击「邀请指挥官」。可选择一名可用直属 BOT 或同势力独立 BOT，例如富勒（以当前任务的真实名单为准）。
 5. 签发真实部署，确认启动。受邀者保留原战略身份，在此局映射为同队独立 AI 席位。原版战斗为 1 真人 + 1 友方 AI 对 1 敌方 AI；三个不同颜色、三个独立起点。未邀请时为 1v1。
@@ -22,7 +22,7 @@
 - `packages/runtime/policy.mjs`：验证内容包声明的战术路线；不接受脚本、EXE、Shell、任意路径。
 - `packages/runtime/index.mjs`：可信适配器注册表、通用设置和部署接口。
 - `packages/runtime/jobs.mjs`：隔离工作区、启动生命周期、持久日志、恢复。
-- `packages/adapters/vera20k`：识别实际构建与国家/颜色能力、生成地图、写 INI、进程结果校验。`descriptor.mjs` 描述设置字段和能力；通用界面由描述生成。
+- `packages/adapters/vera20k`：识别实际构建与国家/颜色能力、生成地图、写 INI、进程结果校验。`config()` 把 `settings_dir` 保持在每局独立战局目录（`.`），不读取玩家全局 VERA.INI——`OriginalAI` / `BuildingProductionQueue` 等键会改变运行时规则摘要而 `--probe` 报告的仍是 stock 摘要，混用会让 `ExpectedRulesDigest` 校验失败并阻止启动；这同时保证每局隔离与可复现。`random-map.mjs` 按交战地块的人口密度/繁荣度派生 VERA Advanced 滑块（技术建筑、废墟、损毁、平民、动物、中立守卫），让随机地图拥有与该地块相符的城市与人口；水域与无人地块保留原版生成。滑块写入 SED 并随地图摘要锁定，派生值记录在战局 manifest 供审计。`descriptor.mjs` 描述设置字段和能力；通用界面由描述生成。
 - `packages/local/session.mjs`：根据实际战役状态和内容声明提供任务路线；浏览器不可指定敌方军备、任意执行参数或结果。
 - `apps/server`：注册可信适配器，提供 `/api/tactical/<backendId>/{settings,probe,claim,start,recover}`、`GET /api/tactical/backends`。历史 `/api/vera/` 保留为兼容入口，不是新的平行产品。
 
@@ -65,7 +65,7 @@
 ## 验收边界
 
 Linux 自动化契约替身覆盖三席位、HouseTeams、速度写入、实际敌方军备、真实 HTTP API、拒绝非法邀请和浏览器战果、持久结算及存档恢复；不代表已经运行 VERA20K 图形游戏。
-报告中的 0.4.4 与 0.4.5 不匹配仍需在本机解决。首次 Windows 实机需确认三方关系、出生点、AI 盟友不主动攻击玩家、正常胜负判定和战略结算。
+报告中的 0.4.4 与 0.4.5 不匹配曾是历史阻塞；现行适配器已放宽为 0.4.5+，并用本机 0.4.8 构建验证到 probe、随机地图生成与 spawn.ini 准备。这仍不等于完整实机单局验收：首次 Windows 实机需确认三方关系、出生点、AI 盟友不主动攻击玩家、正常胜负判定和战略结算。
 不包含 VERA20K 二进制、零售素材或已实现的自定义 WASM，不承诺未开放的军备/卡片/多人能力。
 
 ## v0.0.40 validation

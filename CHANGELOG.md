@@ -1,3 +1,10 @@
+# 未发布 — VERA20K 0.4.5+ 启动契约 / 地块驱动的随机地图
+
+- 桥接对局的 `settings_dir` 保持每局独立战局目录，不读取玩家全局 VERA.INI。全局 INI 的 `OriginalAI` / `BuildingProductionQueue` 会改变运行时规则摘要，而 `--probe` 报告 stock 摘要；实测读取全局 INI 会让 `ExpectedRulesDigest` 与本地摘要不匹配（0.4.8 实机启动被拒），故回退该尝试。开局资金由 `spawn.ini` 固定为 10000。
+- VERA20K 版本校验放宽到 0.4.5 及以上：要求版本与签名身份自洽，不再绑定具体补丁版本；旧 0.4.4 与非自洽报告仍被拒绝。本机 0.4.8 已验证 probe、随机地图生成与 spawn.ini 准备，完整实机单局仍待验收。
+- 随机地图按交战地块的公开人口指数与繁荣度生成 VERA Advanced 滑块：人口带来平民/守卫，繁荣带来科技建筑，贫困带来废墟与战损，稀疏带来动物；水域与无人地块保持原版。滑块纳入 SED 与地图摘要，派生值记入战局 manifest。
+- 现行文档同步为 0.4.5+ 与地块生成规则（archive 历史记录保留原文）。
+
 # v0.0.42 — Living allied world / Mind Games 0.8.0
 
 - Optional, non-transitive allied live vision and limited non-secret allied battle report audiences; no borrowed raw observations stored.

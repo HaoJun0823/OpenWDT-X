@@ -8,7 +8,7 @@
 - `packages/local/session.mjs` 管理本地用户、剧本库、战役实例、保存/加载与权限边界；`realtime.mjs` 管理服务端时钟；`packages/runtime/jobs.mjs` 管理外部对局生命周期；`packages/local/vera-jobs.mjs` 仅保留旧导入兼容。
 - `packages/core/index.mjs` 为正式内核入口，导出 `WorldKernel`、`loadKernelPackage`、`KernelError`、命令类型及本地存档工具。状态只能经合法命令、规则及可信战果变更。
 - `packages/core/` 下的经济、战争、治理、情报、设施、战略、人物和天赋是领域模块，不能依赖具体网页布局或具体游戏剧情。
-- `packages/adapters/vera20k/index.mjs` 实现当前 VERA20K 0.4.5 源兼容契约；`random-map.mjs` 提供共用随机地图配置。
+- `packages/adapters/vera20k/index.mjs` 实现当前 VERA20K 0.4.5+ 源兼容契约（版本自洽且不低于 0.4.5，已验证 0.4.8）；`random-map.mjs` 提供共用随机地图配置。
 - `apps/web/` 的地图为全屏主工作区，悬浮 HUD、对话框、新闻资料夹和战报抽屉均使用授权投影。`geoscape.mjs` 为共享地图渲染模块。
 
 ## 数据边界

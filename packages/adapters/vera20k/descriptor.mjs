@@ -9,7 +9,7 @@ export function validateSettings(s){
  return clone(s)
 }
 export const veraAdapter=Object.freeze({
- id:'vera20k',label:'VERA20K',version:'0.4.5',storageKey:'vera20k',
+ id:'vera20k',label:'VERA20K',version:'0.4.5+',storageKey:'vera20k',
  defaults:{vera20kPath:'',ra2Path:'',gameSpeed:3,modMode:'stock'},
  fields:[
   {key:'vera20kPath',type:'path',label:{'zh-CN':'VERA20K 程序路径','en':'VERA20K executable path'}},
