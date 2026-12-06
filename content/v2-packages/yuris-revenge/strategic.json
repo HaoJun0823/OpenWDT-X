@@ -48,9 +48,12 @@
         "attackTemplateId": "standard",
         "defenseTemplateId": "standard",
         "alternateFactionIds": [
-          "allied-command",
+          "allied-asia-pacific",
+          "soviet-china",
           "allied-reserve",
-          "soviet-command"
+          "allied-command",
+          "soviet-command",
+          "soviet-middle-east"
         ]
       }
     }

@@ -1,7 +1,8 @@
+import {personageView} from './personages.mjs';
 import {strategicView} from './strategic.mjs';
 // Observation belongs to a faction, never to the region itself. Direct
 // observations are kept separate from received shares (no recursive relay).
-import {requireThat as check,shape,id,int,record,own,get,clone,digest,rankFor,text} from './model.mjs';
+import {requireThat as check,shape,id,int,record,own,get,clone,digest,rankFor,text,pair} from './model.mjs';
 import {strategicFacilityEffects} from './facilities.mjs';
 import {missionEligible,missionGuests} from './war.mjs';
 import {governanceView,publicProjectView} from './governance.mjs';
@@ -129,9 +130,11 @@ export function playerProjection(s,def,map,actorId){
  const dailyUsed=f&&s.governance.daily[f.id]?.tick===s.tick?s.governance.daily[f.id].spent:0;
  const canDaily=!!f&&a.experience>=def.governance.officerMinExperience&&(offices?.representative===a.id||offices?.officers.includes(a.id));
  const invitations=Object.values(s.invitations).filter(o=>o.actorId===a.id&&o.status==='open');
- return clone({campaignId:s.campaignId,tick:s.tick,revision:s.revision,status:s.status,outcome:s.outcome,paused:s.war.paused,pendingAdvance:s.war.pendingAdvance,realtime:!!s.war.realtime,
+ return clone({campaignId:s.campaignId,tick:s.tick,...(def.config.calendar?{calendar:{...def.config.calendar,hour:s.calendarHour}}:{}),revision:s.revision,status:s.status,outcome:s.outcome,paused:s.war.paused,pendingAdvance:s.war.pendingAdvance,realtime:!!s.war.realtime,
   commander:{...a,proxies,teammateAvailability,invitations,rankId:rank.id,proxyCapacity:rank.proxySlots,voteWeight:rank.voteWeight},faction:f?{id:f.id,name:f.name,campId:f.campId,arsenalId:f.arsenalId,funds:f.funds,stock:f.stock,status:f.status,...(f.identity?{identity:f.identity}:{})}:null,
-  regions,missions,ownActivity,...(s.war.cities?{cities:cityView(s,regions)}:{}),personalBattles,recruitable,ownedFacilities,templates,profiles,contracts,facilityShares,shareablePermits,canDaily:!!canDaily,dailyUsed,policy:{ranks:def.config.ranks,arsenals:def.config.arsenals,creation:def.config.creation,occupationCost:def.war.occupationCost,soloMultiplier:def.war.soloMultiplier,dailyBudget:def.governance.dailyBudget,proposalTicks:def.governance.proposalTicks},
+  commanderRoster:f?Object.values(s.actors).filter(b=>b.kind==='bot'&&b.status==='normal'&&b.factionId!==null&&live(s,b.factionId)&&(b.factionId===f.id||s.factions[b.factionId].campId===f.campId||s.relations[pair(f.campId,s.factions[b.factionId].campId)]==='cooperative')).map(b=>({id:b.id,name:b.name,callsign:b.callsign,factionId:b.factionId,rankId:rankFor(def.config,b.experience).id})):[],
+  ...(def.personages?{personages:personageView(s,def,factionId)}:{}),
+  regions,missions,ownActivity,...(s.war.cities?{cities:cityView(s,regions)}:{}),personalBattles,recruitable,ownedFacilities,templates,profiles,contracts,facilityShares,shareablePermits,canDaily:!!canDaily,dailyUsed,policy:{...(def.config.regionalActions?{regionalActions:def.config.regionalActions,frontsUnlocked:!def.director?.fronts?.enabledFlag||s.flags[def.director.fronts.enabledFlag]===true}:{}),ranks:def.config.ranks,arsenals:def.config.arsenals,creation:def.config.creation,occupationCost:def.war.occupationCost,soloMultiplier:def.war.soloMultiplier,dailyBudget:def.governance.dailyBudget,proposalTicks:def.governance.proposalTicks},
   facilityTemplates:def.facilities.templates,
   buildPermits:f?(s.facilities.permits[f.id]??[]):[],
   gearItems:def.economy.items,

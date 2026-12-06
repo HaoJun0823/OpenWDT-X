@@ -1,0 +1,140 @@
+{
+  "schemaVersion": 1,
+  "commanders": [
+    {
+      "id": "jade-swift",
+      "factionId": "allied-command",
+      "experience": 0,
+      "name": {
+        "zh-CN": "青燕",
+        "en": "Jade Swift"
+      },
+      "callsign": {
+        "zh-CN": "青燕",
+        "en": "Jade Swift"
+      },
+      "portrait": "compass",
+      "tags": [],
+      "biography": {
+        "zh-CN": "",
+        "en": ""
+      },
+      "attributes": {
+        "gender": {
+          "label": {
+            "zh-CN": "性别",
+            "en": "Gender"
+          },
+          "value": {
+            "zh-CN": "",
+            "en": ""
+          }
+        },
+        "birthday": {
+          "label": {
+            "zh-CN": "生日（月日）",
+            "en": "Birthday"
+          },
+          "value": {
+            "zh-CN": "",
+            "en": ""
+          }
+        }
+      },
+      "private": {
+        "voiceNotes": "",
+        "designerNotes": ""
+      }
+    },
+    {
+      "id": "frost-pine",
+      "factionId": "soviet-command",
+      "experience": 2,
+      "name": {
+        "zh-CN": "霜松",
+        "en": "Frost Pine"
+      },
+      "callsign": {
+        "zh-CN": "霜松",
+        "en": "Frost Pine"
+      },
+      "portrait": "compass",
+      "tags": [],
+      "biography": {
+        "zh-CN": "",
+        "en": ""
+      },
+      "attributes": {
+        "gender": {
+          "label": {
+            "zh-CN": "性别",
+            "en": "Gender"
+          },
+          "value": {
+            "zh-CN": "",
+            "en": ""
+          }
+        },
+        "birthday": {
+          "label": {
+            "zh-CN": "生日（月日）",
+            "en": "Birthday"
+          },
+          "value": {
+            "zh-CN": "",
+            "en": ""
+          }
+        }
+      },
+      "private": {
+        "voiceNotes": "",
+        "designerNotes": ""
+      }
+    },
+    {
+      "id": "amber-moth",
+      "factionId": "yuri-network",
+      "experience": 1,
+      "name": {
+        "zh-CN": "琥珀蛾",
+        "en": "Amber Moth"
+      },
+      "callsign": {
+        "zh-CN": "琥珀蛾",
+        "en": "Amber Moth"
+      },
+      "portrait": "compass",
+      "tags": [],
+      "biography": {
+        "zh-CN": "",
+        "en": ""
+      },
+      "attributes": {
+        "gender": {
+          "label": {
+            "zh-CN": "性别",
+            "en": "Gender"
+          },
+          "value": {
+            "zh-CN": "",
+            "en": ""
+          }
+        },
+        "birthday": {
+          "label": {
+            "zh-CN": "生日（月日）",
+            "en": "Birthday"
+          },
+          "value": {
+            "zh-CN": "",
+            "en": ""
+          }
+        }
+      },
+      "private": {
+        "voiceNotes": "",
+        "designerNotes": ""
+      }
+    }
+  ]
+}

@@ -1,0 +1,291 @@
+{
+  "schemaVersion": 1,
+  "mapId": "earth-sphere",
+  "mapVersion": "0.7.0",
+  "locations": [
+    {
+      "id": "los-angeles",
+      "kind": "city",
+      "atlasAnchorId": "los-angeles",
+      "regionId": "geo-g33-013-l",
+      "name": {
+        "zh-CN": "洛杉矶",
+        "en": "Los Angeles"
+      },
+      "mapPool": [],
+      "featureRefs": []
+    },
+    {
+      "id": "new-york",
+      "kind": "city",
+      "atlasAnchorId": "new-york",
+      "regionId": "geo-g34-021-l",
+      "name": {
+        "zh-CN": "纽约",
+        "en": "New York"
+      },
+      "mapPool": [],
+      "featureRefs": []
+    },
+    {
+      "id": "chicago",
+      "kind": "city",
+      "atlasAnchorId": "chicago",
+      "regionId": "geo-g35-017-l",
+      "name": {
+        "zh-CN": "芝加哥",
+        "en": "Chicago"
+      },
+      "mapPool": [],
+      "featureRefs": []
+    },
+    {
+      "id": "mexico-city",
+      "kind": "city",
+      "atlasAnchorId": "mexico-city",
+      "regionId": "geo-g29-020-l",
+      "name": {
+        "zh-CN": "墨西哥城",
+        "en": "Mexico City"
+      },
+      "mapPool": [],
+      "featureRefs": []
+    },
+    {
+      "id": "sao-paulo",
+      "kind": "city",
+      "atlasAnchorId": "sao-paulo",
+      "regionId": "geo-g17-032-l",
+      "name": {
+        "zh-CN": "圣保罗",
+        "en": "São Paulo"
+      },
+      "mapPool": [],
+      "featureRefs": []
+    },
+    {
+      "id": "buenos-aires",
+      "kind": "city",
+      "atlasAnchorId": "buenos-aires",
+      "regionId": "geo-g14-026-l",
+      "name": {
+        "zh-CN": "布宜诺斯艾利斯",
+        "en": "Buenos Aires"
+      },
+      "mapPool": [],
+      "featureRefs": []
+    },
+    {
+      "id": "london",
+      "kind": "city",
+      "atlasAnchorId": "london",
+      "regionId": "geo-g37-030-0l",
+      "name": {
+        "zh-CN": "伦敦",
+        "en": "London"
+      },
+      "mapPool": [],
+      "featureRefs": []
+    },
+    {
+      "id": "paris",
+      "kind": "city",
+      "atlasAnchorId": "paris",
+      "regionId": "geo-g37-030-3l",
+      "name": {
+        "zh-CN": "巴黎",
+        "en": "Paris"
+      },
+      "mapPool": [],
+      "featureRefs": []
+    },
+    {
+      "id": "berlin",
+      "kind": "city",
+      "atlasAnchorId": "berlin",
+      "regionId": "geo-g38-030-l",
+      "name": {
+        "zh-CN": "柏林",
+        "en": "Berlin"
+      },
+      "mapPool": [],
+      "featureRefs": []
+    },
+    {
+      "id": "moscow",
+      "kind": "city",
+      "atlasAnchorId": "moscow",
+      "regionId": "geo-g38-033-l",
+      "name": {
+        "zh-CN": "莫斯科",
+        "en": "Moscow"
+      },
+      "mapPool": [],
+      "featureRefs": []
+    },
+    {
+      "id": "cairo",
+      "kind": "city",
+      "atlasAnchorId": "cairo",
+      "regionId": "geo-g32-048-l",
+      "name": {
+        "zh-CN": "开罗",
+        "en": "Cairo"
+      },
+      "mapPool": [],
+      "featureRefs": []
+    },
+    {
+      "id": "nairobi",
+      "kind": "city",
+      "atlasAnchorId": "nairobi",
+      "regionId": "geo-g23-057-l",
+      "name": {
+        "zh-CN": "内罗毕",
+        "en": "Nairobi"
+      },
+      "mapPool": [],
+      "featureRefs": []
+    },
+    {
+      "id": "cape-town",
+      "kind": "city",
+      "atlasAnchorId": "cape-town",
+      "regionId": "geo-g14-042-l",
+      "name": {
+        "zh-CN": "开普敦",
+        "en": "Cape Town"
+      },
+      "mapPool": [],
+      "featureRefs": []
+    },
+    {
+      "id": "istanbul",
+      "kind": "city",
+      "atlasAnchorId": "istanbul",
+      "regionId": "geo-g34-042-l",
+      "name": {
+        "zh-CN": "伊斯坦布尔",
+        "en": "Istanbul"
+      },
+      "mapPool": [],
+      "featureRefs": []
+    },
+    {
+      "id": "mumbai",
+      "kind": "city",
+      "atlasAnchorId": "mumbai",
+      "regionId": "geo-g29-063-l",
+      "name": {
+        "zh-CN": "孟买",
+        "en": "Mumbai"
+      },
+      "mapPool": [],
+      "featureRefs": []
+    },
+    {
+      "id": "beijing",
+      "kind": "city",
+      "atlasAnchorId": "beijing",
+      "regionId": "geo-g34-060-l",
+      "name": {
+        "zh-CN": "北京",
+        "en": "Beijing"
+      },
+      "mapPool": [],
+      "featureRefs": []
+    },
+    {
+      "id": "shanghai",
+      "kind": "city",
+      "atlasAnchorId": "shanghai",
+      "regionId": "geo-g32-068-l",
+      "name": {
+        "zh-CN": "上海",
+        "en": "Shanghai"
+      },
+      "mapPool": [],
+      "featureRefs": []
+    },
+    {
+      "id": "taipei",
+      "kind": "city",
+      "atlasAnchorId": "taipei",
+      "regionId": "geo-i0062",
+      "name": {
+        "zh-CN": "台北",
+        "en": "Taipei"
+      },
+      "mapPool": [],
+      "featureRefs": []
+    },
+    {
+      "id": "tokyo",
+      "kind": "city",
+      "atlasAnchorId": "tokyo",
+      "regionId": "geo-g33-069-l",
+      "name": {
+        "zh-CN": "东京",
+        "en": "Tokyo"
+      },
+      "mapPool": [],
+      "featureRefs": []
+    },
+    {
+      "id": "singapore",
+      "kind": "city",
+      "atlasAnchorId": "singapore",
+      "regionId": "geo-g24-075-l",
+      "name": {
+        "zh-CN": "新加坡",
+        "en": "Singapore"
+      },
+      "mapPool": [],
+      "featureRefs": []
+    },
+    {
+      "id": "sydney",
+      "kind": "city",
+      "atlasAnchorId": "sydney",
+      "regionId": "geo-g14-071-l",
+      "name": {
+        "zh-CN": "悉尼",
+        "en": "Sydney"
+      },
+      "mapPool": [],
+      "featureRefs": []
+    },
+    {
+      "id": "auckland",
+      "kind": "city",
+      "atlasAnchorId": "auckland",
+      "regionId": "geo-g14-076-l",
+      "name": {
+        "zh-CN": "奥克兰",
+        "en": "Auckland"
+      },
+      "mapPool": [],
+      "featureRefs": []
+    }
+  ],
+  "pending": [
+    {
+      "id": "washington-dc",
+      "kind": "city",
+      "name": {
+        "zh-CN": "华盛顿",
+        "en": "Washington, D.C."
+      },
+      "reason": "当前地球图集未提供该城市锚点；先在最新图集中绑定陆地战区，再纳入剧本。"
+    },
+    {
+      "id": "northstar-airbase",
+      "kind": "site",
+      "name": {
+        "zh-CN": "北辰空军基地",
+        "en": "Northstar Airbase"
+      },
+      "reason": "虚构战略地点；由剧本作者选择位置和战区，不使用真实军事设施数据。"
+    }
+  ]
+}

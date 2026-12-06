@@ -134,6 +134,26 @@
         "draw": 0
       },
       "allowBot": true
+    },
+    {
+      "id": "personage-rescue",
+      "profileId": "land-random",
+      "reward": {
+        "win": 80,
+        "loss": 0,
+        "draw": 0
+      },
+      "contribution": {
+        "win": 0,
+        "loss": 0,
+        "draw": 0
+      },
+      "experience": {
+        "win": 1,
+        "loss": 1,
+        "draw": 1
+      },
+      "allowBot": false
     }
   ],
   "sites": [
@@ -208,6 +228,118 @@
     {
       "id": "survey-post",
       "regionId": "geo-g37-031-l"
+    },
+    {
+      "id": "los-angeles",
+      "regionId": "geo-g33-013-l"
+    },
+    {
+      "id": "new-york",
+      "regionId": "geo-g34-021-l"
+    },
+    {
+      "id": "chicago",
+      "regionId": "geo-g35-017-l"
+    },
+    {
+      "id": "mexico-city",
+      "regionId": "geo-g29-020-l"
+    },
+    {
+      "id": "sao-paulo",
+      "regionId": "geo-g17-032-l"
+    },
+    {
+      "id": "buenos-aires",
+      "regionId": "geo-g14-026-l"
+    },
+    {
+      "id": "london",
+      "regionId": "geo-g37-030-0l"
+    },
+    {
+      "id": "paris",
+      "regionId": "geo-g37-030-3l"
+    },
+    {
+      "id": "berlin",
+      "regionId": "geo-g38-030-l"
+    },
+    {
+      "id": "moscow",
+      "regionId": "geo-g38-033-l"
+    },
+    {
+      "id": "cairo",
+      "regionId": "geo-g32-048-l"
+    },
+    {
+      "id": "nairobi",
+      "regionId": "geo-g23-057-l"
+    },
+    {
+      "id": "cape-town",
+      "regionId": "geo-g14-042-l"
+    },
+    {
+      "id": "istanbul",
+      "regionId": "geo-g34-042-l"
+    },
+    {
+      "id": "mumbai",
+      "regionId": "geo-g29-063-l"
+    },
+    {
+      "id": "beijing",
+      "regionId": "geo-g34-060-l"
+    },
+    {
+      "id": "shanghai",
+      "regionId": "geo-g32-068-l"
+    },
+    {
+      "id": "taipei",
+      "regionId": "geo-i0062"
+    },
+    {
+      "id": "tokyo",
+      "regionId": "geo-g33-069-l"
+    },
+    {
+      "id": "singapore",
+      "regionId": "geo-g24-075-l"
+    },
+    {
+      "id": "sydney",
+      "regionId": "geo-g14-071-l"
+    },
+    {
+      "id": "auckland",
+      "regionId": "geo-g14-076-l"
+    },
+    {
+      "id": "washington-dc",
+      "regionId": "geo-g34-021-l"
+    },
+    {
+      "id": "pacific-field-command",
+      "regionId": "geo-g33-068-l"
+    },
+    {
+      "id": "american-airbase",
+      "regionId": "geo-g34-020-l"
+    },
+    {
+      "id": "eastern-field-command",
+      "regionId": "geo-g31-070-l"
+    },
+    {
+      "id": "soviet-field-command",
+      "regionId": "geo-g37-036-l"
+    },
+    {
+      "id": "desert-field-command",
+      "regionId": "geo-g31-049-l"
     }
   ]
 }

@@ -19,7 +19,7 @@ const ident=v=>check(id(v),'Invalid identifier');
 const count=v=>check(int(v,1,1000000),'Invalid duration/count');
 const requireModule=ctx=>{check(ctx.g,'Governance not enabled','CONFLICT');return ctx.g};
 const factionRef=k=>'faction:'+k;
-const permittedActions=new Set(['facility.build','facility.accelerate','facility.restore','facility.disable','facility.destroy','facility.activate','facility.share','facility.revoke_share','facility.grant_permit','economy.transfer','contract.publish','contract.close','invitation.issue','faction.independent','faction.move','diplomacy.set_relation','diplomacy.intel_share','diplomacy.close_intel','diplomacy.joint_operation','diplomacy.close_joint','governance.appoint','governance.set_relation','strategic.open_operation','strategic.open_liberation','facility.authorize_public_card','city.public_repair','city.public_use_card']);
+const permittedActions=new Set(['facility.build','facility.accelerate','facility.restore','facility.disable','facility.destroy','facility.activate','facility.share','facility.revoke_share','facility.grant_permit','economy.transfer','contract.publish','contract.close','invitation.issue','faction.independent','faction.move','diplomacy.set_relation','diplomacy.intel_share','diplomacy.close_intel','diplomacy.joint_operation','diplomacy.close_joint','governance.appoint','governance.set_relation','strategic.open_operation','strategic.open_liberation','facility.authorize_public_card','city.public_repair','city.public_use_card','personage.transfer','personage.rescue']);
 
 export function validateGovernance(g,def,map){
  check(def.facilities&&def.economy&&def.war,'Governance requires facilities, economy and war');
@@ -42,7 +42,8 @@ export function validateGovernance(g,def,map){
   shape(r,['a','b','level']);check(r.a!==r.b&&[r.a,r.b].every(k=>def.initial.factions.some(x=>x.id===k))&&levels.includes(r.level)&&!pairs.has(pair(r.a,r.b)),'Invalid faction relation');pairs.add(pair(r.a,r.b))
  }
  check(Array.isArray(g.shareablePermitTemplates)&&new Set(g.shareablePermitTemplates).size===g.shareablePermitTemplates.length&&g.shareablePermitTemplates.every(k=>def.facilities.templates.some(t=>t.id===k&&t.requiresPermit)),'Invalid shareable permit templates');
- shape(g.recruitment,['modes','maxPerTick','cooldownTicks','offerCrisis']);
+ shape(g.recruitment,['modes','maxPerTick','cooldownTicks','offerCrisis'],['recoveryPreference']);
+ if(own(g.recruitment,'recoveryPreference'))check(Array.isArray(g.recruitment.recoveryPreference)&&new Set(g.recruitment.recoveryPreference).size===g.recruitment.recoveryPreference.length&&g.recruitment.recoveryPreference.every(k=>def.initial.factions.some(f=>f.id===k)),'Invalid recovery preference');
  check(Array.isArray(g.recruitment.modes)&&new Set(g.recruitment.modes).size===g.recruitment.modes.length&&g.recruitment.modes.every(k=>['solo','coop'].includes(k))&&int(g.recruitment.maxPerTick,0,16)&&int(g.recruitment.cooldownTicks,1,10000)&&typeof g.recruitment.offerCrisis==='boolean','Invalid recruitment policy');
  shape(g.intel,['adjacentScore','confirmScore','maxAge','maxObservations']);
  check(int(g.intel.adjacentScore,0,99)&&int(g.intel.confirmScore,1,100)&&int(g.intel.maxAge,1,100000)&&int(g.intel.maxObservations,map.regions.length,500000),'Invalid intelligence policy')
@@ -71,7 +72,10 @@ export function actionScopes(ctx,origin,action){
  const scopes=[{kind:'faction',id:origin}];
  const requireOrigin=f=>check(f===origin,'Action outside proposing faction','FORBIDDEN');
  const bilateral=f=>{check(f!==origin&&live(s,f)&&facRel(s,origin,f)!=='hostile','Counterparty unavailable','CONFLICT');scopes.push({kind:'faction',id:f})};
- if(['facility.build','faction.independent','governance.appoint','strategic.open_operation','strategic.open_liberation'].includes(t))requireOrigin(a.factionId);
+ if(t==='personage.transfer'){
+   requireOrigin(a.factionId);check(s.personages?.[a.personageId]?.factionId===origin,'Personage outside proposing faction','FORBIDDEN');if(a.destinationFactionId!==origin){bilateral(a.destinationFactionId);check(facRel(s,origin,a.destinationFactionId)==='cooperative','Transfer requires cooperation','CONFLICT')}
+  }else if(t==='personage.rescue'){requireOrigin(a.factionId);check(s.personages?.[a.personageId]?.factionId===origin,'Personage outside proposing faction','FORBIDDEN')}
+  else if(['facility.build','faction.independent','governance.appoint','strategic.open_operation','strategic.open_liberation'].includes(t))requireOrigin(a.factionId);
  else if(['city.public_repair','city.public_use_card'].includes(t))requireOrigin(a.factionId);
   else if(t==='facility.authorize_public_card'){requireOrigin(a.factionId);requireOrigin(controlledFacility(s,a.facilityId))}
   else if(['facility.accelerate','facility.restore','facility.disable','facility.destroy','facility.activate','facility.share'].includes(t)){
@@ -367,7 +371,7 @@ function autonomousRecruitment(ctx){
   const origin=h.factionId??h.formerFactionId,originCamp=s.factions[origin]?.campId;
   if(!originCamp)continue;
   const suitable=candidates().filter(f=>f.id!==origin&&rel(s,originCamp,f.campId)!=='hostile');
-  const score=f=>(f.campId===originCamp?4:rel(s,originCamp,f.campId)==='cooperative'?2:0)+(at(s.governance.relations,pair(origin,f.id),'normal')==='close'?1:0);
+  const score=f=>(h.status==='awaiting'&&p.recoveryPreference?.includes(f.id)?100-p.recoveryPreference.indexOf(f.id):0)+(f.campId===originCamp?4:rel(s,originCamp,f.campId)==='cooperative'?2:0)+(at(s.governance.relations,pair(origin,f.id),'normal')==='close'?1:0);
   suitable.sort((a,b)=>score(b)-score(a)||a.id.localeCompare(b.id));
   const dest=suitable[0];if(!dest)continue;
   let invitationId;

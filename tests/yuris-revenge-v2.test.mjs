@@ -32,7 +32,7 @@ function setup(t,modify=null,options=launch){
  };
  return {initial,act,fight,file,config,session:()=>s,reload:()=>{s=new LocalSession(config);return s.load(id)}}
 }
-test('sole official-category V2 package preserves every V1 camp-level region owner and static geography',()=>{
+test('sole official-category V2 package preserves geography and has seven initial playable factions',()=>{
  const catalog=readLocalCatalog(packages),p=catalog.packages.get('yuris-revenge');
  assert.equal(catalog.errors.length,0);assert.equal(catalog.packages.size,4);
  assert.equal([...catalog.packages.values()].filter(p=>p.presentation.edition==='official').length,1);
@@ -40,9 +40,11 @@ test('sole official-category V2 package preserves every V1 camp-level region own
  const init=p.definition.initial,factions=new Map(init.factions.map(f=>[f.id,f]));
  const counts={allied:0,soviet:0,yuri:0};
  for(const [k,v] of Object.entries(init.owners)){
-  const camp=factions.get(v).campId;assert.equal(camp,oldWorld.initialOwners[k]);counts[camp]++;
+  const camp=factions.get(v).campId;assert.ok(camp===oldWorld.initialOwners[k]||oldWorld.initialOwners[k]==='yuri');counts[camp]++;
  }
- assert.deepEqual(counts,{allied:66,soviet:50,yuri:4007});
+ assert.deepEqual(counts,{allied:74,soviet:60,yuri:3989});
+ assert.equal(init.factions.filter(f=>!f.id.startsWith('puppet-')).length,7);
+ assert.equal(init.actors.length,39);
  assert.equal(init.actors.filter(a=>a.kind==='human').length,1);
  for(const puppet of ['puppet-allied','puppet-soviet']){
   assert.equal(init.factions.find(f=>f.id===puppet).funds,0);

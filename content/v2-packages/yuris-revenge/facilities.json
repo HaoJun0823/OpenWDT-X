@@ -320,5 +320,8 @@
       "grantPermitOnControl": false
     }
   ],
-  "permits": {}
+  "permits": {},
+  "publicProjects": {
+    "maxConcurrent": 3
+  }
 }

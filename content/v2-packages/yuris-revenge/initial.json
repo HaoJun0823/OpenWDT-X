@@ -19,7 +19,7 @@
   "factions": [
     {
       "id": "allied-command",
-      "name": "抵抗司令部 / Resistance",
+      "name": "欧洲 / Europe",
       "campId": "allied",
       "arsenalId": "allied-kit",
       "funds": 2400,
@@ -27,13 +27,13 @@
         "colorId": "azure",
         "emblem": {
           "kind": "preset",
-          "id": "wing"
+          "id": "compass"
         }
       }
     },
     {
       "id": "allied-reserve",
-      "name": "大西洋后备队 / Reserve",
+      "name": "美国 / United States",
       "campId": "allied",
       "arsenalId": "allied-kit",
       "funds": 800,
@@ -41,13 +41,13 @@
         "colorId": "steel",
         "emblem": {
           "kind": "preset",
-          "id": "compass"
+          "id": "wing"
         }
       }
     },
     {
       "id": "soviet-command",
-      "name": "东方司令部 / Eastern Command",
+      "name": "苏联 / Soviet Union",
       "campId": "soviet",
       "arsenalId": "soviet-kit",
       "funds": 2200,
@@ -61,7 +61,7 @@
     },
     {
       "id": "yuri-network",
-      "name": "心灵网络 / Psychic Network",
+      "name": "尤里 / Yuri",
       "campId": "yuri",
       "arsenalId": "yuri-kit",
       "funds": 6000,
@@ -100,6 +100,48 @@
           "id": "chevron"
         }
       }
+    },
+    {
+      "id": "allied-asia-pacific",
+      "campId": "allied",
+      "arsenalId": "allied-kit",
+      "funds": 800,
+      "name": "亚太 / Asia-Pacific",
+      "identity": {
+        "colorId": "teal",
+        "emblem": {
+          "kind": "preset",
+          "id": "wave"
+        }
+      }
+    },
+    {
+      "id": "soviet-china",
+      "campId": "soviet",
+      "arsenalId": "soviet-kit",
+      "funds": 800,
+      "name": "中国 / China",
+      "identity": {
+        "colorId": "copper",
+        "emblem": {
+          "kind": "preset",
+          "id": "star"
+        }
+      }
+    },
+    {
+      "id": "soviet-middle-east",
+      "campId": "soviet",
+      "arsenalId": "soviet-kit",
+      "funds": 800,
+      "name": "中东 / Middle East",
+      "identity": {
+        "colorId": "gold",
+        "emblem": {
+          "kind": "preset",
+          "id": "sun"
+        }
+      }
     }
   ],
   "actors": [
@@ -129,9 +171,9 @@
     {
       "id": "carville",
       "kind": "bot",
-      "name": "General Carville",
+      "name": "Ben Carville",
       "callsign": "Carville",
-      "factionId": "allied-command",
+      "factionId": "allied-reserve",
       "experience": 8,
       "funds": 0,
       "stock": {},
@@ -216,6 +258,286 @@
       "callsign": "Silent Eye",
       "factionId": "yuri-network",
       "experience": 1,
+      "funds": 0,
+      "stock": {}
+    },
+    {
+      "id": "ra3-tatsu",
+      "kind": "bot",
+      "name": "Tatsu",
+      "callsign": "Tatsu",
+      "factionId": "allied-asia-pacific",
+      "experience": 8,
+      "funds": 0,
+      "stock": {}
+    },
+    {
+      "id": "ra3-kenji-tenzai",
+      "kind": "bot",
+      "name": "Kenji Tenzai",
+      "callsign": "Kenji",
+      "factionId": "allied-asia-pacific",
+      "experience": 3,
+      "funds": 0,
+      "stock": {}
+    },
+    {
+      "id": "ra3-naomi-shirada",
+      "kind": "bot",
+      "name": "Naomi Shirada",
+      "callsign": "Naomi",
+      "factionId": "allied-asia-pacific",
+      "experience": 3,
+      "funds": 0,
+      "stock": {}
+    },
+    {
+      "id": "ra3-shinzo-nagama",
+      "kind": "bot",
+      "name": "Shinzo Nagama",
+      "callsign": "Shinzo",
+      "factionId": "allied-asia-pacific",
+      "experience": 3,
+      "funds": 0,
+      "stock": {}
+    },
+    {
+      "id": "ra3-takara-sato",
+      "kind": "bot",
+      "name": "Takara Sato",
+      "callsign": "Takara",
+      "factionId": "allied-asia-pacific",
+      "experience": 3,
+      "funds": 0,
+      "stock": {}
+    },
+    {
+      "id": "zh-leang",
+      "kind": "bot",
+      "name": "Leang",
+      "callsign": "Tigress",
+      "factionId": "soviet-china",
+      "experience": 8,
+      "funds": 0,
+      "stock": {}
+    },
+    {
+      "id": "zh-shin-fai",
+      "kind": "bot",
+      "name": "Shin Fai",
+      "callsign": "Anvil",
+      "factionId": "soviet-china",
+      "experience": 3,
+      "funds": 0,
+      "stock": {}
+    },
+    {
+      "id": "zh-ta-hun-kwai",
+      "kind": "bot",
+      "name": "Ta Hun Kwai",
+      "callsign": "Kwai",
+      "factionId": "soviet-china",
+      "experience": 3,
+      "funds": 0,
+      "stock": {}
+    },
+    {
+      "id": "zh-tsing-shi-tao",
+      "kind": "bot",
+      "name": "Tsing Shi Tao",
+      "callsign": "Tao",
+      "factionId": "soviet-china",
+      "experience": 3,
+      "funds": 0,
+      "stock": {}
+    },
+    {
+      "id": "zh-ironside",
+      "kind": "bot",
+      "name": "Ironside",
+      "callsign": "Ironside",
+      "factionId": "allied-reserve",
+      "experience": 8,
+      "funds": 0,
+      "stock": {}
+    },
+    {
+      "id": "zh-alexis-alexander",
+      "kind": "bot",
+      "name": "Alexis Alexander",
+      "callsign": "Alexander",
+      "factionId": "allied-reserve",
+      "experience": 3,
+      "funds": 0,
+      "stock": {}
+    },
+    {
+      "id": "zh-malcolm-granger",
+      "kind": "bot",
+      "name": "Malcolm Granger",
+      "callsign": "Ace",
+      "factionId": "allied-reserve",
+      "experience": 3,
+      "funds": 0,
+      "stock": {}
+    },
+    {
+      "id": "zh-townes",
+      "kind": "bot",
+      "name": "Townes",
+      "callsign": "Pinpoint",
+      "factionId": "allied-reserve",
+      "experience": 3,
+      "funds": 0,
+      "stock": {}
+    },
+    {
+      "id": "ra3-robert-bingham",
+      "kind": "bot",
+      "name": "Robert Bingham",
+      "callsign": "Bingham",
+      "factionId": "allied-command",
+      "experience": 8,
+      "funds": 0,
+      "stock": {}
+    },
+    {
+      "id": "ra3-douglas-hill",
+      "kind": "bot",
+      "name": "Douglas Hill",
+      "callsign": "Hill",
+      "factionId": "allied-command",
+      "experience": 3,
+      "funds": 0,
+      "stock": {}
+    },
+    {
+      "id": "ra3-giles-price",
+      "kind": "bot",
+      "name": "Giles Price",
+      "callsign": "Price",
+      "factionId": "allied-command",
+      "experience": 3,
+      "funds": 0,
+      "stock": {}
+    },
+    {
+      "id": "ra3-lissette-hanley",
+      "kind": "bot",
+      "name": "Lissette Hanley",
+      "callsign": "Hanley",
+      "factionId": "allied-command",
+      "experience": 3,
+      "funds": 0,
+      "stock": {}
+    },
+    {
+      "id": "ra3-lydia-winters",
+      "kind": "bot",
+      "name": "Lydia Winters",
+      "callsign": "Winters",
+      "factionId": "allied-command",
+      "experience": 3,
+      "funds": 0,
+      "stock": {}
+    },
+    {
+      "id": "ra3-warren-fuller",
+      "kind": "bot",
+      "name": "Warren Fuller",
+      "callsign": "Fuller",
+      "factionId": "allied-command",
+      "experience": 3,
+      "funds": 0,
+      "stock": {}
+    },
+    {
+      "id": "ra3-krukov",
+      "kind": "bot",
+      "name": "General Krukov",
+      "callsign": "Krukov",
+      "factionId": "soviet-command",
+      "experience": 8,
+      "funds": 0,
+      "stock": {}
+    },
+    {
+      "id": "ra3-nikolai-moskvin",
+      "kind": "bot",
+      "name": "Nikolai Moskvin",
+      "callsign": "Moskvin",
+      "factionId": "soviet-command",
+      "experience": 3,
+      "funds": 0,
+      "stock": {}
+    },
+    {
+      "id": "ra3-oleg-vodnik",
+      "kind": "bot",
+      "name": "Oleg Vodnik",
+      "callsign": "Oleg",
+      "factionId": "soviet-command",
+      "experience": 3,
+      "funds": 0,
+      "stock": {}
+    },
+    {
+      "id": "ra3-vera-belova",
+      "kind": "bot",
+      "name": "Vera Belova",
+      "callsign": "Vera",
+      "factionId": "soviet-command",
+      "experience": 3,
+      "funds": 0,
+      "stock": {}
+    },
+    {
+      "id": "ra3-zhana-agonskaya",
+      "kind": "bot",
+      "name": "Zhana Agonskaya",
+      "callsign": "Zhana",
+      "factionId": "soviet-command",
+      "experience": 3,
+      "funds": 0,
+      "stock": {}
+    },
+    {
+      "id": "zh-mohmar-deathstrike",
+      "kind": "bot",
+      "name": "Mohmar",
+      "callsign": "Deathstrike",
+      "factionId": "soviet-middle-east",
+      "experience": 8,
+      "funds": 0,
+      "stock": {}
+    },
+    {
+      "id": "zh-dr-thrax",
+      "kind": "bot",
+      "name": "Dr. Thrax",
+      "callsign": "Thrax",
+      "factionId": "soviet-middle-east",
+      "experience": 3,
+      "funds": 0,
+      "stock": {}
+    },
+    {
+      "id": "zh-prince-kassad",
+      "kind": "bot",
+      "name": "Prince Kassad",
+      "callsign": "Kassad",
+      "factionId": "soviet-middle-east",
+      "experience": 3,
+      "funds": 0,
+      "stock": {}
+    },
+    {
+      "id": "zh-rodall-juhziz",
+      "kind": "bot",
+      "name": "Rodall Juhziz",
+      "callsign": "Demo",
+      "factionId": "soviet-middle-east",
+      "experience": 3,
       "funds": 0,
       "stock": {}
     }
@@ -3085,9 +3407,9 @@
     "geo-g31-046-l": "yuri-network",
     "geo-g31-047-l": "yuri-network",
     "geo-g31-048-l": "yuri-network",
-    "geo-g31-049-l": "yuri-network",
+    "geo-g31-049-l": "soviet-middle-east",
     "geo-g31-049-w": "yuri-network",
-    "geo-g31-050-l": "yuri-network",
+    "geo-g31-050-l": "soviet-middle-east",
     "geo-g31-050-w": "yuri-network",
     "geo-g31-051-l": "yuri-network",
     "geo-g31-051-w": "yuri-network",
@@ -3119,9 +3441,9 @@
     "geo-g31-068-w": "soviet-command",
     "geo-g31-069-l": "soviet-command",
     "geo-g31-069-w": "soviet-command",
-    "geo-g31-070-l": "soviet-command",
+    "geo-g31-070-l": "soviet-china",
     "geo-g31-070-w": "yuri-network",
-    "geo-g31-071-l": "yuri-network",
+    "geo-g31-071-l": "soviet-china",
     "geo-g31-071-w": "yuri-network",
     "geo-g31-072-l": "yuri-network",
     "geo-g31-072-w": "yuri-network",
@@ -3205,9 +3527,9 @@
     "geo-g32-045-w": "yuri-network",
     "geo-g32-046-l": "yuri-network",
     "geo-g32-046-w": "yuri-network",
-    "geo-g32-047-l": "yuri-network",
+    "geo-g32-047-l": "soviet-middle-east",
     "geo-g32-047-w": "yuri-network",
-    "geo-g32-048-l": "yuri-network",
+    "geo-g32-048-l": "soviet-middle-east",
     "geo-g32-048-w": "yuri-network",
     "geo-g32-049-l": "yuri-network",
     "geo-g32-049-w": "yuri-network",
@@ -3239,15 +3561,15 @@
     "geo-g32-065-w": "yuri-network",
     "geo-g32-066-l": "soviet-command",
     "geo-g32-066-w": "yuri-network",
-    "geo-g32-067-l": "soviet-command",
+    "geo-g32-067-l": "soviet-china",
     "geo-g32-067-w": "yuri-network",
-    "geo-g32-068-l": "yuri-network",
+    "geo-g32-068-l": "soviet-china",
     "geo-g32-068-w": "yuri-network",
     "geo-g32-069-l": "yuri-network",
     "geo-g32-069-w": "yuri-network",
     "geo-g32-070-l": "yuri-network",
     "geo-g32-070-w": "yuri-network",
-    "geo-g32-071-l": "yuri-network",
+    "geo-g32-071-l": "allied-asia-pacific",
     "geo-g32-071-w": "yuri-network",
     "geo-g32-072-l": "yuri-network",
     "geo-g32-072-w": "yuri-network",
@@ -3366,9 +3688,9 @@
     "geo-g33-066-w": "yuri-network",
     "geo-g33-067-l": "yuri-network",
     "geo-g33-067-w": "yuri-network",
-    "geo-g33-068-l": "yuri-network",
+    "geo-g33-068-l": "allied-asia-pacific",
     "geo-g33-068-w": "yuri-network",
-    "geo-g33-069-l": "yuri-network",
+    "geo-g33-069-l": "allied-asia-pacific",
     "geo-g33-069-w": "yuri-network",
     "geo-g33-070-w": "yuri-network",
     "geo-g33-071-w": "yuri-network",
@@ -3404,10 +3726,10 @@
     "geo-g34-017-l": "yuri-network",
     "geo-g34-018-l": "yuri-network",
     "geo-g34-019-l": "yuri-network",
-    "geo-g34-020-l": "yuri-network",
-    "geo-g34-021-l": "yuri-network",
+    "geo-g34-020-l": "allied-reserve",
+    "geo-g34-021-l": "allied-reserve",
     "geo-g34-021-w": "yuri-network",
-    "geo-g34-022-l": "yuri-network",
+    "geo-g34-022-l": "allied-reserve",
     "geo-g34-022-w": "yuri-network",
     "geo-g34-023-w": "yuri-network",
     "geo-g34-024-w": "yuri-network",
@@ -3478,7 +3800,7 @@
     "geo-g34-063-l": "yuri-network",
     "geo-g34-063-w": "yuri-network",
     "geo-g34-064-w": "yuri-network",
-    "geo-g34-065-l": "yuri-network",
+    "geo-g34-065-l": "allied-asia-pacific",
     "geo-g34-065-w": "yuri-network",
     "geo-g34-066-l": "yuri-network",
     "geo-g34-066-w": "yuri-network",
@@ -3517,7 +3839,7 @@
     "geo-g35-017-w": "yuri-network",
     "geo-g35-018-l": "yuri-network",
     "geo-g35-018-w": "yuri-network",
-    "geo-g35-019-l": "yuri-network",
+    "geo-g35-019-l": "allied-reserve",
     "geo-g35-019-w": "yuri-network",
     "geo-g35-020-l": "yuri-network",
     "geo-g35-020-w": "yuri-network",
@@ -3775,9 +4097,9 @@
     "geo-g37-034-w": "yuri-network",
     "geo-g37-035-l": "yuri-network",
     "geo-g37-035-w": "yuri-network",
-    "geo-g37-036-l": "yuri-network",
+    "geo-g37-036-l": "soviet-command",
     "geo-g37-036-w": "yuri-network",
-    "geo-g37-037-l": "yuri-network",
+    "geo-g37-037-l": "soviet-command",
     "geo-g37-037-w": "yuri-network",
     "geo-g37-038-l": "yuri-network",
     "geo-g37-038-w": "yuri-network",
@@ -3876,9 +4198,9 @@
     "geo-g38-030-w": "yuri-network",
     "geo-g38-031-l": "yuri-network",
     "geo-g38-031-w": "yuri-network",
-    "geo-g38-032-l": "yuri-network",
+    "geo-g38-032-l": "soviet-command",
     "geo-g38-032-w": "yuri-network",
-    "geo-g38-033-l": "yuri-network",
+    "geo-g38-033-l": "soviet-command",
     "geo-g38-033-w": "yuri-network",
     "geo-g38-034-l": "yuri-network",
     "geo-g38-035-l": "yuri-network",

@@ -5,7 +5,7 @@ export const reviewCategories=['all','battle','territory','command','diplomacy',
 function category(type){
  if(type==='battle.settled')return 'battle';
  if(type.startsWith('region.')||type==='city.integrity_changed'||type.startsWith('strategic.control_')||type==='strategic.network_changed')return 'territory';
- if(type.startsWith('actor.')||type.startsWith('squad.')||type.startsWith('invitation.'))return 'command';
+ if(type.startsWith('personage.')||type.startsWith('mission.')||type.startsWith('actor.')||type.startsWith('squad.')||type.startsWith('invitation.'))return 'command';
  if(type.startsWith('camp.')||type.startsWith('faction.'))return 'diplomacy';
  if(type.startsWith('facility.'))return 'facility';
  if(type.startsWith('campaign.'))return 'campaign';
@@ -70,7 +70,7 @@ const dispatchTypes=new Set([
  'city.integrity_changed','facility.completed','facility.destroyed','facility.disabled','facility.restored',
  'strategic.disclosed','strategic.control_started','strategic.control_ended','strategic.network_changed',
  'camp.relation_changed','camp.created','faction.created','faction.camp_changed','faction.terminated',
- 'actor.promoted','actor.recovery_started','actor.recovered','actor.out','campaign.finished'
+ 'actor.promoted','actor.recovery_started','actor.recovered','actor.out','campaign.finished','mission.closed','mission.expired','personage.changed'
 ]);
 export function dispatchFeed(rows){
  const relevant=rows.filter(r=>dispatchTypes.has(r.type));

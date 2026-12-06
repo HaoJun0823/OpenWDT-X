@@ -1,0 +1,68 @@
+{
+  "maxOperations": 1000,
+  "maxGrants": 1000,
+  "maxControls": 1000,
+  "baseSimulationCapacity": 1,
+  "routes": [
+    {
+      "id": "western-transfer",
+      "originRegionIds": [
+        "geo-g37-031-l"
+      ],
+      "targetRegionIds": [
+        "geo-g37-035-l"
+      ],
+      "domain": "land",
+      "maxDistance": 6,
+      "relayId": null,
+      "cost": 80,
+      "targetWP": 40,
+      "ttl": 12,
+      "attackTemplateId": "standard",
+      "defenseTemplateId": "standard"
+    }
+  ],
+  "abilities": [
+    {
+      "abilityId": "phase-transfer",
+      "kind": "route",
+      "routeId": "western-transfer",
+      "ttl": 3,
+      "discount": 60
+    },
+    {
+      "abilityId": "influence-wave",
+      "kind": "control",
+      "targetRegionIds": [
+        "geo-g37-033-l",
+        "geo-g33-064-l"
+      ],
+      "puppetByArsenal": {
+        "allied-kit": "puppet-allied",
+        "soviet-kit": "puppet-soviet"
+      },
+      "maxActivePerFacility": 1,
+      "liberation": {
+        "targetWP": 20,
+        "ttl": 12,
+        "attackTemplateId": "standard",
+        "defenseTemplateId": "standard",
+        "alternateFactionIds": [
+          "allied-command",
+          "allied-reserve",
+          "soviet-command"
+        ]
+      }
+    }
+  ],
+  "secretTemplates": [
+    {
+      "templateId": "restricted-scout",
+      "allowProxy": false
+    }
+  ],
+  "initialClearances": [
+    "black-crab",
+    "carville"
+  ]
+}

@@ -20,7 +20,7 @@ export function validateCommanders(source,pack){
  return clone(source)
 }
 export function visibleCommanders(pack,view){
- const visible=new Set([...view.commander.proxies,...view.recruitable].map(a=>a.id));
+ const visible=new Set([...view.commander.proxies,...view.recruitable,...(view.commanderRoster??[])].map(a=>a.id));
  // The faction's visible office is already part of the restricted projection.
  if(view.governance.office){visible.add(view.governance.office.representative);for(const a of view.governance.office.officers)visible.add(a)}
  return Object.fromEntries((pack.commanders?.commanders??[]).filter(n=>visible.has(n.actorId)).map(({private:_private,...publicRecord})=>[publicRecord.actorId,clone(publicRecord)]))

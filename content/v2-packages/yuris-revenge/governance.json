@@ -12,13 +12,13 @@
   "botFollowBps": 8500,
   "initialOffices": {
     "allied-command": {
-      "representative": "carville",
+      "representative": "ra3-robert-bingham",
       "officers": [
         "black-crab"
       ]
     },
     "allied-reserve": {
-      "representative": null,
+      "representative": "carville",
       "officers": []
     },
     "soviet-command": {
@@ -28,12 +28,49 @@
     "yuri-network": {
       "representative": "violet-mantis",
       "officers": []
+    },
+    "allied-asia-pacific": {
+      "representative": "ra3-tatsu",
+      "officers": []
+    },
+    "soviet-china": {
+      "representative": "zh-leang",
+      "officers": []
+    },
+    "soviet-middle-east": {
+      "representative": "zh-mohmar-deathstrike",
+      "officers": []
     }
   },
   "initialRelations": [
     {
       "a": "allied-command",
       "b": "allied-reserve",
+      "level": "close"
+    },
+    {
+      "a": "allied-asia-pacific",
+      "b": "allied-reserve",
+      "level": "close"
+    },
+    {
+      "a": "allied-asia-pacific",
+      "b": "allied-command",
+      "level": "close"
+    },
+    {
+      "a": "soviet-china",
+      "b": "soviet-command",
+      "level": "close"
+    },
+    {
+      "a": "soviet-china",
+      "b": "soviet-middle-east",
+      "level": "close"
+    },
+    {
+      "a": "soviet-command",
+      "b": "soviet-middle-east",
       "level": "close"
     }
   ],
@@ -52,6 +89,9 @@
     ],
     "maxPerTick": 1,
     "cooldownTicks": 4,
-    "offerCrisis": true
+    "offerCrisis": true,
+    "recoveryPreference": [
+      "soviet-command"
+    ]
   }
 }

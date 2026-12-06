@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "id": "yuris-revenge",
-  "packageVersion": "0.5.0",
+  "packageVersion": "0.6.0",
   "mapId": "earth-sphere",
   "files": {
     "config": "config.json",
@@ -12,6 +12,7 @@
     "economy": "economy.json",
     "facilities": "facilities.json",
     "governance": "governance.json",
-    "strategic": "strategic.json"
+    "strategic": "strategic.json",
+    "personages": "personages.json"
   }
 }

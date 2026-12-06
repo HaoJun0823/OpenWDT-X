@@ -1,0 +1,41 @@
+{
+  "seed": "yr-resistance",
+  "autonomousMin": 6,
+  "maxOrders": 1000,
+  "fronts": {
+    "maxNewPerTick": 1,
+    "maxPerAttacker": 3,
+    "cooldownTicks": 3,
+    "policies": [
+      {
+        "domain": "land",
+        "targetWP": 30,
+        "ttl": 10,
+        "attackTemplateId": "standard",
+        "defenseTemplateId": "standard"
+      }
+    ],
+    "enabledFlag": "open-fronts"
+  },
+  "simulation": {
+    "drawBps": 1000,
+    "defaultStrength": 100,
+    "defaultSkill": 100,
+    "defaultWeights": {
+      "attack": 100,
+      "defense": 100,
+      "site": 50,
+      "recovery": 200
+    },
+    "followBps": 4000,
+    "followBonus": 100,
+    "urgencyBonus": 60,
+    "factionStrength": {
+      "allied-command": 100,
+      "allied-reserve": 85,
+      "soviet-command": 100,
+      "yuri-network": 150
+    },
+    "botPolicies": {}
+  }
+}

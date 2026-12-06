@@ -1,0 +1,1715 @@
+{
+  "schemaVersion": 1,
+  "commanders": [
+    {
+      "id": "ra3-tatsu",
+      "factionId": "allied-asia-pacific",
+      "experience": 8,
+      "name": {
+        "zh-CN": "达朗",
+        "en": "Tatsu"
+      },
+      "callsign": {
+        "zh-CN": "达朗",
+        "en": "Tatsu"
+      },
+      "portrait": "compass",
+      "tags": [
+        "strategic-tech"
+      ],
+      "biography": {
+        "zh-CN": "原帝国皇太子；本战役中作为亚太的高级指挥官，推动军备现代化和战区协同。",
+        "en": "The former Imperial crown prince, adapted here as a senior Asia-Pacific commander overseeing modernization and theater coordination."
+      },
+      "attributes": {
+        "specialty": {
+          "label": {
+            "zh-CN": "专业方向",
+            "en": "Specialty"
+          },
+          "value": {
+            "zh-CN": "机械化与研发",
+            "en": "Mechanization and research"
+          }
+        },
+        "source": {
+          "label": {
+            "zh-CN": "原作",
+            "en": "Source"
+          },
+          "value": {
+            "zh-CN": "红色警戒3",
+            "en": "Red Alert 3"
+          }
+        },
+        "source-status": {
+          "label": {
+            "zh-CN": "原作状态",
+            "en": "Source status"
+          },
+          "value": {
+            "zh-CN": "原作正式角色",
+            "en": "Released character"
+          }
+        }
+      },
+      "private": {
+        "voiceNotes": "",
+        "designerNotes": "Campaign faction, profile, callsign and starting experience are adaptation choices; descriptive tags do not confer gameplay bonuses."
+      }
+    },
+    {
+      "id": "ra3-kenji-tenzai",
+      "factionId": "allied-asia-pacific",
+      "experience": 3,
+      "name": {
+        "zh-CN": "天西贤治",
+        "en": "Kenji Tenzai"
+      },
+      "callsign": {
+        "zh-CN": "贤治",
+        "en": "Kenji"
+      },
+      "portrait": "compass",
+      "tags": [
+        "mechanized"
+      ],
+      "biography": {
+        "zh-CN": "重视机械化装备与战场技术，倾向灵活调动部队。",
+        "en": "A technology-minded commander who favors mobile mechanized forces."
+      },
+      "attributes": {
+        "specialty": {
+          "label": {
+            "zh-CN": "专业方向",
+            "en": "Specialty"
+          },
+          "value": {
+            "zh-CN": "机械化",
+            "en": "Mechanized warfare"
+          }
+        },
+        "source": {
+          "label": {
+            "zh-CN": "原作",
+            "en": "Source"
+          },
+          "value": {
+            "zh-CN": "红色警戒3",
+            "en": "Red Alert 3"
+          }
+        },
+        "source-status": {
+          "label": {
+            "zh-CN": "原作状态",
+            "en": "Source status"
+          },
+          "value": {
+            "zh-CN": "原作正式角色",
+            "en": "Released character"
+          }
+        }
+      },
+      "private": {
+        "voiceNotes": "",
+        "designerNotes": "Source=RA3; status=released; campaign faction is fictional; tags are descriptive, not gameplay bonuses. XP is provisional. Chinese localization provisional."
+      }
+    },
+    {
+      "id": "ra3-naomi-shirada",
+      "factionId": "allied-asia-pacific",
+      "experience": 3,
+      "name": {
+        "zh-CN": "白田直美",
+        "en": "Naomi Shirada"
+      },
+      "callsign": {
+        "zh-CN": "直美",
+        "en": "Naomi"
+      },
+      "portrait": "compass",
+      "tags": [
+        "naval"
+      ],
+      "biography": {
+        "zh-CN": "擅长海上部队指挥，重视舰队协调与沿海战区。",
+        "en": "A naval specialist focused on fleet coordination and coastal theaters."
+      },
+      "attributes": {
+        "specialty": {
+          "label": {
+            "zh-CN": "专业方向",
+            "en": "Specialty"
+          },
+          "value": {
+            "zh-CN": "海军",
+            "en": "Naval warfare"
+          }
+        },
+        "source": {
+          "label": {
+            "zh-CN": "原作",
+            "en": "Source"
+          },
+          "value": {
+            "zh-CN": "红色警戒3",
+            "en": "Red Alert 3"
+          }
+        },
+        "source-status": {
+          "label": {
+            "zh-CN": "原作状态",
+            "en": "Source status"
+          },
+          "value": {
+            "zh-CN": "原作正式角色",
+            "en": "Released character"
+          }
+        }
+      },
+      "private": {
+        "voiceNotes": "",
+        "designerNotes": "Source=RA3; status=released; campaign faction is fictional; tags are descriptive, not gameplay bonuses. XP is provisional. Chinese localization provisional."
+      }
+    },
+    {
+      "id": "ra3-shinzo-nagama",
+      "factionId": "allied-asia-pacific",
+      "experience": 3,
+      "name": {
+        "zh-CN": "长间晋三",
+        "en": "Shinzo Nagama"
+      },
+      "callsign": {
+        "zh-CN": "晋三",
+        "en": "Shinzo"
+      },
+      "portrait": "compass",
+      "tags": [
+        "infantry"
+      ],
+      "biography": {
+        "zh-CN": "善于组织步兵与机动部队，强调稳固战线和择机反击。",
+        "en": "An infantry-oriented commander who favors a steady front and timely counterattacks."
+      },
+      "attributes": {
+        "specialty": {
+          "label": {
+            "zh-CN": "专业方向",
+            "en": "Specialty"
+          },
+          "value": {
+            "zh-CN": "步兵与伏击",
+            "en": "Infantry and ambush"
+          }
+        },
+        "source": {
+          "label": {
+            "zh-CN": "原作",
+            "en": "Source"
+          },
+          "value": {
+            "zh-CN": "红色警戒3",
+            "en": "Red Alert 3"
+          }
+        },
+        "source-status": {
+          "label": {
+            "zh-CN": "原作状态",
+            "en": "Source status"
+          },
+          "value": {
+            "zh-CN": "原作正式角色",
+            "en": "Released character"
+          }
+        }
+      },
+      "private": {
+        "voiceNotes": "",
+        "designerNotes": "Source=RA3; status=released; campaign faction is fictional; tags are descriptive, not gameplay bonuses. XP is provisional. Chinese localization provisional."
+      }
+    },
+    {
+      "id": "ra3-takara-sato",
+      "factionId": "allied-asia-pacific",
+      "experience": 3,
+      "name": {
+        "zh-CN": "佐藤高良",
+        "en": "Takara Sato"
+      },
+      "callsign": {
+        "zh-CN": "高良",
+        "en": "Takara"
+      },
+      "portrait": "compass",
+      "tags": [
+        "mobility"
+      ],
+      "biography": {
+        "zh-CN": "曾指挥火箭天使部队，重视机动力与突然性。",
+        "en": "A former Rocket Angel commander who values mobility and surprise."
+      },
+      "attributes": {
+        "specialty": {
+          "label": {
+            "zh-CN": "专业方向",
+            "en": "Specialty"
+          },
+          "value": {
+            "zh-CN": "机动与突袭",
+            "en": "Mobility and surprise"
+          }
+        },
+        "source": {
+          "label": {
+            "zh-CN": "原作",
+            "en": "Source"
+          },
+          "value": {
+            "zh-CN": "红色警戒3：起义时刻",
+            "en": "Red Alert 3: Uprising"
+          }
+        },
+        "source-status": {
+          "label": {
+            "zh-CN": "原作状态",
+            "en": "Source status"
+          },
+          "value": {
+            "zh-CN": "原作正式角色",
+            "en": "Released character"
+          }
+        }
+      },
+      "private": {
+        "voiceNotes": "",
+        "designerNotes": "Source=RA3-Uprising; status=released; campaign faction is fictional; tags are descriptive, not gameplay bonuses. XP is provisional. Chinese localization provisional."
+      }
+    },
+    {
+      "id": "zh-leang",
+      "factionId": "soviet-china",
+      "experience": 8,
+      "name": {
+        "zh-CN": "凌将军",
+        "en": "Leang"
+      },
+      "callsign": {
+        "zh-CN": "雌虎",
+        "en": "Tigress"
+      },
+      "portrait": "compass",
+      "tags": [
+        "combined-arms"
+      ],
+      "biography": {
+        "zh-CN": "善于协调不同军备与兵种，是原作将军挑战的最终首领。",
+        "en": "A flexible combined-arms commander and the final boss of the original Generals Challenge."
+      },
+      "attributes": {
+        "specialty": {
+          "label": {
+            "zh-CN": "专业方向",
+            "en": "Specialty"
+          },
+          "value": {
+            "zh-CN": "综合军备",
+            "en": "Combined arms"
+          }
+        },
+        "source": {
+          "label": {
+            "zh-CN": "原作",
+            "en": "Source"
+          },
+          "value": {
+            "zh-CN": "命令与征服：绝命时刻",
+            "en": "C&C: Generals - Zero Hour"
+          }
+        },
+        "source-status": {
+          "label": {
+            "zh-CN": "原作状态",
+            "en": "Source status"
+          },
+          "value": {
+            "zh-CN": "原作正式首领",
+            "en": "Released boss"
+          }
+        }
+      },
+      "private": {
+        "voiceNotes": "",
+        "designerNotes": "Source=Zero Hour; status=released-boss; campaign faction is fictional; tags are descriptive, not gameplay bonuses. XP is provisional. Chinese localization provisional."
+      }
+    },
+    {
+      "id": "zh-shin-fai",
+      "factionId": "soviet-china",
+      "experience": 3,
+      "name": {
+        "zh-CN": "申辉",
+        "en": "Shin Fai"
+      },
+      "callsign": {
+        "zh-CN": "铁砧",
+        "en": "Anvil"
+      },
+      "portrait": "compass",
+      "tags": [
+        "infantry"
+      ],
+      "biography": {
+        "zh-CN": "强调训练、纪律与步兵部队的组织协调。",
+        "en": "An infantry specialist who emphasizes training, discipline and coordination."
+      },
+      "attributes": {
+        "specialty": {
+          "label": {
+            "zh-CN": "专业方向",
+            "en": "Specialty"
+          },
+          "value": {
+            "zh-CN": "步兵",
+            "en": "Infantry"
+          }
+        },
+        "source": {
+          "label": {
+            "zh-CN": "原作",
+            "en": "Source"
+          },
+          "value": {
+            "zh-CN": "命令与征服：绝命时刻",
+            "en": "C&C: Generals - Zero Hour"
+          }
+        },
+        "source-status": {
+          "label": {
+            "zh-CN": "原作状态",
+            "en": "Source status"
+          },
+          "value": {
+            "zh-CN": "原作正式角色",
+            "en": "Released character"
+          }
+        }
+      },
+      "private": {
+        "voiceNotes": "",
+        "designerNotes": "Source=Zero Hour; status=released; campaign faction is fictional; tags are descriptive, not gameplay bonuses. XP is provisional. Chinese localization provisional."
+      }
+    },
+    {
+      "id": "zh-ta-hun-kwai",
+      "factionId": "soviet-china",
+      "experience": 3,
+      "name": {
+        "zh-CN": "桂将军",
+        "en": "Ta Hun Kwai"
+      },
+      "callsign": {
+        "zh-CN": "桂",
+        "en": "Kwai"
+      },
+      "portrait": "compass",
+      "tags": [
+        "armor"
+      ],
+      "biography": {
+        "zh-CN": "以装甲部队为核心，重视持续作战与装甲协同。",
+        "en": "An armor commander who favors sustained operations and coordinated armored forces."
+      },
+      "attributes": {
+        "specialty": {
+          "label": {
+            "zh-CN": "专业方向",
+            "en": "Specialty"
+          },
+          "value": {
+            "zh-CN": "坦克",
+            "en": "Armor"
+          }
+        },
+        "source": {
+          "label": {
+            "zh-CN": "原作",
+            "en": "Source"
+          },
+          "value": {
+            "zh-CN": "命令与征服：绝命时刻",
+            "en": "C&C: Generals - Zero Hour"
+          }
+        },
+        "source-status": {
+          "label": {
+            "zh-CN": "原作状态",
+            "en": "Source status"
+          },
+          "value": {
+            "zh-CN": "原作正式角色",
+            "en": "Released character"
+          }
+        }
+      },
+      "private": {
+        "voiceNotes": "",
+        "designerNotes": "Source=Zero Hour; status=released; campaign faction is fictional; tags are descriptive, not gameplay bonuses. XP is provisional. Chinese localization provisional."
+      }
+    },
+    {
+      "id": "zh-tsing-shi-tao",
+      "factionId": "soviet-china",
+      "experience": 3,
+      "name": {
+        "zh-CN": "陶将军",
+        "en": "Tsing Shi Tao"
+      },
+      "callsign": {
+        "zh-CN": "陶",
+        "en": "Tao"
+      },
+      "portrait": "compass",
+      "tags": [
+        "strategic-tech"
+      ],
+      "biography": {
+        "zh-CN": "重视高能军备与战略技术；本剧本暂不赋予专属军备。",
+        "en": "A strategic technology specialist; no unique arsenal is granted in this campaign yet."
+      },
+      "attributes": {
+        "specialty": {
+          "label": {
+            "zh-CN": "专业方向",
+            "en": "Specialty"
+          },
+          "value": {
+            "zh-CN": "核子科技",
+            "en": "Nuclear technology"
+          }
+        },
+        "source": {
+          "label": {
+            "zh-CN": "原作",
+            "en": "Source"
+          },
+          "value": {
+            "zh-CN": "命令与征服：绝命时刻",
+            "en": "C&C: Generals - Zero Hour"
+          }
+        },
+        "source-status": {
+          "label": {
+            "zh-CN": "原作状态",
+            "en": "Source status"
+          },
+          "value": {
+            "zh-CN": "原作正式角色",
+            "en": "Released character"
+          }
+        }
+      },
+      "private": {
+        "voiceNotes": "",
+        "designerNotes": "Source=Zero Hour; status=released; campaign faction is fictional; tags are descriptive, not gameplay bonuses. XP is provisional. Chinese localization provisional."
+      }
+    },
+    {
+      "id": "carville",
+      "factionId": "allied-united-states",
+      "experience": 8,
+      "name": {
+        "zh-CN": "本·卡维利",
+        "en": "Ben Carville"
+      },
+      "callsign": {
+        "zh-CN": "卡维利",
+        "en": "Carville"
+      },
+      "portrait": "compass",
+      "tags": [
+        "combined-arms"
+      ],
+      "biography": {
+        "zh-CN": "原作美军高级将领；在本战役中幸存，负责美国抵抗组织的军事协调。",
+        "en": "A senior American officer who survives in this campaign and coordinates the United States resistance."
+      },
+      "attributes": {
+        "specialty": {
+          "label": {
+            "zh-CN": "专业方向",
+            "en": "Specialty"
+          },
+          "value": {
+            "zh-CN": "联合指挥",
+            "en": "Joint command"
+          }
+        },
+        "source": {
+          "label": {
+            "zh-CN": "原作",
+            "en": "Source"
+          },
+          "value": {
+            "zh-CN": "红色警戒2",
+            "en": "Red Alert 2"
+          }
+        },
+        "source-status": {
+          "label": {
+            "zh-CN": "原作状态",
+            "en": "Source status"
+          },
+          "value": {
+            "zh-CN": "原作正式角色",
+            "en": "Released character"
+          }
+        }
+      },
+      "private": {
+        "voiceNotes": "",
+        "designerNotes": "Campaign faction, profile, callsign and starting experience are adaptation choices; descriptive tags do not confer gameplay bonuses. Reuse the existing Actor ID and preserve runtime state; review existing offices and locked status before changing faction."
+      }
+    },
+    {
+      "id": "zh-ironside",
+      "factionId": "allied-united-states",
+      "experience": 8,
+      "name": {
+        "zh-CN": "艾恩赛德",
+        "en": "Ironside"
+      },
+      "callsign": {
+        "zh-CN": "铁壁",
+        "en": "Ironside"
+      },
+      "portrait": "compass",
+      "tags": [
+        "combined-arms"
+      ],
+      "biography": {
+        "zh-CN": "原作未实装的美国首领将军，详细军备设定不确定；本剧本暂按综合指挥官编排。",
+        "en": "An unreleased US boss general; his detailed original arsenal is uncertain. This campaign provisionally treats him as a combined-arms commander."
+      },
+      "attributes": {
+        "specialty": {
+          "label": {
+            "zh-CN": "专业方向",
+            "en": "Specialty"
+          },
+          "value": {
+            "zh-CN": "综合指挥（剧本暂定）",
+            "en": "Combined command (campaign proposal)"
+          }
+        },
+        "source": {
+          "label": {
+            "zh-CN": "原作",
+            "en": "Source"
+          },
+          "value": {
+            "zh-CN": "命令与征服：绝命时刻",
+            "en": "C&C: Generals - Zero Hour"
+          }
+        },
+        "source-status": {
+          "label": {
+            "zh-CN": "原作状态",
+            "en": "Source status"
+          },
+          "value": {
+            "zh-CN": "未正式实装的首领挑战",
+            "en": "Cut boss challenge"
+          }
+        }
+      },
+      "private": {
+        "voiceNotes": "",
+        "designerNotes": "Source=Zero Hour; status=cut-boss; campaign faction is fictional; tags are descriptive, not gameplay bonuses. XP is provisional. Chinese localization provisional."
+      }
+    },
+    {
+      "id": "zh-alexis-alexander",
+      "factionId": "allied-united-states",
+      "experience": 3,
+      "name": {
+        "zh-CN": "亚历克西斯·亚历山大",
+        "en": "Alexis Alexander"
+      },
+      "callsign": {
+        "zh-CN": "亚历山大",
+        "en": "Alexander"
+      },
+      "portrait": "compass",
+      "tags": [
+        "defense"
+      ],
+      "biography": {
+        "zh-CN": "强调防御、后勤与资源积累，谨慎选择进攻时机。",
+        "en": "A defense-minded commander who prioritizes logistics and resources."
+      },
+      "attributes": {
+        "specialty": {
+          "label": {
+            "zh-CN": "专业方向",
+            "en": "Specialty"
+          },
+          "value": {
+            "zh-CN": "防御与超级武器",
+            "en": "Defense and superweapons"
+          }
+        },
+        "source": {
+          "label": {
+            "zh-CN": "原作",
+            "en": "Source"
+          },
+          "value": {
+            "zh-CN": "命令与征服：绝命时刻",
+            "en": "C&C: Generals - Zero Hour"
+          }
+        },
+        "source-status": {
+          "label": {
+            "zh-CN": "原作状态",
+            "en": "Source status"
+          },
+          "value": {
+            "zh-CN": "原作正式角色",
+            "en": "Released character"
+          }
+        }
+      },
+      "private": {
+        "voiceNotes": "",
+        "designerNotes": "Source=Zero Hour; status=released; campaign faction is fictional; tags are descriptive, not gameplay bonuses. XP is provisional. Chinese localization provisional."
+      }
+    },
+    {
+      "id": "zh-malcolm-granger",
+      "factionId": "allied-united-states",
+      "experience": 3,
+      "name": {
+        "zh-CN": "马尔科姆·格兰杰",
+        "en": "Malcolm Granger"
+      },
+      "callsign": {
+        "zh-CN": "王牌",
+        "en": "Ace"
+      },
+      "portrait": "compass",
+      "tags": [
+        "air"
+      ],
+      "biography": {
+        "zh-CN": "专注空军协调与制空任务，指挥风格沉着。",
+        "en": "A composed air commander focused on air-force coordination and superiority."
+      },
+      "attributes": {
+        "specialty": {
+          "label": {
+            "zh-CN": "专业方向",
+            "en": "Specialty"
+          },
+          "value": {
+            "zh-CN": "空军",
+            "en": "Air power"
+          }
+        },
+        "source": {
+          "label": {
+            "zh-CN": "原作",
+            "en": "Source"
+          },
+          "value": {
+            "zh-CN": "命令与征服：绝命时刻",
+            "en": "C&C: Generals - Zero Hour"
+          }
+        },
+        "source-status": {
+          "label": {
+            "zh-CN": "原作状态",
+            "en": "Source status"
+          },
+          "value": {
+            "zh-CN": "原作正式角色",
+            "en": "Released character"
+          }
+        }
+      },
+      "private": {
+        "voiceNotes": "",
+        "designerNotes": "Source=Zero Hour; status=released; campaign faction is fictional; tags are descriptive, not gameplay bonuses. XP is provisional. Chinese localization provisional."
+      }
+    },
+    {
+      "id": "zh-townes",
+      "factionId": "allied-united-states",
+      "experience": 3,
+      "name": {
+        "zh-CN": "汤斯",
+        "en": "Townes"
+      },
+      "callsign": {
+        "zh-CN": "精准",
+        "en": "Pinpoint"
+      },
+      "portrait": "compass",
+      "tags": [
+        "energy-tech"
+      ],
+      "biography": {
+        "zh-CN": "关注能量武器及军备技术的发展。",
+        "en": "A technology specialist interested in energy-based weapons and equipment."
+      },
+      "attributes": {
+        "specialty": {
+          "label": {
+            "zh-CN": "专业方向",
+            "en": "Specialty"
+          },
+          "value": {
+            "zh-CN": "激光科技",
+            "en": "Laser technology"
+          }
+        },
+        "source": {
+          "label": {
+            "zh-CN": "原作",
+            "en": "Source"
+          },
+          "value": {
+            "zh-CN": "命令与征服：绝命时刻",
+            "en": "C&C: Generals - Zero Hour"
+          }
+        },
+        "source-status": {
+          "label": {
+            "zh-CN": "原作状态",
+            "en": "Source status"
+          },
+          "value": {
+            "zh-CN": "原作正式角色",
+            "en": "Released character"
+          }
+        }
+      },
+      "private": {
+        "voiceNotes": "",
+        "designerNotes": "Source=Zero Hour; status=released; campaign faction is fictional; tags are descriptive, not gameplay bonuses. XP is provisional. Chinese localization provisional."
+      }
+    },
+    {
+      "id": "ra3-robert-bingham",
+      "factionId": "allied-europe",
+      "experience": 8,
+      "name": {
+        "zh-CN": "罗伯特·宾汉",
+        "en": "Robert Bingham"
+      },
+      "callsign": {
+        "zh-CN": "宾汉",
+        "en": "Bingham"
+      },
+      "portrait": "compass",
+      "tags": [
+        "combined-arms"
+      ],
+      "biography": {
+        "zh-CN": "原作盟军陆军元帅；本战役中负责欧洲联合指挥与跨势力协作。",
+        "en": "The Allied field marshal, adapted here to lead European joint command and cross-faction cooperation."
+      },
+      "attributes": {
+        "specialty": {
+          "label": {
+            "zh-CN": "专业方向",
+            "en": "Specialty"
+          },
+          "value": {
+            "zh-CN": "联军战略协调",
+            "en": "Coalition coordination"
+          }
+        },
+        "source": {
+          "label": {
+            "zh-CN": "原作",
+            "en": "Source"
+          },
+          "value": {
+            "zh-CN": "红色警戒3",
+            "en": "Red Alert 3"
+          }
+        },
+        "source-status": {
+          "label": {
+            "zh-CN": "原作状态",
+            "en": "Source status"
+          },
+          "value": {
+            "zh-CN": "原作正式角色",
+            "en": "Released character"
+          }
+        }
+      },
+      "private": {
+        "voiceNotes": "",
+        "designerNotes": "Campaign faction, profile, callsign and starting experience are adaptation choices; descriptive tags do not confer gameplay bonuses."
+      }
+    },
+    {
+      "id": "ra3-douglas-hill",
+      "factionId": "allied-europe",
+      "experience": 3,
+      "name": {
+        "zh-CN": "道格拉斯·希尔",
+        "en": "Douglas Hill"
+      },
+      "callsign": {
+        "zh-CN": "希尔",
+        "en": "Hill"
+      },
+      "portrait": "compass",
+      "tags": [
+        "direct-assault"
+      ],
+      "biography": {
+        "zh-CN": "富有感染力的前线指挥官，加入欧洲联合指挥体系，负责协调机动作战。",
+        "en": "An energetic field commander who joins the European joint command to coordinate mobile operations."
+      },
+      "attributes": {
+        "specialty": {
+          "label": {
+            "zh-CN": "专业方向",
+            "en": "Specialty"
+          },
+          "value": {
+            "zh-CN": "综合战术",
+            "en": "Combined tactics"
+          }
+        },
+        "source": {
+          "label": {
+            "zh-CN": "原作",
+            "en": "Source"
+          },
+          "value": {
+            "zh-CN": "红色警戒3：起义时刻",
+            "en": "Red Alert 3: Uprising"
+          }
+        },
+        "source-status": {
+          "label": {
+            "zh-CN": "原作状态",
+            "en": "Source status"
+          },
+          "value": {
+            "zh-CN": "原作正式角色",
+            "en": "Released character"
+          }
+        }
+      },
+      "private": {
+        "voiceNotes": "",
+        "designerNotes": "Campaign faction, profile, callsign and starting experience are adaptation choices; descriptive tags do not confer gameplay bonuses."
+      }
+    },
+    {
+      "id": "ra3-giles-price",
+      "factionId": "allied-europe",
+      "experience": 3,
+      "name": {
+        "zh-CN": "吉尔斯·皮尔斯",
+        "en": "Giles Price"
+      },
+      "callsign": {
+        "zh-CN": "皮尔斯",
+        "en": "Price"
+      },
+      "portrait": "compass",
+      "tags": [
+        "air"
+      ],
+      "biography": {
+        "zh-CN": "由飞行员成长为指挥官，重视空中力量和全局协调。",
+        "en": "A former pilot turned commander who values air power and coordination."
+      },
+      "attributes": {
+        "specialty": {
+          "label": {
+            "zh-CN": "专业方向",
+            "en": "Specialty"
+          },
+          "value": {
+            "zh-CN": "空军",
+            "en": "Air power"
+          }
+        },
+        "source": {
+          "label": {
+            "zh-CN": "原作",
+            "en": "Source"
+          },
+          "value": {
+            "zh-CN": "红色警戒3",
+            "en": "Red Alert 3"
+          }
+        },
+        "source-status": {
+          "label": {
+            "zh-CN": "原作状态",
+            "en": "Source status"
+          },
+          "value": {
+            "zh-CN": "原作正式角色",
+            "en": "Released character"
+          }
+        }
+      },
+      "private": {
+        "voiceNotes": "",
+        "designerNotes": "Source=RA3; status=released; campaign faction is fictional; tags are descriptive, not gameplay bonuses. XP is provisional. Chinese localization provisional."
+      }
+    },
+    {
+      "id": "ra3-lissette-hanley",
+      "factionId": "allied-europe",
+      "experience": 3,
+      "name": {
+        "zh-CN": "利塞特·汉莉",
+        "en": "Lissette Hanley"
+      },
+      "callsign": {
+        "zh-CN": "汉莉",
+        "en": "Hanley"
+      },
+      "portrait": "compass",
+      "tags": [
+        "recon"
+      ],
+      "biography": {
+        "zh-CN": "具有情报与特种作战背景，重视识别局势变化。",
+        "en": "A commander with an intelligence background who values situational awareness."
+      },
+      "attributes": {
+        "specialty": {
+          "label": {
+            "zh-CN": "专业方向",
+            "en": "Specialty"
+          },
+          "value": {
+            "zh-CN": "特种作战",
+            "en": "Special operations"
+          }
+        },
+        "source": {
+          "label": {
+            "zh-CN": "原作",
+            "en": "Source"
+          },
+          "value": {
+            "zh-CN": "红色警戒3",
+            "en": "Red Alert 3"
+          }
+        },
+        "source-status": {
+          "label": {
+            "zh-CN": "原作状态",
+            "en": "Source status"
+          },
+          "value": {
+            "zh-CN": "原作正式角色",
+            "en": "Released character"
+          }
+        }
+      },
+      "private": {
+        "voiceNotes": "",
+        "designerNotes": "Source=RA3; status=released; campaign faction is fictional; tags are descriptive, not gameplay bonuses. XP is provisional. Chinese localization provisional."
+      }
+    },
+    {
+      "id": "ra3-lydia-winters",
+      "factionId": "allied-europe",
+      "experience": 3,
+      "name": {
+        "zh-CN": "莉迪亚·温特斯",
+        "en": "Lydia Winters"
+      },
+      "callsign": {
+        "zh-CN": "温特斯",
+        "en": "Winters"
+      },
+      "portrait": "compass",
+      "tags": [
+        "defense"
+      ],
+      "biography": {
+        "zh-CN": "参与设计盟军防御体系，后转向直接战场指挥。",
+        "en": "A designer of Allied defense systems who later took on field command."
+      },
+      "attributes": {
+        "specialty": {
+          "label": {
+            "zh-CN": "专业方向",
+            "en": "Specialty"
+          },
+          "value": {
+            "zh-CN": "防御科技",
+            "en": "Defense technology"
+          }
+        },
+        "source": {
+          "label": {
+            "zh-CN": "原作",
+            "en": "Source"
+          },
+          "value": {
+            "zh-CN": "红色警戒3：起义时刻",
+            "en": "Red Alert 3: Uprising"
+          }
+        },
+        "source-status": {
+          "label": {
+            "zh-CN": "原作状态",
+            "en": "Source status"
+          },
+          "value": {
+            "zh-CN": "原作正式角色",
+            "en": "Released character"
+          }
+        }
+      },
+      "private": {
+        "voiceNotes": "",
+        "designerNotes": "Source=RA3-Uprising; status=released; campaign faction is fictional; tags are descriptive, not gameplay bonuses. XP is provisional. Chinese localization provisional."
+      }
+    },
+    {
+      "id": "ra3-warren-fuller",
+      "factionId": "allied-europe",
+      "experience": 3,
+      "name": {
+        "zh-CN": "华伦·富勒",
+        "en": "Warren Fuller"
+      },
+      "callsign": {
+        "zh-CN": "富勒",
+        "en": "Fuller"
+      },
+      "portrait": "compass",
+      "tags": [
+        "direct-assault"
+      ],
+      "biography": {
+        "zh-CN": "崇尚直接、可靠的战场指挥，重视部队团结。",
+        "en": "A direct and dependable field commander who values unit cohesion."
+      },
+      "attributes": {
+        "specialty": {
+          "label": {
+            "zh-CN": "专业方向",
+            "en": "Specialty"
+          },
+          "value": {
+            "zh-CN": "正面进攻",
+            "en": "Direct assault"
+          }
+        },
+        "source": {
+          "label": {
+            "zh-CN": "原作",
+            "en": "Source"
+          },
+          "value": {
+            "zh-CN": "红色警戒3",
+            "en": "Red Alert 3"
+          }
+        },
+        "source-status": {
+          "label": {
+            "zh-CN": "原作状态",
+            "en": "Source status"
+          },
+          "value": {
+            "zh-CN": "原作正式角色",
+            "en": "Released character"
+          }
+        }
+      },
+      "private": {
+        "voiceNotes": "",
+        "designerNotes": "Source=RA3; status=released; campaign faction is fictional; tags are descriptive, not gameplay bonuses. XP is provisional. Chinese localization provisional. Assigned to Europe in v1.2; the original Allied campaign includes a mission with Warren against President Ackerman."
+      }
+    },
+    {
+      "id": "ra3-krukov",
+      "factionId": "soviet-union",
+      "experience": 8,
+      "name": {
+        "zh-CN": "库可夫将军",
+        "en": "General Krukov"
+      },
+      "callsign": {
+        "zh-CN": "库可夫",
+        "en": "Krukov"
+      },
+      "portrait": "compass",
+      "tags": [
+        "combined-arms"
+      ],
+      "biography": {
+        "zh-CN": "经验丰富的职业军官，面对心灵危机负责维持苏联战线和部队协调。",
+        "en": "An experienced career officer tasked with maintaining Soviet fronts and coordinating formations during the psychic crisis."
+      },
+      "attributes": {
+        "specialty": {
+          "label": {
+            "zh-CN": "专业方向",
+            "en": "Specialty"
+          },
+          "value": {
+            "zh-CN": "统合指挥",
+            "en": "Combined command"
+          }
+        },
+        "source": {
+          "label": {
+            "zh-CN": "原作",
+            "en": "Source"
+          },
+          "value": {
+            "zh-CN": "红色警戒3",
+            "en": "Red Alert 3"
+          }
+        },
+        "source-status": {
+          "label": {
+            "zh-CN": "原作状态",
+            "en": "Source status"
+          },
+          "value": {
+            "zh-CN": "原作正式角色",
+            "en": "Released character"
+          }
+        }
+      },
+      "private": {
+        "voiceNotes": "",
+        "designerNotes": "Campaign faction, profile, callsign and starting experience are adaptation choices; descriptive tags do not confer gameplay bonuses."
+      }
+    },
+    {
+      "id": "vladimir",
+      "factionId": "soviet-union",
+      "experience": 8,
+      "name": {
+        "zh-CN": "维拉迪摩将军",
+        "en": "General Vladimir"
+      },
+      "callsign": {
+        "zh-CN": "维拉迪摩",
+        "en": "Vladimir"
+      },
+      "portrait": "compass",
+      "tags": [
+        "combined-arms"
+      ],
+      "biography": {
+        "zh-CN": "原作苏军高级将领；在本战役的架空时间线中幸存并继续负责军事指挥。",
+        "en": "A senior Soviet officer who survives in this alternate timeline and continues to direct military operations."
+      },
+      "attributes": {
+        "specialty": {
+          "label": {
+            "zh-CN": "专业方向",
+            "en": "Specialty"
+          },
+          "value": {
+            "zh-CN": "战略指挥",
+            "en": "Strategic command"
+          }
+        },
+        "source": {
+          "label": {
+            "zh-CN": "原作",
+            "en": "Source"
+          },
+          "value": {
+            "zh-CN": "红色警戒2",
+            "en": "Red Alert 2"
+          }
+        },
+        "source-status": {
+          "label": {
+            "zh-CN": "原作状态",
+            "en": "Source status"
+          },
+          "value": {
+            "zh-CN": "原作正式角色",
+            "en": "Released character"
+          }
+        }
+      },
+      "private": {
+        "voiceNotes": "",
+        "designerNotes": "Campaign faction, profile, callsign and starting experience are adaptation choices; descriptive tags do not confer gameplay bonuses. Reuse the existing Actor ID and preserve runtime state; review existing offices and locked status before changing faction."
+      }
+    },
+    {
+      "id": "ra3-nikolai-moskvin",
+      "factionId": "soviet-union",
+      "experience": 3,
+      "name": {
+        "zh-CN": "尼古拉·莫斯克文",
+        "en": "Nikolai Moskvin"
+      },
+      "callsign": {
+        "zh-CN": "莫斯克文",
+        "en": "Moskvin"
+      },
+      "portrait": "compass",
+      "tags": [
+        "direct-assault"
+      ],
+      "biography": {
+        "zh-CN": "作战风格强势，偏好持续施压。",
+        "en": "An aggressive commander who favors maintaining pressure."
+      },
+      "attributes": {
+        "specialty": {
+          "label": {
+            "zh-CN": "专业方向",
+            "en": "Specialty"
+          },
+          "value": {
+            "zh-CN": "强攻",
+            "en": "Shock warfare"
+          }
+        },
+        "source": {
+          "label": {
+            "zh-CN": "原作",
+            "en": "Source"
+          },
+          "value": {
+            "zh-CN": "红色警戒3",
+            "en": "Red Alert 3"
+          }
+        },
+        "source-status": {
+          "label": {
+            "zh-CN": "原作状态",
+            "en": "Source status"
+          },
+          "value": {
+            "zh-CN": "原作正式角色",
+            "en": "Released character"
+          }
+        }
+      },
+      "private": {
+        "voiceNotes": "",
+        "designerNotes": "Source=RA3; status=released; campaign faction is fictional; tags are descriptive, not gameplay bonuses. XP is provisional. Chinese localization provisional."
+      }
+    },
+    {
+      "id": "ra3-oleg-vodnik",
+      "factionId": "soviet-union",
+      "experience": 3,
+      "name": {
+        "zh-CN": "奥列格·沃德尼克",
+        "en": "Oleg Vodnik"
+      },
+      "callsign": {
+        "zh-CN": "奥列格",
+        "en": "Oleg"
+      },
+      "portrait": "compass",
+      "tags": [
+        "armor"
+      ],
+      "biography": {
+        "zh-CN": "可靠的装甲部队指挥官，偏好稳健的正面作战。",
+        "en": "A dependable armored commander who favors steady frontline operations."
+      },
+      "attributes": {
+        "specialty": {
+          "label": {
+            "zh-CN": "专业方向",
+            "en": "Specialty"
+          },
+          "value": {
+            "zh-CN": "重型装甲",
+            "en": "Heavy armor"
+          }
+        },
+        "source": {
+          "label": {
+            "zh-CN": "原作",
+            "en": "Source"
+          },
+          "value": {
+            "zh-CN": "红色警戒3",
+            "en": "Red Alert 3"
+          }
+        },
+        "source-status": {
+          "label": {
+            "zh-CN": "原作状态",
+            "en": "Source status"
+          },
+          "value": {
+            "zh-CN": "原作正式角色",
+            "en": "Released character"
+          }
+        }
+      },
+      "private": {
+        "voiceNotes": "",
+        "designerNotes": "Source=RA3; status=released; campaign faction is fictional; tags are descriptive, not gameplay bonuses. XP is provisional. Chinese localization provisional."
+      }
+    },
+    {
+      "id": "ra3-vera-belova",
+      "factionId": "soviet-union",
+      "experience": 3,
+      "name": {
+        "zh-CN": "维拉·贝洛瓦",
+        "en": "Vera Belova"
+      },
+      "callsign": {
+        "zh-CN": "维拉",
+        "en": "Vera"
+      },
+      "portrait": "compass",
+      "tags": [
+        "air"
+      ],
+      "biography": {
+        "zh-CN": "以航空力量为特色的指挥官，重视空地协同。",
+        "en": "An aviation-oriented commander who values air-ground coordination."
+      },
+      "attributes": {
+        "specialty": {
+          "label": {
+            "zh-CN": "专业方向",
+            "en": "Specialty"
+          },
+          "value": {
+            "zh-CN": "空军",
+            "en": "Air power"
+          }
+        },
+        "source": {
+          "label": {
+            "zh-CN": "原作",
+            "en": "Source"
+          },
+          "value": {
+            "zh-CN": "红色警戒3：起义时刻",
+            "en": "Red Alert 3: Uprising"
+          }
+        },
+        "source-status": {
+          "label": {
+            "zh-CN": "原作状态",
+            "en": "Source status"
+          },
+          "value": {
+            "zh-CN": "原作正式角色",
+            "en": "Released character"
+          }
+        }
+      },
+      "private": {
+        "voiceNotes": "",
+        "designerNotes": "Source=RA3-Uprising; status=released; campaign faction is fictional; tags are descriptive, not gameplay bonuses. XP is provisional. Chinese localization provisional."
+      }
+    },
+    {
+      "id": "ra3-zhana-agonskaya",
+      "factionId": "soviet-union",
+      "experience": 3,
+      "name": {
+        "zh-CN": "扎娜·阿贡斯卡娅",
+        "en": "Zhana Agonskaya"
+      },
+      "callsign": {
+        "zh-CN": "扎娜",
+        "en": "Zhana"
+      },
+      "portrait": "compass",
+      "tags": [
+        "air"
+      ],
+      "biography": {
+        "zh-CN": "目标明确的空军指挥官，重视任务完成。",
+        "en": "A focused air commander who emphasizes mission completion."
+      },
+      "attributes": {
+        "specialty": {
+          "label": {
+            "zh-CN": "专业方向",
+            "en": "Specialty"
+          },
+          "value": {
+            "zh-CN": "空军",
+            "en": "Air power"
+          }
+        },
+        "source": {
+          "label": {
+            "zh-CN": "原作",
+            "en": "Source"
+          },
+          "value": {
+            "zh-CN": "红色警戒3",
+            "en": "Red Alert 3"
+          }
+        },
+        "source-status": {
+          "label": {
+            "zh-CN": "原作状态",
+            "en": "Source status"
+          },
+          "value": {
+            "zh-CN": "原作正式角色",
+            "en": "Released character"
+          }
+        }
+      },
+      "private": {
+        "voiceNotes": "",
+        "designerNotes": "Source=RA3; status=released; campaign faction is fictional; tags are descriptive, not gameplay bonuses. XP is provisional. Chinese localization provisional."
+      }
+    },
+    {
+      "id": "zh-mohmar-deathstrike",
+      "factionId": "soviet-middle-east",
+      "experience": 8,
+      "name": {
+        "zh-CN": "穆赫马尔",
+        "en": "Mohmar"
+      },
+      "callsign": {
+        "zh-CN": "死亡打击",
+        "en": "Deathstrike"
+      },
+      "portrait": "compass",
+      "tags": [
+        "combined-arms"
+      ],
+      "biography": {
+        "zh-CN": "原作战役相关人物，首领挑战未正式实装；本剧本暂按综合指挥官编排。",
+        "en": "A campaign-related character whose boss challenge was cut; provisionally assigned a combined command role."
+      },
+      "attributes": {
+        "specialty": {
+          "label": {
+            "zh-CN": "专业方向",
+            "en": "Specialty"
+          },
+          "value": {
+            "zh-CN": "综合指挥（剧本暂定）",
+            "en": "Combined command (campaign proposal)"
+          }
+        },
+        "source": {
+          "label": {
+            "zh-CN": "原作",
+            "en": "Source"
+          },
+          "value": {
+            "zh-CN": "命令与征服：绝命时刻",
+            "en": "C&C: Generals - Zero Hour"
+          }
+        },
+        "source-status": {
+          "label": {
+            "zh-CN": "原作状态",
+            "en": "Source status"
+          },
+          "value": {
+            "zh-CN": "未正式实装的首领挑战",
+            "en": "Cut boss challenge"
+          }
+        }
+      },
+      "private": {
+        "voiceNotes": "",
+        "designerNotes": "Source=Zero Hour; status=cut-boss; campaign faction is fictional; tags are descriptive, not gameplay bonuses. XP is provisional. Chinese localization provisional."
+      }
+    },
+    {
+      "id": "zh-dr-thrax",
+      "factionId": "soviet-middle-east",
+      "experience": 3,
+      "name": {
+        "zh-CN": "斯拉克斯博士",
+        "en": "Dr. Thrax"
+      },
+      "callsign": {
+        "zh-CN": "斯拉克斯",
+        "en": "Thrax"
+      },
+      "portrait": "compass",
+      "tags": [
+        "strategic-tech"
+      ],
+      "biography": {
+        "zh-CN": "以研究背景闻名的原作指挥官；在本剧本中仅保留科研型角色定位。",
+        "en": "A research-oriented character adapted from the original game; no special toxin mechanic is enabled."
+      },
+      "attributes": {
+        "specialty": {
+          "label": {
+            "zh-CN": "专业方向",
+            "en": "Specialty"
+          },
+          "value": {
+            "zh-CN": "毒素科技（原作标签）",
+            "en": "Toxin technology (source label)"
+          }
+        },
+        "source": {
+          "label": {
+            "zh-CN": "原作",
+            "en": "Source"
+          },
+          "value": {
+            "zh-CN": "命令与征服：绝命时刻",
+            "en": "C&C: Generals - Zero Hour"
+          }
+        },
+        "source-status": {
+          "label": {
+            "zh-CN": "原作状态",
+            "en": "Source status"
+          },
+          "value": {
+            "zh-CN": "原作正式角色",
+            "en": "Released character"
+          }
+        }
+      },
+      "private": {
+        "voiceNotes": "",
+        "designerNotes": "Source=Zero Hour; status=released; campaign faction is fictional; tags are descriptive, not gameplay bonuses. XP is provisional. Chinese localization provisional."
+      }
+    },
+    {
+      "id": "zh-prince-kassad",
+      "factionId": "soviet-middle-east",
+      "experience": 3,
+      "name": {
+        "zh-CN": "卡萨德王子",
+        "en": "Prince Kassad"
+      },
+      "callsign": {
+        "zh-CN": "卡萨德",
+        "en": "Kassad"
+      },
+      "portrait": "compass",
+      "tags": [
+        "recon"
+      ],
+      "biography": {
+        "zh-CN": "重视隐蔽、情报与资源调度，擅长低调组织部队。",
+        "en": "A commander who values concealment, intelligence and resource coordination."
+      },
+      "attributes": {
+        "specialty": {
+          "label": {
+            "zh-CN": "专业方向",
+            "en": "Specialty"
+          },
+          "value": {
+            "zh-CN": "隐蔽作战",
+            "en": "Stealth"
+          }
+        },
+        "source": {
+          "label": {
+            "zh-CN": "原作",
+            "en": "Source"
+          },
+          "value": {
+            "zh-CN": "命令与征服：绝命时刻",
+            "en": "C&C: Generals - Zero Hour"
+          }
+        },
+        "source-status": {
+          "label": {
+            "zh-CN": "原作状态",
+            "en": "Source status"
+          },
+          "value": {
+            "zh-CN": "原作正式角色",
+            "en": "Released character"
+          }
+        }
+      },
+      "private": {
+        "voiceNotes": "",
+        "designerNotes": "Source=Zero Hour; status=released; campaign faction is fictional; tags are descriptive, not gameplay bonuses. XP is provisional. Chinese localization provisional."
+      }
+    },
+    {
+      "id": "zh-rodall-juhziz",
+      "factionId": "soviet-middle-east",
+      "experience": 3,
+      "name": {
+        "zh-CN": "罗达尔·朱兹兹",
+        "en": "Rodall Juhziz"
+      },
+      "callsign": {
+        "zh-CN": "爆破",
+        "en": "Demo"
+      },
+      "portrait": "compass",
+      "tags": [
+        "direct-assault"
+      ],
+      "biography": {
+        "zh-CN": "原作偏好爆破军备；本剧本以工程与进攻型角色定位呈现。",
+        "en": "A character associated with demolition in the source game; adapted here as an engineering-oriented field commander."
+      },
+      "attributes": {
+        "specialty": {
+          "label": {
+            "zh-CN": "专业方向",
+            "en": "Specialty"
+          },
+          "value": {
+            "zh-CN": "爆破（原作标签）",
+            "en": "Demolition (source label)"
+          }
+        },
+        "source": {
+          "label": {
+            "zh-CN": "原作",
+            "en": "Source"
+          },
+          "value": {
+            "zh-CN": "命令与征服：绝命时刻",
+            "en": "C&C: Generals - Zero Hour"
+          }
+        },
+        "source-status": {
+          "label": {
+            "zh-CN": "原作状态",
+            "en": "Source status"
+          },
+          "value": {
+            "zh-CN": "原作正式角色",
+            "en": "Released character"
+          }
+        }
+      },
+      "private": {
+        "voiceNotes": "",
+        "designerNotes": "Source=Zero Hour; status=released; campaign faction is fictional; tags are descriptive, not gameplay bonuses. XP is provisional. Chinese localization provisional."
+      }
+    }
+  ]
+}

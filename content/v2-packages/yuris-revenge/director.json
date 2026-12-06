@@ -34,7 +34,10 @@
       "allied-command": 100,
       "allied-reserve": 85,
       "soviet-command": 100,
-      "yuri-network": 150
+      "yuri-network": 150,
+      "allied-asia-pacific": 100,
+      "soviet-china": 100,
+      "soviet-middle-east": 100
     },
     "botPolicies": {}
   }

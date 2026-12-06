@@ -1,3 +1,4 @@
+import {personageCapacity} from './personages.mjs';
 // Optional strategic closure. No scenario IDs or tactical backend commands.
 // Routes, charged effects, puppet slots, capacity and secret permissions are
 // authored data; all consequential changes reuse existing transactions.
@@ -101,7 +102,7 @@ export function effectiveFaction(s,a,m){return a.factionId??m.beneficiaryFaction
 export function simulationCapacity(ctx,factionId){
  if(!ctx.x)return ctx.w.limits.simulationsPerTick;
  if(!live(ctx.s,factionId))return 0;
- return Math.min(ctx.w.limits.simulationsPerTick,ctx.x.baseSimulationCapacity+strategicFacilityEffects(ctx.s,ctx.f,ctx.map,factionId).commandCapacity)
+ return Math.min(ctx.w.limits.simulationsPerTick,ctx.x.baseSimulationCapacity+personageCapacity(ctx.s,factionId)+strategicFacilityEffects(ctx.s,ctx.f,ctx.map,factionId).commandCapacity)
 }
 function routeDistance(map,from,to,max){
  const adjacency=new Map(map.regions.map(r=>[r.id,r.neighbors])),seen=new Set([from]);
@@ -253,6 +254,9 @@ const publicFields={
  'faction.terminated':['factionId','successorFactionId'],'strategic.disclosed':['missionId']
 };
 const resultFields={
+ 'personage.changed':['personageId','factionId','fromFactionId','holderFactionId','regionId','status','reason'],
+ 'mission.closed':['missionId','regionId','reason','completed'],
+ 'mission.expired':['missionId','regionId','reason','completed'],
  'region.renamed':['regionId','factionId','actorId','nickname'],
  'city.integrity_changed':['actionId','actorId','sourceFactionId','factionId','siteId','regionId','cardId','before','after'],
  'facility.card_authorized':['actionId','actorId','factionId','facilityId','itemId','cost'],
@@ -283,12 +287,12 @@ export function recordAudience(s,event){
  if(!s.strategic)return;
  const {type,payload:p,sequence}=event;
  if(own(publicFields,type)){s.strategic.audiences[sequence]={public:true,actorIds:[],secretMissionId:null};return}
- if(!own(resultFields,type))return;
- const m=type==='battle.settled'?s.war.missions[p.missionId]:null;
+ if(!own(resultFields,type)||(['mission.closed','mission.expired'].includes(type)&&!s.personages))return;
+ const m=['battle.settled','mission.closed','mission.expired'].includes(type)?s.war.missions[p.missionId]:null;
  const secret=m?.secret?m.id:null,recipients=new Set();
  for(const k of [p.actorId,p.proxyOf])if(s.actors[k]?.kind==='human')recipients.add(k);
  if(!ownActorEvents.has(type)&&!(type==='facility.card_authorized'&&p.actorId!==null)){
-  const affected=secret?m.factionIds:[p.factionId,p.fromFactionId,p.originalFactionId,p.puppetFactionId,...(type==='city.integrity_changed'&&p.actorId===null?[p.sourceFactionId]:[])];
+  const affected=(m&&type!=='battle.settled')||secret?m.factionIds:[p.factionId,p.fromFactionId,p.holderFactionId,p.originalFactionId,p.puppetFactionId,...(type==='city.integrity_changed'&&p.actorId===null?[p.sourceFactionId]:[])];
   for(const a of Object.values(s.actors))if(a.kind==='human'&&a.status==='normal'&&a.factionId!==null&&affected.includes(a.factionId)&&(!secret||isCleared(s,a.id)))recipients.add(a.id)
  }
  s.strategic.audiences[sequence]={public:false,actorIds:[...recipients].sort(),secretMissionId:secret}
@@ -297,7 +301,7 @@ export function projectedEvent(s,actorId,event){
  const a=at(s.strategic.audiences,event.sequence);
  if(!a||!a.public&&!a.actorIds.includes(actorId)&&!(a.secretMissionId&&own(s.strategic.disclosures,a.secretMissionId)))return null;
  const fields=at(publicFields,event.type,at(resultFields,event.type,[]));
- return {sequence:event.sequence,tick:event.tick,occurredAt:event.occurredAt,type:event.type,payload:Object.fromEntries(fields.filter(k=>own(event.payload,k)).map(k=>[k,clone(event.payload[k])]))}
+ return {sequence:event.sequence,tick:event.tick,...(own(event,'campaignHour')?{campaignHour:event.campaignHour}:{}),occurredAt:event.occurredAt,type:event.type,payload:Object.fromEntries(fields.filter(k=>own(event.payload,k)).map(k=>[k,clone(event.payload[k])]))}
 }
 export function playerHistory(s,actorId,{after=0,limit=100}={}){
  const a=get(s.actors,actorId,'Actor');check(a.kind==='human'&&int(after)&&int(limit,1,500),'Invalid player history query');
@@ -386,7 +390,7 @@ export function assertStrategic(s,def,map){
  check(Object.values(z.grants).every(g=>g.status!=='used'||usedGrants.has(g.id)),'Orphan used route grant','INVALID_STATE');
  for(const [k,a] of Object.entries(z.audiences)){
   const seq=Number(k),e=s.history[seq-1];shape(a,['public','actorIds','secretMissionId']);
-  check(String(seq)===k&&int(seq,1,s.sequence)&&e&&(own(publicFields,e.type)||own(resultFields,e.type))&&a.public===own(publicFields,e.type)&&Array.isArray(a.actorIds)&&new Set(a.actorIds).size===a.actorIds.length&&a.actorIds.every(v=>s.actors[v]?.kind==='human')&&(!a.public||a.actorIds.length===0)&&a.secretMissionId===(e.type==='battle.settled'&&s.war.missions[e.payload.missionId]?.secret?e.payload.missionId:null),'Invalid journal audience','INVALID_STATE')
+  check(String(seq)===k&&int(seq,1,s.sequence)&&e&&(own(publicFields,e.type)||own(resultFields,e.type))&&a.public===own(publicFields,e.type)&&Array.isArray(a.actorIds)&&new Set(a.actorIds).size===a.actorIds.length&&a.actorIds.every(v=>s.actors[v]?.kind==='human')&&(!a.public||a.actorIds.length===0)&&a.secretMissionId===(['battle.settled','mission.closed','mission.expired'].includes(e.type)&&s.war.missions[e.payload.missionId]?.secret?e.payload.missionId:null),'Invalid journal audience','INVALID_STATE')
  }
- check(s.history.every(e=>!(own(publicFields,e.type)||own(resultFields,e.type))||own(z.audiences,e.sequence)),'Missing journal audience','INVALID_STATE')
+ check(s.history.every(e=>!(own(publicFields,e.type)||own(resultFields,e.type)&&(!['mission.closed','mission.expired'].includes(e.type)||s.personages))||own(z.audiences,e.sequence)),'Missing journal audience','INVALID_STATE')
 }

@@ -1,3 +1,4 @@
+import {personageIncomeBps} from './personages.mjs';
 // JSON-defined strategic facilities; no tactical backend or scenario lore.
 import {requireThat as check,shape,id,int,record,own,get,unique,clone,pair,digest} from './model.mjs';
 import {transferAsset,spendFunds} from './economy.mjs';
@@ -267,7 +268,7 @@ export function runFacilities(ctx){
   const health=cityHealth(s,row.regionId),scale=health>=80?1:health>=50?.5:0;
   for(const effect of t.effects){
    if(effect.type==='income'){
-    const n=Math.min(Math.floor(effect.amount*scale),s.economy.pools[effect.poolId].funds,Number.MAX_SAFE_INTEGER-owner.funds);
+    const n=Math.min(Math.floor(effect.amount*scale*(10000+personageIncomeBps(s,owner.id))/10000),s.economy.pools[effect.poolId].funds,Number.MAX_SAFE_INTEGER-owner.funds);
     transferAsset(ctx,P(effect.poolId),F(owner.id),'funds',n,'facility_income',row.id);summary.income+=n
    }else if(effect.type==='stock'){
     const n=Math.min(Math.floor(effect.amount*scale),at(s.economy.pools[effect.poolId].stock,effect.itemId,0),Number.MAX_SAFE_INTEGER-at(owner.stock,effect.itemId,0));

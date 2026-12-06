@@ -75,7 +75,8 @@ class IntelGeoscape extends Geoscape{
     }
     if(site.objective)symbol(site,x,y,'mission',site.missionCount||'◇','#e3c38c');
     if(site.city)symbol(site,x-17,y-16,'city','◆','#d4ddcf',site.city.stale);
-    if(this.zoom>=8&&(site.city||site.regionId===this.selected&&site.objective)){
+     if(site.personages?.length)symbol(site,x+19,y-18,'personage','P','#d5b380');
+    if(this.zoom>=5&&(site.city||site.regionId===this.selected&&site.objective)){
      const t=node('text',{x,y:y+25,'font-size':10,'text-anchor':'middle',fill:'#e0e5d8',stroke:'#14272a','stroke-width':3,'paint-order':'stroke',opacity:site.city?.stale ? .7 : 1});t.textContent=site.label;labels.push(t)
     }
     if(site.facility){
@@ -112,11 +113,11 @@ export class AtlasController{
    this.refreshStatus();if(this.pending)this.update(...this.pending)
   }catch(e){if(gen===this.generation){this.failed=true;this.refreshStatus();this.onError(e)}}
  }
- update(data,selected,focus=false,mode='all'){
-  this.pending=[data,selected,focus,mode];
+ update(data,selected,focus=false,mode='all',language='en'){
+  this.pending=[data,selected,focus,mode,language];
   if(!this.renderer.map)return;
   const v=data.view,map=this.renderer.map,defs=this.renderer.defs;
-  map.sites=markerSites(data,defs,mode);
+  map.sites=markerSites(data,defs,mode,language);
   const factions=v.governance.directory.map(f=>({id:f.id,color:paletteColor(f.identity?.colorId)??f.campColor}));
   this.renderer.setState({campaignId:data.save.id,revision:v.revision,regions:Object.fromEntries(v.regions.map(r=>[r.regionId,r])),factions},selected);
   if(focus&&selected){if(this.renderer.zoom<4)this.renderer.setZoom(6);this.renderer.focus(selected)}

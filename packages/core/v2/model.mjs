@@ -46,9 +46,11 @@ export function canonical(x){
 export const digest=x=>createHash('sha256').update(canonical(x)).digest('hex');
 export function rankFor(config,xp){return [...config.ranks].reverse().find(r=>xp>=r.minExperience)}
 export function validateConfig(c){
- shape(c,['id','version','mode','limits','ranks','arsenals','creation','recoveryTicks','invitationTicks','clock']);
+ shape(c,['id','version','mode','limits','ranks','arsenals','creation','recoveryTicks','invitationTicks','clock'],['calendar','regionalActions']);
  requireThat(id(c.id)&&text(c.version,40)&&MODES.includes(c.mode),'Invalid world identity/mode');
  shape(c.clock,['mode']);requireThat(c.clock.mode===(c.mode==='solo'?'action-driven':'manual-window'),'Clock/mode mismatch');
+ if(own(c,'calendar')){shape(c.calendar,['start','hoursPerCycle']);requireThat(typeof c.calendar.start==='string'&&/^\d{4}-\d{2}-\d{2}T\d{2}:00:00Z$/.test(c.calendar.start)&&Number.isFinite(Date.parse(c.calendar.start))&&c.calendar.hoursPerCycle===6,'Invalid campaign calendar')}
+ if(own(c,'regionalActions')){const p=c.regionalActions;shape(p,['attackCost','scoutCost','templateId','targetWP','ttl']);requireThat(int(p.attackCost,1,100000)&&int(p.scoutCost,1,100000)&&id(p.templateId)&&int(p.targetWP,1,100000)&&int(p.ttl,1,1000),'Invalid regional action policy')}
  shape(c.limits,['camps','factions','actors','eventsPerTransaction','rulesPerTransaction','advanceTicks']);
  for(const k of ['camps','factions','actors'])requireThat(int(c.limits[k],1,k==='actors'?4096:128),'Invalid organization cap');
  for(const k of ['eventsPerTransaction','rulesPerTransaction'])requireThat(int(c.limits[k],1,2048),'Invalid rule budget');
@@ -94,6 +96,7 @@ export function initialState(def,map,campaignId){
  }
  // Missing pairs are explicitly neutral; every pair exists in saved state.
  for(const a of Object.keys(camps))for(const b of Object.keys(camps))if(a<b&&!own(s.relations,pair(a,b)))s.relations[pair(a,b)]='neutral';
+ if(c.calendar)s.calendarHour=0;
  refreshCampStatus(s);
  assertState(s,def,map);return s
 }
@@ -101,6 +104,7 @@ export function assertState(s,def,map){
  const c=def.config;
  requireThat(s.schemaVersion===2&&s.scenarioId===c.id&&s.scenarioVersion===c.version&&s.mapId===map.id&&s.mapVersion===map.version&&s.mode===c.mode&&s.contentDigest===digest(def)&&s.mapDigest===digest(map),'Save/content mismatch','INVALID_STATE');
  requireThat(id(s.campaignId)&&int(s.tick)&&int(s.revision)&&int(s.sequence)&&['active','finished'].includes(s.status)&&(s.status==='active'?s.outcome===null:text(s.outcome)),'Invalid campaign state','INVALID_STATE');
+ requireThat(c.calendar?int(s.calendarHour,s.tick*6,s.tick*6+5):!own(s,'calendarHour'),'Invalid campaign hour','INVALID_STATE');
  for(const k of ['camps','factions','actors','regions','relations','flags','invitations','receipts','ruleRuns'])requireThat(record(s[k]),`Invalid ${k}`,'INVALID_STATE');
  for(const k of ['camps','factions','actors'])requireThat(Object.keys(s[k]).length<=c.limits[k],`Exceeded ${k} cap`,'INVALID_STATE');
  const live=f=>f&&f.status!=='terminated';

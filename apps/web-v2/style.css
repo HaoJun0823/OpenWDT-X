@@ -822,3 +822,11 @@ body:not(.in-campaign) #app:has(.front-layout){background:linear-gradient(90deg,
  .realtime-bar .cycle{font-size:13px}
  .realtime-bar .clock-main{gap:4px}
 }
+
+/* Unified campaign calendar and roster */
+.home-logo,.front-logo{letter-spacing:.025em;font-weight:690}
+.command-resources .objective-button{flex:0 0 auto;min-width:110px;max-width:180px;padding:3px 8px;overflow:hidden;text-align:left}
+.top-goal{display:grid;gap:3px;min-width:0}.top-goal strong{font-size:12px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.command-status-band .worldbar .realtime-elapsed{font-size:15px;white-space:nowrap;letter-spacing:0}
+.roster-control{white-space:nowrap;flex:0 0 auto}
+@media(max-width:780px){.command-status-band .worldbar .realtime-elapsed{font-size:12px}.roster-control{font-size:10px;padding:4px 5px}.command-resources .objective-button{max-width:110px}.home-logo{font-size:clamp(36px,9vw,68px)}}

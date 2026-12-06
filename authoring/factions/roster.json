@@ -1,0 +1,90 @@
+{
+  "schemaVersion": 1,
+  "campaignId": "yuris-revenge",
+  "factions": [
+    {
+      "id": "allied-asia-pacific",
+      "campId": "allied",
+      "arsenalId": "allied-kit",
+      "name": {
+        "zh-CN": "亚太",
+        "en": "Asia-Pacific"
+      },
+      "fixedCommanderCount": 5,
+      "legacyCandidateId": null,
+      "personageCount": 1
+    },
+    {
+      "id": "soviet-china",
+      "campId": "soviet",
+      "arsenalId": "soviet-kit",
+      "name": {
+        "zh-CN": "中国",
+        "en": "China"
+      },
+      "fixedCommanderCount": 4,
+      "legacyCandidateId": null,
+      "personageCount": 0
+    },
+    {
+      "id": "allied-united-states",
+      "campId": "allied",
+      "arsenalId": "allied-kit",
+      "name": {
+        "zh-CN": "美国",
+        "en": "United States"
+      },
+      "fixedCommanderCount": 5,
+      "legacyCandidateId": "allied-reserve",
+      "personageCount": 1
+    },
+    {
+      "id": "allied-europe",
+      "campId": "allied",
+      "arsenalId": "allied-kit",
+      "name": {
+        "zh-CN": "欧洲",
+        "en": "Europe"
+      },
+      "fixedCommanderCount": 6,
+      "legacyCandidateId": "allied-command",
+      "personageCount": 1
+    },
+    {
+      "id": "soviet-union",
+      "campId": "soviet",
+      "arsenalId": "soviet-kit",
+      "name": {
+        "zh-CN": "苏联",
+        "en": "Soviet Union"
+      },
+      "fixedCommanderCount": 6,
+      "legacyCandidateId": "soviet-command",
+      "personageCount": 1
+    },
+    {
+      "id": "soviet-middle-east",
+      "campId": "soviet",
+      "arsenalId": "soviet-kit",
+      "name": {
+        "zh-CN": "中东",
+        "en": "Middle East"
+      },
+      "fixedCommanderCount": 4,
+      "legacyCandidateId": null,
+      "personageCount": 0
+    },
+    {
+      "id": "yuri-network",
+      "campId": "yuri",
+      "arsenalId": "yuri-kit",
+      "name": {
+        "zh-CN": "尤里",
+        "en": "Yuri"
+      },
+      "fixedCommanderCount": 0,
+      "legacyCandidateId": "yuri-network",
+      "personageCount": 0
+    }
+  ]
+}

@@ -1,0 +1,435 @@
+{
+  "schemaVersion": 1,
+  "commanders": [
+    {
+      "actorId": "deputy",
+      "name": {
+        "zh-CN": "回声",
+        "en": "Echo"
+      },
+      "callsign": {
+        "zh-CN": "回声",
+        "en": "Echo"
+      },
+      "portrait": "shield",
+      "tags": [],
+      "biography": {
+        "zh-CN": "",
+        "en": ""
+      },
+      "attributes": {
+        "gender": {
+          "label": {
+            "zh-CN": "性别",
+            "en": "Gender"
+          },
+          "value": {
+            "zh-CN": "",
+            "en": ""
+          }
+        },
+        "birthday": {
+          "label": {
+            "zh-CN": "生日（月日）",
+            "en": "Birthday (month/day)"
+          },
+          "value": {
+            "zh-CN": "",
+            "en": ""
+          }
+        }
+      },
+      "private": {
+        "voiceNotes": "",
+        "designerNotes": ""
+      }
+    },
+    {
+      "actorId": "carville",
+      "name": {
+        "zh-CN": "卡维利将军",
+        "en": "General Carville"
+      },
+      "callsign": {
+        "zh-CN": "卡维利",
+        "en": "Carville"
+      },
+      "portrait": "shield",
+      "tags": [],
+      "biography": {
+        "zh-CN": "",
+        "en": ""
+      },
+      "attributes": {
+        "gender": {
+          "label": {
+            "zh-CN": "性别",
+            "en": "Gender"
+          },
+          "value": {
+            "zh-CN": "",
+            "en": ""
+          }
+        },
+        "birthday": {
+          "label": {
+            "zh-CN": "生日（月日）",
+            "en": "Birthday (month/day)"
+          },
+          "value": {
+            "zh-CN": "",
+            "en": ""
+          }
+        }
+      },
+      "private": {
+        "voiceNotes": "",
+        "designerNotes": ""
+      }
+    },
+    {
+      "actorId": "blue-falcon",
+      "name": {
+        "zh-CN": "蓝隼",
+        "en": "Blue Falcon"
+      },
+      "callsign": {
+        "zh-CN": "蓝隼",
+        "en": "Blue Falcon"
+      },
+      "portrait": "shield",
+      "tags": [],
+      "biography": {
+        "zh-CN": "",
+        "en": ""
+      },
+      "attributes": {
+        "gender": {
+          "label": {
+            "zh-CN": "性别",
+            "en": "Gender"
+          },
+          "value": {
+            "zh-CN": "",
+            "en": ""
+          }
+        },
+        "birthday": {
+          "label": {
+            "zh-CN": "生日（月日）",
+            "en": "Birthday (month/day)"
+          },
+          "value": {
+            "zh-CN": "",
+            "en": ""
+          }
+        }
+      },
+      "private": {
+        "voiceNotes": "",
+        "designerNotes": ""
+      }
+    },
+    {
+      "actorId": "atlantic-watch",
+      "name": {
+        "zh-CN": "大西洋守望者",
+        "en": "Atlantic Watch"
+      },
+      "callsign": {
+        "zh-CN": "守望",
+        "en": "Watch"
+      },
+      "portrait": "shield",
+      "tags": [],
+      "biography": {
+        "zh-CN": "",
+        "en": ""
+      },
+      "attributes": {
+        "gender": {
+          "label": {
+            "zh-CN": "性别",
+            "en": "Gender"
+          },
+          "value": {
+            "zh-CN": "",
+            "en": ""
+          }
+        },
+        "birthday": {
+          "label": {
+            "zh-CN": "生日（月日）",
+            "en": "Birthday (month/day)"
+          },
+          "value": {
+            "zh-CN": "",
+            "en": ""
+          }
+        }
+      },
+      "private": {
+        "voiceNotes": "",
+        "designerNotes": ""
+      }
+    },
+    {
+      "actorId": "vladimir",
+      "name": {
+        "zh-CN": "维拉迪摩将军",
+        "en": "General Vladimir"
+      },
+      "callsign": {
+        "zh-CN": "维拉迪摩",
+        "en": "Vladimir"
+      },
+      "portrait": "shield",
+      "tags": [],
+      "biography": {
+        "zh-CN": "",
+        "en": ""
+      },
+      "attributes": {
+        "gender": {
+          "label": {
+            "zh-CN": "性别",
+            "en": "Gender"
+          },
+          "value": {
+            "zh-CN": "",
+            "en": ""
+          }
+        },
+        "birthday": {
+          "label": {
+            "zh-CN": "生日（月日）",
+            "en": "Birthday (month/day)"
+          },
+          "value": {
+            "zh-CN": "",
+            "en": ""
+          }
+        }
+      },
+      "private": {
+        "voiceNotes": "",
+        "designerNotes": ""
+      }
+    },
+    {
+      "actorId": "iron-wolf",
+      "name": {
+        "zh-CN": "铁狼",
+        "en": "Iron Wolf"
+      },
+      "callsign": {
+        "zh-CN": "铁狼",
+        "en": "Iron Wolf"
+      },
+      "portrait": "shield",
+      "tags": [],
+      "biography": {
+        "zh-CN": "",
+        "en": ""
+      },
+      "attributes": {
+        "gender": {
+          "label": {
+            "zh-CN": "性别",
+            "en": "Gender"
+          },
+          "value": {
+            "zh-CN": "",
+            "en": ""
+          }
+        },
+        "birthday": {
+          "label": {
+            "zh-CN": "生日（月日）",
+            "en": "Birthday (month/day)"
+          },
+          "value": {
+            "zh-CN": "",
+            "en": ""
+          }
+        }
+      },
+      "private": {
+        "voiceNotes": "",
+        "designerNotes": ""
+      }
+    },
+    {
+      "actorId": "red-bear",
+      "name": {
+        "zh-CN": "赤熊",
+        "en": "Red Bear"
+      },
+      "callsign": {
+        "zh-CN": "赤熊",
+        "en": "Red Bear"
+      },
+      "portrait": "shield",
+      "tags": [],
+      "biography": {
+        "zh-CN": "",
+        "en": ""
+      },
+      "attributes": {
+        "gender": {
+          "label": {
+            "zh-CN": "性别",
+            "en": "Gender"
+          },
+          "value": {
+            "zh-CN": "",
+            "en": ""
+          }
+        },
+        "birthday": {
+          "label": {
+            "zh-CN": "生日（月日）",
+            "en": "Birthday (month/day)"
+          },
+          "value": {
+            "zh-CN": "",
+            "en": ""
+          }
+        }
+      },
+      "private": {
+        "voiceNotes": "",
+        "designerNotes": ""
+      }
+    },
+    {
+      "actorId": "violet-mantis",
+      "name": {
+        "zh-CN": "紫螳",
+        "en": "Violet Mantis"
+      },
+      "callsign": {
+        "zh-CN": "紫螳",
+        "en": "Violet Mantis"
+      },
+      "portrait": "shield",
+      "tags": [],
+      "biography": {
+        "zh-CN": "",
+        "en": ""
+      },
+      "attributes": {
+        "gender": {
+          "label": {
+            "zh-CN": "性别",
+            "en": "Gender"
+          },
+          "value": {
+            "zh-CN": "",
+            "en": ""
+          }
+        },
+        "birthday": {
+          "label": {
+            "zh-CN": "生日（月日）",
+            "en": "Birthday (month/day)"
+          },
+          "value": {
+            "zh-CN": "",
+            "en": ""
+          }
+        }
+      },
+      "private": {
+        "voiceNotes": "",
+        "designerNotes": ""
+      }
+    },
+    {
+      "actorId": "silver-viper",
+      "name": {
+        "zh-CN": "银蛇",
+        "en": "Silver Viper"
+      },
+      "callsign": {
+        "zh-CN": "银蛇",
+        "en": "Silver Viper"
+      },
+      "portrait": "shield",
+      "tags": [],
+      "biography": {
+        "zh-CN": "",
+        "en": ""
+      },
+      "attributes": {
+        "gender": {
+          "label": {
+            "zh-CN": "性别",
+            "en": "Gender"
+          },
+          "value": {
+            "zh-CN": "",
+            "en": ""
+          }
+        },
+        "birthday": {
+          "label": {
+            "zh-CN": "生日（月日）",
+            "en": "Birthday (month/day)"
+          },
+          "value": {
+            "zh-CN": "",
+            "en": ""
+          }
+        }
+      },
+      "private": {
+        "voiceNotes": "",
+        "designerNotes": ""
+      }
+    },
+    {
+      "actorId": "silent-eye",
+      "name": {
+        "zh-CN": "静默之眼",
+        "en": "Silent Eye"
+      },
+      "callsign": {
+        "zh-CN": "静眼",
+        "en": "Silent Eye"
+      },
+      "portrait": "shield",
+      "tags": [],
+      "biography": {
+        "zh-CN": "",
+        "en": ""
+      },
+      "attributes": {
+        "gender": {
+          "label": {
+            "zh-CN": "性别",
+            "en": "Gender"
+          },
+          "value": {
+            "zh-CN": "",
+            "en": ""
+          }
+        },
+        "birthday": {
+          "label": {
+            "zh-CN": "生日（月日）",
+            "en": "Birthday (month/day)"
+          },
+          "value": {
+            "zh-CN": "",
+            "en": ""
+          }
+        }
+      },
+      "private": {
+        "voiceNotes": "",
+        "designerNotes": ""
+      }
+    }
+  ]
+}

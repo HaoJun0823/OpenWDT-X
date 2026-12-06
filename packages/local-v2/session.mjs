@@ -12,7 +12,7 @@ import {resolve,join,relative} from 'node:path';
 import {WorldKernel,loadKernelPackage,localSaveStore} from '../core/v2/index.mjs';
 import {requireThat as check,shape,id,text,int,record,digest,clone,own} from '../core/v2/model.mjs';
 
-const actors=new Set(['actor.rename','actor.leave','actor.set_intent','faction.create','faction.set_identity','squad.recruit','squad.release','proxy.enqueue','proxy.cancel','proposal.create','proposal.vote','proposal.execute','governance.daily','invitation.accept','invitation.decline','contract.fund','contract.cancel','region.occupy','region.nickname','world.wait','battle.claim','battle.abort']);
+const actors=new Set(['actor.rename','actor.leave','actor.set_intent','faction.create','faction.set_identity','squad.recruit','squad.release','proxy.enqueue','proxy.cancel','proposal.create','proposal.vote','proposal.execute','governance.daily','invitation.accept','invitation.decline','contract.fund','contract.cancel','region.occupy','region.nickname','project.contribute','region.attack','region.scout','world.wait','battle.claim','battle.abort']);
 const uuid=x=>typeof x==='string'&&/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/.test(x);
 const goodName=x=>text(x,80);
 const now=()=>new Date().toISOString();
@@ -23,7 +23,7 @@ const safeJson=(root,name)=>{
 };
 function readLocalPack(folder,packageId,atlasRoot){
    const presentation=safeJson(folder,'presentation.json');
-   shape(presentation,['title','description','playerActorId','objectives','edition'],['layout','atlasId','focusRegionId','initialZoom','missionTitles','tutorial','regionNames']);
+   shape(presentation,['title','description','playerActorId','objectives','edition'],['layout','atlasId','focusRegionId','initialZoom','missionTitles','tutorial','regionNames','locations']);
    check(own(presentation,'layout')!==own(presentation,'atlasId'),'Choose a layout or shared atlas');
    const atlas=presentation.atlasId===undefined?null:(check(presentation.atlasId==='earth','Unknown shared atlas'),earthAtlas(atlasRoot));
    const pack=loadKernelPackage(folder,atlas?atlas.map:safeJson(folder,'map.json'));
@@ -31,6 +31,7 @@ function readLocalPack(folder,packageId,atlasRoot){
    check(pack.manifest.id===packageId&&d.strategic&&d.config.mode==='solo'&&d.initial.actors.filter(a=>a.kind==='human').length===1&&d.initial.actors.some(a=>a.id===presentation.playerActorId&&a.kind==='human'),'Requires one local human and strategic solo package');
    check(['development','official','community','tutorial'].includes(presentation.edition),'Invalid edition');
    for(const k of ['title','description']){shape(presentation[k],['zh-CN','en']);check(Object.values(presentation[k]).every(v=>text(v,k==='title'?100:500)),'Invalid presentation text')}
+   if(own(presentation,'locations')){const seen=new Set();check(Array.isArray(presentation.locations)&&presentation.locations.length<=256,'Invalid strategic locations');for(const x of presentation.locations){shape(x,['id','regionId','name','kind']);check(id(x.id)&&!seen.has(x.id)&&regions.has(x.regionId)&&['city','site'].includes(x.kind),'Invalid strategic location');seen.add(x.id);shape(x.name,['zh-CN','en']);check(Object.values(x.name).every(v=>text(v,100)),'Invalid strategic location name')}}
    if(own(presentation,'regionNames')){
     const names=presentation.regionNames;
     check(record(names)&&Object.keys(names).length<=regions.size,'Invalid authored region names');
@@ -186,7 +187,7 @@ export class LocalSession{
   const busyBattle=Object.values(state.war.battles).some(b=>['issued','running'].includes(b.status)&&b.actorId===e.actorId);
   const migrationBlocked=!state.war.realtime&&(busyBattle||state.war.pendingAdvance);
   const hold=!eligible?'guided-training':state.status!=='active'?'finished':state.actors[e.actorId].status==='out'?'commander-out':migrationBlocked?'legacy-deployment':state.war.paused?'kernel-paused':this.#clockMemo.story?'story':null;
-  return {campaignId:e.id,revision:state.revision,tick:state.tick,eligible,realtime:!!state.war.realtime,hold}
+  return {campaignId:e.id,revision:state.revision,tick:state.tick,...(pack.definition.config.calendar?{calendar:{...pack.definition.config.calendar,hour:state.calendarHour}}:{}),eligible,realtime:!!state.war.realtime,hold}
  }
  enableRealtime(k){
   const {kernel,envelope:e,pack}=this.#require(k);
@@ -198,7 +199,7 @@ export class LocalSession{
  clockStep(k,type){
   const {kernel,envelope:e,pack}=this.#require(k),info=this.clockInfo();
   if(!info.realtime||info.hold)return false;
-  check(['world.advance','world.pulse'].includes(type),'Invalid runtime step');
+  check(['world.advance','world.pulse','world.hour'].includes(type),'Invalid runtime step');
   if(type==='world.pulse'){
    const summary=e.state.director?.lastSummary;
    if(!summary||summary.autonomous+summary.proxy>=pack.definition.war.limits.simulationsPerTick)return false

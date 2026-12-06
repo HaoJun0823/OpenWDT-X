@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "bindings": {
+    "allied-asia-pacific": "allied-asia-pacific",
+    "soviet-china": "soviet-china",
+    "allied-united-states": "allied-reserve",
+    "allied-europe": "allied-command",
+    "soviet-union": "soviet-command",
+    "soviet-middle-east": "soviet-middle-east",
+    "yuri-network": "yuri-network"
+  }
+}

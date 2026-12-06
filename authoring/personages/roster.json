@@ -1,0 +1,145 @@
+{
+  "schemaVersion": 1,
+  "authoringOnly": true,
+  "personages": [
+    {
+      "id": "ra3-yoshiro",
+      "factionId": "allied-asia-pacific",
+      "name": {
+        "zh-CN": "芳朗",
+        "en": "Emperor Yoshiro"
+      },
+      "role": {
+        "zh-CN": "政治领袖",
+        "en": "Political leader"
+      },
+      "portrait": "compass",
+      "biography": {
+        "zh-CN": "原帝国天皇；在本架空剧本中留任亚太政治顾问，不直接参与普通任务。",
+        "en": "The former Imperial emperor serves as a political adviser to Asia-Pacific rather than as a field commander."
+      },
+      "source": {
+        "zh-CN": "红色警戒3",
+        "en": "Red Alert 3"
+      },
+      "effectDraft": {
+        "kind": "none",
+        "status": "deferred",
+        "note": {
+          "zh-CN": "暂不设数值加成；待治理和人物系统接入。",
+          "en": "No numerical bonus yet; await governance and personage integration."
+        }
+      },
+      "initialRegionId": null,
+      "initialStatus": "active",
+      "transferable": true,
+      "capturable": true,
+      "identityPolicy": "new-after-identity-review"
+    },
+    {
+      "id": "dugan",
+      "factionId": "allied-united-states",
+      "name": {
+        "zh-CN": "迈克尔·杜根",
+        "en": "Michael Dugan"
+      },
+      "role": {
+        "zh-CN": "政治领袖",
+        "en": "Political leader"
+      },
+      "portrait": "compass",
+      "biography": {
+        "zh-CN": "美国总统，负责抵抗时期的政治协调与社会动员。",
+        "en": "The US president coordinates political affairs and mobilization during the resistance."
+      },
+      "source": {
+        "zh-CN": "红色警戒2",
+        "en": "Red Alert 2"
+      },
+      "effectDraft": {
+        "kind": "simulation-capacity-flat",
+        "amount": 1,
+        "status": "previous-design",
+        "note": {
+          "zh-CN": "沿用此前设计：所属势力模拟指挥容量 +1；核对新版实现。",
+          "en": "Prior design: +1 faction simulation capacity; verify against the current runtime."
+        }
+      },
+      "initialRegionId": null,
+      "initialStatus": "active",
+      "transferable": true,
+      "capturable": true,
+      "identityPolicy": "reuse-existing-personage-if-present"
+    },
+    {
+      "id": "einstein",
+      "factionId": "allied-europe",
+      "name": {
+        "zh-CN": "阿尔伯特·爱因斯坦",
+        "en": "Albert Einstein"
+      },
+      "role": {
+        "zh-CN": "科学顾问",
+        "en": "Scientific adviser"
+      },
+      "portrait": "compass",
+      "biography": {
+        "zh-CN": "与欧洲科研体系合作的物理学家，帮助恢复被战争破坏的设施。",
+        "en": "A physicist working with European researchers to restore facilities damaged by the war."
+      },
+      "source": {
+        "zh-CN": "红色警戒2",
+        "en": "Red Alert 2"
+      },
+      "effectDraft": {
+        "kind": "facility-income-percent",
+        "amount": 10,
+        "status": "previous-design",
+        "note": {
+          "zh-CN": "沿用此前设计：所属势力设施资金产出 +10%；核对新版实现。",
+          "en": "Prior design: +10% faction facility income; verify against the current runtime."
+        }
+      },
+      "initialRegionId": null,
+      "initialStatus": "active",
+      "transferable": true,
+      "capturable": true,
+      "identityPolicy": "reuse-existing-personage-if-present"
+    },
+    {
+      "id": "ra3-zelinsky",
+      "factionId": "soviet-union",
+      "name": {
+        "zh-CN": "格里戈尔·塞林斯基",
+        "en": "Gregor Zelinsky"
+      },
+      "role": {
+        "zh-CN": "科学顾问",
+        "en": "Scientific adviser"
+      },
+      "portrait": "compass",
+      "biography": {
+        "zh-CN": "原作时空技术研究者；本剧本暂留苏联科研体系，未来可随人物机制流转。",
+        "en": "A time-technology researcher who initially remains with the Soviet scientific network in this campaign and may later transfer."
+      },
+      "source": {
+        "zh-CN": "红色警戒3",
+        "en": "Red Alert 3"
+      },
+      "effectDraft": {
+        "kind": "facility-income-percent",
+        "amount": 10,
+        "status": "proposed",
+        "note": {
+          "zh-CN": "建议与爱因斯坦对称，尚未接入运行时。",
+          "en": "Proposed symmetric bonus to Einstein; not integrated into the runtime."
+        }
+      },
+      "initialRegionId": null,
+      "initialStatus": "active",
+      "transferable": true,
+      "capturable": true,
+      "identityPolicy": "new-after-identity-review"
+    }
+  ]
+}

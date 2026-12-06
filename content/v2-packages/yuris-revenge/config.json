@@ -44,5 +44,16 @@
     "enabled": true,
     "minExperience": 0,
     "cost": 50
+  },
+  "calendar": {
+    "start": "2001-08-30T00:00:00Z",
+    "hoursPerCycle": 6
+  },
+  "regionalActions": {
+    "attackCost": 40,
+    "scoutCost": 10,
+    "templateId": "standard",
+    "targetWP": 30,
+    "ttl": 12
   }
 }

@@ -1,0 +1,58 @@
+{
+  "title": {
+    "zh-CN": "心灵游戏 · 第一章：沉默的世界",
+    "en": "Mind Games · Chapter I: The Silent World"
+  },
+  "description": {
+    "zh-CN": "心灵网络几乎控制了整个世界。抵抗者寻求生存与反击，东方司令部谋求自己的战略空间，而心灵网络试图维持控制。暂时的合作并不等于利益一致。第一章从保卫最后指挥部开始。战术结果当前使用明确标记的 Mock。",
+    "en": "The Psychic Network controls most of the world. Resistance seeks survival, Eastern Command pursues its own strategic space, and the Network seeks to retain control. Cooperation does not mean shared interests. Chapter I begins with the defense of the last command. Tactical results currently use explicit Mock."
+  },
+  "playerActorId": "black-crab",
+  "atlasId": "earth",
+  "focusRegionId": "geo-g37-030-3l",
+  "initialZoom": 6,
+  "objectives": [
+    "geo-g37-030-3l",
+    "geo-g37-034-l",
+    "geo-g33-065-l"
+  ],
+  "edition": "official",
+  "missionTitles": {
+    "defend-command": {
+      "zh-CN": "保卫最后的指挥部",
+      "en": "Hold the last command"
+    },
+    "assault-command": {
+      "zh-CN": "指挥部争夺战",
+      "en": "Assault the command post"
+    },
+    "strike-relay": {
+      "zh-CN": "夺回西部心灵中继",
+      "en": "Seize the western relay"
+    },
+    "defend-western-relay": {
+      "zh-CN": "西部中继防御",
+      "en": "Defend the western relay"
+    },
+    "eastern-offensive": {
+      "zh-CN": "夺回东部心灵中继",
+      "en": "Seize the eastern relay"
+    },
+    "eastern-defense": {
+      "zh-CN": "东部中继防御",
+      "en": "Defend the eastern relay"
+    },
+    "supply-convoy": {
+      "zh-CN": "护送补给车队",
+      "en": "Escort the supply convoy"
+    },
+    "survey-front": {
+      "zh-CN": "前线信号勘察",
+      "en": "Survey frontline signals"
+    },
+    "reinforcement-delivery": {
+      "zh-CN": "接收后续军备",
+      "en": "Receive reinforcements"
+    }
+  }
+}

@@ -3,6 +3,7 @@ import {cityCommands} from './cities.mjs';
 import {authorizationCommands} from './authorizations.mjs';
 import {runAutonomy} from './autonomy.mjs';
 import {strategicCommands,canRecruitCleared} from './strategic.mjs';
+import {personageCommands} from './personages.mjs';
 import {intelligenceCommands} from './intelligence.mjs';
 import {governanceCommands,reconcileGovernance,runGovernance,canRecruitOfficial} from './governance.mjs';
 import {facilityCommands,runFacilities,inheritFacilityStock} from './facilities.mjs';
@@ -72,6 +73,7 @@ export function advance(ctx,n){
  beforeAdvance(ctx);
  for(let i=0;i<n&&ctx.s.status==='active';i++){
   ctx.s.tick++;
+  if(ctx.c.calendar)ctx.s.calendarHour=ctx.s.tick*6;
   for(const o of Object.values(ctx.s.invitations))if(o.status==='open'&&o.expiresAt<=ctx.s.tick){o.status='expired';ctx.emit('invitation.expired',{invitationId:o.id,actorId:o.actorId})}
   for(const a of Object.values(ctx.s.actors))if(a.kind==='human'&&a.status==='awaiting'&&a.recoveryUntil<=ctx.s.tick)out(ctx,a,'recovery_deadline');
   reconcileWar(ctx);reconcileDirector(ctx);reconcileEconomy(ctx);reconcileGovernance(ctx);
@@ -85,6 +87,7 @@ export function advance(ctx,n){
  }
 }
 const registry={
+ ...personageCommands,
  ...warCommands,
  ...directorCommands,
  ...economyCommands,
@@ -157,6 +160,22 @@ const registry={
   validate:a=>fields(a,{factionId:identifier,status:v=>choice(v,['normal','crisis'])}),
   execute:(ctx,a)=>{const f=live(ctx.s,a.factionId);if(f.status===a.status)return;const oldStatus=f.status;f.status=a.status;ctx.emit('faction.status_changed',{factionId:f.id,oldStatus,status:a.status})}
  },
+ 'region.attack':{actor:true,rule:false,validate:a=>fields(a,{actorId:identifier,regionId:identifier,contestId:identifier,attackMissionId:identifier,defenseMissionId:identifier}),execute:(ctx,a)=>{
+  const p=ctx.c.regionalActions,h=normal(ctx.s,a.actorId),s=ctx.s,f=live(s,h.factionId),r=get(s.regions,a.regionId,'Region'),target=ctx.map.regions.find(x=>x.id===a.regionId);
+  check(p&&ctx.w&&ctx.d?.fronts&&!s.war.paused&&target?.domain==='land'&&target.neighbors.some(k=>s.regions[k].ownerFactionId===f.id),'Adjacent land target required','CONFLICT');
+  check(!ctx.d.fronts.enabledFlag||s.flags[ctx.d.fronts.enabledFlag]===true,'Campaign fronts not unlocked','CONFLICT');
+  const enemy=live(s,r.ownerFactionId);check(campRelation(s,f.campId,enemy.campId)==='hostile','Target is not hostile','FORBIDDEN');
+  check(Object.values(s.war.contests).filter(c=>c.status==='open'&&c.attackerFactionId===f.id).length<ctx.d.fronts.maxPerAttacker,'Faction front limit reached','CONFLICT');
+  spendFunds(ctx,'actor',h.id,p.attackCost,'regional_attack',a.contestId);
+  ctx.perform({type:'contest.open',args:{contestId:a.contestId,regionId:a.regionId,attackerFactionId:f.id,target:p.targetWP,progress:0,ttl:p.ttl}});
+  for(const [side,factionId,missionId] of [['attack',f.id,a.attackMissionId],['defense',enemy.id,a.defenseMissionId]])ctx.perform({type:'mission.publish',args:{missionId,templateId:p.templateId,target:{kind:'contest',contestId:a.contestId,side},factionIds:[factionId],ttl:p.ttl,maxCompletions:1000}})
+ }},
+ 'region.scout':{actor:true,rule:false,validate:a=>fields(a,{actorId:identifier,regionId:identifier,actionId:identifier}),execute:(ctx,a)=>{
+  const p=ctx.c.regionalActions,h=normal(ctx.s,a.actorId),s=ctx.s,f=live(s,h.factionId),target=ctx.map.regions.find(x=>x.id===a.regionId);
+  check(p&&ctx.g&&!s.war.paused&&target&&target.neighbors.some(k=>s.regions[k].ownerFactionId===f.id),'Adjacent sector required','CONFLICT');
+  spendFunds(ctx,'actor',h.id,p.scoutCost,'regional_scout',a.actionId);
+  ctx.perform({type:'intelligence.observe',args:{factionId:f.id,regionId:a.regionId,level:2}})
+ }},
  'region.nickname':{
   actor:true,rule:false,validate:a=>fields(a,{actorId:identifier,regionId:identifier,nickname:v=>check(v===''||text(v,40),'Invalid region nickname')}),
   execute:(ctx,a)=>{
@@ -304,6 +323,7 @@ const registry={
   check(ctx.s.mode==='solo'&&ctx.w&&!ctx.s.war.pendingAdvance&&!Object.values(ctx.s.war.battles).some(b=>['issued','running'].includes(b.status)),'Clock migration requires an idle solo world','CONFLICT');
   ctx.s.war.realtime=true
  }},
+ 'world.hour':{rule:false,validate:a=>shape(a,[]),execute:ctx=>{check(ctx.c.calendar&&ctx.s.war?.realtime&&!ctx.s.war.paused&&ctx.s.calendarHour<ctx.s.tick*6+5,'Hour unavailable','CONFLICT');ctx.s.calendarHour++;return true}},
  'world.pulse':{rule:false,validate:a=>shape(a,[]),execute:ctx=>{
   check(ctx.s.war?.realtime&&!ctx.s.war.paused,'Realtime clock paused','CONFLICT');return pulseDirector(ctx)
  }},
